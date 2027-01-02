@@ -1,0 +1,2883 @@
+{
+  "candidate_omission_fixed_full_oracle": {
+    "r0": {
+      "feasibility_witness": {
+        "active_constraint_models": [
+          "certified_transfer_seat0",
+          "check_call_passive_seat0",
+          "target_category_argmax_seat0"
+        ],
+        "constraint_slack_chips": {
+          "certified_transfer_seat0": "0",
+          "check_call_passive_seat0": "0",
+          "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+          "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+          "target_category_argmax_seat0": "0",
+          "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+          "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+          "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+        },
+        "dual": {
+          "gap_chips": "0",
+          "multipliers": {
+            "check_call_passive_seat0": "55945768811348731/8909672328203200"
+          },
+          "simplex_offset": "194995537282589651750942776523759/1253924905540285970597386649600",
+          "upper_bound_chips": "227249943249937598876933242488319/14009053430274126275839166251008"
+        },
+        "ev_by_model_chips": {
+          "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+          "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+          "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+          "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+          "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+          "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+          "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+          "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+        },
+        "ev_floors_chips": {
+          "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+          "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+          "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+          "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+          "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+          "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+          "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+          "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+        },
+        "nominal_ev_chips": "227249943249937598876933242488319/14009053430274126275839166251008",
+        "nondominated_candidates": [
+          "r1",
+          "r2"
+        ],
+        "primal_vertices_checked": 10,
+        "prior": {
+          "certified_transfer_seat0": "1/8",
+          "check_call_passive_seat0": "1/8",
+          "overfold_stress_seat0": "1/8",
+          "same_aggregate_different_combo_seat0": "1/8",
+          "target_category_argmax_seat0": "1/8",
+          "target_mixed_fit_seat0": "1/8",
+          "target_solver_seat0": "1/8",
+          "underfold_stress_seat0": "1/8"
+        },
+        "regret_by_model_chips": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "schema": "pe-safety-constrained-selection/v1",
+        "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+        "status": "optimal",
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873",
+          "r3": "0",
+          "r4": "0"
+        }
+      },
+      "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+      "nominal_ev_chips": "227249943249937598876933242488319/14009053430274126275839166251008",
+      "oracle_by_model_chips": {
+        "certified_transfer_seat0": "5311923074321819/281474976710656",
+        "check_call_passive_seat0": "1625552066029207/70368744177664",
+        "overfold_stress_seat0": "4080572908156971/281474976710656",
+        "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+        "target_category_argmax_seat0": "5311923074321819/281474976710656",
+        "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+        "target_solver_seat0": "508871282157783/35184372088832",
+        "underfold_stress_seat0": "8456254174716213/562949953421312"
+      },
+      "regret_by_full_oracle": {
+        "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+        "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+        "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+        "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+        "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+        "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+        "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+        "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+      },
+      "systems": 494,
+      "weights": {
+        "r1": "2887892926093793/3110634734298873",
+        "r2": "222741808205080/3110634734298873"
+      }
+    },
+    "r1": {
+      "feasibility_witness": {
+        "active_constraint_models": [
+          "certified_transfer_seat0",
+          "target_category_argmax_seat0"
+        ],
+        "constraint_slack_chips": {
+          "certified_transfer_seat0": "0",
+          "check_call_passive_seat0": "13325755589443563/1125899906842624",
+          "overfold_stress_seat0": "7731199676263267/1125899906842624",
+          "same_aggregate_different_combo_seat0": "8658452996042815/1125899906842624",
+          "target_category_argmax_seat0": "0",
+          "target_mixed_fit_seat0": "8301128510090385/1125899906842624",
+          "target_solver_seat0": "8658452996042815/1125899906842624",
+          "underfold_stress_seat0": "10821910802065537/1125899906842624"
+        },
+        "dual": {
+          "gap_chips": "0",
+          "multipliers": {
+            "certified_transfer_seat0": "959338621429191/16"
+          },
+          "simplex_offset": "6531395744261744316711440452071/18014398509481984",
+          "upper_bound_chips": "23303149456109661/2251799813685248"
+        },
+        "ev_by_model_chips": {
+          "certified_transfer_seat0": "6808227666818313/1125899906842624",
+          "check_call_passive_seat0": "3111890501930239/140737488355328",
+          "overfold_stress_seat0": "2403506669605547/281474976710656",
+          "same_aggregate_different_combo_seat0": "1308875101367579/140737488355328",
+          "target_category_argmax_seat0": "6808227666818313/1125899906842624",
+          "target_mixed_fit_seat0": "5409083535172689/562949953421312",
+          "target_solver_seat0": "2625717348655727/281474976710656",
+          "underfold_stress_seat0": "1661869315128625/140737488355328"
+        },
+        "ev_floors_chips": {
+          "certified_transfer_seat0": "6808227666818313/1125899906842624",
+          "check_call_passive_seat0": "11569368425998349/1125899906842624",
+          "overfold_stress_seat0": "1882827002158921/1125899906842624",
+          "same_aggregate_different_combo_seat0": "1812547814897817/1125899906842624",
+          "target_category_argmax_seat0": "6808227666818313/1125899906842624",
+          "target_mixed_fit_seat0": "2517038560254993/1125899906842624",
+          "target_solver_seat0": "1844416398580093/1125899906842624",
+          "underfold_stress_seat0": "2473043718963463/1125899906842624"
+        },
+        "nominal_ev_chips": "23303149456109661/2251799813685248",
+        "nondominated_candidates": [
+          "r2",
+          "r3"
+        ],
+        "primal_vertices_checked": 10,
+        "prior": {
+          "certified_transfer_seat0": "1/8",
+          "check_call_passive_seat0": "1/8",
+          "overfold_stress_seat0": "1/8",
+          "same_aggregate_different_combo_seat0": "1/8",
+          "target_category_argmax_seat0": "1/8",
+          "target_mixed_fit_seat0": "1/8",
+          "target_solver_seat0": "1/8",
+          "underfold_stress_seat0": "1/8"
+        },
+        "regret_by_model_chips": {
+          "certified_transfer_seat0": "0",
+          "check_call_passive_seat0": "139213630128175/140737488355328",
+          "overfold_stress_seat0": "0",
+          "same_aggregate_different_combo_seat0": "0",
+          "target_category_argmax_seat0": "0",
+          "target_mixed_fit_seat0": "174535208144565/281474976710656",
+          "target_solver_seat0": "0",
+          "underfold_stress_seat0": "266886508340025/562949953421312"
+        },
+        "schema": "pe-safety-constrained-selection/v1",
+        "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+        "status": "optimal",
+        "weights": {
+          "r0": "0",
+          "r2": "0",
+          "r3": "1",
+          "r4": "0"
+        }
+      },
+      "max_regret_chips": "14439464630468963/1125899906842624",
+      "nominal_ev_chips": "23303149456109661/2251799813685248",
+      "oracle_by_model_chips": {
+        "certified_transfer_seat0": "5311923074321819/281474976710656",
+        "check_call_passive_seat0": "1625552066029207/70368744177664",
+        "overfold_stress_seat0": "4080572908156971/281474976710656",
+        "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+        "target_category_argmax_seat0": "5311923074321819/281474976710656",
+        "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+        "target_solver_seat0": "508871282157783/35184372088832",
+        "underfold_stress_seat0": "8456254174716213/562949953421312"
+      },
+      "regret_by_full_oracle": {
+        "certified_transfer_seat0": "14439464630468963/1125899906842624",
+        "check_call_passive_seat0": "139213630128175/140737488355328",
+        "overfold_stress_seat0": "13102079988683/2199023255552",
+        "same_aggregate_different_combo_seat0": "1445252908606537/281474976710656",
+        "target_category_argmax_seat0": "14439464630468963/1125899906842624",
+        "target_mixed_fit_seat0": "3069168060189289/562949953421312",
+        "target_solver_seat0": "1445252908606537/281474976710656",
+        "underfold_stress_seat0": "1808776914201713/562949953421312"
+      },
+      "systems": 494,
+      "weights": {
+        "r3": "1"
+      }
+    },
+    "r2": {
+      "feasibility_witness": {
+        "active_constraint_models": [
+          "check_call_passive_seat0"
+        ],
+        "constraint_slack_chips": {
+          "certified_transfer_seat0": "139213630128175/140737488355328",
+          "check_call_passive_seat0": "0",
+          "overfold_stress_seat0": "139213630128175/140737488355328",
+          "same_aggregate_different_combo_seat0": "139213630128175/140737488355328",
+          "target_category_argmax_seat0": "139213630128175/140737488355328",
+          "target_mixed_fit_seat0": "139213630128175/140737488355328",
+          "target_solver_seat0": "139213630128175/140737488355328",
+          "underfold_stress_seat0": "139213630128175/140737488355328"
+        },
+        "dual": {
+          "gap_chips": "0",
+          "multipliers": {},
+          "simplex_offset": "75058852628608283/4503599627370496",
+          "upper_bound_chips": "75058852628608283/4503599627370496"
+        },
+        "ev_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "3111890501930239/140737488355328",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "ev_floors_chips": {
+          "certified_transfer_seat0": "5033495814065469/281474976710656",
+          "check_call_passive_seat0": "3111890501930239/140737488355328",
+          "overfold_stress_seat0": "3802145647900621/281474976710656",
+          "same_aggregate_different_combo_seat0": "3784575851085345/281474976710656",
+          "target_category_argmax_seat0": "5033495814065469/281474976710656",
+          "target_mixed_fit_seat0": "3960698537424639/281474976710656",
+          "target_solver_seat0": "1896271498502957/140737488355328",
+          "underfold_stress_seat0": "7899399654203513/562949953421312"
+        },
+        "nominal_ev_chips": "75058852628608283/4503599627370496",
+        "nondominated_candidates": [
+          "r1"
+        ],
+        "primal_vertices_checked": 1,
+        "prior": {
+          "certified_transfer_seat0": "1/8",
+          "check_call_passive_seat0": "1/8",
+          "overfold_stress_seat0": "1/8",
+          "same_aggregate_different_combo_seat0": "1/8",
+          "target_category_argmax_seat0": "1/8",
+          "target_mixed_fit_seat0": "1/8",
+          "target_solver_seat0": "1/8",
+          "underfold_stress_seat0": "1/8"
+        },
+        "regret_by_model_chips": {
+          "certified_transfer_seat0": "0",
+          "check_call_passive_seat0": "0",
+          "overfold_stress_seat0": "0",
+          "same_aggregate_different_combo_seat0": "0",
+          "target_category_argmax_seat0": "0",
+          "target_mixed_fit_seat0": "0",
+          "target_solver_seat0": "0",
+          "underfold_stress_seat0": "0"
+        },
+        "schema": "pe-safety-constrained-selection/v1",
+        "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+        "status": "optimal",
+        "weights": {
+          "r0": "0",
+          "r1": "1",
+          "r3": "0",
+          "r4": "0"
+        }
+      },
+      "max_regret_chips": "139213630128175/140737488355328",
+      "nominal_ev_chips": "75058852628608283/4503599627370496",
+      "oracle_by_model_chips": {
+        "certified_transfer_seat0": "5311923074321819/281474976710656",
+        "check_call_passive_seat0": "1625552066029207/70368744177664",
+        "overfold_stress_seat0": "4080572908156971/281474976710656",
+        "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+        "target_category_argmax_seat0": "5311923074321819/281474976710656",
+        "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+        "target_solver_seat0": "508871282157783/35184372088832",
+        "underfold_stress_seat0": "8456254174716213/562949953421312"
+      },
+      "regret_by_full_oracle": {
+        "certified_transfer_seat0": "0",
+        "check_call_passive_seat0": "139213630128175/140737488355328",
+        "overfold_stress_seat0": "0",
+        "same_aggregate_different_combo_seat0": "0",
+        "target_category_argmax_seat0": "0",
+        "target_mixed_fit_seat0": "0",
+        "target_solver_seat0": "0",
+        "underfold_stress_seat0": "0"
+      },
+      "systems": 494,
+      "weights": {
+        "r1": "1"
+      }
+    },
+    "r3": {
+      "feasibility_witness": {
+        "active_constraint_models": [
+          "certified_transfer_seat0",
+          "check_call_passive_seat0",
+          "target_category_argmax_seat0"
+        ],
+        "constraint_slack_chips": {
+          "certified_transfer_seat0": "0",
+          "check_call_passive_seat0": "0",
+          "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+          "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+          "target_category_argmax_seat0": "0",
+          "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+          "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+          "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+        },
+        "dual": {
+          "gap_chips": "0",
+          "multipliers": {
+            "check_call_passive_seat0": "55945768811348731/8909672328203200"
+          },
+          "simplex_offset": "194995537282589651750942776523759/1253924905540285970597386649600",
+          "upper_bound_chips": "227249943249937598876933242488319/14009053430274126275839166251008"
+        },
+        "ev_by_model_chips": {
+          "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+          "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+          "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+          "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+          "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+          "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+          "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+          "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+        },
+        "ev_floors_chips": {
+          "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+          "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+          "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+          "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+          "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+          "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+          "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+          "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+        },
+        "nominal_ev_chips": "227249943249937598876933242488319/14009053430274126275839166251008",
+        "nondominated_candidates": [
+          "r1",
+          "r2"
+        ],
+        "primal_vertices_checked": 10,
+        "prior": {
+          "certified_transfer_seat0": "1/8",
+          "check_call_passive_seat0": "1/8",
+          "overfold_stress_seat0": "1/8",
+          "same_aggregate_different_combo_seat0": "1/8",
+          "target_category_argmax_seat0": "1/8",
+          "target_mixed_fit_seat0": "1/8",
+          "target_solver_seat0": "1/8",
+          "underfold_stress_seat0": "1/8"
+        },
+        "regret_by_model_chips": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "schema": "pe-safety-constrained-selection/v1",
+        "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+        "status": "optimal",
+        "weights": {
+          "r0": "0",
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873",
+          "r4": "0"
+        }
+      },
+      "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+      "nominal_ev_chips": "227249943249937598876933242488319/14009053430274126275839166251008",
+      "oracle_by_model_chips": {
+        "certified_transfer_seat0": "5311923074321819/281474976710656",
+        "check_call_passive_seat0": "1625552066029207/70368744177664",
+        "overfold_stress_seat0": "4080572908156971/281474976710656",
+        "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+        "target_category_argmax_seat0": "5311923074321819/281474976710656",
+        "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+        "target_solver_seat0": "508871282157783/35184372088832",
+        "underfold_stress_seat0": "8456254174716213/562949953421312"
+      },
+      "regret_by_full_oracle": {
+        "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+        "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+        "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+        "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+        "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+        "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+        "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+        "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+      },
+      "systems": 494,
+      "weights": {
+        "r1": "2887892926093793/3110634734298873",
+        "r2": "222741808205080/3110634734298873"
+      }
+    },
+    "r4": {
+      "feasibility_witness": {
+        "active_constraint_models": [
+          "certified_transfer_seat0",
+          "check_call_passive_seat0",
+          "target_category_argmax_seat0"
+        ],
+        "constraint_slack_chips": {
+          "certified_transfer_seat0": "0",
+          "check_call_passive_seat0": "0",
+          "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+          "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+          "target_category_argmax_seat0": "0",
+          "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+          "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+          "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+        },
+        "dual": {
+          "gap_chips": "0",
+          "multipliers": {
+            "check_call_passive_seat0": "55945768811348731/8909672328203200"
+          },
+          "simplex_offset": "194995537282589651750942776523759/1253924905540285970597386649600",
+          "upper_bound_chips": "227249943249937598876933242488319/14009053430274126275839166251008"
+        },
+        "ev_by_model_chips": {
+          "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+          "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+          "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+          "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+          "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+          "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+          "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+          "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+        },
+        "ev_floors_chips": {
+          "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+          "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+          "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+          "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+          "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+          "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+          "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+          "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+        },
+        "nominal_ev_chips": "227249943249937598876933242488319/14009053430274126275839166251008",
+        "nondominated_candidates": [
+          "r1",
+          "r2"
+        ],
+        "primal_vertices_checked": 10,
+        "prior": {
+          "certified_transfer_seat0": "1/8",
+          "check_call_passive_seat0": "1/8",
+          "overfold_stress_seat0": "1/8",
+          "same_aggregate_different_combo_seat0": "1/8",
+          "target_category_argmax_seat0": "1/8",
+          "target_mixed_fit_seat0": "1/8",
+          "target_solver_seat0": "1/8",
+          "underfold_stress_seat0": "1/8"
+        },
+        "regret_by_model_chips": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "schema": "pe-safety-constrained-selection/v1",
+        "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+        "status": "optimal",
+        "weights": {
+          "r0": "0",
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873",
+          "r3": "0"
+        }
+      },
+      "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+      "nominal_ev_chips": "227249943249937598876933242488319/14009053430274126275839166251008",
+      "oracle_by_model_chips": {
+        "certified_transfer_seat0": "5311923074321819/281474976710656",
+        "check_call_passive_seat0": "1625552066029207/70368744177664",
+        "overfold_stress_seat0": "4080572908156971/281474976710656",
+        "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+        "target_category_argmax_seat0": "5311923074321819/281474976710656",
+        "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+        "target_solver_seat0": "508871282157783/35184372088832",
+        "underfold_stress_seat0": "8456254174716213/562949953421312"
+      },
+      "regret_by_full_oracle": {
+        "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+        "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+        "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+        "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+        "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+        "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+        "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+        "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+      },
+      "systems": 494,
+      "weights": {
+        "r1": "2887892926093793/3110634734298873",
+        "r2": "222741808205080/3110634734298873"
+      }
+    }
+  },
+  "coverage": {
+    "heldout_contexts": 1,
+    "heldout_models": 2,
+    "training_candidates": 5,
+    "training_models": 8
+  },
+  "heldout_mixing_penalty_vs_hindsight_pure_chips": "44933679823379969/288230376151711744",
+  "heldout_mixing_penalty_vs_training_pure_chips": "0",
+  "heldout_policy_hashes": {
+    "r0": "sha256:8634baf3553e36a42f753c1acbe0bb69235a378df1beabb8f0a42e11129d754e",
+    "r1": "sha256:8634baf3553e36a42f753c1acbe0bb69235a378df1beabb8f0a42e11129d754e",
+    "r2": "sha256:8634baf3553e36a42f753c1acbe0bb69235a378df1beabb8f0a42e11129d754e",
+    "r3": "sha256:6568a4b68546dd62cffa7e5d512d69623bd983e9109688337af4ac0ddb63186c",
+    "r4": "sha256:c0a9cae9ccb66064feecba29085786013f990b669f863fa2841b444cdfc64f8a"
+  },
+  "heldout_pure_score": {
+    "best_pure": "r3",
+    "best_pure_worst_regret": "0",
+    "concealed_mixing_gain": "-44933679823379969/288230376151711744",
+    "concealed_worst_regret": "44933679823379969/288230376151711744",
+    "ev_delta_vs_r0_chips": {
+      "certified_transfer": "0",
+      "target_solver": "0"
+    },
+    "observed_mixing_penalty": "0",
+    "observed_worst_regret": "44933679823379969/288230376151711744",
+    "regret_by_model": {
+      "certified_transfer": "44933679823379969/288230376151711744",
+      "target_solver": "110355558198339/4503599627370496"
+    },
+    "regret_range_chips": [
+      "110355558198339/4503599627370496",
+      "44933679823379969/288230376151711744"
+    ]
+  },
+  "heldout_score": {
+    "best_pure": "r3",
+    "best_pure_worst_regret": "0",
+    "concealed_mixing_gain": "-44933679823379969/288230376151711744",
+    "concealed_worst_regret": "44933679823379969/288230376151711744",
+    "ev_delta_vs_r0_chips": {
+      "certified_transfer": "0",
+      "target_solver": "0"
+    },
+    "observed_mixing_penalty": "0",
+    "observed_worst_regret": "44933679823379969/288230376151711744",
+    "regret_by_model": {
+      "certified_transfer": "44933679823379969/288230376151711744",
+      "target_solver": "110355558198339/4503599627370496"
+    },
+    "regret_range_chips": [
+      "110355558198339/4503599627370496",
+      "44933679823379969/288230376151711744"
+    ]
+  },
+  "heldout_tree": "sha256:5960e91a0bde1c75726804c136c960ce83c89f974e52fa33382724cf68b6cdb3",
+  "issue": 720,
+  "limitations": [
+    "The semantic candidates and contexts were developed retrospectively.",
+    "Held-out opponents and donor lineage differ from the training family.",
+    "Observed selection allows choosing a model after seeing the policy draw.",
+    "Regret is relative to the declared finite candidate set, not unrestricted best response.",
+    "Training EVs are Python evaluations; held-out native certificates are bound in the source report."
+  ],
+  "model_omission": {
+    "certified_transfer_seat0": {
+      "omitted_score": {
+        "best_pure": "r1",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-402034057662994319800661917775/437782919696066446119973945344",
+        "concealed_worst_regret": "402034057662994319800661917775/437782919696066446119973945344",
+        "ev_delta_vs_r0_chips": {
+          "certified_transfer_seat0": "41699627762912842570857697036499/3502263357568531568959791562752"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "402034057662994319800661917775/437782919696066446119973945344",
+        "regret_by_model": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344"
+        },
+        "regret_range_chips": [
+          "402034057662994319800661917775/437782919696066446119973945344",
+          "402034057662994319800661917775/437782919696066446119973945344"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ],
+          "constraint_slack_chips": {
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+            "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+            "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+            "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "check_call_passive_seat0": "20753152090439883/3897981643588900"
+            },
+            "simplex_offset": "1149246375543154901943607932733/8571752283966798627130572800",
+            "upper_bound_chips": "65270391546257122678410009379815/4085973917163286830453090156544"
+          },
+          "ev_by_model_chips": {
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+            "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+            "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_floors_chips": {
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+            "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+            "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+          },
+          "nominal_ev_chips": "65270391546257122678410009379815/4085973917163286830453090156544",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 9,
+          "prior": {
+            "check_call_passive_seat0": "1/7",
+            "overfold_stress_seat0": "1/7",
+            "same_aggregate_different_combo_seat0": "1/7",
+            "target_category_argmax_seat0": "1/7",
+            "target_mixed_fit_seat0": "1/7",
+            "target_solver_seat0": "1/7",
+            "underfold_stress_seat0": "1/7"
+          },
+          "regret_by_model_chips": {
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+            "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+            "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+            "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "65270391546257122678410009379815/4085973917163286830453090156544",
+        "oracle_by_model_chips": {
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "systems": 791,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    },
+    "check_call_passive_seat0": {
+      "omitted_score": {
+        "best_pure": "r2",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-139213630128175/140737488355328",
+        "concealed_worst_regret": "139213630128175/140737488355328",
+        "ev_delta_vs_r0_chips": {
+          "check_call_passive_seat0": "0"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "139213630128175/140737488355328",
+        "regret_by_model": {
+          "check_call_passive_seat0": "139213630128175/140737488355328"
+        },
+        "regret_range_chips": [
+          "139213630128175/140737488355328",
+          "139213630128175/140737488355328"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "overfold_stress_seat0",
+            "same_aggregate_different_combo_seat0",
+            "target_category_argmax_seat0",
+            "target_mixed_fit_seat0",
+            "target_solver_seat0",
+            "underfold_stress_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "0"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {},
+            "simplex_offset": "62611290620887327/3940649673949184",
+            "upper_bound_chips": "62611290620887327/3940649673949184"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "5311923074321819/281474976710656",
+            "overfold_stress_seat0": "4080572908156971/281474976710656",
+            "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+            "target_category_argmax_seat0": "5311923074321819/281474976710656",
+            "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+            "target_solver_seat0": "508871282157783/35184372088832",
+            "underfold_stress_seat0": "8456254174716213/562949953421312"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "5311923074321819/281474976710656",
+            "overfold_stress_seat0": "4080572908156971/281474976710656",
+            "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+            "target_category_argmax_seat0": "5311923074321819/281474976710656",
+            "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+            "target_solver_seat0": "508871282157783/35184372088832",
+            "underfold_stress_seat0": "8456254174716213/562949953421312"
+          },
+          "nominal_ev_chips": "62611290620887327/3940649673949184",
+          "nondominated_candidates": [
+            "r1"
+          ],
+          "primal_vertices_checked": 1,
+          "prior": {
+            "certified_transfer_seat0": "1/7",
+            "overfold_stress_seat0": "1/7",
+            "same_aggregate_different_combo_seat0": "1/7",
+            "target_category_argmax_seat0": "1/7",
+            "target_mixed_fit_seat0": "1/7",
+            "target_solver_seat0": "1/7",
+            "underfold_stress_seat0": "1/7"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "0",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "0"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "1",
+            "r2": "0",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "0",
+        "nominal_ev_chips": "62611290620887327/3940649673949184",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "0",
+          "overfold_stress_seat0": "0",
+          "same_aggregate_different_combo_seat0": "0",
+          "target_category_argmax_seat0": "0",
+          "target_mixed_fit_seat0": "0",
+          "target_solver_seat0": "0",
+          "underfold_stress_seat0": "0"
+        },
+        "systems": 791,
+        "weights": {
+          "r1": "1"
+        }
+      }
+    },
+    "overfold_stress_seat0": {
+      "omitted_score": {
+        "best_pure": "r1",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-206010845642051711047948398425/437782919696066446119973945344",
+        "concealed_worst_regret": "206010845642051711047948398425/437782919696066446119973945344",
+        "ev_delta_vs_r0_chips": {
+          "overfold_stress_seat0": "9637915014123967026930912897727/1751131678784265784479895781376"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "206010845642051711047948398425/437782919696066446119973945344",
+        "regret_by_model": {
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344"
+        },
+        "regret_range_chips": [
+          "206010845642051711047948398425/437782919696066446119973945344",
+          "206010845642051711047948398425/437782919696066446119973945344"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+            "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+            "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "check_call_passive_seat0": "6068334806824197/974495410897225"
+            },
+            "simplex_offset": "84849046404145398704205781930007/548592146173875112136356659200",
+            "upper_bound_chips": "67562547661533909251301470431551/4085973917163286830453090156544"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+            "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+            "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+            "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+            "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+          },
+          "nominal_ev_chips": "67562547661533909251301470431551/4085973917163286830453090156544",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 9,
+          "prior": {
+            "certified_transfer_seat0": "1/7",
+            "check_call_passive_seat0": "1/7",
+            "same_aggregate_different_combo_seat0": "1/7",
+            "target_category_argmax_seat0": "1/7",
+            "target_mixed_fit_seat0": "1/7",
+            "target_solver_seat0": "1/7",
+            "underfold_stress_seat0": "1/7"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+            "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+            "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+            "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "67562547661533909251301470431551/4085973917163286830453090156544",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "systems": 791,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    },
+    "same_aggregate_different_combo_seat0": {
+      "omitted_score": {
+        "best_pure": "r1",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-14304056420737671578345786695/36481909974672203843331162112",
+        "concealed_worst_regret": "14304056420737671578345786695/36481909974672203843331162112",
+        "ev_delta_vs_r0_chips": {
+          "same_aggregate_different_combo_seat0": "1388374842622047299867831982165/291855279797377630746649296896"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "14304056420737671578345786695/36481909974672203843331162112",
+        "regret_by_model": {
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112"
+        },
+        "regret_range_chips": [
+          "14304056420737671578345786695/36481909974672203843331162112",
+          "14304056420737671578345786695/36481909974672203843331162112"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+            "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+            "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "check_call_passive_seat0": "49780830906532447/7795963287177800"
+            },
+            "simplex_offset": "173548423922194361929189810285383/1097184292347750224272713318400",
+            "upper_bound_chips": "202659500750725271636033527430209/12257921751489860491359270469632"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+            "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+            "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+            "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+            "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+          },
+          "nominal_ev_chips": "202659500750725271636033527430209/12257921751489860491359270469632",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 9,
+          "prior": {
+            "certified_transfer_seat0": "1/7",
+            "check_call_passive_seat0": "1/7",
+            "overfold_stress_seat0": "1/7",
+            "target_category_argmax_seat0": "1/7",
+            "target_mixed_fit_seat0": "1/7",
+            "target_solver_seat0": "1/7",
+            "underfold_stress_seat0": "1/7"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+            "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+            "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+            "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "202659500750725271636033527430209/12257921751489860491359270469632",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "systems": 791,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    },
+    "target_category_argmax_seat0": {
+      "omitted_score": {
+        "best_pure": "r1",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-402034057662994319800661917775/437782919696066446119973945344",
+        "concealed_worst_regret": "402034057662994319800661917775/437782919696066446119973945344",
+        "ev_delta_vs_r0_chips": {
+          "target_category_argmax_seat0": "41699627762912842570857697036499/3502263357568531568959791562752"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "402034057662994319800661917775/437782919696066446119973945344",
+        "regret_by_model": {
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344"
+        },
+        "regret_range_chips": [
+          "402034057662994319800661917775/437782919696066446119973945344",
+          "402034057662994319800661917775/437782919696066446119973945344"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+            "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+            "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+            "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+            "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "check_call_passive_seat0": "20753152090439883/3897981643588900"
+            },
+            "simplex_offset": "1149246375543154901943607932733/8571752283966798627130572800",
+            "upper_bound_chips": "65270391546257122678410009379815/4085973917163286830453090156544"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+            "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+            "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+            "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+            "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+            "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+          },
+          "nominal_ev_chips": "65270391546257122678410009379815/4085973917163286830453090156544",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 9,
+          "prior": {
+            "certified_transfer_seat0": "1/7",
+            "check_call_passive_seat0": "1/7",
+            "overfold_stress_seat0": "1/7",
+            "same_aggregate_different_combo_seat0": "1/7",
+            "target_mixed_fit_seat0": "1/7",
+            "target_solver_seat0": "1/7",
+            "underfold_stress_seat0": "1/7"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+            "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+            "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+            "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "65270391546257122678410009379815/4085973917163286830453090156544",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "systems": 791,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    },
+    "target_mixed_fit_seat0": {
+      "omitted_score": {
+        "best_pure": "r1",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-75734933462087401494814575965/218891459848033223059986972672",
+        "concealed_worst_regret": "75734933462087401494814575965/218891459848033223059986972672",
+        "ev_delta_vs_r0_chips": {
+          "target_mixed_fit_seat0": "8965355367195936664877040277289/1751131678784265784479895781376"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "75734933462087401494814575965/218891459848033223059986972672",
+        "regret_by_model": {
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672"
+        },
+        "regret_range_chips": [
+          "75734933462087401494814575965/218891459848033223059986972672",
+          "75734933462087401494814575965/218891459848033223059986972672"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+            "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+            "target_category_argmax_seat0": "0",
+            "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+            "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "check_call_passive_seat0": "50505573523548413/7795963287177800"
+            },
+            "simplex_offset": "25100809839196790731206293635351/156740613192535746324673331200",
+            "upper_bound_chips": "201483078818976495530087286645245/12257921751489860491359270469632"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+            "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+            "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+          },
+          "nominal_ev_chips": "201483078818976495530087286645245/12257921751489860491359270469632",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 9,
+          "prior": {
+            "certified_transfer_seat0": "1/7",
+            "check_call_passive_seat0": "1/7",
+            "overfold_stress_seat0": "1/7",
+            "same_aggregate_different_combo_seat0": "1/7",
+            "target_category_argmax_seat0": "1/7",
+            "target_solver_seat0": "1/7",
+            "underfold_stress_seat0": "1/7"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+            "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+            "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "201483078818976495530087286645245/12257921751489860491359270469632",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "systems": 791,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    },
+    "target_solver_seat0": {
+      "omitted_score": {
+        "best_pure": "r1",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-14136086650370801184680106515/36481909974672203843331162112",
+        "concealed_worst_regret": "14136086650370801184680106515/36481909974672203843331162112",
+        "ev_delta_vs_r0_chips": {
+          "target_solver_seat0": "1389718600784982263017157423605/291855279797377630746649296896"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "14136086650370801184680106515/36481909974672203843331162112",
+        "regret_by_model": {
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112"
+        },
+        "regret_range_chips": [
+          "14136086650370801184680106515/36481909974672203843331162112",
+          "14136086650370801184680106515/36481909974672203843331162112"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+            "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+            "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "check_call_passive_seat0": "49853224581007663/7795963287177800"
+            },
+            "simplex_offset": "173769268568972163014527821015707/1097184292347750224272713318400",
+            "upper_bound_chips": "202601872440080162854644846344095/12257921751489860491359270469632"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+            "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+            "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+          },
+          "nominal_ev_chips": "202601872440080162854644846344095/12257921751489860491359270469632",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 9,
+          "prior": {
+            "certified_transfer_seat0": "1/7",
+            "check_call_passive_seat0": "1/7",
+            "overfold_stress_seat0": "1/7",
+            "same_aggregate_different_combo_seat0": "1/7",
+            "target_category_argmax_seat0": "1/7",
+            "target_mixed_fit_seat0": "1/7",
+            "underfold_stress_seat0": "1/7"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+            "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+            "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "202601872440080162854644846344095/12257921751489860491359270469632",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "systems": 791,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    },
+    "underfold_stress_seat0": {
+      "omitted_score": {
+        "best_pure": "r1",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-5366304016495266679469046485/27361432481004152882498371584",
+        "concealed_worst_regret": "5366304016495266679469046485/27361432481004152882498371584",
+        "ev_delta_vs_r0_chips": {
+          "underfold_stress_seat0": "1322249829773588912257963774501/437782919696066446119973945344"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "5366304016495266679469046485/27361432481004152882498371584",
+        "regret_by_model": {
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "regret_range_chips": [
+          "5366304016495266679469046485/27361432481004152882498371584",
+          "5366304016495266679469046485/27361432481004152882498371584"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+            "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+            "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "check_call_passive_seat0": "10572397599925071/1559192657435560"
+            },
+            "simplex_offset": "36608939476531079627503955550869/219436858469550044854542663680",
+            "upper_bound_chips": "33548178124843532189952826789235/2042986958581643415226545078272"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+            "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+            "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344"
+          },
+          "nominal_ev_chips": "33548178124843532189952826789235/2042986958581643415226545078272",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 9,
+          "prior": {
+            "certified_transfer_seat0": "1/7",
+            "check_call_passive_seat0": "1/7",
+            "overfold_stress_seat0": "1/7",
+            "same_aggregate_different_combo_seat0": "1/7",
+            "target_category_argmax_seat0": "1/7",
+            "target_mixed_fit_seat0": "1/7",
+            "target_solver_seat0": "1/7"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+            "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+            "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "33548178124843532189952826789235/2042986958581643415226545078272",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112"
+        },
+        "systems": 791,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    }
+  },
+  "prior_point_mass_sensitivity": {
+    "certified_transfer_seat0": {
+      "heldout_score": {
+        "best_pure": "r3",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-44933679823379969/288230376151711744",
+        "concealed_worst_regret": "44933679823379969/288230376151711744",
+        "ev_delta_vs_r0_chips": {
+          "certified_transfer": "0",
+          "target_solver": "0"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "44933679823379969/288230376151711744",
+        "regret_by_model": {
+          "certified_transfer": "44933679823379969/288230376151711744",
+          "target_solver": "110355558198339/4503599627370496"
+        },
+        "regret_range_chips": [
+          "110355558198339/4503599627370496",
+          "44933679823379969/288230376151711744"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+            "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+            "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+            "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "check_call_passive_seat0": "2887892926093793/222741808205080"
+            },
+            "simplex_offset": "9578400242613164860432192226787/31348122638507149264934666240",
+            "upper_bound_chips": "15719384305583115420851607174437/875565839392132892239947890688"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+            "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+            "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+            "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+            "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+          },
+          "nominal_ev_chips": "15719384305583115420851607174437/875565839392132892239947890688",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 10,
+          "prior": {
+            "certified_transfer_seat0": "1",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "0"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+            "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+            "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+            "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "15719384305583115420851607174437/875565839392132892239947890688",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "systems": 1286,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    },
+    "check_call_passive_seat0": {
+      "heldout_score": {
+        "best_pure": "r3",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-44933679823379969/288230376151711744",
+        "concealed_worst_regret": "44933679823379969/288230376151711744",
+        "ev_delta_vs_r0_chips": {
+          "certified_transfer": "0",
+          "target_solver": "0"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "44933679823379969/288230376151711744",
+        "regret_by_model": {
+          "certified_transfer": "44933679823379969/288230376151711744",
+          "target_solver": "110355558198339/4503599627370496"
+        },
+        "regret_range_chips": [
+          "110355558198339/4503599627370496",
+          "44933679823379969/288230376151711744"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+            "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+            "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+            "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "certified_transfer_seat0": "222741808205080/2887892926093793"
+            },
+            "simplex_offset": "9578400242613164860432192226787/406434797057559296855039279104",
+            "upper_bound_chips": "9710963380340498430811908449647/437782919696066446119973945344"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+            "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+            "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+            "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+            "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+          },
+          "nominal_ev_chips": "9710963380340498430811908449647/437782919696066446119973945344",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 10,
+          "prior": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "1",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "0"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+            "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+            "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+            "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "9710963380340498430811908449647/437782919696066446119973945344",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "systems": 1286,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    },
+    "overfold_stress_seat0": {
+      "heldout_score": {
+        "best_pure": "r3",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-44933679823379969/288230376151711744",
+        "concealed_worst_regret": "44933679823379969/288230376151711744",
+        "ev_delta_vs_r0_chips": {
+          "certified_transfer": "0",
+          "target_solver": "0"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "44933679823379969/288230376151711744",
+        "regret_by_model": {
+          "certified_transfer": "44933679823379969/288230376151711744",
+          "target_solver": "110355558198339/4503599627370496"
+        },
+        "regret_range_chips": [
+          "110355558198339/4503599627370496",
+          "44933679823379969/288230376151711744"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+            "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+            "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+            "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "check_call_passive_seat0": "1479818071351031/222741808205080"
+            },
+            "simplex_offset": "5059488894859770868506242532749/31348122638507149264934666240",
+            "upper_bound_chips": "12281150132667935561514415596833/875565839392132892239947890688"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+            "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+            "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+            "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+            "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+          },
+          "nominal_ev_chips": "12281150132667935561514415596833/875565839392132892239947890688",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 10,
+          "prior": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "1",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "0"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+            "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+            "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+            "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "12281150132667935561514415596833/875565839392132892239947890688",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "systems": 1286,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    },
+    "same_aggregate_different_combo_seat0": {
+      "heldout_score": {
+        "best_pure": "r3",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-44933679823379969/288230376151711744",
+        "concealed_worst_regret": "44933679823379969/288230376151711744",
+        "ev_delta_vs_r0_chips": {
+          "certified_transfer": "0",
+          "target_solver": "0"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "44933679823379969/288230376151711744",
+        "regret_by_model": {
+          "certified_transfer": "44933679823379969/288230376151711744",
+          "target_solver": "110355558198339/4503599627370496"
+        },
+        "regret_range_chips": [
+          "110355558198339/4503599627370496",
+          "44933679823379969/288230376151711744"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+            "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+            "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+            "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "check_call_passive_seat0": "1541234476204071/278427260256350"
+            },
+            "simplex_offset": "2680889170049411227719120779797/19592576649066968290584166400",
+            "upper_bound_chips": "4098407083202054540149952509685/291855279797377630746649296896"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+            "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+            "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+            "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+            "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+          },
+          "nominal_ev_chips": "4098407083202054540149952509685/291855279797377630746649296896",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 10,
+          "prior": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "1",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "0"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+            "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+            "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+            "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "4098407083202054540149952509685/291855279797377630746649296896",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "systems": 1286,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    },
+    "target_category_argmax_seat0": {
+      "heldout_score": {
+        "best_pure": "r3",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-44933679823379969/288230376151711744",
+        "concealed_worst_regret": "44933679823379969/288230376151711744",
+        "ev_delta_vs_r0_chips": {
+          "certified_transfer": "0",
+          "target_solver": "0"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "44933679823379969/288230376151711744",
+        "regret_by_model": {
+          "certified_transfer": "44933679823379969/288230376151711744",
+          "target_solver": "110355558198339/4503599627370496"
+        },
+        "regret_range_chips": [
+          "110355558198339/4503599627370496",
+          "44933679823379969/288230376151711744"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+            "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+            "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+            "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "check_call_passive_seat0": "2887892926093793/222741808205080"
+            },
+            "simplex_offset": "9578400242613164860432192226787/31348122638507149264934666240",
+            "upper_bound_chips": "15719384305583115420851607174437/875565839392132892239947890688"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+            "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+            "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+            "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+            "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+          },
+          "nominal_ev_chips": "15719384305583115420851607174437/875565839392132892239947890688",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 10,
+          "prior": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "1",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "0"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+            "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+            "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+            "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "15719384305583115420851607174437/875565839392132892239947890688",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "systems": 1286,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    },
+    "target_mixed_fit_seat0": {
+      "heldout_score": {
+        "best_pure": "r3",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-44933679823379969/288230376151711744",
+        "concealed_worst_regret": "44933679823379969/288230376151711744",
+        "ev_delta_vs_r0_chips": {
+          "certified_transfer": "0",
+          "target_solver": "0"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "44933679823379969/288230376151711744",
+        "regret_by_model": {
+          "certified_transfer": "44933679823379969/288230376151711744",
+          "target_solver": "110355558198339/4503599627370496"
+        },
+        "regret_range_chips": [
+          "110355558198339/4503599627370496",
+          "44933679823379969/288230376151711744"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+            "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+            "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+            "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "check_call_passive_seat0": "2720097643900159/556854520512700"
+            },
+            "simplex_offset": "9644934204106058316249360538151/78370306596267873162336665600",
+            "upper_bound_chips": "12883432215480551673422977921537/875565839392132892239947890688"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+            "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+            "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+            "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+            "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+          },
+          "nominal_ev_chips": "12883432215480551673422977921537/875565839392132892239947890688",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 10,
+          "prior": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "1",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "0"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+            "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+            "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+            "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "12883432215480551673422977921537/875565839392132892239947890688",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "systems": 1286,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    },
+    "target_solver_seat0": {
+      "heldout_score": {
+        "best_pure": "r3",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-44933679823379969/288230376151711744",
+        "concealed_worst_regret": "44933679823379969/288230376151711744",
+        "ev_delta_vs_r0_chips": {
+          "certified_transfer": "0",
+          "target_solver": "0"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "44933679823379969/288230376151711744",
+        "regret_by_model": {
+          "certified_transfer": "44933679823379969/288230376151711744",
+          "target_solver": "110355558198339/4503599627370496"
+        },
+        "regret_range_chips": [
+          "110355558198339/4503599627370496",
+          "44933679823379969/288230376151711744"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+            "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+            "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+            "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "check_call_passive_seat0": "1523136057585267/278427260256350"
+            },
+            "simplex_offset": "5306567178404372184103738877013/39185153298133936581168332800",
+            "upper_bound_chips": "256750737602681625232170793169/18240954987336101921665581056"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+            "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+            "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+            "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+            "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+          },
+          "nominal_ev_chips": "256750737602681625232170793169/18240954987336101921665581056",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 10,
+          "prior": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "1",
+            "underfold_stress_seat0": "0"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+            "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+            "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+            "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "256750737602681625232170793169/18240954987336101921665581056",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "systems": 1286,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    },
+    "underfold_stress_seat0": {
+      "heldout_score": {
+        "best_pure": "r3",
+        "best_pure_worst_regret": "0",
+        "concealed_mixing_gain": "-44933679823379969/288230376151711744",
+        "concealed_worst_regret": "44933679823379969/288230376151711744",
+        "ev_delta_vs_r0_chips": {
+          "certified_transfer": "0",
+          "target_solver": "0"
+        },
+        "observed_mixing_penalty": "0",
+        "observed_worst_regret": "44933679823379969/288230376151711744",
+        "regret_by_model": {
+          "certified_transfer": "44933679823379969/288230376151711744",
+          "target_solver": "110355558198339/4503599627370496"
+        },
+        "regret_range_chips": [
+          "110355558198339/4503599627370496",
+          "44933679823379969/288230376151711744"
+        ]
+      },
+      "training": {
+        "feasibility_witness": {
+          "active_constraint_models": [
+            "certified_transfer_seat0",
+            "check_call_passive_seat0",
+            "target_category_argmax_seat0"
+          ],
+          "constraint_slack_chips": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+            "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+            "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+            "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+          },
+          "dual": {
+            "gap_chips": "0",
+            "multipliers": {
+              "check_call_passive_seat0": "385472601465422/139213630128175"
+            },
+            "simplex_offset": "5975419949967126806711499384707/78370306596267873162336665600",
+            "upper_bound_chips": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_by_model_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+            "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+            "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+          },
+          "ev_floors_chips": {
+            "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+            "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+            "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+            "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+            "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+            "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+            "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+          },
+          "nominal_ev_chips": "25960874500876405737216281752909/1751131678784265784479895781376",
+          "nondominated_candidates": [
+            "r1",
+            "r2"
+          ],
+          "primal_vertices_checked": 10,
+          "prior": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "1"
+          },
+          "regret_by_model_chips": {
+            "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+            "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+            "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+            "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+            "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+            "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+          },
+          "schema": "pe-safety-constrained-selection/v1",
+          "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+          "status": "optimal",
+          "weights": {
+            "r0": "0",
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873",
+            "r3": "0",
+            "r4": "0"
+          }
+        },
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "25960874500876405737216281752909/1751131678784265784479895781376",
+        "oracle_by_model_chips": {
+          "certified_transfer_seat0": "5311923074321819/281474976710656",
+          "check_call_passive_seat0": "1625552066029207/70368744177664",
+          "overfold_stress_seat0": "4080572908156971/281474976710656",
+          "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+          "target_category_argmax_seat0": "5311923074321819/281474976710656",
+          "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+          "target_solver_seat0": "508871282157783/35184372088832",
+          "underfold_stress_seat0": "8456254174716213/562949953421312"
+        },
+        "regret_by_full_oracle": {
+          "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+          "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+          "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+          "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+          "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+          "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+        },
+        "systems": 1286,
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      }
+    }
+  },
+  "schema": "pe-minimax-semantic-holdout/v2",
+  "semantics": "concealed model choice before policy draw; observed model choice after policy draw",
+  "source_report_sha256": "1ee359a532ca09a3baf8fa79a44c6b7afc8ded4f2e3acf50522021c11eb40fa2",
+  "source_training_matrix_sha256": "a0d6631865e8c6f6f8d4c23e1e232abc4047662ada5f8ae8604e623f1d42f9b6",
+  "training_policy_hashes": {
+    "r0": "sha256:3106c2650e570c5dfb2db5ac098aa67f9daadc45e47a860910b827f655b7ce38",
+    "r1": "sha256:4a14ea2e77b5e4c7f5e5ae773627615bca191c758ac79d8c0c4554c4ac622406",
+    "r2": "sha256:1b914c5d80848a9eaed6db9f37984bcbd76be5e5320a802a23e23a23c66207ea",
+    "r3": "sha256:0e2db5179742ceba93fd882c4c8b9999495f322038602664a69cda5284f683c1",
+    "r4": "sha256:48685eb3087657ca77036f646b06a39eca03146c120c425bb692002ebc867756"
+  },
+  "training_pure_minimax": "r1",
+  "training_score": {
+    "best_pure": "r1",
+    "best_pure_worst_regret": "139213630128175/140737488355328",
+    "concealed_mixing_gain": "3876086962692862813385766125/54722864962008305764996743168",
+    "concealed_worst_regret": "402034057662994319800661917775/437782919696066446119973945344",
+    "ev_delta_vs_r0_chips": {
+      "certified_transfer_seat0": "41699627762912842570857697036499/3502263357568531568959791562752",
+      "check_call_passive_seat0": "3876086962692862813385766125/54722864962008305764996743168",
+      "overfold_stress_seat0": "9637915014123967026930912897727/1751131678784265784479895781376",
+      "same_aggregate_different_combo_seat0": "1388374842622047299867831982165/291855279797377630746649296896",
+      "target_category_argmax_seat0": "41699627762912842570857697036499/3502263357568531568959791562752",
+      "target_mixed_fit_seat0": "8965355367195936664877040277289/1751131678784265784479895781376",
+      "target_solver_seat0": "1389718600784982263017157423605/291855279797377630746649296896",
+      "underfold_stress_seat0": "1322249829773588912257963774501/437782919696066446119973945344"
+    },
+    "observed_mixing_penalty": "402034057662994319800661917775/437782919696066446119973945344",
+    "observed_worst_regret": "402034057662994319800661917775/218891459848033223059986972672",
+    "regret_by_model": {
+      "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+      "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+      "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+      "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+      "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+      "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+      "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+      "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+    },
+    "regret_range_chips": [
+      "5366304016495266679469046485/27361432481004152882498371584",
+      "402034057662994319800661917775/437782919696066446119973945344"
+    ]
+  },
+  "training_solution": {
+    "feasibility_witness": {
+      "active_constraint_models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "target_category_argmax_seat0"
+      ],
+      "constraint_slack_chips": {
+        "certified_transfer_seat0": "0",
+        "check_call_passive_seat0": "0",
+        "overfold_stress_seat0": "32670535336823768125452253225/72963819949344407686662324224",
+        "same_aggregate_different_combo_seat0": "230385380614142260860512477435/437782919696066446119973945344",
+        "target_category_argmax_seat0": "0",
+        "target_mixed_fit_seat0": "250564190738819516811032765845/437782919696066446119973945344",
+        "target_solver_seat0": "232401017858544705584500639595/437782919696066446119973945344",
+        "underfold_stress_seat0": "105391064466356684309719058005/145927639898688815373324648448"
+      },
+      "dual": {
+        "gap_chips": "0",
+        "multipliers": {
+          "check_call_passive_seat0": "55945768811348731/8909672328203200"
+        },
+        "simplex_offset": "194995537282589651750942776523759/1253924905540285970597386649600",
+        "upper_bound_chips": "227249943249937598876933242488319/14009053430274126275839166251008"
+      },
+      "ev_by_model_chips": {
+        "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+        "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+        "overfold_stress_seat0": "12281150132667935561514415596833/875565839392132892239947890688",
+        "same_aggregate_different_combo_seat0": "4098407083202054540149952509685/291855279797377630746649296896",
+        "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+        "target_mixed_fit_seat0": "12883432215480551673422977921537/875565839392132892239947890688",
+        "target_solver_seat0": "256750737602681625232170793169/18240954987336101921665581056",
+        "underfold_stress_seat0": "25960874500876405737216281752909/1751131678784265784479895781376"
+      },
+      "ev_floors_chips": {
+        "certified_transfer_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+        "check_call_passive_seat0": "9710963380340498430811908449647/437782919696066446119973945344",
+        "overfold_stress_seat0": "11889103708626050344008988558133/875565839392132892239947890688",
+        "same_aggregate_different_combo_seat0": "11834450488377879098728832574185/875565839392132892239947890688",
+        "target_category_argmax_seat0": "15719384305583115420851607174437/875565839392132892239947890688",
+        "target_mixed_fit_seat0": "12382303834002912639800912389847/875565839392132892239947890688",
+        "target_solver_seat0": "5929616684605814299987598396461/437782919696066446119973945344",
+        "underfold_stress_seat0": "24696181727280125525499653056849/1751131678784265784479895781376"
+      },
+      "nominal_ev_chips": "227249943249937598876933242488319/14009053430274126275839166251008",
+      "nondominated_candidates": [
+        "r1",
+        "r2"
+      ],
+      "primal_vertices_checked": 10,
+      "prior": {
+        "certified_transfer_seat0": "1/8",
+        "check_call_passive_seat0": "1/8",
+        "overfold_stress_seat0": "1/8",
+        "same_aggregate_different_combo_seat0": "1/8",
+        "target_category_argmax_seat0": "1/8",
+        "target_mixed_fit_seat0": "1/8",
+        "target_solver_seat0": "1/8",
+        "underfold_stress_seat0": "1/8"
+      },
+      "regret_by_model_chips": {
+        "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+        "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+        "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+        "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+        "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+        "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+        "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+        "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+      },
+      "schema": "pe-safety-constrained-selection/v1",
+      "semantics": "sample_complete_policy_once_before_hand_then_keep_fixed",
+      "status": "optimal",
+      "weights": {
+        "r0": "0",
+        "r1": "2887892926093793/3110634734298873",
+        "r2": "222741808205080/3110634734298873",
+        "r3": "0",
+        "r4": "0"
+      }
+    },
+    "independent_dual": {
+      "candidate_weights": {
+        "r0": 0.0,
+        "r1": 0.9283934543168775,
+        "r2": 0.07160654568312254,
+        "r3": 0.0,
+        "r4": 0.0
+      },
+      "candidates": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ],
+      "dual_candidate_payoffs": {
+        "r0": 20.96099635710073,
+        "r1": 21.879337479093586,
+        "r2": 21.879337479093586,
+        "r3": 20.96099635710073,
+        "r4": 20.96099635710073
+      },
+      "dual_model_weights": {
+        "certified_transfer_seat0": 0.0,
+        "check_call_passive_seat0": 0.9283934543168775,
+        "overfold_stress_seat0": 0.0,
+        "same_aggregate_different_combo_seat0": 0.0,
+        "target_category_argmax_seat0": 0.07160654568312254,
+        "target_mixed_fit_seat0": 0.0,
+        "target_solver_seat0": 0.0,
+        "underfold_stress_seat0": 0.0
+      },
+      "dual_upper_bound": 0.9183411219928567,
+      "exact_certificate": {
+        "dual_model_weights": {
+          "certified_transfer_seat0": "0",
+          "check_call_passive_seat0": "2887892926093793/3110634734298873",
+          "overfold_stress_seat0": "0",
+          "same_aggregate_different_combo_seat0": "0",
+          "target_category_argmax_seat0": "222741808205080/3110634734298873",
+          "target_mixed_fit_seat0": "0",
+          "target_solver_seat0": "0",
+          "underfold_stress_seat0": "0"
+        },
+        "gap_chips": "0",
+        "regret_chips": "402034057662994319800661917775/437782919696066446119973945344"
+      },
+      "models": [
+        "certified_transfer_seat0",
+        "check_call_passive_seat0",
+        "overfold_stress_seat0",
+        "same_aggregate_different_combo_seat0",
+        "target_category_argmax_seat0",
+        "target_mixed_fit_seat0",
+        "target_solver_seat0",
+        "underfold_stress_seat0"
+      ],
+      "per_model_expected_regret": {
+        "certified_transfer_seat0": 0.9183411219928567,
+        "check_call_passive_seat0": 0.9183411219928567,
+        "overfold_stress_seat0": 0.47057762277494986,
+        "same_aggregate_different_combo_seat0": 0.3920862814109336,
+        "target_category_argmax_seat0": 0.9183411219928567,
+        "target_mixed_fit_seat0": 0.3459930940872104,
+        "target_solver_seat0": 0.3874820879768869,
+        "underfold_stress_seat0": 0.19612657415582524
+      },
+      "pure_candidate_worst_case_regret": {
+        "r0": 12.824820876805777,
+        "r1": 0.9891723360636817,
+        "r2": 12.824820876805777,
+        "r3": 12.824820876805777,
+        "r4": 12.824820876805777
+      },
+      "simplex_residual": {
+        "candidate": 0.0,
+        "model": 0.0
+      },
+      "strong_duality_gap": 0.0,
+      "worst_case_expected_regret": 0.9183411219928567
+    },
+    "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+    "nominal_ev_chips": "227249943249937598876933242488319/14009053430274126275839166251008",
+    "oracle_by_model_chips": {
+      "certified_transfer_seat0": "5311923074321819/281474976710656",
+      "check_call_passive_seat0": "1625552066029207/70368744177664",
+      "overfold_stress_seat0": "4080572908156971/281474976710656",
+      "same_aggregate_different_combo_seat0": "4063003111341695/281474976710656",
+      "target_category_argmax_seat0": "5311923074321819/281474976710656",
+      "target_mixed_fit_seat0": "4239125797680989/281474976710656",
+      "target_solver_seat0": "508871282157783/35184372088832",
+      "underfold_stress_seat0": "8456254174716213/562949953421312"
+    },
+    "regret_by_full_oracle": {
+      "certified_transfer_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+      "check_call_passive_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+      "overfold_stress_seat0": "206010845642051711047948398425/437782919696066446119973945344",
+      "same_aggregate_different_combo_seat0": "14304056420737671578345786695/36481909974672203843331162112",
+      "target_category_argmax_seat0": "402034057662994319800661917775/437782919696066446119973945344",
+      "target_mixed_fit_seat0": "75734933462087401494814575965/218891459848033223059986972672",
+      "target_solver_seat0": "14136086650370801184680106515/36481909974672203843331162112",
+      "underfold_stress_seat0": "5366304016495266679469046485/27361432481004152882498371584"
+    },
+    "systems": 1286,
+    "weights": {
+      "r1": "2887892926093793/3110634734298873",
+      "r2": "222741808205080/3110634734298873"
+    }
+  },
+  "training_tree": "sha256:b6493f512bb6bee0774ad4304619287f7ca90d21f77e836f64bdb7abf47f5c79"
+}
