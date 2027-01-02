@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Compare CPU/CUDA solves and separately certify their frozen PLO4 policies."""
+import argparse
+import hashlib
+import json
+import math
+import subprocess  # nosec B404
+import time
+from pathlib import Path
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def policy_distance(left, right):
+    """Maximum action-probability difference on identical information sets."""
+    for key in ("tree_hash", "range_hashes", "combo_width", "averaging"):
+        if left[key] != right[key]:
+            raise ValueError("policy context differs")
+    if len(left["decisions"]) != len(right["decisions"]):
+        raise ValueError("policy decision coverage differs")
+    distance = 0.0
+    for a, b in zip(left["decisions"], right["decisions"]):
+        if any(a[k] != b[k] for k in ("node", "path", "player", "action_ids")):
+            raise ValueError("policy decision identity differs")
+        x, y = a["probabilities"], b["probabilities"]
+        if len(x) != len(y):
+            raise ValueError("policy action width differs")
+        for xr, yr in zip(x, y):
+            if len(xr) != len(yr) or len(xr) != left["combo_width"]:
+                raise ValueError("policy combo width differs")
+            for p, q in zip(xr, yr):
+                if not all(type(v) in (float, int) and math.isfinite(v) and 0 <= v <= 1
+                           for v in (p, q)):
+                    raise ValueError("invalid policy probability")
+                distance = max(distance, abs(p - q))
+    return distance
+
+
+def invoke(command, timeout):
+    started = time.perf_counter()
+    try:
+        process = subprocess.run(command, capture_output=True, text=True, timeout=timeout,
+                                 check=False)  # nosec B603
+    except subprocess.TimeoutExpired:
+        return None, time.perf_counter() - started, "timeout"
+    except OSError as error:
+        return None, time.perf_counter() - started, str(error)
+    elapsed = time.perf_counter() - started
+    if process.returncode:
+        return None, elapsed, process.stderr.strip() or f"exit {process.returncode}"
+    return process.stdout, elapsed, None
+
+
+def measure(args, backend, folder):
+    folder.mkdir()
+    manifest, profile, report = (folder / name for name in ("tree.json", "policy.json", "solve.json"))
+    command = [str(args.lane), "--board", args.board, "--range0", args.range0,
+               "--range1", args.range1, "--pot", "2", "--stack", "4", "--bet-size", "1",
+               "--big-blind", "2", "--bet-fractions", "1", "--raise-fractions", "none",
+               "--iterations", str(args.iterations), "--exploitability-interval",
+               str(args.iterations), "--algorithm", "cfr+", "--update-backend", backend,
+               "--tree-manifest", str(manifest), "--frozen-strategy", str(profile),
+               "--output", str(report)]
+    _, solve_seconds, error = invoke(command, args.timeout)
+    result = {"backend": backend, "solve_process_seconds": solve_seconds}
+    if error:
+        return dict(result, status="failed", stage="solve", error=error)
+    try:
+        solved = json.loads(report.read_text())
+        tree = json.loads(manifest.read_text())
+        if (solved["update_backend"] != {"cpu": "cpu_ref", "cuda": "cuda"}[backend]
+                or solved["progress"]["iteration"] != args.iterations
+                or solved["progress"]["complete"] is not True):
+            raise ValueError("solver backend or workload mismatch")
+        if not profile.is_file():
+            raise ValueError("missing frozen policy")
+        command = [str(args.certifier), "--tree-manifest", str(manifest),
+                   "--frozen-strategy", str(profile), "--range0", args.range0,
+                   "--range1", args.range1]
+        output, cert_seconds, error = invoke(command, args.timeout)
+        result["certification_process_seconds"] = cert_seconds
+        if error:
+            return dict(result, status="failed", stage="certification", error=error)
+        cert = json.loads(output)
+        (folder / "certificate.json").write_text(json.dumps(cert, indent=2, sort_keys=True) + "\n")
+        frozen = json.loads(profile.read_text())
+        if (cert["schema"] != "pe-plo4-tree-certification/v1" or cert["verdict"] != "certified"
+                or cert["tree_hash"] != tree["tree_hash"]
+                or cert["range_hashes"] != solved["range_hashes"]
+                or cert["strategy_hash"] != frozen["strategy_hash"]
+                or frozen["tree_hash"] != tree["tree_hash"]
+                or frozen["range_hashes"] != solved["range_hashes"]):
+            raise ValueError("certificate identity or verdict mismatch")
+        quality = cert["exploitability"]["chips"]
+        internal = solved["metrics"]["exploitability_chips"]
+        gaps = cert["br_gap"]["chips"]
+        if (not isinstance(gaps, list) or len(gaps) != 2 or
+                any(type(g) not in (int, float) or not math.isfinite(g) for g in gaps)):
+            raise ValueError("invalid certified BR gaps")
+        if (not math.isfinite(quality) or not math.isfinite(internal) or quality < 0
+                or abs(quality - internal) > args.tolerance):
+            raise ValueError("frozen and solve exploitability disagree")
+        return dict(result, status="certified", exploitability_chips=quality,
+                    internal_exploitability_chips=internal, tree_hash=cert["tree_hash"],
+                    strategy_hash=cert["strategy_hash"], range_hashes=cert["range_hashes"],
+                    br_gap_chips=gaps,
+                    certified_process_seconds=solve_seconds + cert_seconds)
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        return dict(result, status="failed", stage="validation", error=str(error))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lane", type=Path, required=True)
+    parser.add_argument("--certifier", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True, help="new directory")
+    parser.add_argument("--board", default="2c7dThJsQc")
+    parser.add_argument("--range0", required=True, help="explicit weighted PLO4 range")
+    parser.add_argument("--range1", required=True, help="explicit weighted PLO4 range")
+    parser.add_argument("--iterations", type=int, default=20)
+    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--backends", choices=["cpu", "cuda"], nargs="+", default=["cpu", "cuda"])
+    parser.add_argument("--timeout", type=float, default=300)
+    parser.add_argument("--tolerance", type=float, default=1e-5, help="absolute chips")
+    parser.add_argument("--policy-tolerance", type=float, default=1e-4)
+    args = parser.parse_args()
+    if (args.iterations < 1 or args.repeats < 1 or len(set(args.backends)) != len(args.backends)
+            or not math.isfinite(args.timeout) or args.timeout <= 0
+            or not math.isfinite(args.tolerance) or args.tolerance < 0
+            or not math.isfinite(args.policy_tolerance) or args.policy_tolerance < 0):
+        parser.error("invalid workload or tolerance")
+    args.lane, args.certifier = args.lane.resolve(), args.certifier.resolve()
+    identities = {"lane": sha(args.lane), "certifier": sha(args.certifier)}
+    args.output = args.output.resolve()
+    args.output.mkdir(parents=True, exist_ok=False)
+    runs = []
+    for repeat in range(args.repeats):
+        order = args.backends if repeat % 2 == 0 else list(reversed(args.backends))
+        rows = {backend: measure(args, backend, args.output / f"{repeat}-{backend}") for backend in order}
+        parity = None
+        comparison = None
+        if set(rows) == {"cpu", "cuda"} and all(r["status"] == "certified" for r in rows.values()):
+            cpu, cuda = rows["cpu"], rows["cuda"]
+            try:
+                profiles = [json.loads((args.output / f"{repeat}-{b}" / "policy.json").read_text())
+                            for b in ("cpu", "cuda")]
+                distance = policy_distance(*profiles)
+                gap_error = max(abs(a - b) for a, b in zip(cpu["br_gap_chips"], cuda["br_gap_chips"]))
+                comparison = {"max_policy_probability_error": distance, "max_br_gap_error_chips": gap_error}
+                parity = (cpu["tree_hash"] == cuda["tree_hash"] and cpu["range_hashes"] == cuda["range_hashes"]
+                          and abs(cpu["exploitability_chips"] - cuda["exploitability_chips"]) <= args.tolerance
+                          and gap_error <= args.tolerance and distance <= args.policy_tolerance)
+            except (OSError, KeyError, TypeError, ValueError) as error:
+                comparison, parity = {"error": str(error)}, False
+        runs.append({"repeat": repeat, "backends": rows, "parity_passed": parity, "comparison": comparison})
+    if identities != {"lane": sha(args.lane), "certifier": sha(args.certifier)}:
+        raise ValueError("binary changed during campaign")
+    complete = all(r["status"] == "certified" for run in runs for r in run["backends"].values())
+    parity = all(r["parity_passed"] is True for r in runs) if len(args.backends) == 2 else None
+    report = {"schema": "pe-plo4-cuda-frozen-comparison/v1", "binary_sha256": identities,
+              "board": args.board, "ranges": [args.range0, args.range1], "iterations": args.iterations,
+              "tolerance_chips": args.tolerance, "policy_tolerance": args.policy_tolerance,
+              "complete": complete, "parity_passed": parity,
+              "runs": runs, "timing_scope": "fresh solve process including profile export plus separate frozen-policy certification process"}
+    (args.output / "summary.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    return 0 if complete and parity is not False else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

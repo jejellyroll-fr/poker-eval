@@ -21,6 +21,7 @@
 #include <poker_eval/solver/pe_plo4_certification.h>
 #include <poker_eval/solver/pe_plo4_mass_index.h>
 #include <poker_eval/solver/pe_river_preflight.h>
+#include <poker_eval/solver/pe_runtime.h>
 #include <poker_eval/solver/pe_showdown.h>
 #include <poker_eval/solver/pe_solver_plan.h>
 
@@ -171,6 +172,7 @@ typedef struct
     pe_precision_mode_t precision;
     double precision_error_budget;
     pe_simd_kernel_t simd_kernel;
+    int update_cuda;
     pe_plo4_blocker_mass_mode_t blocker_mass_mode;
     int range_enumerated;
     int first_to_act;
@@ -835,6 +837,7 @@ static void usage(const char *program)
             "  --frozen-strategy PATH  write the solved average profile bound to\n"
             "                        the tree and explicit range hashes\n"
             "  --turn-policy-export PATH  export native fixed-bet turn average rows\n"
+            "  --update-backend cpu|cuda  select regret update backend (default cpu)\n"
             "  --big-blind CHIPS     unit for bb/mbb (default 2)\n"
             "  --combos N            combos per range up to 178365 (default 512)\n"
             "  --first-to-act SEAT   seat acting first at the root (default 1)\n"
@@ -1041,6 +1044,7 @@ static int write_report(const char *path, const options_t *options,
     }
     fprintf(file,
             "{\"schema\":\"pe-plo4-lane-a/v6\",\"game\":\"plo4\","
+            "\"update_backend\":\"%s\","
             "\"board\":\"%s\",\"pot\":%.17g,\"stack\":%.17g,"
             "\"bet_size\":%.17g,\"big_blind\":%.17g,\"combos\":%zu,"
             "\"first_to_act\":%d,"
@@ -1084,6 +1088,7 @@ static int write_report(const char *path, const options_t *options,
             "\"solve_seconds\":%.17g,\"br_seconds\":%.17g,"
             "\"checkpoints\":%zu},\"peak_rss_bytes\":%s,"
             "\"checkpoints\":",
+            options->update_cuda ? "cuda" : "cpu_ref",
             board_text, options->pot, options->stacks[0], options->bet_size,
             options->big_blind, options->combos, options->first_to_act,
             pe_preset_name(options->algorithm),
@@ -1438,6 +1443,15 @@ int main(int argc, char **argv)
         {
             options.precision = pe_precision_from_name(value);
             if (options.precision == PE_PREC_COUNT)
+                return 2;
+        }
+        else if (strcmp(name, "--update-backend") == 0 && value)
+        {
+            if (strcmp(value, "cpu") == 0)
+                options.update_cuda = 0;
+            else if (strcmp(value, "cuda") == 0)
+                options.update_cuda = 1;
+            else
                 return 2;
         }
         else if (strcmp(name, "--precision-error-budget") == 0 && value)
@@ -1821,6 +1835,18 @@ int main(int argc, char **argv)
     config.execution.precision = options.precision;
     config.execution.precision_error_budget = options.precision_error_budget;
     config.execution.simd_kernel = options.simd_kernel;
+    if (options.update_cuda)
+    {
+        pe_runtime_capabilities_t runtime;
+        if (pe_runtime_probe(&runtime) != 0 ||
+            !runtime.backends[PE_COMPUTE_CUDA].validated ||
+            !(runtime.backends[PE_COMPUTE_CUDA].capabilities & PE_CAP_GPU_REGRET_UPDATE))
+        {
+            fprintf(stderr, "pe-plo4-lane-a: CUDA update backend unavailable or parity validation failed\n");
+            goto cleanup;
+        }
+        config.execution.stages.update = PE_COMPUTE_CUDA;
+    }
     if (options.preflight_budget_set)
         config.execution.max_ram_bytes = options.preflight_host_bytes;
 
