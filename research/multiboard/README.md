@@ -30,6 +30,13 @@ refusals occur before any callback. The native limit is 1,000,000 deals.
 Run `ctest --test-dir build -R '^test_multiboard_joint$' --output-on-failure`
 after building the test target.
 
+The Python `joint_boards` reference also accepts an explicit `schedule`, such
+as `[0, 1, 0, 1]` for two draws per board. Each entry appends the next card
+to that board. The schedule must match `draw_counts` exactly. The default
+groups draws by board. Both schedules enumerate the same joint outcomes in
+different traversal orders. The reference CLI accepts `schedule` in its
+fixture as well. This permits comparison with the native scheduled port.
+
 `pe_mb_settle` builds side pots from integer contributions and a folded-seat
 mask, using caller-supplied high ranks and optional qualifying low ranks per
 board. It pays uncalled refunds, merges pot layers with identical eligibility,
