@@ -248,6 +248,30 @@ static int test_reach_weighted_strategy_lift(void)
             goto cleanup;
     }
     {
+        const uint64_t actions[] = {11u, 22u};
+        const uint64_t reversed[] = {22u, 11u};
+        const uint64_t duplicate[] = {11u, 11u};
+        double saved_output[6], saved_mass[3];
+        uint32_t saved_counts[3];
+        memcpy(saved_output, output, sizeof(output));
+        memcpy(saved_mass, mass, sizeof(mass));
+        memcpy(saved_counts, counts, sizeof(counts));
+        if (!pe_abstraction_lift_strategy_checked(source, target, ctx, hands, weights, 2u,
+                CFR_STREET_FLOP, CFR_STREET_TURN, strategy, present, actions, reversed, 2u,
+                output, 6u, mass, 3u, counts, 3u) ||
+            !pe_abstraction_lift_strategy_checked(source, target, ctx, hands, weights, 2u,
+                CFR_STREET_FLOP, CFR_STREET_TURN, strategy, present, duplicate, duplicate, 2u,
+                output, 6u, mass, 3u, counts, 3u) ||
+            memcmp(saved_output, output, sizeof(output)) || memcmp(saved_mass, mass, sizeof(mass)) ||
+            memcmp(saved_counts, counts, sizeof(counts)) ||
+            pe_abstraction_lift_strategy_checked(source, target, ctx, hands, weights, 2u,
+                CFR_STREET_FLOP, CFR_STREET_TURN, strategy, present, actions, actions, 2u,
+                output, 6u, mass, 3u, counts, 3u) ||
+            memcmp(saved_output, output, sizeof(output)) || memcmp(saved_mass, mass, sizeof(mass)) ||
+            memcmp(saved_counts, counts, sizeof(counts)))
+            goto cleanup;
+    }
+    {
         /* The weighted products would underflow before normalization. */
         double tiny = nextafter(0.0, 1.0);
         const double tiny_weights[] = {tiny, 3.0 * tiny};
@@ -328,6 +352,19 @@ static int test_cross_rule_identity_lift(void)
     if (pe_abstraction_lift_hands(flop, turn, high, hands, 2u,
             CFR_STREET_FLOP, CFR_STREET_TURN, source, 2u, target, 2u))
         goto cleanup;
+    {
+        const uint64_t actions[] = {1u, 2u};
+        const double weights[] = {1., 1.};
+        const double strategy[] = {1., 0., 0., 1.};
+        double output[] = {-1., -1., -1., -1.}, mass[] = {-1., -1.};
+        uint32_t counts[] = {99u, 99u};
+        if (!pe_abstraction_lift_strategy_checked(flop, turn, high, hands, weights, 2u,
+                CFR_STREET_FLOP, CFR_STREET_TURN, strategy, NULL, actions, actions, 2u,
+                output, 4u, mass, 2u, counts, 2u) ||
+            output[0] != -1. || output[3] != -1. || mass[0] != -1. || mass[1] != -1. ||
+            counts[0] != 99u || counts[1] != 99u)
+            goto cleanup;
+    }
     for (size_t i = 0u; i < 2u; ++i)
         if ((int)source[i] != ops->bucket_of(flop, high, hands[i], board, CFR_STREET_FLOP) ||
             (int)target[i] != ops->bucket_of(turn, split, hands[i], next, CFR_STREET_TURN))
