@@ -12,6 +12,9 @@ samples. Full-vector solves may also be deterministic across those labels.
 The [summary](matched_summary.json) includes only valid paired cells.
 The independent CPU FP64 best response and the matrix parity gate
 exclude failed or unreached targets from ranking.
+The summary also checks the underlying per-run exact certificates, game
+identities, target attainment and reference parity. It rejects contradictory
+eligibility flags or certificate summaries rather than ranking those cells.
 
 Adaptive storage passed 24 matched cells across eight groups. The
 median end-to-end speed ratios by group ranged from 0.819x to 0.937x.
