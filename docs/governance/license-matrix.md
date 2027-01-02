@@ -34,3 +34,24 @@ does not assign a license based on module boundaries. See
 
 No combined-work compatibility, legal independence, or commercial licensing
 conclusion has been made. Validate the precise shipped files for each release.
+
+## Trace provenance through configured targets
+
+For a review of a particular target, use the configured graph and the file
+inventory together.
+
+```sh
+python3 ci/target_provenance_report.py --profile darwin-release \
+  --target poker_solver --target poker_engine --output /tmp/target-provenance.json
+```
+
+The report lists reachable targets, a shortest dependency path, distinct source
+files, their review status and remediation, and edges absent from the graph.
+Shared source paths are counted once per requested target. Use `baseline` for
+the other pinned configuration. Unknown target names are rejected.
+
+CMake dependency edges can include build-order dependencies and omit imported
+or runtime libraries. The report covers only sources in that profile, and does
+not determine what is linked or shipped. Review headers, package payloads,
+runtime dependencies and grants separately. Unreviewed sources do not receive
+a license expression from the repository-level license texts.
