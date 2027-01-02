@@ -113,8 +113,20 @@ python3 tools/bench_cuda_frozen_plo4.py \
   --iterations 20 --repeats 3 --output /tmp/plo4-frozen-cuda
 ```
 
-Each run saves the tree, frozen policy, solve report and certificate. The
-summary compares maximum action-probability differences, per-player BR gaps
+Each run saves the tree, frozen policy, solve report and certificate. An
+independent Python oracle also evaluates the frozen policy and both best
+responses using the research Omaha hand evaluator. It checks the policy
+value and both gaps against the native certificate. Each best response
+chooses one action per private hand and public decision, using the
+opponent's reach probabilities and legal weighted deals.
+
+The oracle supports the benchmark's pot-2, stack-4, single pot-sized bet
+river tree without raises or rake. Supply a compact five-card board and
+explicit ranges of at most 128 combos per seat. Unsupported inputs or a
+disagreement fail the measurement. The oracle uses the declared tree
+contract and verifies range hashes independently.
+
+The summary compares maximum action-probability differences, per-player BR gaps
 and exploitability, with configurable tolerances. It records solve and
 separate certification process times, solve iterations per second and peak
 host RSS when available. CUDA reports float32 update precision separately
@@ -129,10 +141,9 @@ hashes and fails the campaign if native range hashes differ across runs or
 if either binary changes or disappears. The summary is retained on these
 integrity failures.
 Failed or timed-out backends remain visible and cause an unsuccessful exit.
-Use `--backends cpu` for a CPU-only smoke test. The separate certifier evaluates
-the frozen policy without solving again and shares native game and BR
-primitives with the solver. It provides an independent process check, not an
-independently implemented mathematical oracle. The example uses a bounded
+Use `--backends cpu` for a CPU-only smoke test. The native certifier shares
+game and BR primitives with the solver. The Python oracle provides an
+independent implementation for this bounded game. The example uses a bounded
 single-size river tree and small explicit ranges. NVIDIA execution and speedup
 must be established on a CUDA host.
 
@@ -150,9 +161,9 @@ python3 tools/bench_cuda_frozen_targets.py \
   --output /tmp/plo4-certified-target
 ```
 
-The first observed qualifying budget uses solve-process plus separate
-certification-process wall time. Each budget starts a fresh solve. Earlier
-budgets and Python report processing are excluded. This is a checkpoint
+The first observed qualifying budget includes solve-process and native
+certification-process wall time plus the Python oracle time. Each budget
+starts a fresh solve. Earlier budgets and report processing are excluded. This is a checkpoint
 estimate of time to target. A target that is never reached is censored.
 Any failed measurement is recorded as failed, and prevents a speedup claim
 for that repeat. Paired speedups require parity at every measured budget and
@@ -160,6 +171,5 @@ target hits for both backends. The summary reports the median of those paired
 ratios and their count. A failed measurement or parity check makes the command
 exit unsuccessfully. Use `--backends cpu` for a CPU-only smoke test.
 
-The certifier runs separately and shares the native game and BR primitives.
 The benchmark covers the declared single-size river tree. Establish CUDA
 parity and performance on an NVIDIA host before drawing conclusions.
