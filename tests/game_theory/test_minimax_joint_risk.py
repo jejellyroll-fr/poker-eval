@@ -1,0 +1,45 @@
+import json
+import sys
+import unittest
+from fractions import Fraction as F
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MODULE = ROOT / "research/strategy_generalization"
+sys.path.insert(0, str(MODULE))
+import minimax_joint_risk as risk
+
+RESULTS = MODULE / "results"
+
+
+class JointRiskTest(unittest.TestCase):
+    def test_exact_joint_distribution_and_variance(self):
+        matrix = {"a": {"x": 4, "y": 0}, "b": {"x": 0, "y": 4}}
+        result = risk.joint_risk(matrix, {"a": "3/4", "b": "1/4"},
+                                 {"x": "3/4", "y": "1/4"}, 1, "1/2")
+        self.assertEqual(result["joint"], {"mean": "3/2", "variance": "15/4",
+                                          "tail_mean": "3", "exceedance": "3/8"})
+        self.assertEqual(result["within_model_draw_variance"], "3")
+        self.assertEqual(result["between_model_mean_variance"], "3/4")
+        with self.assertRaises(ValueError):
+            risk.joint_risk(matrix, {"a": 1}, {"x": 1}, 1, 1)
+
+    def test_point_priors_recover_conditional_risk(self):
+        matrix = {"a": {"x": 4, "y": 0}, "b": {"x": 0, "y": 4}}
+        result = risk.joint_risk(matrix, {"a": "1/4", "b": "3/4"},
+                                 {"x": 1, "y": 0}, 4, "1/2")
+        self.assertEqual(F(result["joint"]["mean"]), 3)
+        self.assertEqual(result["joint"]["exceedance"], "0")
+        self.assertEqual(result["between_model_mean_variance"], "0")
+
+    def test_frozen_report(self):
+        source = (RESULTS / "safety-semantic-holdout-v1/report.json").read_bytes()
+        selection = (RESULTS / "minimax-semantic-holdout-v1/report.json").read_bytes()
+        expected = json.loads((RESULTS / "minimax-joint-risk-v1.json").read_text())
+        self.assertEqual(risk.build_report(source, selection, 1, "1/5"), expected)
+        with self.assertRaisesRegex(ValueError, "identity"):
+            risk.build_report(source + b" ", selection, 1, "1/5")
+
+
+if __name__ == "__main__":
+    unittest.main()
