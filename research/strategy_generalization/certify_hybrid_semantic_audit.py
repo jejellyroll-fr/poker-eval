@@ -3,7 +3,7 @@
 import argparse
 import hashlib
 import json
-import subprocess
+import subprocess  # nosec B404
 from pathlib import Path
 
 from native_certificate_contract import validate_native_plo4_certificate
@@ -49,7 +49,8 @@ def certify(audit, inputs, directory, executable, root):
             policy = json.loads(path.read_text())
             if policy.get("strategy_hash") != expected or canonical_profile_hash(policy) != expected:
                 raise ValueError("exported joint policy differs")
-            raw = subprocess.run([str(executable), "--tree-manifest", MANIFEST,
+            # The explicitly selected local solver receives an argument list without a shell.
+            raw = subprocess.run([str(executable), "--tree-manifest", MANIFEST,  # nosec B603  # nosemgrep
                 "--frozen-strategy", str(path), "--range0", audit["ranges"][0],
                 "--range1", audit["ranges"][1]], cwd=root, check=True, capture_output=True).stdout
             verify_certificate(audit, candidate, model, json.loads(raw))
