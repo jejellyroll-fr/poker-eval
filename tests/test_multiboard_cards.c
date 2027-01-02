@@ -75,7 +75,7 @@ static void tree_size(const pe_external_game_t *g, const void *s, size_t *nodes,
 }
 
 static int check_joint_weighted(const pe_mb_multi_rules_t *rules, const pe_mb_cards_t *flops,
-    const uint8_t *deck, size_t deck_count, const uint8_t *schedule)
+    const uint8_t *deck, size_t deck_count, const uint8_t *schedule, const uint8_t remaining[4])
 {
     pe_mb_board_weights_t rows[2] = {{{3, 1}}, {{0, 1}}};
     pe_mb_joint_game_options_t options = {0, 0, 24, 42, 32, rows, 2, 0};
@@ -89,6 +89,27 @@ static int check_joint_weighted(const pe_mb_multi_rules_t *rules, const pe_mb_ca
         pe_mb_multi_context_t *ctx = pe_mb_multi_create_joint_weighted(rules, flops, deck,
             deck_count, schedule, 4, &options, deals, derived, &count, &ordered, NULL, NULL, NULL);
         CHECK(ctx && count > 0 && ordered == options.budget);
+        if (!sampled) {
+            unsigned expected[32] = {0};
+            CHECK(count == (size_t)(streets ? 24 : 6));
+            for (int a=0;a<4;++a) for (int b=0;b<4;++b) if (b!=a)
+                for (int c=0;c<4;++c) if (c!=a && c!=b)
+                    for (int d=0;d<4;++d) if (d!=a && d!=b && d!=c) {
+                        size_t matches=0;
+                        for (size_t k=0;k<count;++k) {
+                            const uint8_t (*board)[PE_MB_JOINT_BOARD_SIZE]=deals[k].cards.board_cards;
+                            int first=board[0][3]==remaining[a] && board[0][4]==remaining[b];
+                            int second=board[1][3]==remaining[c] && board[1][4]==remaining[d];
+                            if (!streets) {
+                                first |= board[0][3]==remaining[b] && board[0][4]==remaining[a];
+                                second |= board[1][3]==remaining[d] && board[1][4]==remaining[c];
+                            }
+                            if (first && second) { ++matches; ++expected[k]; }
+                        }
+                        CHECK(matches==1);
+                    }
+            for (size_t k=0;k<count;++k) CHECK(deals[k].weight==expected[k]);
+        }
         const pe_external_game_t *g = pe_mb_multi_game(ctx);
         size_t outcome = 0;
         for (size_t d = 0; d < count; ++d) {
@@ -143,7 +164,7 @@ static int check_scheduled_game(void)
         flops.private_cards[p][h] = deck[2*p+h];
     for (int b = 0; b < 2; ++b) for (int h = 0; h < 3; ++h)
         flops.board_cards[b][h] = deck[6+3*b+h];
-    CHECK(!check_joint_weighted(&rules, &flops, deck, 17, schedule));
+    CHECK(!check_joint_weighted(&rules, &flops, deck, 17, schedule, remaining));
     pe_mb_multi_context_t *ctx = pe_mb_multi_create_scheduled(&rules, &flops, deck, 17,
         schedule, 4, 24, deals, derived, &count, &ordered, NULL, NULL);
     CHECK(ctx && count == 6 && ordered == 24);
