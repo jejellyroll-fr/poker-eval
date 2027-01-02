@@ -50,6 +50,31 @@ def legal_deal_count(spec):
     return count
 
 
+def policy_row_count(spec, mode):
+    """Count information sets in the declared two-street public tree."""
+    if mode not in ("identity", "card", "action", "combined"):
+        raise ValueError("invalid abstraction mode")
+    keys = set()
+    decisions = (("", 0), ("x", 1), ("b", 1), ("xb", 0))
+    for i, first in enumerate(spec["hands"][0]):
+        for j, second in enumerate(spec["hands"][1]):
+            if set(first) & set(second):
+                continue
+            dead = set(first) | set(second) | set(spec["flop"])
+            for turn in spec["turns"]:
+                if turn in dead:
+                    continue
+                public = [(turn, "", "")]
+                public.extend((turn, river, end + "/") for river in spec["rivers"]
+                              if river not in dead and river != turn
+                              for end in ("xx", "bc", "xbc"))
+                for t, river, prefix in public:
+                    for segment, player in decisions:
+                        hand = 0 if mode in ("card", "combined") else (i, j)[player]
+                        keys.add((player, t, river, prefix + segment, hand))
+    return len(keys)
+
+
 def audit(report):
     schema = report.get("schema")
     if schema not in ("pe-matched-turn-quality/v1", "pe-matched-turn-quality/v2"):
@@ -66,11 +91,13 @@ def audit(report):
         raise ValueError("missing, duplicate or unknown runs")
     for run in runs:
         fingerprint = matched.digest(run["specification"])
-        if fingerprint != run["fixture_sha256"] or run["specification"]["hole_cards"] != run["size"]:
+        if (fingerprint != run["fixture_sha256"] or run["specification"]["hole_cards"] != run["size"]
+                or fingerprint != matched.digest(matched.specification(run["size"]))):
             raise ValueError("fixture specification does not match fingerprint or size")
         if len(run["repetitions"]) != repeats:
             raise ValueError("incomplete repetitions")
         expected_deals = legal_deal_count(run["specification"])
+        expected_policy_rows = policy_row_count(run["specification"], run["mode"])
         for rep in run["repetitions"]:
             if (rep["fixture_sha256"] != fingerprint or type(rep["legal_deals"]) is not int
                     or rep["legal_deals"] <= 0 or rep["legal_deals"] != expected_deals
@@ -91,7 +118,10 @@ def audit(report):
                         or not math.isclose(sum(gains), row["original_nashconv_bb"], rel_tol=1e-12, abs_tol=1e-12)
                         or not finite_number(row["abstract_nashconv_bb"])
                         or not finite_number(row["value_bb"], nonnegative=False)
-                        or row["missing_policy_rows"] != 0):
+                        or type(row["policy_rows"]) is not int or row["policy_rows"] != expected_policy_rows
+                        or type(row["zero_reach_rows_uniform"]) is not int
+                        or not 0 <= row["zero_reach_rows_uniform"] <= expected_policy_rows
+                        or type(row["missing_policy_rows"]) is not int or row["missing_policy_rows"] != 0):
                     raise ValueError("invalid original-game quality or coverage")
                 solve, verify = row["solve_seconds"], row["verification_seconds"]
                 if (not finite_number(solve) or not finite_number(verify)

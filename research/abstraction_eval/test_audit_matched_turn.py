@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
-from .audit_matched_turn import audit, legal_deal_count, reconcile_frozen
+from .audit_matched_turn import audit, legal_deal_count, policy_row_count, reconcile_frozen
+from . import matched_turn_quality as matched
 
 
 class AuditMatchedTurnTests(unittest.TestCase):
@@ -29,6 +30,27 @@ class AuditMatchedTurnTests(unittest.TestCase):
                 spec[field][0].pop()
             with self.subTest(field=field), self.assertRaises(ValueError):
                 legal_deal_count(spec)
+
+    def test_self_consistent_wrong_fixture_is_rejected(self):
+        report = copy.deepcopy(self.report)
+        run = report["runs"][0]
+        run["specification"]["pot_bb"] += 1
+        run["fixture_sha256"] = matched.digest(run["specification"])
+        for rep in run["repetitions"]:
+            rep["fixture_sha256"] = run["fixture_sha256"]
+        with self.assertRaisesRegex(ValueError, "fixture specification"):
+            audit(report)
+
+    def test_policy_row_coverage_is_counted_from_public_tree(self):
+        for run in self.report["runs"]:
+            expected = policy_row_count(run["specification"], run["mode"])
+            for rep in run["repetitions"]:
+                self.assertTrue(all(row["policy_rows"] == expected for row in rep["checkpoints"]))
+        for field in ("policy_rows", "zero_reach_rows_uniform"):
+            report = copy.deepcopy(self.report)
+            report["runs"][0]["repetitions"][0]["checkpoints"][0][field] = -1
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "coverage"):
+                audit(report)
 
     def test_reconcile_all_timed_checkpoints(self):
         path = Path(__file__).with_name("frozen_turn_policies_v1.json.gz")

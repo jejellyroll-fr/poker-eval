@@ -27,6 +27,9 @@ runouts from the declared cards, and checks run and checkpoint coverage, the sum
 original-game deviation gains, cumulative timings and target crossings. It
 recomputes the matched comparisons from the repetitions. Consistency does not
 authenticate the report or independently certify the best-response evaluator.
+The declared fixture must also match the canonical specification for its
+PLO width. The audit independently counts information sets from legal
+observations and public betting histories, including zero-reach rows.
 With `--frozen`, it also audits the archived policies and reconciles every timed
 checkpoint's value, per-player gains, NashConv, internal NashConv and policy
 row count against the archive. The timed runs did not record policy hashes,
