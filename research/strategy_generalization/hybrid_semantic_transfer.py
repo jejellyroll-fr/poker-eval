@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,8 @@ from hybrid_oracle_independent import RANGES, load_inputs, traverse
 from policy_interventions import _validate_policy_probabilities, validate_evaluation_context
 from solver_profile_rows import omaha_best_value, parse_weighted_range
 from solver_profiles import canonical_profile_hash
+from policy_interventions import _weighted_range_hash
+from fixed_opponent_profile_eval import compose_one_seat_policy
 
 
 def _rows(profile: dict[str, Any]) -> dict[int, dict[str, Any]]:
@@ -36,8 +39,10 @@ def apply_rule(reference, donor, board, ranges, rule, seat=1):
             raise ValueError(f"incompatible {field}")
     if len(ranges) != 2:
         raise ValueError("two ordered ranges required")
+    if [_weighted_range_hash(text, f"range{i}") for i, text in enumerate(ranges)] != reference["range_hashes"]:
+        raise ValueError("ordered ranges differ from policy")
     hands = parse_weighted_range(ranges[seat], f"range{seat}")
-    if len(hands) != reference["combo_width"]:
+    if len(hands) > reference["combo_width"]:
         raise ValueError("range width differs from policy")
     categories = [omaha_best_value(hand["cards"], board)[0] for hand in hands]
     source = _rows(donor)
@@ -91,14 +96,11 @@ def candidate_rules(reference, donor, board, ranges):
 
 
 def joint_policy(reference, hero, opponent):
-    result = copy.deepcopy(reference)
-    sources = (_rows(opponent), _rows(hero))
-    for row in result["decisions"]:
-        row["probabilities"] = copy.deepcopy(
-            sources[int(row["player"])][int(row["node"])]["probabilities"])
-    result["averaging"] = "declared"
-    result["strategy_hash"] = canonical_profile_hash(result)
-    return result
+    for profile in (reference, hero, opponent):
+        if profile.get("strategy_hash") != canonical_profile_hash(profile):
+            raise ValueError("stale joint policy source hash")
+    result = compose_one_seat_policy(reference, hero, 1)
+    return compose_one_seat_policy(result, opponent, 0)
 
 
 def evaluate(manifest, reference, hero, opponents, ranges):
@@ -109,10 +111,70 @@ def evaluate(manifest, reference, hero, opponents, ranges):
         validate_evaluation_context(manifest, joint, ranges)
         value = exhaustive_pair_policy_values(manifest, joint, ranges)[1]
         independent = traverse(manifest, joint, ranges)[1]
-        if abs(value - independent) > 1e-8:
+        if not math.isfinite(value) or not math.isfinite(independent) or abs(value - independent) > 1e-8:
             raise ValueError("independent traversal disagrees")
         values[name] = value
     return values
+
+
+def compare_rebuilt(expected, actual):
+    """Compare discrete identities exactly and finite numerical results tolerantly."""
+    if isinstance(expected, dict) and isinstance(actual, dict):
+        if set(expected) != set(actual):
+            raise ValueError("report keys differ")
+        for key in expected:
+            compare_rebuilt(expected[key], actual[key])
+    elif isinstance(expected, list) and isinstance(actual, list):
+        if len(expected) != len(actual):
+            raise ValueError("report lengths differ")
+        for a, b in zip(expected, actual):
+            compare_rebuilt(a, b)
+    elif type(expected) is float and type(actual) is float:
+        if not math.isfinite(expected) or not math.isfinite(actual) or not math.isclose(
+                expected, actual, rel_tol=1e-12, abs_tol=1e-8):
+            raise ValueError("report EV differs")
+    elif type(expected) is not type(actual) or expected != actual:
+        raise ValueError("report identity differs")
+
+
+def load_heldout(root):
+    import hashlib
+    folder = root / "research/strategy_generalization/results/fixed-opponent-plo4-v1/canonical-transfer-v2"
+    index = json.loads((folder / "artifact-dc8a034d4bde9ffc7f44ae5e-artifact-index.json").read_text())
+    def checked(name):
+        path = index["logical_names"][name]
+        raw = (folder / path).read_bytes()
+        expected = next(row["sha256"] for row in index["files"] if row["path"] == path)
+        if hashlib.sha256(raw).hexdigest() != expected:
+            raise ValueError("held-out artifact digest differs")
+        return json.loads(raw)
+    return checked("tree_manifest"), checked("target_solver"), checked("certified_transfer")
+
+
+def rule_coverage(reference, donor, board, ranges, rule):
+    """Count the gates separately for the acting seat's ordered hands."""
+    apply_rule(reference, donor, board, ranges, None)
+    hands = parse_weighted_range(ranges[1], "range1")
+    categories = [omaha_best_value(hand["cards"], board)[0] for hand in hands]
+    source = _rows(donor)
+    counts = {"category_eligible_hands": sum(c == rule["category"] for c in categories),
+              "signature_cells": 0, "category_signature_cells": 0, "transition_cells": 0}
+    for row in reference["decisions"]:
+        if row["player"] != 1 or row["action_ids"] != rule["actions"]:
+            continue
+        other = source[int(row["node"])]
+        actions = row["action_ids"]
+        for combo, category in enumerate(categories):
+            counts["signature_cells"] += 1
+            if category != rule["category"]:
+                continue
+            counts["category_signature_cells"] += 1
+            before = [v[combo] for v in row["probabilities"]]
+            after = [v[combo] for v in other["probabilities"]]
+            if before != after and actions[_argmax(before)] == rule["from"] and actions[_argmax(after)] == rule["to"]:
+                counts["transition_cells"] += 1
+    counts["board_max_suit_count"] = max(sum(card[1] == suit for card in board) for suit in "cdhs")
+    return counts
 
 
 def run(root: Path, heldout_ranges: tuple[str, str]) -> dict[str, Any]:
@@ -136,19 +198,7 @@ def run(root: Path, heldout_ranges: tuple[str, str]) -> dict[str, Any]:
     best = max(range(len(scored)), key=lambda i: (
         scored[i]["worst_delta"], scored[i]["mean_delta"], -i))
     rule = scored[best]["rule"]
-    folder = root / "research/strategy_generalization/results/fixed-opponent-plo4-v1/canonical-transfer-v2"
-    index = json.loads((folder / "artifact-dc8a034d4bde9ffc7f44ae5e-artifact-index.json").read_text())
-    def load_checked(name):
-        import hashlib
-        path = index["logical_names"][name]
-        raw = (folder / path).read_bytes()
-        expected = next(row["sha256"] for row in index["files"] if row["path"] == path)
-        if hashlib.sha256(raw).hexdigest() != expected:
-            raise ValueError("held-out artifact digest differs")
-        return json.loads(raw)
-    held_manifest = load_checked("tree_manifest")
-    held_reference = load_checked("target_solver")
-    held_donor = load_checked("certified_transfer")
+    held_manifest, held_reference, held_donor = load_heldout(root)
     if held_manifest["tree_hash"] == manifest["tree_hash"]:
         raise ValueError("held-out tree must differ")
     held_board = held_manifest["board"].split(",")

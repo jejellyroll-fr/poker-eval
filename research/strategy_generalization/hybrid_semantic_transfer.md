@@ -21,6 +21,37 @@ certificates for the four held-out baseline and selected joint policies.
 The certificates establish evaluation of the declared game, not equilibrium
 quality or population profitability.
 
+## Training audit
+
+The supplemental [audit](results/hybrid-semantic-audit-v1/report.json) evaluates
+all 64 subsets of the six frozen rules. It records a four-cell illustrative
+budget, pair interactions, finite-model dominance and per-cell reach. Marginal
+EV for a changed cell compares the single-rule policy with that cell reverted.
+These marginals need not sum to the total delta. The budget selection is
+retrospective and has no production status.
+
+The 56 native certificates cover the baseline and six single-rule policies
+against all eight training opponents. Combined subsets use the two Python
+traversals. Those traversals share the hand evaluator, so their agreement alone
+cannot detect an evaluator defect. The held-out coverage table separates
+category eligibility, action signatures and transitions. A board with fewer
+than three cards of a suit cannot make a flush in Omaha.
+
+Reproduce the audit and verify the archived certificates with
+
+```sh
+data=research/strategy_generalization/results/hybrid-semantic-audit-v1
+python3 research/strategy_generalization/hybrid_semantic_audit.py \
+  --output /tmp/hybrid-audit.json
+python3 research/strategy_generalization/certify_hybrid_semantic_audit.py \
+  --audit "$data/report.json" --directory "$data/certificates"
+```
+
+To regenerate native evidence, build `pe-plo4-certify`, export policies to a
+new `build/hybrid-semantic-audit-inputs-v1` directory using `--export-native-dir`,
+then run the certificate script with `--inputs` and `--executable` and a new
+`--directory`. The native payload records the input paths.
+
 ## Reproduce
 
 Run from the repository root with a built `pe-plo4-certify` executable.
