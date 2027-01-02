@@ -1,0 +1,341 @@
+{
+  "schema": "conditional-fold-shared-policy/v1",
+  "target": "4/5",
+  "specification": {
+    "schema": "conditional-fold-plo4-weighted/v1",
+    "flop": [
+      "Ks",
+      "9d",
+      "6d"
+    ],
+    "boards": [
+      [
+        "2d",
+        "3d"
+      ],
+      [
+        "2d",
+        "2c"
+      ]
+    ],
+    "ranges": [
+      [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h"
+          ],
+          3
+        ],
+        [
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c"
+          ],
+          2
+        ]
+      ],
+      [
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc"
+          ],
+          3
+        ],
+        [
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td"
+          ],
+          2
+        ]
+      ]
+    ],
+    "board_exposures": [
+      1,
+      4
+    ],
+    "pot_bb": 10,
+    "stack_behind_bb": 100,
+    "rake": 0,
+    "opponent": "pot then call raise",
+    "weight_definition": "board exposure times compatible private pair weight / board pair weight"
+  },
+  "specification_sha256": "353685517c7e01bcc7b216aab0b7d060da813c96f82b49391e84723b5a68abd8",
+  "upstream": [
+    {
+      "check": {
+        "(('2d', '3d'), 0)": "1",
+        "(('2d', '3d'), 1)": "1",
+        "(('2d', '2c'), 0)": "1",
+        "(('2d', '2c'), 1)": "1"
+      },
+      "bet": {
+        "(('2d', '3d'), 0)": "1",
+        "(('2d', '3d'), 1)": "1",
+        "(('2d', '2c'), 0)": "1",
+        "(('2d', '2c'), 1)": "1"
+      }
+    },
+    {
+      "check": {
+        "(('2d', '3d'), 0)": "1/4",
+        "(('2d', '3d'), 1)": "1/4",
+        "(('2d', '2c'), 0)": "1",
+        "(('2d', '2c'), 1)": "1"
+      },
+      "bet": {
+        "(('2d', '3d'), 0)": "1/3",
+        "(('2d', '3d'), 1)": "1",
+        "(('2d', '2c'), 0)": "1/3",
+        "(('2d', '2c'), 1)": "1"
+      }
+    }
+  ],
+  "rows": [
+    [
+      {
+        "key": [
+          [
+            "2d",
+            "3d"
+          ],
+          0
+        ],
+        "weight": "3/19",
+        "values": [
+          "-5",
+          "3",
+          "9"
+        ]
+      },
+      {
+        "key": [
+          [
+            "2d",
+            "3d"
+          ],
+          1
+        ],
+        "weight": "4/95",
+        "values": [
+          "-5",
+          "-15",
+          "-45"
+        ]
+      },
+      {
+        "key": [
+          [
+            "2d",
+            "2c"
+          ],
+          0
+        ],
+        "weight": "12/19",
+        "values": [
+          "-5",
+          "15",
+          "45"
+        ]
+      },
+      {
+        "key": [
+          [
+            "2d",
+            "2c"
+          ],
+          1
+        ],
+        "weight": "16/95",
+        "values": [
+          "-5",
+          "-15",
+          "-45"
+        ]
+      }
+    ],
+    [
+      {
+        "key": [
+          [
+            "2d",
+            "3d"
+          ],
+          0
+        ],
+        "weight": "9/380",
+        "values": [
+          "-5",
+          "-5",
+          "-15"
+        ]
+      },
+      {
+        "key": [
+          [
+            "2d",
+            "3d"
+          ],
+          1
+        ],
+        "weight": "1/95",
+        "values": [
+          "-5",
+          "-15",
+          "-45"
+        ]
+      },
+      {
+        "key": [
+          [
+            "2d",
+            "2c"
+          ],
+          0
+        ],
+        "weight": "36/95",
+        "values": [
+          "-5",
+          "15",
+          "45"
+        ]
+      },
+      {
+        "key": [
+          [
+            "2d",
+            "2c"
+          ],
+          1
+        ],
+        "weight": "16/95",
+        "values": [
+          "-5",
+          "-15",
+          "-45"
+        ]
+      }
+    ]
+  ],
+  "shared": {
+    "status": "optimal",
+    "objective_value_bb": "447/95",
+    "policy": {
+      "(('2d', '3d'), 0)": [
+        "128/135",
+        "0",
+        "7/135"
+      ],
+      "(('2d', '3d'), 1)": [
+        "1",
+        "0",
+        "0"
+      ],
+      "(('2d', '2c'), 0)": [
+        "94/135",
+        "0",
+        "41/135"
+      ],
+      "(('2d', '2c'), 1)": [
+        "1",
+        "0",
+        "0"
+      ]
+    },
+    "scenario_value_and_fold": [
+      [
+        "447/95",
+        "4/5"
+      ],
+      [
+        "1077/221",
+        "4/5"
+      ]
+    ],
+    "feasible_vertex_checks": 112,
+    "feasibility_residual": "0"
+  },
+  "direct_forward": [
+    {
+      "root_value_bb": "447/95",
+      "facing_mass": "1",
+      "fold_rate": "4/5"
+    },
+    {
+      "root_value_bb": "771/190",
+      "facing_mass": "221/380",
+      "fold_rate": "4/5"
+    }
+  ],
+  "separate_optima": [
+    {
+      "status": "optimal",
+      "value_bb": "5",
+      "fold_rate": "4/5",
+      "policy": {
+        "(('2d', '3d'), 0)": [
+          "1",
+          "0",
+          "0"
+        ],
+        "(('2d', '3d'), 1)": [
+          "1",
+          "0",
+          "0"
+        ],
+        "(('2d', '2c'), 0)": [
+          "41/60",
+          "0",
+          "19/60"
+        ],
+        "(('2d', '2c'), 1)": [
+          "1",
+          "0",
+          "0"
+        ]
+      },
+      "feasibility_residual": "0",
+      "optimization_residual": "0"
+    },
+    {
+      "status": "optimal",
+      "value_bb": "5",
+      "fold_rate": "4/5",
+      "policy": {
+        "(('2d', '3d'), 0)": [
+          "1",
+          "0",
+          "0"
+        ],
+        "(('2d', '3d'), 1)": [
+          "1",
+          "0",
+          "0"
+        ],
+        "(('2d', '2c'), 0)": [
+          "499/720",
+          "0",
+          "221/720"
+        ],
+        "(('2d', '2c'), 1)": [
+          "1",
+          "0",
+          "0"
+        ]
+      },
+      "feasibility_residual": "0",
+      "optimization_residual": "0"
+    }
+  ],
+  "scope": "one shared continuation; fixed upstream scenarios; first-scenario conditional utility objective; no joint equilibrium"
+}

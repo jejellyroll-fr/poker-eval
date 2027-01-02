@@ -176,3 +176,21 @@ per-board constraints under the changed reach. Unreachable rows carry zero
 mass and their action values are placeholders. Zero total facing mass
 abstains. The policies are fixed synthetic inputs and do not establish a
 joint equilibrium.
+
+## Shared policy across fixed reach scenarios
+
+Run `python3 -m research.conditional_fold_plo4.shared_policy` and
+`python3 -m unittest tests.test_conditional_fold_shared_policy`.
+The recorded output is [shared_policy_v1.json](shared_policy_v1.json).
+One continuation policy must meet the fold target in both the nominal and
+shifted upstream scenarios. Its objective is conditional utility in the first
+scenario. Each scenario retains its own facing mass and conditional values.
+Direct private-pair tree replay checks the resulting fold rates.
+
+The bounded solver enumerates simplex supports and independent active
+constraints with rational arithmetic. A vertex has at most as many free
+probabilities as active constraints after eliminating row sums. It supports up
+to four matching information sets and three fixed scenarios. A scenario with
+zero facing mass causes abstention. The report also includes separately optimal
+policies for comparison. This calculation does not optimize upstream play or
+establish a joint equilibrium.
