@@ -55,6 +55,17 @@ class RiverPreflightCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(refused["verdict"], "exceeds")
 
+    def test_explicitly_disabled_lane_a_uses_rectangular_model(self):
+        default_result, default = self.run_cli("--model", "plo4")
+        disabled_result, disabled = self.run_cli("--model", "plo4", "--lane-a", 0)
+        self.assertEqual(default_result.returncode, 0, default_result.stderr)
+        self.assertEqual(disabled_result.returncode, 0, disabled_result.stderr)
+        self.assertEqual(default, disabled)
+        result, report = self.run_cli("--model", "plo4", "--lane-a", 0,
+                                      "--cached-blockers", 1)
+        self.assertEqual(result.returncode, 1)
+        self.assertIsNone(report)
+
     def test_lane_a_rejects_unrepresentable_options(self):
         for args in (("--lane-a", 1), ("--cached-blockers", 1),
                      ("--model", "plo4", "--lane-a", 1, "--max-nodes", 1),

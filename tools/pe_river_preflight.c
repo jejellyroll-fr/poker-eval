@@ -67,9 +67,9 @@ int main(int argc, char **argv)
         arg = argv[i];
         /* Lane A computes its own allocation allowances. Reject declarations
            that its API cannot represent instead of silently ignoring them. */
-        if (!strcmp(key, "--lane-a") || !strcmp(key, "--cached-blockers") ||
-            !strcmp(key, "--frozen-profile")) lane_options = 1;
-        else if (strcmp(key, "--model") && strcmp(key, "--combos") &&
+        if (!strcmp(key, "--cached-blockers") || !strcmp(key, "--frozen-profile"))
+            lane_options = 1;
+        else if (strcmp(key, "--lane-a") && strcmp(key, "--model") && strcmp(key, "--combos") &&
                  strcmp(key, "--seat0-combos") && strcmp(key, "--seat1-combos") &&
                  strcmp(key, "--precision") && strcmp(key, "--traversal") &&
                  strcmp(key, "--device") && strcmp(key, "--device-available") &&
