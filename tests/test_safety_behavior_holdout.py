@@ -40,6 +40,25 @@ class SafetyBehaviorHoldoutTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate(self.matrix, {"m1": self.records["m1"]})
 
+    def test_cli_preserves_existing_output_and_symlink(self):
+        matrix = BASE / "results/hybrid-policy-discovery-v4-registry-v2/hybrid-policy-ev-matrix-v4.json"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            existing = root / "report.json"
+            existing.write_text("frozen evidence")
+            target = root / "missing.json"
+            link = root / "link.json"
+            link.symlink_to(target)
+            for output in (existing, link):
+                result = subprocess.run(
+                    [sys.executable, str(BASE / "cross_validate_safety_selection.py"),
+                     "--matrix", str(matrix), "--output", str(output)], capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("fresh path", result.stderr)
+            self.assertEqual(existing.read_text(), "frozen evidence")
+            self.assertFalse(target.exists())
+            self.assertEqual(list(root.glob(".minimax-*")), [])
+
     def test_published_report_reproduces(self):
         matrix = BASE / "results/hybrid-policy-discovery-v4-registry-v2/hybrid-policy-ev-matrix-v4.json"
         published = BASE / "results/safety-behavior-holdout-v1/report.json"
