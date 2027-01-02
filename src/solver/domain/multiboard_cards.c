@@ -228,7 +228,8 @@ static pe_mb_multi_context_t *create_joint_game(const pe_mb_multi_rules_t *rules
     int streets, pe_mb_multi_street_policy_fn street_policy,
     size_t capacity,
     pe_mb_scheduled_deal_t *deals_out, pe_mb_multi_deal_t *derived,
-    size_t *count_out, uint64_t *ordered_count, pe_mb_multi_policy_fn policy, void *policy_user)
+    size_t *count_out, uint64_t *ordered_count, pe_mb_multi_policy_fn policy, void *policy_user,
+    const pe_mb_board_weights_t *board_weights, size_t pot_rows, unsigned restrictions)
 {
     pe_mb_joint_config_t joint = {0};
     scheduled_collection_t collection = {0};
@@ -284,7 +285,13 @@ static pe_mb_multi_context_t *create_joint_game(const pe_mb_multi_rules_t *rules
         cards[d] = collection.deals[d].cards;
         weights[d] = collection.deals[d].weight;
     }
-    ctx = streets ? pe_mb_multi_create_street_cards(rules, cards, weights,
+    if (board_weights && streets)
+        ctx = pe_mb_multi_create_street_cards_weighted_restricted(rules, cards, weights,
+            collection.count, board_weights, pot_rows, local_derived, street_policy, policy_user, restrictions);
+    else if (board_weights)
+        ctx = pe_mb_multi_create_cards_weighted(rules, cards, weights, collection.count,
+            board_weights, pot_rows, local_derived, policy, policy_user);
+    else ctx = streets ? pe_mb_multi_create_street_cards(rules, cards, weights,
         collection.count, local_derived, street_policy, policy_user) :
         pe_mb_multi_create_cards(rules, cards, weights,
         collection.count, local_derived, policy, policy_user);
@@ -300,6 +307,22 @@ done:
     return ctx;
 }
 
+pe_mb_multi_context_t *pe_mb_multi_create_joint_weighted(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *flops, const uint8_t *deck, size_t deck_count,
+    const uint8_t *schedule, size_t schedule_count, const pe_mb_joint_game_options_t *options,
+    pe_mb_scheduled_deal_t *deals_out, pe_mb_multi_deal_t *derived, size_t *count_out,
+    uint64_t *ordered_count, pe_mb_multi_policy_fn policy,
+    pe_mb_multi_street_policy_fn street_policy, void *policy_user)
+{
+    if (!options || !options->board_weights || (options->sampled != 0 && options->sampled != 1) ||
+        (options->streets != 0 && options->streets != 1) ||
+        (options->streets ? policy != NULL : (street_policy != NULL || options->restrictions != 0))) return NULL;
+    return create_joint_game(rules, flops, deck, deck_count, schedule, schedule_count,
+        options->budget, options->sampled, options->seed, options->streets, street_policy,
+        options->capacity, deals_out, derived, count_out, ordered_count, policy, policy_user,
+        options->board_weights, options->pot_rows, options->restrictions);
+}
+
 pe_mb_multi_context_t *pe_mb_multi_create_scheduled(const pe_mb_multi_rules_t *rules,
     const pe_mb_cards_t *flops, const uint8_t *deck, size_t deck_count,
     const uint8_t *schedule, size_t schedule_count, uint64_t max_ordered,
@@ -307,7 +330,7 @@ pe_mb_multi_context_t *pe_mb_multi_create_scheduled(const pe_mb_multi_rules_t *r
     size_t *count_out, uint64_t *ordered_count, pe_mb_multi_policy_fn policy, void *policy_user)
 {
     return create_joint_game(rules,flops,deck,deck_count,schedule,schedule_count,max_ordered,0,0,0,NULL,PE_MB_MULTI_MAX_DEALS,
-                             deals_out,derived,count_out,ordered_count,policy,policy_user);
+                             deals_out,derived,count_out,ordered_count,policy,policy_user,NULL,0,0);
 }
 
 pe_mb_multi_context_t *pe_mb_multi_create_sampled(const pe_mb_multi_rules_t *rules,
@@ -317,7 +340,7 @@ pe_mb_multi_context_t *pe_mb_multi_create_sampled(const pe_mb_multi_rules_t *rul
     size_t *count_out, pe_mb_multi_policy_fn policy, void *policy_user)
 {
     return create_joint_game(rules,flops,deck,deck_count,schedule,schedule_count,samples,1,seed,0,NULL,PE_MB_MULTI_MAX_DEALS,
-                             deals_out,derived,count_out,NULL,policy,policy_user);
+                             deals_out,derived,count_out,NULL,policy,policy_user,NULL,0,0);
 }
 
 pe_mb_multi_context_t *pe_mb_multi_create_sampled_extended(const pe_mb_multi_rules_t *rules,
@@ -327,7 +350,7 @@ pe_mb_multi_context_t *pe_mb_multi_create_sampled_extended(const pe_mb_multi_rul
     size_t *count_out, pe_mb_multi_policy_fn policy, void *policy_user)
 {
     return create_joint_game(rules,flops,deck,deck_count,schedule,schedule_count,samples,1,seed,0,NULL,capacity,
-                             deals_out,derived,count_out,NULL,policy,policy_user);
+                             deals_out,derived,count_out,NULL,policy,policy_user,NULL,0,0);
 }
 
 pe_mb_multi_context_t *pe_mb_multi_create_sampled_streets(const pe_mb_multi_rules_t *rules,
@@ -337,5 +360,5 @@ pe_mb_multi_context_t *pe_mb_multi_create_sampled_streets(const pe_mb_multi_rule
     size_t *count_out, pe_mb_multi_street_policy_fn policy, void *policy_user)
 {
     return create_joint_game(rules,flops,deck,deck_count,schedule,schedule_count,samples,1,seed,1,policy,capacity,
-                             deals_out,derived,count_out,NULL,NULL,policy_user);
+                             deals_out,derived,count_out,NULL,NULL,policy_user,NULL,0,0);
 }

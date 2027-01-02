@@ -64,6 +64,27 @@ typedef struct {
     uint32_t weight;
 } pe_mb_scheduled_deal_t;
 
+/* Generate a joint game with explicit per-pot board allocations. sampled=0
+   enumerates up to budget ordered deals; sampled=1 draws budget samples using
+   seed. streets=1 preserves turn/river order and requires two boards. Set
+   restrictions and street_policy only for streets, policy only for flop games.
+   capacity bounds both optional output arrays. Outputs are unchanged on failure.
+   ordered_count receives the enumerated or sampled outcome count if non-NULL. */
+typedef struct {
+    int sampled, streets;
+    uint64_t budget, seed;
+    size_t capacity;
+    const pe_mb_board_weights_t *board_weights;
+    size_t pot_rows;
+    unsigned restrictions;
+} pe_mb_joint_game_options_t;
+pe_mb_multi_context_t *pe_mb_multi_create_joint_weighted(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *flops, const uint8_t *deck, size_t deck_count,
+    const uint8_t *schedule, size_t schedule_count, const pe_mb_joint_game_options_t *options,
+    pe_mb_scheduled_deal_t *deals_out, pe_mb_multi_deal_t *derived, size_t *count_out,
+    uint64_t *ordered_count, pe_mb_multi_policy_fn policy,
+    pe_mb_multi_street_policy_fn street_policy, void *policy_user);
+
 /* Build a bounded flop game from one fixed private deal and visible flops.
    Only the first three board cards are read. The deck includes all private,
    dead and flop cards. Each schedule entry draws one card for that board.

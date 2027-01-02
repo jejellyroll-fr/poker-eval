@@ -217,6 +217,17 @@ information sets. The optional derived-deal output is written only on success
 and lets callers map policy type IDs back to their supplied deals. The
 constructor accepts up to 256 deals and 4,096 weighted outcomes.
 
+`pe_mb_multi_create_joint_weighted` combines joint dealing with per-pot board
+allocations. Set `sampled` to zero for bounded enumeration or one for seeded
+sampling. Set `streets` to one for the two-board, three-street game, with
+optional response restrictions. The capacity bounds each optional output
+array and the number of distinct deals. `ordered_count` reports the number of
+ordered outcomes or samples. The flop-only game marginalizes turn/river order
+within each board. Three-street games preserve it. Allocation rows follow the
+same contract as the card constructors above. Failed construction leaves all
+outputs unchanged. Sampling remains empirical and retains the total-weight
+limit.
+
 ## Multiway smoke
 
 ```sh
