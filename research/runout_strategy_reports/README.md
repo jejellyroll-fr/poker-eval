@@ -32,6 +32,11 @@ once each. The reach must already account for any intervening actions.
 
 `reach` is conditional on the board and excludes the chance or target weight.
 The report multiplies them once and normalizes frequencies by total exposure.
+Chance and exposure products that cannot be represented as nonzero finite
+floats are rejected. Weighted policy and EV means use exact arithmetic on the
+supplied numeric values before rounding the final ratio. An unrepresentable
+ratio or overflowing mass raises an error instead of silently reporting zero
+or a non-finite value. The same rules apply to paired reports.
 Missing policies, reach, mismatched identities and missing jobs are recorded
 separately. Missing EVs produce a null aggregate when they have positive
 exposure. Textures and quality flags come from the caller. No suit reduction is

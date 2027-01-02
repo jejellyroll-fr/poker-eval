@@ -16,6 +16,14 @@ overhead and temporary tree-building allocations. Checkpoint disk bytes have
 their own budget. Process RSS, undeclared allocations, device driver overhead
 and filesystem overhead are outside this estimate.
 
+The runtime RAM guard checks held storage and the game adapter's reported
+footprint at iteration boundaries for full-vector solves and at heartbeat
+checks for sampled solves. Sampled checks also reserve the largest observed
+growth between checks. An overflowing footprint saturates at UINT64_MAX and
+stops a budgeted solve. The look-ahead comparison uses the remaining budget
+to avoid unsigned addition overflow. These checks do not enforce an RSS cap
+or prevent allocations within an iteration.
+
 Tree and weighted-range fingerprints are computed incrementally from the
 existing canonical text format. Hashing does not retain a text copy of the
 tree or range. The bounded tree itself still needs memory during inspection,

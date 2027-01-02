@@ -60,12 +60,17 @@ def _validate_native_arguments(executable: Path, directory: Path, arguments: lis
     """Validate the complete option sequence produced by the native callers."""
     lane_name = "pe-plo4-lane-a.exe" if os.name == "nt" else "pe-plo4-lane-a"
     options = _LANE_OPTIONS if executable.name == lane_name else _CERTIFIER_OPTIONS
+    if executable.name == lane_name and "--training-priors" in arguments[::2]:
+        index = options.index("--seed")
+        options = options[:index] + ("--training-priors",) + options[index:]
     if len(arguments) != 2 * len(options) or tuple(arguments[::2]) != options:
         raise NativeProcessError("unsupported native invocation argument structure")
     values = dict(zip(options, arguments[1::2]))
     if any(not value or value.startswith("--") for value in values.values()):
         raise NativeProcessError("invalid native argument value")
-    if options == _LANE_OPTIONS:
+    if executable.name == lane_name:
+        if values.get("--training-priors", "weighted") not in ("weighted", "legacy-unweighted"):
+            raise NativeProcessError("invalid native training priors")
         board = values["--board"]
         cards = [board[index:index + 2] for index in range(0, len(board), 2)]
         if (len(board) != 10 or len(set(cards)) != 5
@@ -79,7 +84,7 @@ def _validate_native_arguments(executable: Path, directory: Path, arguments: lis
         path = path if path.is_absolute() else directory / path
         if not path.parent.is_dir() or path.is_symlink():
             raise NativeProcessError("invalid native JSON path")
-        if options == _CERTIFIER_OPTIONS and not path.is_file():
+        if executable.name != lane_name and not path.is_file():
             raise NativeProcessError("native input JSON file is missing")
 
 

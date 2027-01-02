@@ -795,3 +795,11 @@ digest and validation-row count. These identities must be derived and frozen
 by the dataset producer before fitting. The replay verifies their consistency
 and grouping, without independently proving poker isomorphism or provenance.
 Version 1 remains available for historical synthetic replay only.
+
+### Historical profile reproduction
+
+The issue 555 published profiles were trained with unweighted root priors.
+The reproduction runner explicitly uses `--training-priors legacy-unweighted`
+when exporting those profiles. New `pe-plo4-lane-a` solves default to weighted
+training. Exact certification continues to use the declared range weights in
+both modes. The legacy mode is limited to non-adaptive frozen-profile exports.

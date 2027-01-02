@@ -173,6 +173,7 @@ typedef struct
     double precision_error_budget;
     pe_simd_kernel_t simd_kernel;
     int update_cuda;
+    int legacy_unweighted_training;
     pe_plo4_blocker_mass_mode_t blocker_mass_mode;
     int range_enumerated;
     int first_to_act;
@@ -852,6 +853,7 @@ static void usage(const char *program)
             "  --precision-error-budget N  adaptive error budget (default 1e-6)\n"
             "  --simd-kernel NAME    auto, scalar, neon, avx2 or avx512\n"
             "  --list-simd-kernels  report per-ISA solver kernel availability\n"
+            "  --training-priors MODE weighted (default) or legacy-unweighted for historical profiles\n"
             "  --blocker-mass MODE   cached (default) or legacy compatible mass\n"
             "  --seed N              solver and range-sample seed (default 1)\n"
             "  --output PATH         JSON destination (default stdout)\n"
@@ -1481,6 +1483,12 @@ int main(int argc, char **argv)
             if (pe_simd_kernel_parse(value, &options.simd_kernel) != 0)
                 return 2;
         }
+        else if (strcmp(name, "--training-priors") == 0 && value)
+        {
+            if (strcmp(value, "weighted") == 0) options.legacy_unweighted_training = 0;
+            else if (strcmp(value, "legacy-unweighted") == 0) options.legacy_unweighted_training = 1;
+            else return 2;
+        }
         else if (strcmp(name, "--blocker-mass") == 0 && value)
         {
             if (strcmp(value, "cached") == 0)
@@ -1982,10 +1990,20 @@ int main(int argc, char **argv)
         observer.on_showdown_reach = lane_reach_trace;
         observer.showdown_reach_user = &trace_writer;
     }
+    if (options.legacy_unweighted_training &&
+        (!options.frozen_output || options.precision == PE_PREC_ADAPTIVE))
+    {
+        fprintf(stderr, "Legacy unweighted training requires a non-adaptive frozen profile export\n");
+        exit_code = 2;
+        goto cleanup;
+    }
     if (options.frozen_output)
     {
         pe_solver_status_t solve_status;
-        if (options.precision == PE_PREC_ADAPTIVE)
+        if (options.legacy_unweighted_training)
+            solve_status = pe_plo4_cert_solve_observed_tree_profile_legacy_unweighted(
+                &spec, &config, &observer, &weighted[0], board, &profile, &result);
+        else if (options.precision == PE_PREC_ADAPTIVE)
         {
             solve_status = pe_plo4_cert_solve_observed_tree_profile_usage(
                 &spec, &config, &observer, &weighted[0], board, &profile,

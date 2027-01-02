@@ -3,6 +3,7 @@
 #include <poker_eval/solver/pe_plo4_mass_index.h>
 #include <poker_eval/solver/pe_ports.h>
 #include <poker_eval/solver/pe_traversal.h>
+#include <poker_eval/solver/pe_external_traversal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,6 +35,9 @@ static int wide_values(const void *s,const pe_reach_vec_t *r,pe_value_vec_t *v,u
     v[1].v[0]=-v[0].v[0];
     return 0;
 }
+#if SIZE_MAX == UINT64_MAX
+static size_t wide_footprint(void *user) { (void)user; return SIZE_MAX; }
+#endif
 static int check_runtime_budget(void)
 {
     pe_vector_game_t game={0};
@@ -64,6 +68,20 @@ static int check_runtime_budget(void)
           progress.stop_cause==PE_STOP_MEMORY_BUDGET && progress.iteration==1 &&
           progress.memory_bytes>cfg.execution.max_ram_bytes);
     pe_solver_destroy(solver);
+#if SIZE_MAX == UINT64_MAX
+    {
+        pe_external_game_t external={0};
+        external.footprint_bytes=wide_footprint;
+        deps.external_game=&external;
+        cfg.execution.max_ram_bytes=UINT64_MAX-1u;
+        solver=pe_solver_create(&cfg,&deps);
+        CHECK(solver && pe_solver_run(solver)==PE_SOLVER_OK);
+        CHECK(pe_solver_progress(solver,&progress)==PE_SOLVER_OK &&
+              progress.stop_cause==PE_STOP_MEMORY_BUDGET && progress.iteration==1 &&
+              progress.memory_bytes==UINT64_MAX);
+        pe_solver_destroy(solver);
+    }
+#endif
     return 0;
 }
 

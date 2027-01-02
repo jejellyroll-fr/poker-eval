@@ -621,8 +621,49 @@ static int check_qualification(void)
     return 0;
 }
 
+static int decision_fixture(const pe_future_policy_view_t *view,
+    double weights[1u << PE_FUTURE_MAX_PLAYERS][PE_FUTURE_MAX_PLAYERS],void *user)
+{
+    int mode=*(int *)user;
+    (void)view;
+    if (mode==1) { weights[2][1]=1; weights[3][0]=3; }
+    if (mode==2) weights[1][0]=1; /* Big blind cannot fold after committing its stack. */
+    if (mode==3) weights[3][1]=NAN;
+    if (mode==4) weights[3][2]=1;
+    return 0;
+}
+
+static int check_decisions(void)
+{
+    pe_future_config_t c={0};
+    pe_future_result_t exact={0},mc={0},saved;
+    int mode=1;
+    c.players=2; c.payouts=1; c.hands=1; c.button=0;
+    c.stacks[0]=c.stacks[1]=10; c.prize[0]=100;
+    c.small_blind[0]=5; c.big_blind[0]=10;
+    c.bounty_mode=PE_BOUNTY_FIXED; c.cash_fraction=1;
+    c.bounty[0]=c.bounty[1]=20;
+    CHECK(!pe_future_evaluate_decisions(&c,decision_fixture,&mode,0,0,3,&exact));
+    /* Fold: stacks 5,15, prize 25,75. Call and win: 20,0, prize 100,0. */
+    CHECK(NEAR(exact.prize_ev[0],81.25) && NEAR(exact.prize_ev[1],18.75));
+    CHECK(NEAR(exact.bounty_ev[0],15) && NEAR(exact.bounty_ev[1],0));
+    CHECK(!pe_future_evaluate_decisions(&c,decision_fixture,&mode,50000,42,100000,&mc));
+    CHECK(fabs(mc.total_ev[0]-exact.total_ev[0])<5*mc.standard_error[0]);
+    saved=mc;
+    for (mode=2;mode<=4;++mode) {
+        CHECK(pe_future_evaluate_decisions(&c,decision_fixture,&mode,0,0,10,&mc)!=0);
+        CHECK(!memcmp(&saved,&mc,sizeof(mc)));
+    }
+    mode=1;
+    CHECK(pe_future_evaluate_decisions(&c,decision_fixture,&mode,0,0,2,&mc)!=0);
+    CHECK(!memcmp(&saved,&mc,sizeof(mc)));
+    CHECK(pe_future_evaluate_decisions(&c,NULL,NULL,0,0,10,&mc)!=0);
+    return 0;
+}
+
 int main(void)
 {
+    CHECK(!check_decisions());
     CHECK(!check_scaled_pool_covariance());
     CHECK(!check_scaled_path_covariance());
     CHECK(!check_pool_covariance());

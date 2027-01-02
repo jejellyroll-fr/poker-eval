@@ -9,6 +9,8 @@ from itertools import permutations
 import json
 from math import fsum, isfinite
 
+from .numeric import checked_product, finite_sum, weighted_mean
+
 
 @dataclass(frozen=True)
 class Identity:
@@ -94,7 +96,7 @@ def _valid(row):
 
 def _aggregate(targets, records, semantics, tree=None, generation=None):
     """Targets map IDs to (ordered board, unnormalised target mass)."""
-    expected = fsum(weight for _, weight in targets.values())
+    expected = finite_sum(weight for _, weight in targets.values())
     completed, excluded, censored = [], {}, []
     rejected_rows, missing_rows = [], []
     local, seen = [], set()
@@ -120,7 +122,7 @@ def _aggregate(targets, records, semantics, tree=None, generation=None):
             continue
         completed.append(mass)
         local.append({"id": key, "identity": row.identity, "target_mass": mass,
-                      "reach": row.reach, "exposure": mass * row.reach,
+                      "reach": row.reach, "exposure": checked_product(mass, row.reach),
                       "frequencies": row.frequencies, "ev": row.ev,
                       "textures": row.textures, "quality": row.quality,
                       "sampled": row.sampled})
@@ -128,16 +130,17 @@ def _aggregate(targets, records, semantics, tree=None, generation=None):
         if key not in seen:
             censored.append(mass)
             missing_rows.append({"id": key, "board": board, "target_mass": mass, "reason": "missing_record"})
-    exposure = fsum(row["exposure"] for row in local)
+    exposure = finite_sum(row["exposure"] for row in local)
     local.sort(key=lambda row: row["id"])
     actions = semantics[5]
-    frequencies = None if exposure == 0 else tuple(
-        fsum(row["exposure"] * row["frequencies"][i] for row in local if row["exposure"] > 0) / exposure
+    positive = [row for row in local if row["exposure"] > 0]
+    frequencies = None if not exposure else tuple(
+        weighted_mean((row["exposure"], row["frequencies"][i]) for row in positive)
         for i in range(len(actions)))
     ev = None
-    if exposure and all(row["ev"] is not None for row in local if row["exposure"] > 0):
-        ev = tuple(fsum(row["exposure"] * row["ev"][i] for row in local if row["exposure"] > 0)
-                   / exposure for i in range(len(actions)))
+    if exposure and all(row["ev"] is not None for row in positive):
+        ev = tuple(weighted_mean((row["exposure"], row["ev"][i]) for row in positive)
+                   for i in range(len(actions)))
     warnings = []
     if excluded or censored:
         warnings.append("incomplete_target_coverage")
@@ -150,9 +153,9 @@ def _aggregate(targets, records, semantics, tree=None, generation=None):
     if not exposure:
         warnings.append("zero_exposure")
     return {"schema": "pe-reach-report/v1", "weight_definition": "target_mass * conditional_reach",
-            "expected_mass": expected, "completed_mass": fsum(completed),
-            "excluded_mass": {k: fsum(v) for k, v in sorted(excluded.items())},
-            "censored_mass": fsum(censored), "censored_mass_by_reason": {"missing_record": fsum(censored)},
+            "expected_mass": expected, "completed_mass": finite_sum(completed),
+            "excluded_mass": {k: finite_sum(v) for k, v in sorted(excluded.items())},
+            "censored_mass": finite_sum(censored), "censored_mass_by_reason": {"missing_record": finite_sum(censored)},
             "exposure": exposure,
             "frequencies": frequencies, "ev": ev, "warnings": warnings,
             "certified": False, "rows": local,
@@ -217,7 +220,7 @@ def ordered_runout_report(board, dead, template, rows, turn_weights=None, river_
         rivers = [card for card in turns if card != turn]
         rw = distribution(rivers, None if river_weights is None else river_weights[turn])
         for river in rivers:
-            targets[(turn, river)] = (board + (turn, river), tw[turn] * rw[river])
+            targets[(turn, river)] = (board + (turn, river), checked_product(tw[turn], rw[river]))
     report = _aggregate(targets, rows, _semantics(template), template.tree, template.generation)
     report["mode"] = "ordered_runout"
     report["chance_model"] = ("uniform_given_dead" if turn_weights is None and river_weights is None

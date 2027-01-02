@@ -52,6 +52,10 @@ def compare(sampled, exact):
         result_counts[case] = result_counts.get(case, 0) + 1
 
     def check(key, name, interval, value, count_prefix):
+        if interval is not None and (not isinstance(interval, (list, tuple)) or len(interval) != 2 or
+                any(type(x) not in (int, float) or not math.isfinite(x) for x in interval) or
+                interval[0] > interval[1]):
+            raise ValueError(f"invalid interval or reference: {key} {name}")
         if interval is None or value is None:
             unavailable.append({"case": key, "metric": name, "reason": "missing_evidence"})
             return
@@ -90,15 +94,41 @@ def compare(sampled, exact):
             metric = metrics.get(name)
             check(key, name, metric.get("interval") if metric is not None else None,
                   reference.get("weighted_metrics", {}).get(name), "metrics")
-        for action, change in estimate.get("local_metrics", {}).get("paired_frequency_changes", {}).items():
-            if action not in ("raise", "continue"):
-                raise ValueError(f"unknown paired frequency: {action}")
+        changes = estimate.get("local_metrics", {}).get("paired_frequency_changes", {})
+        if not isinstance(changes, dict) or set(changes) - {"raise", "continue"}:
+            raise ValueError("unknown paired frequency")
+        for action in ("raise", "continue"):
+            change = changes.get(action)
+            if change is not None and not isinstance(change, dict):
+                raise ValueError(f"invalid paired frequency: {key} {action}")
             exact_metrics = reference.get("weighted_metrics", {})
             native = exact_metrics.get(f"target_native_{action}_frequency")
             transferred = exact_metrics.get(f"transferred_{action}_frequency")
             value = native - transferred if native is not None and transferred is not None else None
             check(key, f"paired_{action}_frequency_change", change.get("interval") if change else None,
                   value, "metrics")
+            if change and change.get("interval") is not None:
+                bounds = change["interval"]
+                if bounds[0] < -1 or bounds[1] > 1:
+                    raise ValueError(f"invalid paired frequency bounds: {key} {action}")
+                reach = estimate.get("reached_probability_interval")
+                direction = change.get("direction")
+                if direction is None:
+                    unavailable.append({"case": key, "metric": f"paired_{action}_direction",
+                                        "reason": "missing_evidence"})
+                elif reach is None:
+                    unavailable.append({"case": key, "metric": f"paired_{action}_direction",
+                                        "reason": "missing_reach_evidence"})
+                else:
+                    if (not isinstance(reach, (list, tuple)) or len(reach) != 2 or
+                            any(type(x) not in (int, float) or not math.isfinite(x) for x in reach) or
+                            not 0 <= reach[0] <= reach[1] <= 1):
+                        raise ValueError(f"invalid reach interval: {key}")
+                    expected_direction = ("inconclusive" if reach[0] <= 0 else
+                                          "decrease" if bounds[1] < 0 else
+                                          "increase" if bounds[0] > 0 else "inconclusive")
+                    if direction != expected_direction:
+                        raise ValueError(f"inconsistent paired direction: {key} {action}")
         def combo_index(rows):
             result = {}
             for combo in rows:
@@ -117,7 +147,7 @@ def compare(sampled, exact):
             value = control.get(mask, {}).get("history_conditioned_weight")
             check(key, f"history_conditioned_weight:{mask:x}", interval, value, "combos")
     status = "violations" if violations else "inconclusive" if unavailable or not left else "consistent"
-    return {"schema": "pe-preflop-sampled-comparison/v3", "status": status,
+    return {"schema": "pe-preflop-sampled-comparison/v4", "status": status,
             "cases": len(left), "counts": counts, "violations": violations,
             "unavailable": unavailable, "scope": "observed interval coverage on matched frozen cases"}
 

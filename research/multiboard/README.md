@@ -549,3 +549,18 @@ binary and fixture hashes, resource limits and per-seat gap ranges. Each
 run certifies only its empirical game. If any seed exceeds a limit or fails
 validation, the study exits without emitting a partial report. The default
 flop-only study retains its v1 output format.
+
+Compare ordinary and fold-or-all-in rules on matched draws using
+
+```sh
+python3 research/multiboard/sample_study.py --binary build/tools/pe-multiboard-sample \
+  --samples 3 --seeds 123 456 --compare-restriction
+```
+
+The comparison uses the unequal-stack five-player fixture and the six-player
+PLO4 fixture. It checks the sampled deals, private cards and schedule before
+reporting restricted-minus-ordinary policy EV, best-response EV and gap for
+each seat. The six-player fixture provides a nonbinding control. Seed ranges
+are descriptive and do not estimate full-deck equilibrium quality. The
+recorded [comparison](restriction-comparison-v1.json) uses flop-only play.
+Add `--streets 3` for the bounded three-street study.

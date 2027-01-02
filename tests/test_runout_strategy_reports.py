@@ -75,6 +75,31 @@ class RunoutReports(unittest.TestCase):
         self.assertEqual(missing["censored_mass"], 3)
         self.assertIn("incomplete_target_coverage", missing["warnings"])
 
+    def test_extreme_weights_preserve_conditional_values(self):
+        row = self.row(self.board, identity=self.flop_identity,
+                       frequencies=(1e-30, 1.0), ev=(1e200, -1e200))
+        for weight in (1e-300, 1e200):
+            with self.subTest(weight=weight):
+                result = flop_jobs_report({"a": (self.board, weight)}, self.flop_identity, [("a", row)])
+                self.assertEqual(result["frequencies"], (1e-30, 1.0))
+                self.assertEqual(result["ev"], (1e200, -1e200))
+        with self.assertRaisesRegex(ValueError, "underflow"):
+            flop_jobs_report({"a": (self.board, 1e-250)}, self.flop_identity,
+                             [("a", replace(row, reach=1e-100))])
+        with self.assertRaisesRegex(ValueError, "overflow"):
+            flop_jobs_report({"a": (self.board, 1e308), "b": ((0, 1, 3), 1e308)},
+                             self.flop_identity, [])
+
+    def test_ordered_chance_underflow_is_rejected(self):
+        cards = tuple(range(48, 52))
+        turns = {c: (1e-250 if c == 48 else 1.0 if c == 49 else 0.0) for c in cards}
+        rivers = {t: {r: (1.0 if r == next(c for c in cards if c != t) else 0.0)
+                      for r in cards if r != t} for t in cards}
+        rivers[48] = {49: 1e-100, 50: 1.0, 51: 0.0}
+        template = replace(self.identity, street="river")
+        with self.assertRaisesRegex(ValueError, "underflow"):
+            ordered_runout_report(self.board, tuple(range(3, 48)), template, [], turns, rivers)
+
     def test_invalid_semantics_and_zero_mass(self):
         a = self.board
         wrong = self.row(a, identity=replace(self.flop_identity, actions=("check", "bet:halfpot")))
