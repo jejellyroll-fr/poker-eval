@@ -15,6 +15,10 @@ result = full_distribution("plo5_hi_lo_8", ["3s", "4s", "5s"],
 print(result["high"]["shares"], result["low"]["shares"])
 ```
 
+Classification needs a board. A preflop exchange stream and a full
+enumeration without a 3-, 4- or 5-card board raise `DistributionError` with
+code `street`.
+
 For weighted inputs, pass the JSONL lines described in
 [the exchange contract](range-exchange-v1.md) to `distribution`. Strategy
 streams require the same evidence verifier as the exchange reader.

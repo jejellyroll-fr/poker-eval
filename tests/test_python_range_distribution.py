@@ -176,6 +176,15 @@ class DistributionTests(unittest.TestCase):
         with self.assertRaises(d.DistributionError) as err:
             d.distribution(lines(header(), row(["As", "Kd"], 1e308), row(["Qs", "Jd"], 1e308)))
         self.assertEqual(err.exception.code, "weight_overflow")
+        preflop = header()
+        preflop["context"]["street"], preflop["context"]["board"] = "preflop", []
+        with self.assertRaises(d.DistributionError) as err:
+            d.distribution(lines(preflop, row(["As", "Kd"])))
+        self.assertEqual(err.exception.code, "street")
+        for board in ([], ["Js"], ["Js", "Ts", "9s", "8s", "7s", "6s"]):
+            with self.assertRaises(d.DistributionError) as err:
+                d.full_distribution("holdem", board)
+            self.assertEqual(err.exception.code, "street")
         with patch.object(d, "_backend", side_effect=d.DistributionError("capability", "missing")):
             with self.assertRaises(d.DistributionError) as err:
                 d.capabilities()
