@@ -100,6 +100,10 @@ New comparisons report missing evidence for each requested metric and case.
 Exit code 0 means all intervals were checked and covered the exact controls,
 2 means at least one interval was violated, and 3 means the comparison was
 inconclusive due to missing evidence. The historical v1 report is preserved.
+The v3 comparator also checks each BTN combo's conditional reach interval
+against the exact history-conditioned weight. Missing combos make the result
+inconclusive, and duplicate hands are rejected after card-order normalization.
+These intervals share the per-estimate simultaneous confidence budget.
 
 With `pe-preflop-tree`, `pe-preflop-solve` and `pe-strategy-transfer-report`
 built in Release, reproduce the two campaigns in new output directories.

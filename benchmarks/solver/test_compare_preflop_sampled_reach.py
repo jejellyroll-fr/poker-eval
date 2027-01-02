@@ -13,7 +13,9 @@ def campaigns():
     summary = dict(variant="holdem", case_id="case", stack_bb=20,
                    frozen_inputs={"tree": "frozen"}, decision_row_coverage={"complete": True},
                    sampled_reach_estimate={"history_reach_interval": [0.2, 0.4],
+                     "combo_reaches": [{"hand": "AsKd", "history_conditioned_interval": [.4, .6]}],
                      "local_metrics": {"metrics": {name: {"interval": [-1, 1]} for name in METRIC_NAMES}}},
+                   combo_reaches=[{"hand": "AsKd", "history_conditioned_weight": .5}],
                    history_reach_probability=0.3, weighted_metrics={name: 0.5 for name in METRIC_NAMES})
     report = dict(schema="campaign", solver={"sha256": "solver"}, results=[result],
                   range_weighted_summaries=[summary])
@@ -27,7 +29,7 @@ class ComparisonCoverageTests(unittest.TestCase):
         sampled["range_weighted_summaries"][0]["sampled_reach_estimate"] = {}
         report = compare(sampled, exact)
         self.assertEqual(report["status"], "inconclusive")
-        self.assertEqual(len(report["unavailable"]), 1 + len(METRIC_NAMES))
+        self.assertEqual(len(report["unavailable"]), 2 + len(METRIC_NAMES))
         self.assertEqual(report["counts"]["metrics_compared"], 0)
 
     def test_invalid_and_violated_intervals(self):
@@ -47,6 +49,18 @@ class ComparisonCoverageTests(unittest.TestCase):
         for report in (sampled, exact):
             report["results"] = []
             report["range_weighted_summaries"] = []
+        self.assertEqual(compare(sampled, exact)["status"], "inconclusive")
+
+    def test_combo_reach_coverage_and_duplicates(self):
+        sampled, exact = campaigns()
+        self.assertEqual(compare(sampled, exact)["counts"]["combos_covered"], 1)
+        combos = sampled["range_weighted_summaries"][0]["sampled_reach_estimate"]["combo_reaches"]
+        combos[0]["history_conditioned_interval"] = [0, .1]
+        self.assertEqual(compare(sampled, exact)["status"], "violations")
+        combos.append(dict(combos[0], hand="KdAs"))
+        with self.assertRaisesRegex(ValueError, "duplicate combo"):
+            compare(sampled, exact)
+        combos.clear()
         self.assertEqual(compare(sampled, exact)["status"], "inconclusive")
 
 

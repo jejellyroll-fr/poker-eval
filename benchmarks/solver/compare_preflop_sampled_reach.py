@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 from preflop_transfer_sampled_reach import METRIC_NAMES
+from preflop_transfer_active_multiway import hand_card_mask
 
 
 def compare(sampled, exact):
@@ -35,7 +36,8 @@ def compare(sampled, exact):
     right = index(exact["range_weighted_summaries"], keys)
     if left.keys() != right.keys():
         raise ValueError("campaign case coverage differs")
-    counts = dict(reach_compared=0, reach_covered=0, metrics_compared=0, metrics_covered=0)
+    counts = dict(reach_compared=0, reach_covered=0, metrics_compared=0, metrics_covered=0,
+                  combos_compared=0, combos_covered=0)
     violations, unavailable = [], []
 
     def check(key, name, interval, value, count_prefix):
@@ -67,8 +69,25 @@ def compare(sampled, exact):
             metric = metrics.get(name)
             check(key, name, metric.get("interval") if metric is not None else None,
                   reference.get("weighted_metrics", {}).get(name), "metrics")
+        def combo_index(rows):
+            result = {}
+            for combo in rows:
+                mask = hand_card_mask(combo["hand"])
+                if mask in result:
+                    raise ValueError(f"duplicate combo reach: {key}")
+                result[mask] = combo
+            return result
+
+        observed = combo_index(estimate.get("combo_reaches", []))
+        control = combo_index(reference.get("combo_reaches", []))
+        if not control:
+            unavailable.append({"case": key, "metric": "combo_reaches", "reason": "missing_exact_combos"})
+        for mask in sorted(observed.keys() | control.keys()):
+            interval = observed.get(mask, {}).get("history_conditioned_interval")
+            value = control.get(mask, {}).get("history_conditioned_weight")
+            check(key, f"history_conditioned_weight:{mask:x}", interval, value, "combos")
     status = "violations" if violations else "inconclusive" if unavailable or not left else "consistent"
-    return {"schema": "pe-preflop-sampled-comparison/v2", "status": status,
+    return {"schema": "pe-preflop-sampled-comparison/v3", "status": status,
             "cases": len(left), "counts": counts, "violations": violations,
             "unavailable": unavailable, "scope": "observed interval coverage on matched frozen cases"}
 
