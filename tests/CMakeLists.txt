@@ -881,8 +881,9 @@ if(Python3_Interpreter_FOUND)
     if(TARGET poker_solver)
         get_target_property(_solver_type poker_solver TYPE)
         if(_solver_type STREQUAL "SHARED_LIBRARY")
+            get_filename_component(_uncertainty_compiler_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
             set_tests_properties(pe_compare_uncertainty_plo PROPERTIES
-                ENVIRONMENT "PE_CD_CFR_LIBRARY=$<TARGET_FILE:poker_solver>")
+                ENVIRONMENT "PE_CD_CFR_LIBRARY=$<TARGET_FILE:poker_solver>;POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}/src;POKER_EVAL_COMPILER_BIN=${_uncertainty_compiler_bin}")
         endif()
     endif()
 
