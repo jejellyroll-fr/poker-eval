@@ -1,0 +1,25 @@
+# Hybrid intervention attribution
+
+The [report](results/hybrid-shapley-attribution-v1.json) allocates the
+full-minus-reference root EV change across the three frozen interventions
+for each registry-v2 opponent. It checks the source matrix and its native
+certificate bindings before computing the attribution.
+
+The Möbius dividend of a subset is its EV change after subtracting the
+dividends of all proper nonempty subsets. Each dividend is divided equally
+among its members. The resulting Shapley values equal the average marginal
+change over all six intervention orders and sum exactly to the total change.
+The report also gives each intervention's minimum and maximum marginal
+change and its marginal contribution to the full coalition.
+
+Arithmetic is exact on the archived binary64 EVs. Tiny interaction values
+can reflect rounding. The attribution describes fixed policies in one
+retrospective tree and does not establish transfer or population profitability.
+
+```sh
+R=research/strategy_generalization
+python3 "$R/hybrid_shapley_attribution.py" \
+  --source "$R/results/hybrid-policy-discovery-v4-registry-v2/hybrid-policy-ev-matrix-v4.json" \
+  --output /tmp/hybrid-shapley.json
+python3 -m unittest discover -s tests/game_theory -p test_hybrid_shapley_attribution.py
+```
