@@ -1,5 +1,6 @@
 import copy
 import json
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -14,6 +15,29 @@ REPORT = RESULTS / "native-plo4-transfer-v1.json"
 
 
 class NativeTransferTest(unittest.TestCase):
+    def test_certificate_metadata_is_checked(self):
+        cert = json.loads(REPORT.read_text())["splits"][0]["checkpoints"][0]["certificate"]
+        with patch.object(comparison, "verify", return_value=cert):
+            comparison.check_certificate(None, None, cert)
+            for field in ("nodes", "information_states", "lp_agreement_tolerance"):
+                altered = copy.deepcopy(cert)
+                altered[field] = None
+                with self.assertRaisesRegex(ValueError, "metadata mismatch"):
+                    comparison.check_certificate(None, None, altered)
+
+    def test_local_binary_and_build_must_match(self):
+        manifest, fixture_hash = comparison.load_manifest(FIXTURE)
+        report = json.loads(REPORT.read_text())
+        with tempfile.TemporaryDirectory() as temp, patch.object(comparison, "audit_transfer"):
+            binary = Path(temp) / "native"
+            binary.write_bytes(b"other binary")
+            with self.assertRaisesRegex(ValueError, "binary or build identity"):
+                comparison.audit_report(report, manifest, fixture_hash, TRANSFER.read_bytes(), binary)
+            with patch.object(comparison, "sha", side_effect=[report["transfer_sha256"], report["binary_sha256"]]), \
+                    patch.object(comparison, "build_identity", return_value=None):
+                with self.assertRaisesRegex(ValueError, "binary or build identity"):
+                    comparison.audit_report(report, manifest, fixture_hash, TRANSFER.read_bytes(), binary)
+
     def test_archived_certificates_and_summary(self):
         manifest, fixture_hash = comparison.load_manifest(FIXTURE)
         report = json.loads(REPORT.read_text())

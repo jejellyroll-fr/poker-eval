@@ -46,9 +46,15 @@ python research/discounted_deep_cfr/native_transfer_plo4.py \
   --fixture "$F" --transfer "$T" --binary "$BINARY" --output /tmp/native-transfer.json
 python research/discounted_deep_cfr/native_transfer_plo4.py \
   --fixture "$F" --transfer "$T" --audit /tmp/native-transfer.json
+python research/discounted_deep_cfr/native_transfer_plo4.py \
+  --fixture "$F" --transfer "$T" --audit /tmp/native-transfer.json --binary "$BINARY"
 python -m unittest research.discounted_deep_cfr.test_native_transfer_plo4
 ```
 
 The audit re-evaluates every archived native and neural policy with both the
-sequence-form LP and OpenSpiel, checks hashes and recomputes the summary. It
-does not rerun training or the native solver.
+sequence-form LP and OpenSpiel, checks certificate metadata and policy hashes,
+and recomputes the summary. Supplying `--binary` also compares the local
+executable hash and build identity with the archive. Without it, native build
+claims are checked for hash format only. Matching local files cannot establish
+which executable originally produced the policies. The audit does not rerun
+training or the native solver.

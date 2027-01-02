@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import resource
 import statistics
 import subprocess  # nosec B404
@@ -60,6 +61,9 @@ def summarize(splits, transfer):
 
 def check_certificate(game, policy, recorded):
     checked = verify(game, policy)
+    for field in ("nodes", "information_states", "lp_agreement_tolerance"):
+        if checked[field] != recorded[field]:
+            raise ValueError("independent certificate metadata mismatch")
     for field in ("sequence_form_exploitability", "openspiel_exploitability", "profile_value_player_0"):
         a, b = checked[field], recorded[field]
         if not math.isfinite(a) or not math.isfinite(b) or abs(a - b) > 1e-6:
@@ -115,12 +119,22 @@ def run(args):
         output.write("\n")
 
 
-def audit_report(report, manifest, fixture_hash, source):
+def audit_report(report, manifest, fixture_hash, source, binary=None):
     transfer = json.loads(source)
     audit_transfer(transfer, manifest, fixture_hash)
     if (report["schema"] != "native-plo4-transfer-comparison/v1" or report["fixture_sha256"] != fixture_hash
             or report["transfer_sha256"] != sha(source)):
         raise ValueError("comparison identity mismatch")
+    if not isinstance(report["binary_sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", report["binary_sha256"]):
+        raise ValueError("invalid native binary hash")
+    build = report["build_identity"]
+    if build is not None:
+        hashes = [build["cmake_cache_sha256"], *build["project_libraries"].values()]
+        if any(not isinstance(h, str) or not re.fullmatch(r"[0-9a-f]{64}", h) for h in hashes):
+            raise ValueError("invalid native build identity")
+    if binary is not None:
+        if sha(binary.read_bytes()) != report["binary_sha256"] or build_identity(binary) != build:
+            raise ValueError("native binary or build identity mismatch")
     if [s["name"] for s in report["splits"]] != [s["name"] for s in manifest["evaluation"]]:
         raise ValueError("split mismatch")
     schedule = None
@@ -154,8 +168,11 @@ def main():
     args = parser.parse_args()
     if args.audit:
         manifest, fixture_hash = load_manifest(args.fixture)
-        count = audit_report(json.loads(args.audit.read_text()), manifest, fixture_hash, args.transfer.read_bytes())
+        count = audit_report(json.loads(args.audit.read_text()), manifest, fixture_hash,
+                             args.transfer.read_bytes(), args.binary)
         print(f"Verified {count} native policies and the transferred policies")
+        print("Native binary and build hashes compared." if args.binary else
+              "Native binary and build claims were not checked against local files.")
         return
     if not args.binary or not args.output or len(set(args.checkpoints)) != len(args.checkpoints) or any(
             i < 1 or i > 10000 for i in args.checkpoints):
