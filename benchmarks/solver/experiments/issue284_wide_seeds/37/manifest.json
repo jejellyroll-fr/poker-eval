@@ -1,0 +1,82 @@
+{
+  "schema": "issue284-wide-weighted/v1",
+  "width": 512,
+  "seed": 37,
+  "binary_revision": "518cc17316c6a945933fc0d3220dfe76132c00c8",
+  "environment": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu_model": "Apple M5",
+    "python": "3.15.3 (main, Dec  8 2026, 12:07:03) [Clang 21.0.0 (clang-2100.4.1.1)]",
+    "lane_sha256": "72080ecf38039932b0c35fb6a061d69e5db1af4677a8cfba87d55e8516437f0a",
+    "certifier_sha256": "db3a6c083ccfc01031c124f5426feec3bdf8e9db2a1c68fa4c6ff1ef7ec254f1"
+  },
+  "boards": [
+    [
+      "k9",
+      "Ks9d4c2hTs",
+      63,
+      68.5
+    ],
+    [
+      "a7",
+      "As7c5d3h2s",
+      60,
+      75
+    ],
+    [
+      "qj",
+      "QhJhTh9c8d",
+      72,
+      90
+    ]
+  ],
+  "methods": {
+    "cfr": [
+      "--algorithm",
+      "cfr"
+    ],
+    "dcfr": [
+      "--algorithm",
+      "dcfr",
+      "--dcfr-schedule",
+      "fixed"
+    ],
+    "dcfr_hs30": [
+      "--algorithm",
+      "dcfr",
+      "--dcfr-schedule",
+      "hs30",
+      "--dcfr-horizon",
+      "1000"
+    ]
+  },
+  "checkpoints": [
+    100,
+    250,
+    500,
+    1000
+  ],
+  "tree": {
+    "bet_fractions": [
+      0.5,
+      1
+    ],
+    "raise_fractions": [
+      1
+    ],
+    "min_raise": 2,
+    "big_blind": 2,
+    "invested": 0,
+    "rake": 0
+  },
+  "timing": "fresh process per checkpoint; solve process includes internal BR and export; independent certification measured separately",
+  "scope": "exact BR for declared finite weighted HU PLO4 river games only",
+  "policy_storage": "temporary frozen policies; hashes and complete input ranges retained",
+  "workers": 1,
+  "targets_percent_of_initial_pot": [
+    0.1,
+    0.01,
+    0.005
+  ]
+}
