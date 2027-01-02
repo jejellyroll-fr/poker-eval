@@ -1,7 +1,8 @@
 """Independent, bounded Python BR for the single-size PLO4 river CUDA benchmark.
 
-The game contract is the benchmark's pot=2, stack=4, bet=pot, no raises,
-no rake tree. No native evaluator, traversal, or best response is called.
+The default game contract is pot=2, stack=4, bet=pot, no raises, no rake.
+An explicit game can specify other equal stacks greater than the pot.
+No native evaluator, traversal, or best response is called.
 """
 import hashlib
 import math
@@ -54,15 +55,21 @@ def range_hash(entries):
     return "sha256:" + hashlib.sha256(text.encode()).hexdigest()
 
 
-def validate_tree(tree, profile, board, ranges):
+def validate_tree(tree, profile, board, ranges, game=None):
+    pot, stack = (2, 4) if game is None else (game["pot"], game["stack"])
+    if (type(pot) not in (int, float) or type(stack) not in (int, float) or
+            not math.isfinite(pot) or not math.isfinite(stack) or not 0 < pot < stack):
+        raise ValueError("unsupported pot or stack")
     if (tree["schema"] != "pe-plo4-river-tree/v1" or tree["seats"] != 2
             or set(cards(tree["board"].replace(",", ""), 5)) != set(board)
             or set(profile["board"]) != set(board)
-            or tree["pot"] != 2 or tree["stacks"] != [4, 4]
+            or tree["pot"] != pot or tree["stacks"] != [stack, stack]
             or tree["invested"] != [0, 0] or tree["bet_fractions"] != [1]
             or tree["raise_fractions"] != [] or tree["all_in_action"]
             or tree["rake"]["fraction"] != 0 or tree["rake"]["cap"] != 0
-            or tree["pot_limit"] is not True or tree["min_raise"] != 2
+            or tree["pot_limit"] is not True or not 0 < tree["min_raise"] <= pot
+            or (game is None and tree["min_raise"] != 2)
+            or tree.get("rounding_chip", 0) != 0
             or type(tree["first_to_act"]) is not int or tree["first_to_act"] not in (0, 1)
             or profile["schema"] != "pe-plo4-frozen-strategy/v1"
             or profile["tree_hash"] != tree["tree_hash"]
@@ -105,7 +112,7 @@ def validate_tree(tree, profile, board, ranges):
             raise ValueError("invalid decision identity")
         for action in node["actions"]:
             kind = "bet" if action["id"] == "bet:1" else action["id"]
-            amount = 2 if kind in ("bet", "call") else 0
+            amount = pot if kind in ("bet", "call") else 0
             if (action["kind"] != kind or action["amount"] != amount
                     or action["to"] != amount or action["all_in"] is not False):
                 raise ValueError("invalid action amount")
@@ -121,10 +128,11 @@ def validate_tree(tree, profile, board, ranges):
     return first, spec, rows
 
 
-def evaluate(board_text, range_texts, tree, profile):
+def evaluate(board_text, range_texts, tree, profile, game=None):
     board = cards(board_text, 5)
     ranges = [parse_range(value, board) for value in range_texts]
-    first, spec, rows = validate_tree(tree, profile, board, ranges)
+    first, spec, rows = validate_tree(tree, profile, board, ranges, game)
+    pot = 2 if game is None else game["pot"]
     ranks = [[omaha_high_rank(hand, board) for _, hand, _ in r] for r in ranges]
     # Scale each range before multiplying to avoid overflow.
     scale = [max(e[2] for e in r) for r in ranges]
@@ -144,12 +152,12 @@ def evaluate(board_text, range_texts, tree, profile):
     def payoff(path, sign):
         # Utilities sum to the initial pot. Betting contributions are netted out.
         if path == "r/check/check":
-            return 2 if sign > 0 else 0 if sign < 0 else 1
+            return pot if sign > 0 else 0 if sign < 0 else pot / 2
         if path.endswith("/call"):
-            return 4 if sign > 0 else -2 if sign < 0 else 1
+            return 2 * pot if sign > 0 else -pot if sign < 0 else pot / 2
         if path.endswith("/fold"):
             bettor = first if path == "r/bet:1/fold" else 1 - first
-            return 2 if bettor == 0 else 0
+            return pot if bettor == 0 else 0
         raise ValueError("unknown terminal")
 
     def probability(path, action, i, j):
@@ -170,18 +178,18 @@ def evaluate(board_text, range_texts, tree, profile):
             values = [0.0] * len(ranges[hero])
             for i, j, sign, w in reach:
                 u0 = payoff(path, sign)
-                values[(i, j)[hero]] += w * (u0 if hero == 0 else 2 - u0)
+                values[(i, j)[hero]] += w * (u0 if hero == 0 else pot - u0)
             return values
         player, actions = spec[path]
         children = []
         for a, name in enumerate(actions):
             child_reach = reach if player == hero else [
-                (i, j, sign, w * probability(path, a, i, j)) for i, j, sign, w in reach]
+                    (i, j, sign, w * probability(path, a, i, j)) for i, j, sign, w in reach]
             children.append(best_response(hero, path + "/" + name, child_reach))
         combine = max if player == hero else sum
         return [combine(values) for values in zip(*children)]
 
     br = [math.fsum(best_response(hero, "r", pairs)) for hero in (0, 1)]
-    gaps = [br[0] - value0, br[1] - (2 - value0)]
-    return {"policy_value_chips": [value0, 2 - value0], "br_gap_chips": gaps,
+    gaps = [br[0] - value0, br[1] - (pot - value0)]
+    return {"policy_value_chips": [value0, pot - value0], "br_gap_chips": gaps,
             "exploitability_chips": math.fsum(gaps) / 2}
