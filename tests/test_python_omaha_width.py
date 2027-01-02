@@ -36,6 +36,13 @@ class OmahaWidth(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "private-card width"):
                 self.expand("omaha", ["AAxx"])
 
+    def test_supported_suit_suffixes(self):
+        for suffix, count in (("ts", 48), ("qs", 4), ("rb", 24)):
+            with self.subTest(suffix=suffix):
+                hands = self.expand("omaha", ["AKQJ" + suffix])
+                self.assertEqual(len(hands), count)
+                self.assertTrue(all(bin(mask).count("1") == 4 for mask in hands))
+
     def test_rank_pattern_and_weight(self):
         hands = self.expand("omaha", ["AAxx{50%}"])
         self.assertGreater(len(hands), 6)
