@@ -42,8 +42,10 @@ def parse_items(text: str, *, integer: bool) -> list[Any]:
 
 def run_one(
     solver: Path, preset: str, combos: int, iterations: int, delta: bool,
-    independent: bool = False,
+    independent: bool = False, pairwise: bool = False,
 ) -> dict[str, Any]:
+    if pairwise and (not independent or combos > 128):
+        raise ValueError("pairwise audit requires independent BR and at most 128 combos")
     command = [
         str(solver),
         "--preset", preset,
@@ -54,6 +56,8 @@ def run_one(
     ]
     if independent:
         command.append("--independent-br")
+    if pairwise:
+        command.append("--include-frozen-policy")
     started = time.perf_counter()
     completed = subprocess.run(command, capture_output=True, text=True, check=False)
     elapsed = time.perf_counter() - started
@@ -72,7 +76,20 @@ def run_one(
         raise RuntimeError("solver report does not match the requested ranges")
     if report.get("delta_sweep_used") is not delta:
         raise RuntimeError("solver report does not match the requested terminal path")
-    return {"elapsed_seconds": elapsed, "report": report}
+    result = {"elapsed_seconds": elapsed, "report": report}
+    if pairwise:
+        if __package__:
+            from .audit_delta_frozen_policy import audit
+        else:
+            from audit_delta_frozen_policy import audit
+        started = time.perf_counter()
+        evidence = audit(report)
+        result["pairwise_seconds"] = time.perf_counter() - started
+        if not evidence["passed"]:
+            raise ValueError("independent pairwise audit disagrees with native BR")
+        result["pairwise_audit"] = evidence
+        result["elapsed_seconds"] += result["pairwise_seconds"]
+    return result
 
 
 def summarize(values: list[float]) -> dict[str, float]:
