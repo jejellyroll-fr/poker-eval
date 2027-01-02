@@ -73,6 +73,12 @@ PE_GPU_GLOBAL static void pe_apply_update_batch_kernel(
 struct PE_GPU_CTX
 {
     peGpuStream_t stream;
+#if defined(PE_GPU_CUDA_PROFILE)
+    cudaEvent_t events[4];
+    int profiling;
+    int profile_failed;
+    pe_cuda_update_profile_t profile;
+#endif
 };
 
 extern "C" {
@@ -108,7 +114,7 @@ void PE_GPU_KFN(launch_apply_update_batch)(
 
 PE_GPU_CTX *PE_GPU_FN(create)(void)
 {
-    PE_GPU_CTX *ctx = new (std::nothrow) PE_GPU_CTX;
+    PE_GPU_CTX *ctx = new (std::nothrow) PE_GPU_CTX{};
     if (ctx == nullptr || peGpuStreamCreate(&ctx->stream) != peGpuSuccess)
     {
         delete ctx;
@@ -117,10 +123,82 @@ PE_GPU_CTX *PE_GPU_FN(create)(void)
     return ctx;
 }
 
+#if defined(PE_GPU_CUDA_PROFILE)
+int PE_GPU_FN(profile_enable)(PE_GPU_CTX *ctx)
+{
+    int i;
+    if (ctx == nullptr)
+        return -1;
+    if (ctx->profiling)
+        return ctx->profile_failed ? -1 : 0;
+    for (i = 0; i < 4; ++i)
+    {
+        if (cudaEventCreate(&ctx->events[i]) != cudaSuccess)
+        {
+            while (i > 0)
+                cudaEventDestroy(ctx->events[--i]);
+            return -1;
+        }
+    }
+    ctx->profile = {};
+    ctx->profile_failed = 0;
+    ctx->profiling = 1;
+    return 0;
+}
+
+int PE_GPU_FN(profile_read)(PE_GPU_CTX *ctx, pe_cuda_update_profile_t *out)
+{
+    if (ctx == nullptr || out == nullptr || !ctx->profiling || ctx->profile_failed)
+        return -1;
+    *out = ctx->profile;
+    return 0;
+}
+
+static void pe_profile_record(PE_GPU_CTX *ctx, int index)
+{
+    if (ctx->profiling && cudaEventRecord(ctx->events[index], ctx->stream) != cudaSuccess)
+        ctx->profile_failed = 1;
+}
+
+static void pe_profile_finish(PE_GPU_CTX *ctx, size_t values, size_t updates)
+{
+    float h2d, kernel, d2h;
+    uint64_t input_bytes, output_bytes, device_bytes;
+    if (!ctx->profiling || ctx->profile_failed)
+        return;
+    if (cudaEventElapsedTime(&h2d, ctx->events[0], ctx->events[1]) != cudaSuccess ||
+        cudaEventElapsedTime(&kernel, ctx->events[1], ctx->events[2]) != cudaSuccess ||
+        cudaEventElapsedTime(&d2h, ctx->events[2], ctx->events[3]) != cudaSuccess)
+    {
+        ctx->profile_failed = 1;
+        return;
+    }
+    output_bytes = (uint64_t)values * 2u * sizeof(float);
+    input_bytes = output_bytes + (uint64_t)updates * (sizeof(uint32_t) + 2u * sizeof(float));
+    device_bytes = input_bytes;
+    ctx->profile.updates++;
+    ctx->profile.host_to_device_bytes += input_bytes;
+    ctx->profile.device_to_host_bytes += output_bytes;
+    if (device_bytes > ctx->profile.peak_device_bytes)
+        ctx->profile.peak_device_bytes = device_bytes;
+    ctx->profile.host_to_device_ms += h2d;
+    ctx->profile.kernel_ms += kernel;
+    ctx->profile.device_to_host_ms += d2h;
+}
+#else
+#define pe_profile_record(ctx, index) ((void)0)
+#define pe_profile_finish(ctx, values, updates) ((void)0)
+#endif
+
 void PE_GPU_FN(destroy)(PE_GPU_CTX *ctx)
 {
     if (ctx == nullptr)
         return;
+#if defined(PE_GPU_CUDA_PROFILE)
+    if (ctx->profiling)
+        for (int i = 0; i < 4; ++i)
+            cudaEventDestroy(ctx->events[i]);
+#endif
     peGpuStreamDestroy(ctx->stream);
     delete ctx;
 }
@@ -269,6 +347,7 @@ int PE_GPU_FN(apply_update_slots)(
                          batch->count * sizeof(float));
     if (status != peGpuSuccess)
         goto fail;
+    pe_profile_record(ctx, 0);
     status = peGpuMemcpyAsync(device_regrets, regrets,
                               value_count * sizeof(float),
                               peGpuMemcpyHostToDevice, ctx->stream);
@@ -294,12 +373,14 @@ int PE_GPU_FN(apply_update_slots)(
                               peGpuMemcpyHostToDevice, ctx->stream);
     if (status != peGpuSuccess)
         goto fail;
+    pe_profile_record(ctx, 1);
     PE_GPU_KFN(launch_apply_update_batch)(
         device_regrets, device_averages, device_slots, device_regret_deltas,
         device_average_deltas, (uint32_t)batch->count, ctx->stream);
     status = peGpuGetLastError();
     if (status != peGpuSuccess)
         goto fail;
+    pe_profile_record(ctx, 2);
     status = peGpuMemcpyAsync(regrets, device_regrets,
                               value_count * sizeof(float),
                               peGpuMemcpyDeviceToHost, ctx->stream);
@@ -308,9 +389,12 @@ int PE_GPU_FN(apply_update_slots)(
     status = peGpuMemcpyAsync(averages, device_averages,
                               value_count * sizeof(float),
                               peGpuMemcpyDeviceToHost, ctx->stream);
-    if (status != peGpuSuccess ||
-        peGpuStreamSynchronize(ctx->stream) != peGpuSuccess)
+    if (status != peGpuSuccess)
         goto fail;
+    pe_profile_record(ctx, 3);
+    if (peGpuStreamSynchronize(ctx->stream) != peGpuSuccess)
+        goto fail;
+    pe_profile_finish(ctx, value_count, batch->count);
     peGpuFree(device_average_deltas);
     peGpuFree(device_regret_deltas);
     peGpuFree(device_slots);

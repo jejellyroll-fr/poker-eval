@@ -19,6 +19,7 @@
 #include <poker_eval/solver/pe_plo4_certification.h>
 #include <poker_eval/solver/pe_plo4_tree_profile.h>
 #include <poker_eval/solver/pe_solver_plan.h>
+#include <poker_eval/solver/pe_runtime.h>
 
 #include "plo4_profile_json.h"
 
@@ -81,6 +82,8 @@ typedef struct
     int solve_delta_sweep;
     int probe_metrics;
     int board_given;
+    int update_cuda;
+    int update_backend_given;
     const char *tree_manifest;
     const char *strategy_path;
     const char *range_text[2];
@@ -396,6 +399,7 @@ static void usage(const char *program)
             "  --range1 TEXT|@PATH explicit weighted range for player 1\n"
             "  --delta-sweep        use the non-certified incremental reach path\n"
             "  --probe-metrics      include runtime fields for issue probes\n"
+            "  --update-backend cpu|cuda  select the solve update backend (default cpu)\n"
             "  --solve              run the configured CFR solver instead of BR\n"
             "  --solve-delta-sweep  solve with incremental terminal updates\n"
             "  --preset NAME        cfr_plus, dcfr, or hs_pcfr_plus_30\n"
@@ -771,6 +775,16 @@ int main(int argc, char **argv)
             else
                 return usage_error(argv[0]);
         }
+        else if (strcmp(name, "--update-backend") == 0)
+        {
+            options.update_backend_given = 1;
+            if (strcmp(value, "cpu") == 0)
+                options.update_cuda = 0;
+            else if (strcmp(value, "cuda") == 0)
+                options.update_cuda = 1;
+            else
+                return usage_error(argv[0]);
+        }
         else if (strcmp(name, "--preset") == 0)
         {
             options.preset = pe_preset_from_name(value);
@@ -780,6 +794,12 @@ int main(int argc, char **argv)
         else
             return usage_error(argv[0]);
         ++arg;
+    }
+
+    if (options.update_backend_given && !options.solve)
+    {
+        fail("--update-backend requires --solve");
+        return 2;
     }
 
     if (options.tree_manifest || options.strategy_path ||
@@ -874,7 +894,19 @@ int main(int argc, char **argv)
         pe_plo4_cert_solve_timing_t timing = {0};
         int delta_used = 0;
 
+        if (options.update_cuda)
+        {
+            pe_runtime_capabilities_t runtime;
+            if (pe_runtime_probe(&runtime) != 0 ||
+                !runtime.backends[PE_COMPUTE_CUDA].validated ||
+                !(runtime.backends[PE_COMPUTE_CUDA].capabilities & PE_CAP_GPU_REGRET_UPDATE))
+            {
+                fail("CUDA update backend unavailable or parity validation failed");
+                goto cleanup;
+            }
+        }
         solver_config = pe_solver_config_default();
+        solver_config.execution.stages.update = options.update_cuda ? PE_COMPUTE_CUDA : PE_COMPUTE_CPU_REF;
         solver_config.algorithm.preset = options.preset;
         solver_config.max_iterations = options.max_iterations;
         solver_config.execution.big_blind = spec.big_blind;
@@ -917,6 +949,7 @@ int main(int argc, char **argv)
                options.solve_delta_sweep ? "-delta" : "");
         printf("  \"issue\": 354,\n");
         printf("  \"reach_trace_source\": \"configured CFR solver terminal opponent reaches\",\n");
+        printf("  \"update_backend\": \"%s\",\n", options.update_cuda ? "cuda" : "cpu_ref");
         printf("  \"algorithm_preset\": \"%s\",\n",
                pe_preset_name(options.preset));
         printf("  \"board\": \"%s\",\n", board_buffer);
@@ -938,7 +971,8 @@ int main(int argc, char **argv)
             printf("  \"solve_seconds\": %.17g,\n", timing.solve_seconds);
             printf("  \"best_response_seconds\": %.17g,\n", timing.best_response_seconds);
             printf("  \"seed\": null,\n");
-            printf("  \"precision\": \"float64\",\n");
+            printf("  \"precision\": \"%s\",\n",
+                   options.update_cuda ? "cpu-f64/cuda-update-f32" : "float64");
             printf("  \"public_infosets\": %u,\n", (unsigned)PE_PLO4_CERT_INFOSET_COUNT);
             printf("  \"stopping_reason\": \"%s\",\n",
                    measured->target_reached ? "target_reached" :

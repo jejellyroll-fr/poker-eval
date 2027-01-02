@@ -27,6 +27,9 @@ int pe_regret_cuda_strategy_batch(pe_regret_cuda_context_t *ctx,
 int pe_regret_cuda_apply_update_slots(
     pe_regret_cuda_context_t *ctx, float *regrets, float *averages,
     size_t value_count, const pe_regret_cuda_update_batch_t *batch);
+int pe_regret_cuda_profile_enable(pe_regret_cuda_context_t *ctx);
+int pe_regret_cuda_profile_read(pe_regret_cuda_context_t *ctx,
+                                 pe_cuda_update_profile_t *out);
 int pe_regret_cuda_sync(pe_regret_cuda_context_t *ctx);
 
 #ifdef __cplusplus

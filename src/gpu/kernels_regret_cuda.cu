@@ -19,4 +19,5 @@
 #define PE_GPU_CTX       pe_regret_cuda_context_t
 #define PE_GPU_BATCH     pe_regret_cuda_update_batch_t
 
+#define PE_GPU_CUDA_PROFILE 1
 #include "common/pe_regret_kernels.inc"

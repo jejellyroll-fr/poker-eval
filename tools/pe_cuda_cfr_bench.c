@@ -24,6 +24,7 @@ typedef struct
     double *averages;
     float *strategies;
     size_t storage_bytes;
+    pe_cuda_update_profile_t profile;
 } result_t;
 
 static double seconds(void)
@@ -108,6 +109,8 @@ static int run_backend(const pe_compute_ops_t *ops, size_t groups, int iteration
         goto cleanup;
     }
     result->create_seconds = seconds() - started;
+    if (ops == pe_compute_cuda_ops() && pe_compute_cuda_profile_enable(ctx) != 0)
+        goto cleanup;
     for (iteration = 1; iteration <= iterations; ++iteration)
     {
         batch.iteration = (uint64_t)iteration;
@@ -117,6 +120,15 @@ static int run_backend(const pe_compute_ops_t *ops, size_t groups, int iteration
             goto cleanup;
         result->update_seconds += seconds() - started;
     }
+    if (ops == pe_compute_cuda_ops() &&
+        (pe_compute_cuda_profile_read(ctx, &result->profile) != 0 ||
+         result->profile.updates != (uint64_t)iterations ||
+         result->profile.host_to_device_bytes !=
+             (uint64_t)groups * SLOTS * 20u * (uint64_t)iterations ||
+         result->profile.device_to_host_bytes !=
+             (uint64_t)groups * SLOTS * 8u * (uint64_t)iterations ||
+         result->profile.peak_device_bytes != (uint64_t)groups * SLOTS * 20u))
+        goto cleanup;
     result->regrets = (double *)calloc(groups * SLOTS, sizeof(double));
     result->averages = (double *)calloc(groups * SLOTS, sizeof(double));
     result->strategies = (float *)calloc(groups * ACTIONS, sizeof(float));
@@ -271,13 +283,18 @@ int main(int argc, char **argv)
                        "\"cuda_strategy_seconds\":%.9g,"
                        "\"max_regret_error\":%.9g,\"max_average_error\":%.9g,"
                        "\"max_strategy_error\":%.9g,"
-                       "\"update_transfer_bytes_estimate\":%zu,"
-                       "\"update_device_bytes_estimate\":%zu,"
-                       "\"kernel_seconds\":null,\"transfer_seconds\":null",
+                       "\"profile\":{\"updates\":%llu,\"host_to_device_bytes\":%llu,"
+                       "\"device_to_host_bytes\":%llu,\"peak_device_bytes\":%llu,"
+                       "\"host_to_device_ms\":%.9g,\"kernel_ms\":%.9g,"
+                       "\"device_to_host_ms\":%.9g}",
                        cuda.create_seconds, cuda.update_seconds, cuda.strategy_seconds,
                        regret_error, average_error, policy_error,
-                       groups * SLOTS * 28u * (size_t)iterations,
-                       groups * SLOTS * 20u);
+                       (unsigned long long)cuda.profile.updates,
+                       (unsigned long long)cuda.profile.host_to_device_bytes,
+                       (unsigned long long)cuda.profile.device_to_host_bytes,
+                       (unsigned long long)cuda.profile.peak_device_bytes,
+                       cuda.profile.host_to_device_ms, cuda.profile.kernel_ms,
+                       cuda.profile.device_to_host_ms);
             else
                 printf(",\"cuda_create_seconds\":null,\"cuda_update_seconds\":null,"
                        "\"cuda_strategy_seconds\":null,\"parity\":null,"
