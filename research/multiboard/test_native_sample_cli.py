@@ -127,6 +127,25 @@ class NativeSampleCliTests(unittest.TestCase):
             self.assertEqual([r["seed"] for r in fixture["runs"]], [123, 456])
             self.assertEqual(len(fixture["gap_ranges"]), len(fixture["runs"][0]["players"]))
 
+    def test_three_street_study_records_replay_inputs_and_limits(self):
+        command = [sys.executable, str(HERE / "sample_study.py"), "--binary", BIN,
+                   "--streets", "3", "--samples", "2", "--seeds", "123", "456",
+                   "--capacity", "2", "--max-br-nodes", "10000000"]
+        run = subprocess.run(command, text=True, capture_output=True, check=True, timeout=60)  # nosec B603
+        report = json.loads(run.stdout)
+        self.assertEqual(report["schema"], "pe-multiboard-sampled-study/v2")
+        self.assertEqual(report["streets"], 3)
+        self.assertEqual(report["capacity"], 2)
+        self.assertEqual(len(report["binary_sha256"]), 64)
+        for fixture in report["fixtures"]:
+            for row in fixture["runs"]:
+                self.assertEqual(sum(d["weight"] for d in row["deals"]), 2)
+                self.assertEqual(len(row["private"]), len(row["players"]))
+        refused = subprocess.run([*command, "--max-br-nodes", "1"], text=True,  # nosec B603
+                                 capture_output=True, timeout=60)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertEqual(refused.stdout, "")
+
 
 if __name__ == "__main__":
     unittest.main()
