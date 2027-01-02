@@ -472,9 +472,58 @@ static void test_omaha_private_width(void)
     pe_range_free(hold);
 }
 
+/* Top-percent tables rank four-card Omaha hands only. PLO5/PLO6 variants
+ * used to receive 13,546 four-card masks from all three public entry points;
+ * they must now be refused with nothing returned. */
+static void test_top_percent_width(void)
+{
+    static const struct { enum_game_t game; const char *name; } wide[] = {
+        {game_omaha5, "omaha5"}, {game_omaha85, "omaha85"},
+        {game_doubleboard_omaha85, "doubleboard_omaha85"},
+        {game_omaha6, "omaha6"}, {game_omaha86, "omaha86"},
+    };
+    static const enum_game_t four[] = {game_omaha, game_omaha8};
+
+    for (size_t i = 0; i < sizeof(wide) / sizeof(wide[0]); ++i) {
+        pe_range_t *r = (pe_range_t *)0x1;
+        CHECK(pe_range_top_percent(wide[i].game, 0.05, no_dead(), &r)
+                  == PE_STATUS_NOT_IMPLEMENTED,
+              "%s top percent was not refused", wide[i].name);
+        CHECK(r == NULL, "%s top percent left a range behind", wide[i].name);
+        if (r && r != (pe_range_t *)0x1) pe_range_free(r);
+
+        arp_range_t arp;
+        memset(&arp, 0xA5, sizeof(arp));
+        CHECK(!ARP_GetOmahaTopPercentage(0.05f, wide[i].game, no_dead(), &arp),
+              "%s ARP Omaha top percent was not refused", wide[i].name);
+        CHECK(arp.hands == NULL && arp.count == 0,
+              "%s ARP Omaha top percent left hands behind", wide[i].name);
+
+        memset(&arp, 0xA5, sizeof(arp));
+        CHECK(!ARP_GetTopPercentage(0.05f, wide[i].game, no_dead(), &arp),
+              "%s ARP top percent was not refused", wide[i].name);
+        CHECK(arp.hands == NULL && arp.count == 0,
+              "%s ARP top percent left hands behind", wide[i].name);
+    }
+
+    for (size_t i = 0; i < sizeof(four) / sizeof(four[0]); ++i) {
+        pe_range_t *r = NULL;
+        CHECK(pe_range_top_percent(four[i], 0.05, no_dead(), &r) == PE_STATUS_OK && r,
+              "four-card top percent failed for game %d", (int)four[i]);
+        for (size_t k = 0; r && k < r->count; ++k)
+            if (StdDeck_numCards(r->combos[k].hand) != 4) {
+                CHECK(0, "four-card top percent returned a %d-card hand",
+                      StdDeck_numCards(r->combos[k].hand));
+                break;
+            }
+        if (r) pe_range_free(r);
+    }
+}
+
 int main(void)
 {
     test_omaha_private_width();
+    test_top_percent_width();
     test_hand_counts();
     test_pineapple_named_ranges();
     test_refusals();

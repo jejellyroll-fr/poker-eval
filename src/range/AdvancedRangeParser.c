@@ -89,6 +89,7 @@ static int arp_expand_omaha_percentage(float percentage, enum_game_t game_type, 
 static int arp_expand_pineapple8_key(pineapple_hand_key_t key, StdDeck_CardMask dead_cards, arp_range_t *range);
 static int arp_expand_pineapple8_percentage(float percentage, enum_game_t game_type, StdDeck_CardMask dead_cards, arp_range_t *range);
 static int arp_is_omaha_game(enum_game_t game_type);
+static int arp_is_wide_omaha_game(enum_game_t game_type);
 static int arp_is_pineapple8_game(enum_game_t game_type);
 static int arp_init_range_with_game(arp_range_t *range, enum_game_t game_type);
 static int arp_init_range(arp_range_t *range);
@@ -635,6 +636,16 @@ int ARP_InitContext(arp_context_t *ctx, const char *range_string)
     }
 
     return 1;
+}
+
+/* PLO5/PLO6 families. ARP's pattern, percentage and ranking tables hold
+ * four-card hands only, so these games are served by the fixed-width
+ * pe_range_parse grammar and never by ARP expansions. */
+static int arp_is_wide_omaha_game(enum_game_t game_type)
+{
+    return game_type == game_omaha5 || game_type == game_omaha6 ||
+           game_type == game_omaha85 || game_type == game_omaha86 ||
+           game_type == game_doubleboard_omaha85;
 }
 
 /* Check if game type is Omaha variant */
@@ -1332,6 +1343,12 @@ int ARP_GetOmahaTopPercentage(float percentage, enum_game_t game_type,
     if (!arp_is_omaha_game(game_type) || !result)
         return 0;
 
+    /* The Omaha percentage table ranks four-card hands only. */
+    if (arp_is_wide_omaha_game(game_type)) {
+        memset(result, 0, sizeof(*result));
+        return 0;
+    }
+
     if (!arp_init_range_with_game(result, game_type))
         return 0;
 
@@ -1344,6 +1361,12 @@ int ARP_GetTopPercentage(float percentage, enum_game_t game_type,
 {
     if (!result || percentage <= 0.0f || percentage > 1.0f)
         return 0;
+
+    /* Refuse before the cache: no percentage table exists for PLO5/PLO6. */
+    if (arp_is_wide_omaha_game(game_type)) {
+        memset(result, 0, sizeof(*result));
+        return 0;
+    }
 
     /* Check cache first (only if no dead cards) */
     StdDeck_CardMask empty;
@@ -2564,9 +2587,7 @@ static int arp_parse_with_context(arp_context_t *ctx, StdDeck_CardMask dead_card
     /* The ARP pattern and percentage dialect is PLO4 only. Reject short
      * tokens even when blocked cards would otherwise hide their expansion. */
     if (arp_is_omaha_game(game_type)) {
-        int wide = game_type == game_omaha5 || game_type == game_omaha6 ||
-                   game_type == game_omaha85 || game_type == game_omaha86 ||
-                   game_type == game_doubleboard_omaha85;
+        int wide = arp_is_wide_omaha_game(game_type);
         for (size_t i = 0; i < ctx->token_count; ++i) {
             int type = ctx->tokens[i].type;
             if (type == ARP_TOKEN_PAIR_RANGE || type == ARP_TOKEN_HAND_RANGE ||
