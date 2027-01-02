@@ -51,7 +51,11 @@ def run(fpdb_path, wheel, candidate_sha):
     import pokereval
     import pypokereval
     extension = Path(pypokereval.__file__)
+    wrapper = Path(pokereval.__file__)
     with zipfile.ZipFile(wheel) as archive:
+        wrappers = [name for name in archive.namelist() if Path(name).name == "pokereval.py"]
+        if len(wrappers) != 1 or sha256(archive.read(wrappers[0])) != sha256(wrapper.read_bytes()):
+            raise ValueError("loaded wrapper does not match the candidate wheel")
         matches = [name for name in archive.namelist() if name.endswith("/pypokereval.so")
                    or name == "pypokereval.so"]
         if len(matches) != 1 or sha256(archive.read(matches[0])) != sha256(extension.read_bytes()):
@@ -117,7 +121,8 @@ def run(fpdb_path, wheel, candidate_sha):
             "wheel": wheel.name, "wheel_sha256": sha256(wheel.read_bytes()),
             "version": importlib.metadata.version("pypoker-eval"),
             "python": sys.version, "platform": platform.platform(),
-            "wrapper_path": pokereval.__file__, "extension_path": str(extension),
+            "wrapper_path": str(wrapper), "wrapper_sha256": sha256(wrapper.read_bytes()),
+            "extension_path": str(extension),
             "extension_sha256": sha256(extension.read_bytes()),
             "fpdb_revision": FPDB_REVISION, "fpdb_equity_sha256": FPDB_EQUITY_SHA256,
             "exact": exact, "extended_exact": extended_exact, "refusals": refusals,

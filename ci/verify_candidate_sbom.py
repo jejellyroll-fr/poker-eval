@@ -35,13 +35,15 @@ def verify(wheel, sbom, evidence, notice_root):
                 or binding.get("pytest_exit_code") != 0
                 or binding.get("candidate_sha") != revision or binding.get("wheel_sha256") != digest
                 or binding.get("junit_sha256") != junit.get("sha256") or not junit.get("sha256")
+                or not re.fullmatch(r"[0-9a-f]{64}", str(trial.get("wrapper_sha256", "")))
+                or binding.get("wrapper_sha256") != trial.get("wrapper_sha256")
                 or binding.get("extension_sha256") != trial.get("extension_sha256")
                 or binding.get("extension_path") != trial.get("extension_path")
                 or binding.get("wrapper_path") != trial.get("wrapper_path")
                 or probe.get("extension") != trial.get("extension_path")
                 or probe.get("wrapper") != trial.get("wrapper_path")):
             raise ValueError("invalid collected installed evidence")
-        loaded = {"pokereval": {"path": trial["wrapper_path"]},
+        loaded = {"pokereval": {"path": trial["wrapper_path"], "sha256": trial["wrapper_sha256"]},
                   "pypokereval": {"path": trial["extension_path"], "sha256": trial["extension_sha256"]}}
         if trial.get("wheel") != wheel.name:
             raise ValueError("installed evidence does not identify this wheel")
@@ -91,7 +93,7 @@ def verify(wheel, sbom, evidence, notice_root):
         if not valid:
             raise ValueError("invalid installed module name")
         matches = [data for path, data, kind, _ in entries if Path(path).name == name and kind is None]
-        if len(matches) != 1 or ("sha256" in record and sha256(matches[0]) != record["sha256"]):
+        if len(matches) != 1 or sha256(matches[0]) != record.get("sha256"):
             raise ValueError("installed module differs from wheel")
     return {"schema": "pe-candidate-sbom-verification/v1", "source_revision": revision,
             "wheel_sha256": digest, "spdx_files": len(expected["files"]),

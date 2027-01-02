@@ -57,6 +57,8 @@ def validate_trial(trial, probe, wheel):
         raise ValueError("probe and trial loaded different installations")
     if digest(Path(trial["extension_path"])) != trial["extension_sha256"]:
         raise ValueError("installed extension hash differs from trial")
+    if digest(Path(trial["wrapper_path"])) != trial["wrapper_sha256"]:
+        raise ValueError("installed wrapper hash differs from trial")
     expected = {"holdem": [1., 0.], "omaha": [0., 1.],
                 "lowball27": [1., 0.], "27_triple_draw": [1., 0.]}
     if trial["exact"] != expected:
@@ -102,7 +104,8 @@ def collect(trial_path, probe_path, junit_path, wheel, binding_path, baseline_pa
     for key, expected in {
         "candidate_sha": trial["candidate_sha"], "wheel_sha256": digest(wheel),
         "extension_sha256": trial["extension_sha256"], "extension_path": trial["extension_path"],
-        "wrapper_path": trial["wrapper_path"], "junit_sha256": digest(junit_path),
+        "wrapper_path": trial["wrapper_path"], "wrapper_sha256": trial["wrapper_sha256"],
+        "junit_sha256": digest(junit_path),
         "pytest_exit_code": 0,
     }.items():
         if binding.get(key) != expected:

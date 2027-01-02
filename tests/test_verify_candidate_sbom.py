@@ -54,10 +54,11 @@ class CandidateSbomTests(unittest.TestCase):
         digest = self.evidence["wheel_sha256"]
         trial = {"schema": "pe-fpdb-candidate-trial/v1", "candidate_sha": revision,
                  "wheel": self.wheel.name, "wheel_sha256": digest,
-                 "wrapper_path": "/env/pokereval.py", "extension_path": "/env/pypokereval.so",
+                 "wrapper_path": "/env/pokereval.py", "wrapper_sha256": sha256(b"wrapper"),
+                 "extension_path": "/env/pypokereval.so",
                  "extension_sha256": sha256(b"extension")}
         binding = {key: trial[key] for key in ("candidate_sha", "wheel_sha256", "wrapper_path",
-                                                "extension_path", "extension_sha256")}
+                                                "wrapper_sha256", "extension_path", "extension_sha256")}
         binding.update(junit_sha256="b" * 64, pytest_exit_code=0)
         evidence = {"schema": "pe-installed-candidate-evidence/v2", "candidate_sha": revision,
                     "trial": trial, "probe": {"wrapper": trial["wrapper_path"],
@@ -67,12 +68,20 @@ class CandidateSbomTests(unittest.TestCase):
                               "sha256": "b" * 64, "binding": binding}}
         self.assertTrue(verify(self.wheel, self.sbom, evidence, self.root)["installed_modules_verified"])
         for section, key, value in (("trial", "extension_sha256", "0" * 64),
+                                    ("trial", "wrapper_sha256", "0" * 64),
                                     ("probe", "wrapper", "/other/pokereval.py"),
                                     ("junit", "failures", 1)):
             changed = copy.deepcopy(evidence)
             changed[section][key] = value
             with self.subTest(section=section), self.assertRaises(ValueError):
                 verify(self.wheel, self.sbom, changed, self.root)
+
+    def test_missing_module_hashes_are_rejected(self):
+        for module in ("pokereval", "pypokereval"):
+            evidence = copy.deepcopy(self.evidence)
+            del evidence["loaded_modules"][module]["sha256"]
+            with self.subTest(module=module), self.assertRaises(ValueError):
+                verify(self.wheel, self.sbom, evidence, self.root)
 
     def test_tampering(self):
         for change in ("wheel", "module", "file", "license", "relationship", "notice", "failed"):
