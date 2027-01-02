@@ -63,6 +63,38 @@ class IdentifiabilityTests(unittest.TestCase):
                 with self.subTest(field=field, value=value), self.assertRaises(ValueError):
                     audit.inspect_context(bad)
 
+    def test_coverage_rejects_empty_missing_and_leaking_splits(self):
+        contexts = self.fixture["contexts"]
+        counts = self.fixture["counts"]
+        audit.validate_coverage(contexts, counts)
+        with self.assertRaisesRegex(ValueError, "every split"):
+            audit.validate_coverage([], counts)
+        missing = [c for c in contexts if not (
+            c["split"] == "final_test" and c["design_slot"] == "negative_abstention_control_slot")]
+        with self.assertRaisesRegex(ValueError, "every split"):
+            audit.validate_coverage(missing, counts)
+        leaking = copy.deepcopy(contexts)
+        leaking[0]["board_family_id"] = next(c["board_family_id"] for c in contexts
+                                             if c["split"] == "final_test")
+        with self.assertRaisesRegex(ValueError, "overlaps splits"):
+            audit.validate_coverage(leaking, counts)
+        with self.assertRaisesRegex(ValueError, "declared coverage"):
+            audit.validate_coverage(contexts, {**counts, "materialized_contexts": 0})
+
+    def test_physical_isolation_rejects_renamed_suits_and_scaled_ranges(self):
+        first = {"split": "development", "board": "2c3d4h5s6c", "hero_seat": 0,
+                 "range1_rows": [{"hand": "AcKdQhJs", "weight": "1"}]}
+        second = {"split": "final_test", "board": "2d3c4h5s6d", "hero_seat": 0,
+                  "range1_rows": [{"hand": "AdKcQhJs", "weight": "2"}]}
+        with self.assertRaisesRegex(ValueError, "suit-isomorphic board"):
+            audit.validate_physical_split_isolation([first, second])
+        second["board"] = "7c8d9hTsJc"
+        with self.assertRaisesRegex(ValueError, "weighted opponent range"):
+            audit.validate_physical_split_isolation([first, second])
+        second["split"] = "development"
+        audit.validate_physical_split_isolation([first, second])
+        audit.validate_physical_split_isolation(self.fixture["contexts"])
+
     def test_frozen_report_and_digest_gate(self):
         with self.assertRaises(ValueError):
             audit.build_report(FIXTURE, "0" * 64)
