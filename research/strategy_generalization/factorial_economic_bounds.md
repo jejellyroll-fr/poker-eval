@@ -6,10 +6,11 @@ advantage could vary under a shared opponent response rule. It uses only the
 run a solver, read candidate outcomes, or evaluate validation or final-test
 economic contrasts.
 
-For each opponent hand, let its showdown share be 1, 1/2 or 0. Checking
-returns the pot times that share. Folding to a bet returns the pot. Calling
-returns the checking payoff plus the bet for a win, minus the bet for a loss,
-and the checking payoff for a tie. These are net root payoffs with no further
+For each opponent hand, use the hero's showdown share of 1, 1/2 or 0. The
+hero's checking payoff is the pot times that share. When the opponent folds,
+the hero receives the pot. When the opponent calls, the hero receives the
+checking payoff plus the bet for a hero win, minus the bet for a hero loss,
+or the checking payoff for a tie. These are net root payoffs with no further
 betting or rake.
 
 The contrast subtracts the low-blocker bet advantage from the high-blocker

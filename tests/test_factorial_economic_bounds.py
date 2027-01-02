@@ -13,9 +13,9 @@ import factorial_economic_bounds as bounds
 
 class EconomicBoundsTest(unittest.TestCase):
     def test_vertices_with_wins_losses_and_ties(self):
-        masses = {"a": F(1, 4), "b": F(1, 2), "c": F(1, 4)}
-        high = {"a": F(1, 2), "b": F(1, 2), "c": F(0)}
-        low = {"a": F(0), "b": F(1, 2), "c": F(1, 2)}
+        masses = {"a": F(1, 2), "b": F(1, 5), "c": F(3, 10)}
+        high = {"a": F(9, 20), "b": F(7, 20), "c": F(1, 5)}
+        low = {"a": F(1, 4), "b": F(1, 2), "c": F(1, 4)}
         delta = {h: high[h] - low[h] for h in masses}
         signs = {"a": 1, "b": 0, "c": -1}
         pot, bet = F(12), F(6)
@@ -30,7 +30,11 @@ class EconomicBoundsTest(unittest.TestCase):
             return (sum(high[h] * advantage(h) for h in masses)
                     - sum(low[h] * advantage(h) for h in masses))
 
-        for rate in (F(0), F(1, 8), F(1, 2), F(3, 4), F(1)):
+        # Raw slopes rank a above b, while slopes per unit mass rank b above a.
+        slopes = {h: delta[h] * (bet * signs[h] - pot * (1 - signs[h]) / 2) for h in masses}
+        self.assertGreater(slopes["a"], slopes["b"])
+        self.assertLess(slopes["a"] / masses["a"], slopes["b"] / masses["b"])
+        for rate in (F(0), F(1, 8), F(1, 4), F(1, 2), F(3, 4), F(1)):
             vertices = []
             for free in masses:
                 others = [h for h in masses if h != free]
