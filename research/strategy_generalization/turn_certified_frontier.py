@@ -19,6 +19,9 @@ METHODS = ("cfr", "cfr+", "dcfr")
 SEEDS = (11, 23, 37)
 HORIZONS = (100, 500, 1000)
 TARGETS = (0.001, 0.0005, 0.0001)
+EXPLOITABILITY_DEFINITION = ("Exploitability is the average of the two unilateral best-response "
+                             "gaps, in chips: (BR_gap_0 + BR_gap_1) / 2. "
+                             "NashConv is their sum. Targets compare this average to pot times fraction.")
 FIXTURE = Path(__file__).resolve().parents[2] / "benchmarks/baseline/pe_plo4_time_to_target_turn_spots.json"
 LEGACY_FIXTURE_SHA256 = "278eb0a70792d8a15e84c1f04eeb227e142178956d0651bcec2146f92a0a7c44"
 LEGACY_SELECTED_SHA256 = "ba43df2b6c3691c8c5e01dc100603c301fdbddb928436af7f418fddc3b67169f"
@@ -232,7 +235,8 @@ def run(binary, output, source_commit=None, cpu_model=None):
                                 "operator_supplied_build_source_commit": source_commit},
                 "config": {"combos": 64, "seeds": SEEDS, "horizons": HORIZONS, "methods": METHODS},
                 "records": records, "targets": summarize(records, games, SEEDS, HORIZONS),
-                "scope": "Fixed-bet turn with sampled private ranges and exact river enumeration. "
+                "scope": EXPLOITABILITY_DEFINITION + " "
+                         "Fixed-bet turn with sampled private ranges and exact river enumeration. "
                          "Fresh solves at each horizon. Solve speedups use native solve seconds only, "
                          "with quality checked by independent offline BR. Oracle timings share caches."}
     # Publish only a complete archive, without replacing an existing path.
