@@ -1,0 +1,43 @@
+# Safety selection across two PLO4 contexts
+
+This exploratory experiment fits complete-policy mixtures on the historical
+PLO4 river context and scores the frozen weights on a distinct board and tree.
+The candidate rules use made-hand bands and changes in the most probable
+action family. A matching cell receives the donor's full distribution.
+The donor is a transferred policy in each context, with different source
+profiles. The second context has two opponent policies.
+
+The bands and illustrative caps were developed after inspecting the contexts.
+The experiment therefore provides a retrospective diagnostic. The training
+prior weights the eight historical model IDs equally. Regret is measured
+against the best candidate rule for each model in the same context.
+The joint constraints also limit downside against two named training stress
+models relative to the unchanged policy. Those stress models have no direct
+held-out counterparts, so the report gives downside against the unchanged
+policy on each available held-out opponent.
+
+The 0.1- and 0.6-chip regret caps are infeasible on the training matrix.
+The 1.5-chip cap and the corresponding joint scenario are feasible. Their
+selected rule changes no held-out cells, although other candidate rules do.
+The resulting held-out regrets are approximately 0.025 and 0.156 chips.
+These results do not establish prospective safety.
+
+The report includes nominal, pure minimax, mixed minimax and constrained
+training selections. Optimal constrained selections carry exact rational
+primal/dual checks. Both Python traversals evaluate every held-out candidate.
+Native certificates are bound by policy hash, including the additional
+policies under the result directory and the unchanged policies in
+`hybrid-semantic-transfer-v1`. Training values remain Python evaluations.
+
+## Reproduce
+
+```sh
+python3 research/strategy_generalization/safety_semantic_holdout.py \
+  --output /tmp/safety-semantic-report.json
+python3 -m unittest discover -s tests/game_theory -p test_safety_semantic_holdout.py
+```
+
+The output path must be new. To export additional joint policies needing native
+certification, pass `--export-dir /tmp/new-policy-directory`. Use the tree
+manifest and ordered ranges documented in [the semantic transfer experiment](hybrid_semantic_transfer.md).
+The certificate filename is the policy's SHA-256 without the `sha256:` prefix.
