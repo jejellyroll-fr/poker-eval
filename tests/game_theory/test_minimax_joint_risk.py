@@ -73,10 +73,25 @@ class JointRiskTest(unittest.TestCase):
         self.assertEqual(result["joint"]["exceedance"], "0")
         self.assertEqual(result["between_model_mean_variance"], "0")
 
+    def test_worst_tail_can_require_a_mixed_model_prior(self):
+        matrix = {"a": {"x": -2, "y": -10}, "b": {"x": -2, "y": 0},
+                  "reference": {"x": 0, "y": 0}}
+        weights = {"a": "1/10", "b": "9/10"}
+        certificate = risk.worst_prior_tail(matrix, weights, "1/2")
+        self.assertEqual(certificate["tail_mean"], "26/9")
+        self.assertEqual(certificate["attaining_prior"], {"x": "4/9", "y": "5/9"})
+        for model in ("x", "y"):
+            prior = {m: int(m == model) for m in ("x", "y")}
+            self.assertLess(F(risk.joint_risk(matrix, weights, prior, 0, "1/2")["joint"]["tail_mean"]),
+                            F(certificate["tail_mean"]))
+        self.assertEqual(risk.worst_prior_tail(matrix, weights, 1)["tail_mean"], "2")
+        with self.assertRaises(ValueError):
+            risk.worst_prior_tail(matrix, weights, 0)
+
     def test_frozen_report(self):
         source = (RESULTS / "safety-semantic-holdout-v1/report.json").read_bytes()
         selection = (RESULTS / "minimax-semantic-holdout-v1/report.json").read_bytes()
-        expected = json.loads((RESULTS / "minimax-joint-risk-v2.json").read_text())
+        expected = json.loads((RESULTS / "minimax-joint-risk-v3.json").read_text())
         self.assertEqual(risk.build_report(source, selection, 1, "1/5"), expected)
         self.assertTrue(expected["best_training_pure_candidates"])
         self.assertIn("uniform", expected["splits"]["heldout"]["scenarios"])

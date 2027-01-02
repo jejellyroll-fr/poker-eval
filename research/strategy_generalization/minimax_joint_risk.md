@@ -1,6 +1,6 @@
 # Joint risk of policy and opponent-model draws
 
-The [report](results/minimax-joint-risk-v2.json) evaluates the frozen minimax
+The [report](results/minimax-joint-risk-v3.json) evaluates the frozen minimax
 policy mixture under hypothetical independent opponent-model priors. Regret is
 the difference from the best declared candidate for the selected model.
 Scenarios include the uniform prior and each point-mass prior. The range of
@@ -18,6 +18,12 @@ worst-case regret. It reports held-out uniform-prior changes in mean, tail
 mean and exceedance, alongside the point-prior tail maximum and a conservative
 upper bound valid for all priors. The bound can exceed the attainable tail
 mean.
+
+V3 also computes the exact maximum tail mean over all declared model priors.
+The report includes an attaining prior and a distribution over tail thresholds
+that certifies the upper bound. A mixture of models can have a larger tail mean
+than any point prior. The exact support enumeration is limited to small games
+and rejects larger inputs rather than reporting an uncertified optimum.
 
 With the uniform training prior, mean regret is approximately 0.568 chips,
 the worst-tail mean is 2.842 chips and the probability of exceeding one chip
