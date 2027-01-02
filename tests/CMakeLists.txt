@@ -746,6 +746,15 @@ if(TARGET pe-fgs-future)
                 $<TARGET_FILE:pe-fgs-future>)
         set_tests_properties(future_game_oracle PROPERTIES
             LABELS "economics;tournament;fgs;issue533" TIMEOUT 120)
+        if(BUILD_SHARED_LIBS)
+            add_test(NAME future_pool_oracle
+                COMMAND ${CMAKE_COMMAND} -E env
+                    "PE_FUTURE_SOLVER_LIB=$<TARGET_FILE:poker_economics>"
+                    "${Python3_EXECUTABLE}" -m unittest tests.test_future_pool_oracle)
+            set_tests_properties(future_pool_oracle PROPERTIES
+                WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+                LABELS "economics;tournament;fgs;issue533" TIMEOUT 120)
+        endif()
     endif()
 endif()
 set_tests_properties(test_fgs_generate PROPERTIES LABELS "economics;tournament;fgs")
