@@ -8,6 +8,7 @@ on:
       - "src/**"
       - "tests/**"
       - "tools/check_range_distribution_*.py"
+      - "tools/check_range_import_mutations.py"
       - "CMakeLists.txt"
       - "pyproject.toml"
       - ".github/workflows/range-distribution.yml"
@@ -19,6 +20,7 @@ on:
       - "src/**"
       - "tests/**"
       - "tools/check_range_distribution_*.py"
+      - "tools/check_range_import_mutations.py"
       - "CMakeLists.txt"
       - "pyproject.toml"
       - ".github/workflows/range-distribution.yml"
@@ -45,7 +47,7 @@ jobs:
           CMAKE_BUILD_PARALLEL_LEVEL: "4"
         run: python -m pip install . pytest
       - name: Verify installed binding and service
-        run: python -m pytest -q tests/test_python_range_exchange.py tests/test_python_range_distribution.py tests/test_range_distribution_oracle.py
+        run: python -m pytest -q tests/test_python_range_exchange.py tests/test_python_range_distribution.py tests/test_range_distribution_oracle.py tests/test_python_range_import.py
 
   exhaustive:
     runs-on: ubuntu-latest
@@ -89,4 +91,21 @@ jobs:
         with:
           name: range-distribution-mutations
           path: artifacts/range-mutations.json
+          if-no-files-found: warn
+
+  import-mutations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest
+      - run: python tools/check_range_import_mutations.py --output artifacts/range-import-mutations.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: range-import-mutations
+          path: artifacts/range-import-mutations.json
           if-no-files-found: warn

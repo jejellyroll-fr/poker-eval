@@ -43,7 +43,9 @@ if(Python3_FOUND)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             ${CMAKE_CURRENT_SOURCE_DIR}/poker_range_exchange_v1.schema.json $<TARGET_FILE_DIR:pypokereval>/poker_range_exchange_v1.schema.json
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            ${CMAKE_CURRENT_SOURCE_DIR}/poker_range_distribution.py $<TARGET_FILE_DIR:pypokereval>/poker_range_distribution.py)
+            ${CMAKE_CURRENT_SOURCE_DIR}/poker_range_distribution.py $<TARGET_FILE_DIR:pypokereval>/poker_range_distribution.py
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${CMAKE_CURRENT_SOURCE_DIR}/poker_range_import.py $<TARGET_FILE_DIR:pypokereval>/poker_range_import.py)
 
     # Platform-specific settings
     if(WIN32)
@@ -71,7 +73,7 @@ if(Python3_FOUND)
     )
 
     install(FILES pokereval.py poker_range_exchange.py poker_range_exchange_v1.schema.json
-                  poker_range_distribution.py
+                  poker_range_distribution.py poker_range_import.py
         DESTINATION "${_python_install_dir}"
         COMPONENT python
     )
