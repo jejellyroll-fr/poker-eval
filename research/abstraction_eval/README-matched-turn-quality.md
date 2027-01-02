@@ -8,6 +8,8 @@ the removed opening bet in a best response. It never observes the opposing
 hand or future cards.
 
 Run from the repository root with a new output path.
+Campaign execution requires the POSIX `resource` module for peak RSS.
+Report auditing remains available on platforms without it.
 
 ```sh
 python3 -m research.abstraction_eval.matched_turn_quality \
@@ -17,7 +19,8 @@ python3 -m unittest research.abstraction_eval.test_matched_turn_quality
 python3 -m unittest research.abstraction_eval.test_audit_matched_turn
 ```
 
-The audit checks fixture hashes, run and checkpoint coverage, the sum of
+The audit checks fixture hashes, counts compatible private deals and ordered
+runouts from the declared cards, and checks run and checkpoint coverage, the sum of
 original-game deviation gains, cumulative timings and target crossings. It
 recomputes the matched comparisons from the repetitions. Consistency does not
 authenticate the report or independently certify the best-response evaluator.

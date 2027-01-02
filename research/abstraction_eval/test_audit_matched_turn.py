@@ -15,7 +15,7 @@ class AuditMatchedTurnTests(unittest.TestCase):
         self.assertEqual(audit(self.report)["repetitions"], 36)
 
     def test_reject_stale_or_incomplete_evidence(self):
-        for change in ("specification", "repetition", "gain", "coverage", "timing", "target", "comparison"):
+        for change in ("specification", "repetition", "deals", "gain", "coverage", "timing", "target", "comparison"):
             report = copy.deepcopy(self.report)
             run = report["runs"][0]
             rep = run["repetitions"][0]
@@ -23,6 +23,8 @@ class AuditMatchedTurnTests(unittest.TestCase):
                 run["specification"]["pot_bb"] += 1
             elif change == "repetition":
                 run["repetitions"].pop()
+            elif change == "deals":
+                rep["legal_deals"] += 1
             elif change == "gain":
                 rep["checkpoints"][0]["original_nashconv_bb"] = 0
             elif change == "coverage":

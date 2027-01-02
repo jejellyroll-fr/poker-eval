@@ -6,11 +6,15 @@ import json
 import multiprocessing
 import os
 import platform
-import resource
 import statistics
 import sys
 import time
 from pathlib import Path
+
+try:
+    import resource
+except ImportError:  # Windows does not provide process peak RSS via resource.
+    resource = None
 
 from research.abstraction_eval import plo_multicard_turn as multi
 from research.abstraction_eval import plo_turn_quality as game
@@ -64,6 +68,8 @@ def worker(pipe, size, mode, checkpoints):
 
 
 def isolated(size, mode, checkpoints):
+    if resource is None:
+        raise RuntimeError("peak RSS measurement requires the resource module")
     ctx = multiprocessing.get_context("spawn")
     receive, send = ctx.Pipe(duplex=False)
     process = ctx.Process(target=worker, args=(send, size, mode, checkpoints))

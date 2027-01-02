@@ -12,6 +12,27 @@ def finite_number(value, *, nonnegative=True):
             and (not nonnegative or value >= 0))
 
 
+def legal_deal_count(spec):
+    """Count compatible private hands and ordered public runouts without ranking."""
+    hands, flop = spec["hands"], set(spec["flop"])
+    if len(hands) != 2 or len(flop) != 3:
+        raise ValueError("invalid game cards")
+    for seat in hands:
+        if not seat or any(len(hand) != spec["hole_cards"] or len(set(hand)) != len(hand)
+                           or set(hand) & flop for hand in seat):
+            raise ValueError("invalid private hand")
+    count = 0
+    for first in hands[0]:
+        for second in hands[1]:
+            if set(first) & set(second):
+                continue
+            dead = set(first) | set(second) | flop
+            for turn in spec["turns"]:
+                if turn not in dead:
+                    count += sum(river not in dead and river != turn for river in spec["rivers"])
+    return count
+
+
 def audit(report):
     if report.get("schema") != "pe-matched-turn-quality/v1":
         raise ValueError("unsupported report schema")
@@ -31,9 +52,11 @@ def audit(report):
             raise ValueError("fixture specification does not match fingerprint or size")
         if len(run["repetitions"]) != repeats:
             raise ValueError("incomplete repetitions")
+        expected_deals = legal_deal_count(run["specification"])
         for rep in run["repetitions"]:
             if (rep["fixture_sha256"] != fingerprint or type(rep["legal_deals"]) is not int
-                    or rep["legal_deals"] <= 0 or type(rep["peak_rss_bytes"]) is not int
+                    or rep["legal_deals"] <= 0 or rep["legal_deals"] != expected_deals
+                    or type(rep["peak_rss_bytes"]) is not int
                     or rep["peak_rss_bytes"] <= 0 or not finite_number(rep["preprocessing_seconds"])):
                 raise ValueError("invalid repetition metadata")
             rows = rep["checkpoints"]
