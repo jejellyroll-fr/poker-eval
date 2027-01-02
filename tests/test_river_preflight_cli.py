@@ -165,6 +165,19 @@ class RiverPreflightCliTests(unittest.TestCase):
                     self.assertIsNone(report)
             self.assertEqual(list(Path(directory).iterdir()), [])
 
+    def test_refused_valid_dry_runs_create_no_solver_artifacts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cases = (("exceeds", 2, ("--host-bytes", 1)),
+                     ("exceeds", 2, ("--checkpoint-bytes", 4096, "--checkpoint-budget-bytes", 4095)),
+                     ("indeterminate", 3, ("--traversal", "sampled")),
+                     ("indeterminate", 3, ("--device", "metal")))
+            for verdict, code, args in cases:
+                with self.subTest(args=args):
+                    result, report = self.run_cli(*args, cwd=directory)
+                    self.assertEqual(result.returncode, code, result.stderr)
+                    self.assertEqual(report["verdict"], verdict)
+                    self.assertEqual(list(Path(directory).iterdir()), [])
+
 
 if __name__ == "__main__":
     unittest.main()
