@@ -1,0 +1,344 @@
+{
+  "extension": "/private/tmp/poker-796-current-installed/lib/python3.13/site-packages/pypokereval.so",
+  "python": "3.13.13 (main, Apr  7 2026, 18:19:01) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "routes": {
+    "omaha/4": {
+      "eval_ev": [
+        0,
+        1000,
+        0
+      ],
+      "reference": [
+        "0",
+        "1",
+        "0"
+      ],
+      "status": "evaluated",
+      "winners": {
+        "hi": [
+          1
+        ]
+      }
+    },
+    "omaha/5": {
+      "eval_ev": [
+        0,
+        1000,
+        0
+      ],
+      "reference": [
+        "0",
+        "1",
+        "0"
+      ],
+      "status": "evaluated",
+      "winners": {
+        "hi": [
+          1
+        ]
+      }
+    },
+    "omaha/6": {
+      "eval_ev": [
+        1000,
+        0,
+        0
+      ],
+      "reference": [
+        "1",
+        "0",
+        "0"
+      ],
+      "status": "evaluated",
+      "winners": {
+        "hi": [
+          0
+        ]
+      }
+    },
+    "omaha5/5": {
+      "eval_ev": [
+        0,
+        1000,
+        0
+      ],
+      "reference": [
+        "0",
+        "1",
+        "0"
+      ],
+      "status": "evaluated",
+      "winners": {
+        "hi": [
+          1
+        ]
+      }
+    },
+    "omaha5_8/5": {
+      "eval_ev": [
+        250,
+        250,
+        500
+      ],
+      "reference": [
+        "1/4",
+        "1/4",
+        "1/2"
+      ],
+      "status": "evaluated",
+      "winners": {
+        "hi": [
+          2
+        ],
+        "low": [
+          0,
+          1
+        ]
+      }
+    },
+    "omaha6/6": {
+      "eval_ev": [
+        1000,
+        0,
+        0
+      ],
+      "reference": [
+        "1",
+        "0",
+        "0"
+      ],
+      "status": "evaluated",
+      "winners": {
+        "hi": [
+          0
+        ]
+      }
+    },
+    "omaha6_8/6": {
+      "eval_ev": [
+        250,
+        250,
+        500
+      ],
+      "reference": [
+        "1/4",
+        "1/4",
+        "1/2"
+      ],
+      "status": "evaluated",
+      "winners": {
+        "hi": [
+          2
+        ],
+        "low": [
+          0,
+          1
+        ]
+      }
+    },
+    "omaha8/4": {
+      "eval_ev": [
+        250,
+        250,
+        500
+      ],
+      "reference": [
+        "1/4",
+        "1/4",
+        "1/2"
+      ],
+      "status": "evaluated",
+      "winners": {
+        "hi": [
+          2
+        ],
+        "low": [
+          0,
+          1
+        ]
+      }
+    },
+    "omaha8/5": {
+      "eval_ev": [
+        250,
+        250,
+        500
+      ],
+      "reference": [
+        "1/4",
+        "1/4",
+        "1/2"
+      ],
+      "status": "evaluated",
+      "winners": {
+        "hi": [
+          2
+        ],
+        "low": [
+          0,
+          1
+        ]
+      }
+    },
+    "omaha8/6": {
+      "eval_ev": [
+        250,
+        250,
+        500
+      ],
+      "reference": [
+        "1/4",
+        "1/4",
+        "1/2"
+      ],
+      "status": "evaluated",
+      "winners": {
+        "hi": [
+          2
+        ],
+        "low": [
+          0,
+          1
+        ]
+      }
+    },
+    "omaha85/5": {
+      "eval_ev": [
+        250,
+        250,
+        500
+      ],
+      "reference": [
+        "1/4",
+        "1/4",
+        "1/2"
+      ],
+      "status": "evaluated",
+      "winners": {
+        "hi": [
+          2
+        ],
+        "low": [
+          0,
+          1
+        ]
+      }
+    },
+    "omaha86/6": {
+      "eval_ev": [
+        250,
+        250,
+        500
+      ],
+      "reference": [
+        "1/4",
+        "1/4",
+        "1/2"
+      ],
+      "status": "evaluated",
+      "winners": {
+        "hi": [
+          2
+        ],
+        "low": [
+          0,
+          1
+        ]
+      }
+    }
+  },
+  "schema": "pe-stabilization-probe/v1",
+  "weighted": {
+    "holdem": {
+      "exact": [
+        0.08970099667774087,
+        0.9094684385382059,
+        0.0008305647840531562
+      ],
+      "iterations": 40000,
+      "reference": [
+        "27/301",
+        "1095/1204",
+        "1/1204"
+      ],
+      "runouts_per_assignment": [
+        903,
+        903,
+        903
+      ],
+      "sample_tolerance": 0.011451677943339922,
+      "samples": [
+        {
+          "equity": [
+            0.08994375,
+            0.9093437499999999,
+            0.0007125
+          ],
+          "seed": 89
+        },
+        {
+          "equity": [
+            0.08845625,
+            0.91095,
+            0.00059375
+          ],
+          "seed": 190
+        },
+        {
+          "equity": [
+            0.09048750000000001,
+            0.9086687499999999,
+            0.00084375
+          ],
+          "seed": 291
+        }
+      ]
+    },
+    "omaha": {
+      "exact": [
+        0.22484984984984985,
+        0.5388513513513514,
+        0.2362987987987988
+      ],
+      "iterations": 40000,
+      "reference": [
+        "599/2664",
+        "319/592",
+        "1259/5328"
+      ],
+      "runouts_per_assignment": [
+        666,
+        666,
+        666
+      ],
+      "sample_tolerance": 0.011451677943339922,
+      "samples": [
+        {
+          "equity": [
+            0.2241125,
+            0.541390625,
+            0.23449687500000002
+          ],
+          "seed": 89
+        },
+        {
+          "equity": [
+            0.22225625,
+            0.540959375,
+            0.23678437500000002
+          ],
+          "seed": 190
+        },
+        {
+          "equity": [
+            0.22598125,
+            0.5368625,
+            0.23715625000000004
+          ],
+          "seed": 291
+        }
+      ]
+    }
+  },
+  "wrapper": "/private/tmp/poker-796-current-installed/lib/python3.13/site-packages/pokereval.py"
+}
