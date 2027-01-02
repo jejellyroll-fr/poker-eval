@@ -1,5 +1,6 @@
 import json
 import subprocess
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -13,6 +14,18 @@ def result(backend, quality, combos=16, iterations=5):
 
 
 class CudaTargetsTest(unittest.TestCase):
+    def test_cli_rejects_workloads_outside_solver_limits(self):
+        for option, value in (("--combos", "178366"), ("--combos", "0"),
+                              ("--budgets", "100001"), ("--budgets", "0")):
+            argv = ["bench", "--binary", "missing", "--output", "unused",
+                    "--target-mbb", "1", option, value]
+            with self.subTest(option=option, value=value), patch.object(sys, "argv", argv), \
+                    patch.object(bench, "campaign") as campaign, patch("sys.stderr"):
+                with self.assertRaises(SystemExit) as error:
+                    bench.main()
+                self.assertEqual(error.exception.code, 2)
+                campaign.assert_not_called()
+
     def test_measure_rejects_mismatched_workload(self):
         report = result("cpu", 10)["report"]
         invoke = lambda *a, **k: subprocess.CompletedProcess(a, 0, json.dumps(report), "")
