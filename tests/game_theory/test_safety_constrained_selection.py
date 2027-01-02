@@ -112,6 +112,25 @@ class SafetySelectionTests(unittest.TestCase):
                     self.assertGreaterEqual(Fraction(result["nominal_ev_chips"]),
                                             q * nominal["A"] + (1-q) * nominal["B"])
 
+    def test_publication_preserves_frozen_inputs_and_symlinks(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            output = root / "matrix.json"
+            module.publish_new_json(output, {"source": 1})
+            original = output.read_bytes()
+            with self.assertRaises(FileExistsError):
+                module.publish_new_json(output, {"source": 2})
+            self.assertEqual(output.read_bytes(), original)
+            target = root / "missing.json"
+            link = root / "link.json"
+            link.symlink_to(target)
+            with self.assertRaises(FileExistsError):
+                module.publish_new_json(link, {})
+            self.assertFalse(target.exists())
+            self.assertEqual(list(root.glob(".minimax-*")), [])
+
     def test_frozen_report_reproduces(self):
         root = ROOT / "research/strategy_generalization"
         report = module.build_report(

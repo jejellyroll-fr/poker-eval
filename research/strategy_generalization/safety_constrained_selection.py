@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from expanded_minimax_analysis import load_matrix
-from minimax_json import decode_json_object
+from minimax_json import decode_json_object, publish_new_json
 
 LIMIT = 200_000
 
@@ -357,7 +357,10 @@ def main():
     args = parser.parse_args()
     report = build_report(args.matrix, args.config)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    try:
+        publish_new_json(args.output, report)
+    except (OSError, ValueError) as error:
+        parser.error(f"cannot publish report to a fresh path: {error}")
 
 
 if __name__ == "__main__":

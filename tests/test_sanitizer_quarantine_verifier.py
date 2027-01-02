@@ -26,6 +26,23 @@ class QuarantineCoverage(unittest.TestCase):
             with self.subTest(names=names), self.assertRaises(ValueError):
                 verify({"tests": [{"name": n} for n in names]}, ET.fromstring("<testsuite/>"))
 
+    def test_failed_or_errored_tests_are_not_successful_evidence(self):
+        selection = {"tests": [{"name": "a"}]}
+        for outcome in ("failure", "error"):
+            xml = f'<testsuite><testcase name="a" status="run"><{outcome}/></testcase></testsuite>'
+            with self.subTest(outcome=outcome), self.assertRaisesRegex(ValueError, "failed"):
+                verify(selection, ET.fromstring(xml))
+
+    def test_suite_level_failures_and_invalid_reports_are_rejected(self):
+        selection = {"tests": [{"name": "a"}]}
+        for xml in ('<testsuite failures="1"><testcase name="a"/></testsuite>',
+                    '<testsuites><testsuite errors="1"><testcase name="a"/></testsuite></testsuites>',
+                    '<testsuite><error/><testcase name="a"/></testsuite>',
+                    '<testsuite failures="invalid"><testcase name="a"/></testsuite>',
+                    '<unrelated><testcase name="a"/></unrelated>'):
+            with self.subTest(xml=xml), self.assertRaises(ValueError):
+                verify(selection, ET.fromstring(xml))
+
 
 if __name__ == "__main__":
     unittest.main()

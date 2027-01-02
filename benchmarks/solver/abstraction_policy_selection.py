@@ -1,0 +1,80 @@
+"""Select a measured abstraction policy under explicit quality and memory limits."""
+import argparse
+import json
+import math
+from pathlib import Path
+
+from .abstraction_multiboard import BOARDS, validate_board
+
+
+def select(report, max_loss_pp, max_bytes=None):
+    """Compare each board and seed to that board's identity reference."""
+    if (type(max_loss_pp) not in (int, float) or not math.isfinite(max_loss_pp)
+            or max_loss_pp < 0 or (max_bytes is not None and
+            (type(max_bytes) is not int or max_bytes <= 0))):
+        raise ValueError("limits must be finite and nonnegative, with positive bytes")
+    if report.get("schema") != "pe-abstraction-multiboard/v1":
+        raise ValueError("unsupported report")
+    boards = report["boards"]
+    if [b["header"]["board_id"] for b in boards] != list(BOARDS):
+        raise ValueError("missing, repeated or reordered boards")
+    if len({b["header"]["board_mask"] for b in boards}) != len(BOARDS):
+        raise ValueError("board masks must differ")
+    if len({validate_board(b["header"], b["rows"]) for b in boards}) != 1:
+        raise ValueError("private range mass differs across boards")
+    for field in ("game", "fixture", "quality", "projection", "texture_scope"):
+        if len({b["header"][field] for b in boards}) != 1:
+            raise ValueError(f"inconsistent {field}")
+    for field in ("deck", "rules", "street_mask", "range_combos_per_player", "projection_weighting"):
+        if len({row[field] for board in boards for row in board["rows"]}) != 1:
+            raise ValueError(f"inconsistent {field}")
+    groups = {}
+    for board in boards:
+        board_id = board["header"]["board_id"]
+        reference = board["rows"][0]
+        if reference["projection_lossless"] is not True:
+            raise ValueError("identity reference must preserve the projection")
+        if any(row["strength_options"]["buckets"] != 0 or row["seed"] != 0
+               for row in board["rows"][:2]):
+            raise ValueError("invalid reference policy parameters")
+        baseline = reference["original_exploitability_pct_pot"]
+        for row in board["rows"]:
+            key = (row["policy"], row["strength_options"]["buckets"])
+            groups.setdefault(key, []).append({
+                "board": board_id, "seed": row["seed"],
+                "loss_pp": row["original_exploitability_pct_pot"] - baseline,
+                "bytes": row["total_abstraction_bytes"],
+                "fingerprint": row["fingerprint_fnv1a64"]})
+    candidates = []
+    for (policy, buckets), observations in groups.items():
+        peak = max(row["bytes"] for row in observations)
+        loss = max(row["loss_pp"] for row in observations)
+        reasons = []
+        if loss > max_loss_pp:
+            reasons.append("quality_limit")
+        if max_bytes is not None and peak > max_bytes:
+            reasons.append("memory_limit")
+        candidates.append({"policy": policy, "requested_buckets": buckets,
+                           "peak_bytes": peak, "worst_loss_pp": loss,
+                           "rejections": reasons, "observations": observations})
+    eligible = sorted((c for c in candidates if not c["rejections"]),
+                      key=lambda c: (c["peak_bytes"], c["worst_loss_pp"],
+                                     c["policy"], c["requested_buckets"]))
+    return {"selected": eligible[0] if eligible else None, "candidates": candidates,
+            "max_loss_pp": max_loss_pp, "max_bytes": max_bytes,
+            "scope": "Fixed synthetic projections on separate boards; no solver convergence claim."}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("report", type=Path)
+    parser.add_argument("--max-loss-pp", type=float, required=True,
+                        help="maximum increase in original-game exploitability, in pot percentage points")
+    parser.add_argument("--max-bytes", type=int)
+    args = parser.parse_args()
+    result = select(json.loads(args.report.read_text()), args.max_loss_pp, args.max_bytes)
+    print(json.dumps(result, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()

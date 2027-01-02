@@ -5,9 +5,9 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import pathlib
 import random
-import resource
 import sys
 import time
 
@@ -15,6 +15,14 @@ EXPECTED_REFERENCE_REVISION = "0e4de9b3015640b3abceb431a9ff45cb18bbcd75"
 EXPECTED_MODEL_SHA256 = "bf365b6f0be9d249b026f12778faab1f2114c9d6d6702e9c4bbf983f1636f93f"
 REFERENCE_HORIZON = 1000
 GAMES = ("KuhnPoker", "LeducPoker", "GoofSpiel3", "SmallMatrix")
+
+
+def peak_rss_kib():
+    try:
+        import resource
+    except ImportError:
+        return None
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
 
 
 def sha256_file(path):
@@ -28,6 +36,27 @@ def sha256_file(path):
 def read_csv(path):
     with path.open("r", encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream))
+
+
+def curve(rows, game_name):
+    """Reject incomplete or nonfinite curves before comparing evidence."""
+    iteration_column = "{}/iters".format(game_name)
+    value_column = "{}/conv".format(game_name)
+    result = {}
+    previous = -1
+    for row in rows:
+        try:
+            iteration = int(row[iteration_column])
+            value = float(row[value_column])
+        except (KeyError, TypeError, ValueError) as error:
+            raise SystemExit("invalid curve row for {}".format(game_name)) from error
+        if iteration <= previous or not math.isfinite(value) or value < 0:
+            raise SystemExit("invalid curve row for {}".format(game_name))
+        result[iteration] = value
+        previous = iteration
+    if not result:
+        raise SystemExit("empty curve for {}".format(game_name))
+    return result
 
 
 def compare_reference(reference, output, game_name):
@@ -53,19 +82,11 @@ def compare_reference(reference, output, game_name):
     ):
         raise SystemExit("iteration/node-count mismatch for {}".format(game_name))
 
-    max_abs_delta = max(
-        abs(float(left[game_column]) - float(right[game_column]))
-        for left, right in zip(generated, published)
-        if left[game_column] and right[game_column]
-    )
-    by_iteration = lambda rows: {
-        int(row[iteration_column]): float(row[game_column])
-        for row in rows
-        if row.get(iteration_column) and row.get(game_column)
-    }
-    generated_curve = by_iteration(generated)
-    published_curve = by_iteration(published)
-    dcfr_curve = by_iteration(dcfr)
+    generated_curve = curve(generated, game_name)
+    published_curve = curve(published, game_name)
+    dcfr_curve = curve(dcfr, game_name)
+    max_abs_delta = max(abs(value - published_curve[iteration])
+                        for iteration, value in generated_curve.items())
     final_value = generated_curve[max(generated_curve)]
     author_final = published_curve[max(published_curve)]
     comparison = {
@@ -190,7 +211,7 @@ def main():
             "policy_inference_calls": inference_calls,
             "model_load_seconds": model_load_seconds,
             "model_bytes": model_path.stat().st_size,
-            "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+            "peak_rss_kib": peak_rss_kib(),
             "python": sys.version.split()[0],
             "torch": torch.__version__,
             "torch_cuda_runtime": torch.version.cuda,

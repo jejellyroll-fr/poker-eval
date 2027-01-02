@@ -276,9 +276,92 @@ static void test_view(void)
     pe_range_free(r);
 }
 
+static void test_pineapple_named_ranges(void)
+{
+    const struct { const char *name; size_t count; } cases[] = {
+        {"AKQ", 64u}, {"AAx", 292u}, {"xxx", 22100u},
+        {"AKQ[suits=3]", 4u}, {"AKQ[suits=2-1]", 36u},
+        {"AKQ[suits=1-1-1]", 24u}, {"AsKhQd", 1u}
+    };
+    for (size_t i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        pe_range_t *range = NULL;
+        pe_status_t status = pe_range_parse(game_pineapple, cases[i].name,
+                                           no_dead(), NULL, &range);
+        CHECK(status == PE_STATUS_OK && range != NULL, "Pineapple %s failed", cases[i].name);
+        if (range)
+        {
+            CHECK(range->count == cases[i].count, "%s has %zu combos, expected %zu",
+                  cases[i].name, range->count, cases[i].count);
+            pe_range_free(range);
+        }
+    }
+    StdDeck_CardMask dead = no_dead();
+    StdDeck_CardMask_SET(dead, StdDeck_MAKE_CARD(StdDeck_Rank_ACE, StdDeck_Suit_SPADES));
+    pe_range_t *weighted = NULL;
+    CHECK(pe_range_parse(game_pineapple8, "AKQ:0.5", dead, NULL, &weighted)
+          == PE_STATUS_OK && weighted != NULL, "weighted Pineapple parse failed");
+    if (weighted)
+    {
+        CHECK(weighted->count == 48u, "blocked Pineapple count %zu", weighted->count);
+        for (size_t i = 0u; i < weighted->count; ++i)
+        {
+            CHECK(weighted->combos[i].weight == 0.5, "Pineapple weight differs");
+            CHECK(!StdDeck_CardMask_ANY_SET(weighted->combos[i].hand, dead),
+                  "Pineapple returned a dead card");
+        }
+        pe_range_free(weighted);
+    }
+    weighted = NULL;
+    CHECK(pe_range_parse(game_pineapple, "AsKhQd", dead, NULL, &weighted)
+          == PE_STATUS_OK && weighted != NULL && weighted->count == 0u,
+          "blocked concrete Pineapple hand was not skipped");
+    pe_range_free(weighted);
+
+    /* A blocked pattern contributes no hands and does not invalidate later terms. */
+    StdDeck_CardMask_SET(dead, StdDeck_MAKE_CARD(StdDeck_Rank_ACE, StdDeck_Suit_HEARTS));
+    weighted = NULL;
+    CHECK(pe_range_parse(game_pineapple, "AAA,KKK:0.5", dead, NULL, &weighted)
+          == PE_STATUS_OK && weighted != NULL && weighted->count == 4u,
+          "blocked named pattern discarded live hands");
+    if (weighted) {
+        CHECK(weighted->total_weight == 2.0, "live pattern weight differs");
+        pe_range_free(weighted);
+    }
+
+    pe_parse_opts_t opts;
+    pe_range_opts_init(&opts);
+    opts.allow_weights = 0;
+    opts.default_weight = 0.25;
+    weighted = NULL;
+    CHECK(pe_range_parse(game_pineapple, "AKQ:0.5", no_dead(), &opts, &weighted)
+          == PE_STATUS_PARSE_ERROR && weighted == NULL, "disabled weight accepted");
+    CHECK(pe_range_parse(game_pineapple, " AKQ ", no_dead(), &opts, &weighted)
+          == PE_STATUS_OK && weighted != NULL && weighted->total_weight == 16.0,
+          "unweighted default rejected");
+    pe_range_free(weighted);
+
+    char broad[100] = "xxx";
+    for (size_t i = 1u; i < 23u; ++i) strcat(broad, ",xxx");
+    weighted = NULL;
+    CHECK(pe_range_parse(game_pineapple, broad, no_dead(), NULL, &weighted)
+          == PE_STATUS_PARSE_ERROR && weighted == NULL, "cumulative range limit not enforced");
+
+    const char *invalid[] = {"AKQ[suits=2-2]", "AKQ[suits=0-3]", "10%", "AsAsQd", "AKQs",
+                             "AKQ[sui ts=2-1]", "AKQ[suits=2 -1]"};
+    for (size_t i = 0u; i < sizeof(invalid) / sizeof(invalid[0]); ++i)
+    {
+        pe_range_t *range = NULL;
+        CHECK(pe_range_parse(game_pineapple8, invalid[i], no_dead(), NULL, &range)
+              != PE_STATUS_OK, "invalid Pineapple token %s accepted", invalid[i]);
+        pe_range_free(range);
+    }
+}
+
 int main(void)
 {
     test_hand_counts();
+    test_pineapple_named_ranges();
     test_refusals();
     test_duplicates_are_folded();
     test_preparation_is_idempotent();

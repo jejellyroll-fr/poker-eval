@@ -70,6 +70,18 @@ def test_supported_pair_rejects_stale_target_certificate_tree():
         summarize_transfer_report(altered, "a" * 64)
 
 
+@pytest.mark.parametrize("field", ["tree_hash", "strategy_hash"])
+def test_missing_matching_identities_do_not_certify(field):
+    source = ROOT / "research" / "strategy_generalization" / "results" / \
+        "solver-complete-policy-transfer-canonical-v2.json"
+    report = json.loads(source.read_text())
+    profile = report["experiments"][0]["target_profile"]
+    profile[field] = None
+    profile["certificate"][field] = None
+    with pytest.raises(MultiContextError, match="SHA-256 identity"):
+        summarize_transfer_report(report, "a" * 64)
+
+
 @pytest.mark.parametrize("field,value", [
     ("total_combo_columns", "eighty"),
     ("changed_combo_columns", -1),

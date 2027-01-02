@@ -64,7 +64,9 @@ def resolve_rows(data, manifest_path, workers):
         path = Path(manifest_path).resolve().parent / spec["path"]
         projected, binding = load_policy_decision(
             path, identity(row["identity"]), spec["context_hash"], spec["action_ids"],
-            spec["total_weight"], spec.get("policy", "source"))
+            spec["total_weight"], spec.get("policy", "source"),
+            hand_card_count=spec.get("hand_card_count", 4), export_sha256=spec.get("export_sha256"),
+            dead_cards=data["dead"] if data["mode"] in ("next_card", "ordered_runout") else ())
         return (key, projected), {"id": key, **binding}
 
     if workers == 1:

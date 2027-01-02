@@ -34,6 +34,23 @@ class IntegrationGateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             gate.identities(rows + [rows[0]])
 
+    def test_publication_never_overwrites_evidence_or_follows_symlinks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "report.json"
+            gate.publish_report(output, {"decision": "NO_GO"})
+            original = output.read_bytes()
+            with self.assertRaises(FileExistsError):
+                gate.publish_report(output, {"decision": "changed"})
+            self.assertEqual(output.read_bytes(), original)
+            target = root / "absent.json"
+            link = root / "link.json"
+            link.symlink_to(target)
+            with self.assertRaises(FileExistsError):
+                gate.publish_report(link, {})
+            self.assertFalse(target.exists())
+            self.assertEqual(list(root.glob(".gate-*")), [])
+
     def test_changed_evidence_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

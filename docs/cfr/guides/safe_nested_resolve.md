@@ -116,8 +116,12 @@ responses. Zero-slack cases also check the opponent's BR at every stage and
 the unchanged policy outside the boundary. The relaxed case records quality
 without asserting safety.
 
+Run from a clean checkout. The collector binds its report to the current
+commit and rejects tracked changes and untracked files. Keep output outside
+the checkout.
+
 ```sh
-python3 -m research.cd_cfr.nested_benchmark --output /tmp/plo4-nested-run --cpu-model "YOUR CPU MODEL" > summary.json
+python3 -m research.cd_cfr.nested_benchmark --output /tmp/plo4-nested-run --cpu-model "YOUR CPU MODEL" > /tmp/plo4-nested-summary.json
 python3 -m unittest research.cd_cfr.test_nested_benchmark -v
 ```
 

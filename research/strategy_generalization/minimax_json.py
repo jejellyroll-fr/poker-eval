@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -43,3 +45,16 @@ def read_json_snapshot(path: Path) -> tuple[dict[str, Any], str]:
     raw = path.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     return decode_json_object(raw), digest
+
+def publish_new_json(path: Path, document: dict[str, Any]) -> None:
+    """Atomically publish a report without replacing any existing path."""
+    fd, temporary = tempfile.mkstemp(prefix=".minimax-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(document, stream, indent=2, sort_keys=True, allow_nan=False)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(temporary, path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)

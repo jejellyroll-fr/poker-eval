@@ -430,6 +430,7 @@ def summarize_candidate_economics(
 ) -> tuple[list[dict[str, Any]], list[list[str]]]:
     """Compare every candidate over every declared model using fixed chip tolerance."""
     _require(bool(candidate_ev) and bool(model_ids), "candidate and model sets must be nonempty")
+    _require(math.isfinite(tolerance) and tolerance >= 0, "invalid EV tolerance")
     candidates = tuple(candidate_ev)
     for candidate in candidates:
         _require(set(candidate_ev[candidate]) == set(model_ids),
@@ -447,18 +448,19 @@ def summarize_candidate_economics(
                 dominance.append({"dominant": left, "dominated": right,
                                   "strict_models": [model for model, delta in diffs.items()
                                                     if delta > tolerance]})
-    equivalence: list[list[str]] = []
-    assigned: set[str] = set()
-    for candidate in candidates:
-        if candidate in assigned:
-            continue
-        group = [other for other in candidates
-                 if all(abs(float(candidate_ev[candidate][model])
-                            - float(candidate_ev[other][model])) <= tolerance
-                        for model in model_ids)]
-        if len(group) > 1:
-            equivalence.append(group)
-            assigned.update(group)
+    # Tolerance-based closeness is not transitive. Form deterministic,
+    # disjoint groups whose members are pairwise within the tolerance.
+    groups: list[list[str]] = []
+    for candidate in sorted(candidates):
+        for group in groups:
+            if all(abs(float(candidate_ev[candidate][model])
+                       - float(candidate_ev[other][model])) <= tolerance
+                   for other in group for model in model_ids):
+                group.append(candidate)
+                break
+        else:
+            groups.append([candidate])
+    equivalence = [group for group in groups if len(group) > 1]
     return dominance, equivalence
 
 

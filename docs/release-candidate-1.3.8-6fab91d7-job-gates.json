@@ -1,0 +1,484 @@
+{
+  "observed_at": "2027-01-02T04:06:18.300996+00:00",
+  "repository": "jejellyroll-fr/poker-eval",
+  "revision": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+  "verification": {
+    "gates": {
+      "ci.yml": {
+        "attempt": 1,
+        "jobs": {
+          "Native Tests (ubuntu-24.04-arm)": "not_passed",
+          "Release Build & Tests": "not_passed"
+        },
+        "run_id": 53231539328,
+        "verdict": "not_passed"
+      },
+      "cmake.yml": {
+        "attempt": 1,
+        "jobs": {
+          "Linux Clang": "not_passed",
+          "Linux GCC": "not_passed",
+          "Windows MSVC": "not_passed",
+          "Windows MinGW": "not_passed"
+        },
+        "run_id": 53231542273,
+        "verdict": "not_passed"
+      },
+      "infra-sanitizers.yml": {
+        "attempt": 1,
+        "jobs": {
+          "ASan + UBSan (full suite)": "not_passed"
+        },
+        "run_id": 53245769800,
+        "verdict": "not_passed"
+      },
+      "install-test.yml": {
+        "attempt": 1,
+        "jobs": {
+          "install-test (macos-26-intel)": "not_passed",
+          "install-test (ubuntu-latest)": "not_passed",
+          "install-test-openmp": "not_passed"
+        },
+        "run_id": 53231545201,
+        "verdict": "not_passed"
+      },
+      "macos-arm64.yml": {
+        "attempt": 1,
+        "jobs": {
+          "CMake Release (arm64)": "not_passed",
+          "Native Tests (arm64)": "not_passed",
+          "Wheel (arm64)": "not_passed"
+        },
+        "run_id": 53231547831,
+        "verdict": "not_passed"
+      }
+    },
+    "passed": false,
+    "revision": "6fab91d77d10ce24851cacc0efa8d2af98551376"
+  },
+  "workflows": {
+    "ci.yml": {
+      "jobs": [
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845554578,
+          "name": "OpenCL Solver Parity (PoCL)",
+          "run_attempt": 1,
+          "run_id": 53231539328,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845554783,
+          "name": "Performance Benchmarks",
+          "run_attempt": 1,
+          "run_id": 53231539328,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845554806,
+          "name": "Debug + Sanitizers (Quarantined Tests)",
+          "run_attempt": 1,
+          "run_id": 53231539328,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845554811,
+          "name": "Native Tests (ubuntu-24.04-arm)",
+          "run_attempt": 1,
+          "run_id": 53231539328,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845554836,
+          "name": "Cross-Module Test Targets",
+          "run_attempt": 1,
+          "run_id": 53231539328,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845554848,
+          "name": "Portable Build & SIMD Dispatch",
+          "run_attempt": 1,
+          "run_id": 53231539328,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845554889,
+          "name": "Experimental API Build & Tests",
+          "run_attempt": 1,
+          "run_id": 53231539328,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845554894,
+          "name": "Backend Parity Matrix",
+          "run_attempt": 1,
+          "run_id": 53231539328,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845554946,
+          "name": "Native Tests (macos-26-intel)",
+          "run_attempt": 1,
+          "run_id": 53231539328,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845554962,
+          "name": "Debug + Sanitizers (Weekly)",
+          "run_attempt": 1,
+          "run_id": 53231539328,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845555182,
+          "name": "Release Build & Tests",
+          "run_attempt": 1,
+          "run_id": 53231539328,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:04Z",
+          "status": "queued",
+          "successful_steps": []
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": null,
+          "created_at": "2027-01-02T01:47:02Z",
+          "event": "workflow_dispatch",
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/53231539328",
+          "id": 53231539328,
+          "name": "CI Pipeline",
+          "run_attempt": 1,
+          "status": "queued"
+        }
+      ]
+    },
+    "cmake.yml": {
+      "jobs": [
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845563141,
+          "name": "Linux GCC",
+          "run_attempt": 1,
+          "run_id": 53231542273,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:05Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845563381,
+          "name": "macOS Clang (Intel)",
+          "run_attempt": 1,
+          "run_id": 53231542273,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:05Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845563382,
+          "name": "Windows MSVC",
+          "run_attempt": 1,
+          "run_id": 53231542273,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:05Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845563383,
+          "name": "Windows MinGW",
+          "run_attempt": 1,
+          "run_id": 53231542273,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:05Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845563405,
+          "name": "Linux Clang",
+          "run_attempt": 1,
+          "run_id": 53231542273,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:05Z",
+          "status": "queued",
+          "successful_steps": []
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": null,
+          "created_at": "2027-01-02T01:47:04Z",
+          "event": "workflow_dispatch",
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/53231542273",
+          "id": 53231542273,
+          "name": "CMake Build",
+          "run_attempt": 1,
+          "status": "queued"
+        }
+      ]
+    },
+    "infra-sanitizers.yml": {
+      "jobs": [
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164891315236,
+          "name": "Valgrind (CFR solve, leak threshold)",
+          "run_attempt": 1,
+          "run_id": 53245769800,
+          "runner_id": 0,
+          "started_at": "2027-01-02T04:04:26Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164891315399,
+          "name": "cppcheck (non-blocking)",
+          "run_attempt": 1,
+          "run_id": 53245769800,
+          "runner_id": 0,
+          "started_at": "2027-01-02T04:04:26Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164891315444,
+          "name": "ASan + UBSan (full suite)",
+          "run_attempt": 1,
+          "run_id": 53245769800,
+          "runner_id": 0,
+          "started_at": "2027-01-02T04:04:26Z",
+          "status": "queued",
+          "successful_steps": []
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": null,
+          "created_at": "2027-01-02T04:04:24Z",
+          "event": "workflow_dispatch",
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/53245769800",
+          "id": 53245769800,
+          "name": "Sanitizers, Valgrind & Static Analysis",
+          "run_attempt": 1,
+          "status": "queued"
+        }
+      ]
+    },
+    "install-test.yml": {
+      "jobs": [
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845571108,
+          "name": "install-test-openmp",
+          "run_attempt": 1,
+          "run_id": 53231545201,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:06Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845571397,
+          "name": "install-test (macos-26-intel)",
+          "run_attempt": 1,
+          "run_id": 53231545201,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:06Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845571418,
+          "name": "install-test (ubuntu-latest)",
+          "run_attempt": 1,
+          "run_id": 53231545201,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:06Z",
+          "status": "queued",
+          "successful_steps": []
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": null,
+          "created_at": "2027-01-02T01:47:05Z",
+          "event": "workflow_dispatch",
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/53231545201",
+          "id": 53231545201,
+          "name": "Install Test (Matrix)",
+          "run_attempt": 1,
+          "status": "queued"
+        }
+      ]
+    },
+    "macos-arm64.yml": {
+      "jobs": [
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845579590,
+          "name": "Native Tests (arm64)",
+          "run_attempt": 1,
+          "run_id": 53231547831,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:08Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845579824,
+          "name": "Wheel (arm64)",
+          "run_attempt": 1,
+          "run_id": 53231547831,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:08Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845579861,
+          "name": "Metal parity (arm64)",
+          "run_attempt": 1,
+          "run_id": 53231547831,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:08Z",
+          "status": "queued",
+          "successful_steps": []
+        },
+        {
+          "completed_at": null,
+          "conclusion": null,
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "id": 164845579866,
+          "name": "CMake Release (arm64)",
+          "run_attempt": 1,
+          "run_id": 53231547831,
+          "runner_id": 0,
+          "started_at": "2027-01-02T01:47:08Z",
+          "status": "queued",
+          "successful_steps": []
+        }
+      ],
+      "runs": [
+        {
+          "conclusion": null,
+          "created_at": "2027-01-02T01:47:06Z",
+          "event": "workflow_dispatch",
+          "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+          "html_url": "https://github.com/jejellyroll-fr/poker-eval/actions/runs/53231547831",
+          "id": 53231547831,
+          "name": "macOS arm64",
+          "run_attempt": 1,
+          "status": "queued"
+        }
+      ]
+    }
+  }
+}

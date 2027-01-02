@@ -1,5 +1,53 @@
 # 1.3.8 candidate
 
+## Local candidate at 6fab91d7
+
+The [installed evidence](release-candidate-1.3.8-6fab91d7.json) pins
+`6fab91d77d10ce24851cacc0efa8d2af98551376` on macOS ARM64, CPython
+3.13.13. The wheel was built from this checkout, repaired with delocate 0.13.0
+and installed in a fresh environment outside the checkout. Its SHA-256 is
+`8f5e56670519dfe3998040d019ee98ce11b36bcafc861d1b5638f11cafd352e0`.
+The loaded extension SHA-256 is
+`743ce5f7d7e27ec57cfeeb50b74a3dd626c45d10b8ed527700b12a6f9c5c5a8a`.
+
+The seven installed modules ran 55 cases and 1,716 subtests with zero failures
+or errors and one optional oracle skip. Compared with the pinned 1.3.6
+baseline, 29 failed cases and five crashes passed, 20 passed cases stayed
+passed, and the skip remained. The independent probe and isolated FPDB trial
+passed at FPDB revision `f994fa512a4af6fda0c33a08413096a0b6d0c197`.
+
+The [native rehearsal](release-candidate-1.3.8-6fab91d7-native.json) used a
+Release shared build with OpenMP, SDL2 and NAppGUI revision
+`e6e7df24d7fb37125eadffda6d6cdf8df4aa37b9`, targeting macOS 27.2.
+The archive passed strict portability, runtime provenance, extracted `pokenum`,
+license notice verification and the injected copy-failure control. Its
+SHA-256 is `8124bf94c4b7a910e1db5a0639068c23749bf1a8de01be9b48b4c67537ae9917`.
+This does not establish support for older macOS releases.
+
+The [hosted snapshot](release-candidate-1.3.8-6fab91d7-workflows.json) queried
+all pages for this exact SHA after a single manual dispatch of each required
+workflow on `codex/796-candidate-6fab91d7`. All four runs were queued at the
+recorded observation time. The hosted gate remains unpassed. This evidence
+does not authorize a tag, release or FPDB dependency change.
+
+The [job-level snapshot](release-candidate-1.3.8-6fab91d7-job-gates.json)
+also includes the previously missing sanitizer workflow, dispatched on the
+same SHA as [run 53245769800](https://github.com/jejellyroll-fr/poker-eval/actions/runs/53245769800).
+All five workflows were still unpassed at collection. The verifier requires
+the seven required checks, installation jobs and native macOS build, test and
+wheel jobs to finish successfully on assigned runners, with named test steps
+executed. Workflow success alone cannot certify these jobs. Artifact and
+consumer evidence remain separate requirements.
+
+Replay the snapshot without network access or collect a fresh one with
+authenticated `gh`. Exit 2 means the gate has not passed.
+
+```sh
+python3 ci/release_job_evidence.py --replay docs/release-candidate-1.3.8-6fab91d7-job-gates.json
+python3 ci/release_job_evidence.py --repo jejellyroll-fr/poker-eval \
+  --revision 6fab91d77d10ce24851cacc0efa8d2af98551376 --output /tmp/6fab91d7-job-gates-new.json
+```
+
 ## Candidate ac1f69df
 
 The candidate `ac1f69df548c19b8ea80b645d97ca2f7e9046dee` includes the
@@ -139,3 +187,30 @@ The [hosted snapshot](release-candidate-1.3.8-ff47647f-workflows.json)
 at 2027-01-01 21:51 UTC shows all four required workflows queued.
 The hosted gate remains unpassed. These local artifacts do not authorize
 publication, tagging or an FPDB dependency change.
+
+## Job-level refresh for ff47647f · 2027-01-02
+
+The [exact-SHA job snapshot](release-candidate-1.3.8-ff47647f-job-gates-20270102.json)
+was collected at 07:18 UTC. All five workflows are unpassed. CI Pipeline,
+CMake Build, Install Test and macOS arm64 completed with cancellation.
+The [sanitizer run](https://github.com/jejellyroll-fr/poker-eval/actions/runs/53171977737)
+completed with failure. Its full-suite step reported a LeakSanitizer leak in
+`test_cuda_cfr_bench_smoke` and timeouts in
+`test_plo4_weighted_raised_compare` and `test_plo4_river_raise_native`.
+The [benchmark fix](https://github.com/jejellyroll-fr/poker-eval/commit/42df5d2bd5b92ae15637c5c1b860e543f694a203)
+releases the update batch on every exit and is present in PR #1202. It is absent
+from the pinned candidate. The two PLO4 timeouts still need investigation.
+Select a new integrated candidate and rerun the gates and installed/native
+checks before making any release decision. Replaying the snapshot with
+`python3 ci/release_job_evidence.py --replay docs/release-candidate-1.3.8-ff47647f-job-gates-20270102.json`
+returns exit code 2 while the gate is unpassed.
+
+## CUDA benchmark cleanup included in the preparation branch
+
+The cleanup from [PR #1202](https://github.com/jejellyroll-fr/poker-eval/pull/1202)
+is now included in this branch. A local Debug build with AddressSanitizer and
+UndefinedBehaviorSanitizer ran `pe-cuda-cfr-bench --quick` successfully on
+macOS ARM64. CUDA was unavailable, so this checks the CPU fallback only.
+The pinned 6fab91d7 evidence does not cover this change. The two PLO4 sanitizer
+timeouts and the hosted gates still require verification on an integrated
+candidate before any release decision.

@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
-from cross_validate_minimax_regret import behavior_folds, evaluate, nondominated_rows
+from cross_validate_minimax_regret import behavior_folds, evaluate, nondominated_rows, publish_new_report
 from mixed_minimax_regret import solve_mixed_minimax_regret
 
 
@@ -34,6 +34,25 @@ class ModelHoldoutTest(unittest.TestCase):
             subprocess.run([sys.executable, str(base / "cross_validate_minimax_regret.py"),
                             "--matrix", str(matrix), "--output", str(output)], check=True)
             self.assertEqual(json.loads(output.read_text()), json.loads(published.read_text()))
+
+    def test_publication_preserves_existing_files_and_symlinks(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            output = root / "report.json"
+            publish_new_report(output, {"result": 1})
+            original = output.read_bytes()
+            with self.assertRaises(FileExistsError):
+                publish_new_report(output, {"result": 2})
+            self.assertEqual(output.read_bytes(), original)
+            target = root / "missing.json"
+            link = root / "link.json"
+            link.symlink_to(target)
+            with self.assertRaises(FileExistsError):
+                publish_new_report(link, {})
+            self.assertFalse(target.exists())
+            self.assertEqual(list(root.glob(".holdout-*")), [])
 
     def test_duplicates_are_held_out_together_and_fit_sees_training_only(self):
         matrix, records = fixture()

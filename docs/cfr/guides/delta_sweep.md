@@ -314,3 +314,38 @@ immutable operator inputs and current reach to reproduce this boundary.
 ```sh
 python3 tests/test_delta_sweep_rational.py /path/to/libpoker_solver.dylib
 ```
+
+## Frozen-policy best responses
+
+The fixed-bet river solver can export the completed average policy from
+either the exact or experimental delta path with
+`pe_plo4_cert_solve_timed_export`. The callback buffers are borrowed for
+the duration of the callback. Copy all four information sets before
+replaying them through `pe_plo4_cert_evaluate`. A callback failure aborts
+the export. Multi-size trees and turn boards are outside this entry point.
+
+```sh
+build/local/tools/pe-plo4-certify --solve-delta-sweep --independent-br \
+  --probe-metrics --combos 512 --max-iterations 32
+python3 benchmarks/solver/plo4_delta_time_to_target.py \
+  --solver build/local/tools/pe-plo4-certify --independent-br \
+  --combos 512,2000 --checkpoints 8,16,32,64,128 \
+  --targets 1000,500,250 --repeats 3 --output build/delta-certified.json
+```
+
+The v3 campaign evaluates the frozen policy with the PLO4 certifier's
+unrestricted best responses. It rejects nonconverged certificates and
+disagreement with the solver's reported exploitability. Best-response time
+in the campaign is the separate certifier time; process time includes
+export, both measurements and construction. Solve time excludes those
+measurements. The certificate covers the declared finite river game and
+uses the shared showdown implementation. It does not certify full-range
+play or establish a delta throughput improvement.
+
+The [v3 campaign](../../../benchmarks/baseline/pe_plo4_delta_time_to_target_certified_v1.json)
+measured 180 frozen profiles across three presets, two range widths, five
+checkpoints and three repetitions on macOS ARM64. The largest absolute
+difference from the solver's BR was 4.55e-13 mbb/game. Solve-only median
+speed ratios ranged from 0.959x to 1.101x. All measured targets were reached
+in both lanes. The provisional 1.5x target remains unmet, so the result
+does not support changing the default terminal path.

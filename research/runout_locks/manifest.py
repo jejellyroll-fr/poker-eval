@@ -5,17 +5,32 @@ live CFR propagation. The full resolved rows remain available to the caller.
 """
 from __future__ import annotations
 
-from research.strategic_constraints.analysis_contract import canonical_digest
+import re
+
+from research.strategic_constraints.analysis_contract import canonical_digest, stable_infoset_key
 
 SCHEMA = "pe-ordered-river-audit/v1"
 
 
-def audit_manifest(resolution: dict, receipt: dict | None = None) -> dict:
+def audit_manifest(resolution: dict, receipt: dict | None = None, *, policy_digest: str | None = None) -> dict:
     """Validate a resolution and optionally bind a matching transaction receipt."""
     if resolution.get("schema") != "pe-ordered-river-selection/v1" or resolution.get("mode") != "dry_run":
         raise ValueError("unsupported selection schema or mode")
     if canonical_digest(resolution["rows"]) != resolution["resolved_digest"]:
         raise ValueError("resolved rows do not match their digest")
+    # A slot may appear at several public decisions, but each occurrence must
+    # be unique and must retain the same native identity and private cards.
+    occurrences, slot_cards = set(), {}
+    for row in resolution["rows"]:
+        slot = (row["infoset"], row["combo"])
+        occurrence = (row["turn"], row["river"], row["actor"],
+                      canonical_digest(row["history"]), *slot)
+        cards = tuple(sorted(row["cards"]))
+        if (occurrence in occurrences or row["infoset_key"] != stable_infoset_key(slot[0]) or
+                (slot in slot_cards and slot_cards[slot] != cards)):
+            raise ValueError("inconsistent or duplicate resolved occurrence")
+        occurrences.add(occurrence)
+        slot_cards[slot] = cards
     counts = dict(resolution["counts"])
     pairs = {(row["infoset"], row["combo"]) for row in resolution["rows"]}
     if counts["infosets"] != len({name for name, _ in pairs}) or counts["combos"] != len(pairs) \
@@ -38,10 +53,21 @@ def audit_manifest(resolution: dict, receipt: dict | None = None) -> dict:
             raise ValueError("invalid applied infoset count")
         if bool(n) != bool(infosets) or infosets > n:
             raise ValueError("inconsistent applied counts")
+        capacity = {}
+        for name, _ in pairs:
+            capacity[name] = capacity.get(name, 0) + 1
+        if n > sum(sorted(capacity.values(), reverse=True)[:infosets]):
+            raise ValueError("applied counts exceed selected infoset capacity")
         if n and not resolution["detached_native_preview"]["eligible"]:
             raise ValueError("transaction cannot apply an ineligible native selection")
-        if not receipt.get("policy_digest") or not receipt.get("backend"):
+        digest, identity, revision = (receipt.get(k) for k in ("policy_digest", "policy_identity", "revision"))
+        if (not isinstance(digest, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", digest)
+                or not isinstance(identity, str) or not identity
+                or type(revision) is not int or revision < 0 or (n and revision == 0)
+                or receipt.get("backend") != "pe-storage-f64-detached/v1"):
             raise ValueError("transaction identity is missing")
+        if policy_digest is not None and digest != policy_digest:
+            raise ValueError("transaction policy digest differs from expected policy")
         if receipt.get("live_cfr") is not False:
             raise ValueError("unsupported live solver receipt")
         counts["applied_locks"] = n
@@ -49,6 +75,8 @@ def audit_manifest(resolution: dict, receipt: dict | None = None) -> dict:
             "schema", "backend", "policy_identity", "policy_digest", "revision",
             "applied_infosets", "applied_combos", "live_cfr",
         )}
+    elif policy_digest is not None:
+        raise ValueError("expected policy digest requires a transaction receipt")
     result = {
         "schema": SCHEMA,
         "selection_schema": resolution["schema"],

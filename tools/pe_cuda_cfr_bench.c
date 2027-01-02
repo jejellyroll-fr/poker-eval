@@ -170,6 +170,7 @@ static int run_backend(const pe_compute_ops_t *ops, size_t groups, int iteration
     result->available = 1;
     rc = 0;
 cleanup:
+    pe_update_batch_destroy(&batch);
     free(offsets);
     free(actions);
     free(policy_input);
@@ -213,8 +214,8 @@ static double strategy_error(const float *a, const float *b, size_t count)
 int main(int argc, char **argv)
 {
     const size_t sizes[] = {1u, 16u, 128u};
-    int quick = 0, require_cuda = 0, iterations, mode, failed = 0, cuda_seen = 0;
-    size_t index, size_count;
+    int quick = 0, require_cuda = 0, iterations, mode, failed = 0;
+    size_t index, size_count, cuda_cases = 0u;
     int arg;
     for (arg = 1; arg < argc; ++arg)
     {
@@ -247,7 +248,7 @@ int main(int argc, char **argv)
                 failed = 1;
             if (cpu.available && cuda.available)
             {
-                cuda_seen = 1;
+                ++cuda_cases;
                 regret_error = max_error(cpu.regrets, cuda.regrets, groups * SLOTS);
                 average_error = max_error(cpu.averages, cuda.averages, groups * SLOTS);
                 policy_error = strategy_error(cpu.strategies, cuda.strategies, groups * ACTIONS);
@@ -288,7 +289,11 @@ int main(int argc, char **argv)
         }
     }
     puts("]}");
-    if (require_cuda && !cuda_seen)
+    if (require_cuda && cuda_cases != 2u * size_count)
+    {
+        fprintf(stderr, "CUDA parity completed for %zu of %zu cases\n",
+                cuda_cases, 2u * size_count);
         failed = 1;
+    }
     return failed ? 1 : 0;
 }

@@ -1,0 +1,25 @@
+{
+  "cases": {
+    "baseline-certified_transfer": {
+      "absolute_difference": 1.3877787807814457e-16,
+      "certificate_sha256": "33040cf597bf4b46fcc1ef3895ffbfcf4d84108d387dbb4ea01e3a411cbffd3e",
+      "native_ev": -0.17159870905892058
+    },
+    "baseline-target_solver": {
+      "absolute_difference": 2.220446049250313e-16,
+      "certificate_sha256": "cf24068b30fb29baecdc789293e5620e13dd30cd9cf1f40029a99caaa9268e44",
+      "native_ev": -0.8006897242742986
+    },
+    "selected-certified_transfer": {
+      "absolute_difference": 1.3877787807814457e-16,
+      "certificate_sha256": "9a41fdc84c6fc28f6b90577ce7096452b7044f3161edb4d2c4f97a8039da7320",
+      "native_ev": -0.17159870905892058
+    },
+    "selected-target_solver": {
+      "absolute_difference": 2.220446049250313e-16,
+      "certificate_sha256": "7ccb34b5b11f61cb2bfd9583853ba8e1a41c9042cc143f59ee2870a71ff223b4",
+      "native_ev": -0.8006897242742986
+    }
+  },
+  "schema": "pe-hybrid-semantic-native-check/v1"
+}

@@ -23,6 +23,28 @@ def fake_runner(solver, preset, combos, iterations, delta):
 
 
 class DeltaTargetTest(unittest.TestCase):
+    def test_archived_frozen_profile_campaign(self):
+        path = (Path(__file__).resolve().parents[1] /
+                "baseline/pe_plo4_delta_time_to_target_certified_v1.json")
+        report = json.loads(path.read_text())
+        self.assertEqual(report["schema"], "pe-plo4-delta-time-target/v3")
+        self.assertEqual(len(report["cases"]), 6)
+        count = 0
+        for case in report["cases"]:
+            self.assertEqual(len(case["samples"]), 3)
+            for sample in case["samples"]:
+                for lane in ("exact", "delta"):
+                    self.assertEqual(len(sample[lane]), 5)
+                    for row in sample[lane]:
+                        count += 1
+                        q = row["exploitability_mbb_per_game"]
+                        self.assertLessEqual(abs(q - row["solver_exploitability_mbb_per_game"]),
+                                             max(1e-6, abs(q)*1e-8))
+            for target in case["targets"]:
+                self.assertTrue(target["certified"])
+                self.assertEqual(target["evaluator"], "frozen_profile_plo4_certifier")
+        self.assertEqual(count, 180)
+
     def test_archived_report(self):
         path = (Path(__file__).resolve().parents[1] /
                 "baseline/pe_plo4_delta_time_to_target.json")
@@ -74,6 +96,34 @@ class DeltaTargetTest(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             campaign(None, ["cfr+"], [512], [1], [1], 1, invalid)
+
+    def test_independent_certificate_required_and_used(self):
+        def certified(*args):
+            result = fake_runner(*args)
+            report = result["report"]
+            report["independent_br"] = {
+                "verdict": "certified", "converged": True, "seconds": .02,
+                "exploitability_mbb_per_game": report["exploitability_mbb_per_game"]}
+            return result
+
+        report = campaign(None, ["cfr+"], [512], [1, 2], [65], 1, certified,
+                          independent=True)
+        target = report["cases"][0]["targets"][0]
+        self.assertTrue(target["certified"])
+        self.assertEqual(target["evaluator"], "frozen_profile_plo4_certifier")
+        self.assertEqual(target["exact"]["hits"][0]["best_response_seconds"], .02)
+        with self.assertRaisesRegex(ValueError, "did not certify"):
+            campaign(None, ["cfr+"], [512], [1], [65], 1, fake_runner,
+                     independent=True)
+
+        def disagreement(*args):
+            result = certified(*args)
+            result["report"]["independent_br"]["exploitability_mbb_per_game"] += 1
+            return result
+
+        with self.assertRaisesRegex(ValueError, "disagrees"):
+            campaign(None, ["cfr+"], [512], [1], [65], 1, disagreement,
+                     independent=True)
 
 
 if __name__ == "__main__":

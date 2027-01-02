@@ -75,6 +75,39 @@ class NativeTurnLaneTests(unittest.TestCase):
         for left, right in zip(actual, expected):
             self.assertAlmostEqual(left, right, delta=1e-12)
 
+    def test_independent_fixed_bet_turn_best_responses(self):
+        root = Path(__file__).resolve().parents[1]
+        sys.path.insert(0, str(root / "research" / "strategy_generalization"))
+        from verify_native_turn_br import compare_report, evaluate
+
+        for first in (0, 1):
+            with self.subTest(first_to_act=first):
+                policy_path = self.tmp_path / f"policy-{first}.json"
+                report_path = self.tmp_path / f"report-{first}.json"
+                completed = subprocess.run(
+                    [LANE, "--board", "Ks9d4c2h", "--combos", "16",
+                     "--iterations", "20", "--seed", "11",
+                     "--first-to-act", str(first),
+                     "--turn-policy-export", str(policy_path),
+                     "--output", str(report_path)],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+                native = json.loads(policy_path.read_text())
+                report = json.loads(report_path.read_text())
+                result = evaluate(native)
+                errors = compare_report(native, report, result)
+                self.assertLess(max(errors), 1e-6)
+                self.assertAlmostEqual(sum(result["policy_values"]), native["pot"], places=8)
+                wrong_report = copy.deepcopy(report)
+                wrong_report["seed"] += 1
+                with self.assertRaisesRegex(ValueError, "identities"):
+                    compare_report(native, wrong_report, result)
+                wrong_report = copy.deepcopy(report)
+                wrong_report["metrics"]["br_gap"][0] += 0.1
+                with self.assertRaisesRegex(ValueError, "BR gaps differ"):
+                    compare_report(native, wrong_report, result)
+
     def test_native_turn_average_policy_rows_are_exported(self):
         tmp_path = self.tmp_path
         output = tmp_path / "turn-policy.json"

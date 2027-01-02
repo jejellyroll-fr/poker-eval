@@ -9,10 +9,17 @@ The dry-run JSON reports exact bounded-tree counts and the rectangular slot
 count separately. The rectangular count drives allocation estimates and can
 exceed the exact slots for asymmetric ranges. `span_peak_bytes` is the peak
 decoded span allowance and `span_retained_bytes` is the estimated span
-retained at an iteration boundary. The host estimate includes the peak span
-allowance, scratch and declared host allocations. Checkpoint disk bytes have
+retained at an iteration boundary. The host estimate includes the retained
+tree node array, peak span allowance, scratch and declared host allocations.
+`tree_bytes` is the requested node-array allocation, excluding allocator
+overhead and temporary tree-building allocations. Checkpoint disk bytes have
 their own budget. Process RSS, undeclared allocations, device driver overhead
 and filesystem overhead are outside this estimate.
+
+Tree and weighted-range fingerprints are computed incrementally from the
+existing canonical text format. Hashing does not retain a text copy of the
+tree or range. The bounded tree itself still needs memory during inspection,
+and the node limit controls its size.
 
 Device availability is a caller declaration. A declared device allocation
 requires an available device even when the execution plan uses CPU stages.

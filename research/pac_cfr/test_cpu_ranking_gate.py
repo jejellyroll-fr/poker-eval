@@ -6,8 +6,8 @@ from pathlib import Path
 import shutil
 import unittest
 
-from .cpu_ranking_gate import assess, rank
-from .cpu_numeric_budget import PRECISION_PATH, build_and_run
+from .cpu_ranking_gate import assess, measurements_from_report, rank
+from .cpu_numeric_budget import CASES, PRECISION_PATH, TIMING_WORKLOAD, build_and_run, input_digest
 from .numerical_budget import Interval, within_tolerance
 
 
@@ -21,14 +21,20 @@ class CpuRankingGateTests(unittest.TestCase):
         self.assertEqual(assess(self.report, "zero_positive", "scalar"), [])
         self.assertIn("dot_budget", assess(self.report, "cancellation", "scalar"))
         self.assertIn("normalization_budget", assess(self.report, "thin_mass", "scalar"))
-        report = dict(self.report, precision_path=PRECISION_PATH)
-        base = {"case": "positive", "kernel": "scalar", "precision_path": PRECISION_PATH,
-                "binary_sha256": self.report["binary_sha256"], "elapsed_ns": 20}
-        measurements = [base, dict(base, elapsed_ns=10), dict(base, case="cancellation", elapsed_ns=1),
+        report = copy.deepcopy(self.report)
+        report["precision_path"] = PRECISION_PATH
+        report["timing_workload"] = TIMING_WORKLOAD
+        for case, evidence in report["cases"].items():
+            evidence["input_sha256"] = input_digest(*CASES[case])
+            for row in evidence["kernels"]:
+                row["timing"] = {"iterations": 10, "elapsed_ns": 20}
+        base = next(r for r in measurements_from_report(report)
+                    if r["case"] == "positive" and r["kernel"] == "scalar")
+        measurements = [base, dict(base, elapsed_ns=10), dict(base, case="cancellation"),
                         dict(base, precision_path="f32->f64"), dict(base, binary_sha256="other")]
         result = rank({PRECISION_PATH: report}, measurements)
-        self.assertEqual([r["elapsed_ns"] for r in result["rankings"]["positive"]], [10, 20])
-        self.assertEqual(len(result["rejected"]), 3)
+        self.assertEqual([r["elapsed_ns"] for r in result["rankings"]["positive"]], [20])
+        self.assertEqual(len(result["rejected"]), 4)
         escalated = dict(base, precision_path="f32->f64")
         result = rank({PRECISION_PATH: report, "f32->f64": report}, [base, escalated])
         self.assertEqual(len(result["rankings"]["positive"]), 1)
@@ -37,6 +43,30 @@ class CpuRankingGateTests(unittest.TestCase):
         result = rank({PRECISION_PATH: report, "f32->f64": escalated_report},
                       [base, dict(escalated, binary_sha256="test-build")])
         self.assertEqual(len(result["rankings"]["positive"]), 2)
+
+    def test_timing_contract_rejects_mismatches_and_legacy_evidence(self):
+        report = copy.deepcopy(self.report)
+        self.assertEqual(measurements_from_report(report), [])
+        report["precision_path"] = PRECISION_PATH
+        report["timing_workload"] = TIMING_WORKLOAD
+        evidence = report["cases"]["positive"]
+        evidence["input_sha256"] = input_digest(*CASES["positive"])
+        scalar = next(k for k in evidence["kernels"] if k["kernel"] == "scalar")
+        scalar["timing"] = {"iterations": 100, "elapsed_ns": 1000}
+        base = measurements_from_report(report)[0]
+        bad = [dict(base, input_sha256="other"), dict(base, workload="other"),
+               dict(base, iterations=99), dict(base, elapsed_ns=1)]
+        result = rank({PRECISION_PATH: report}, [base, *bad])
+        self.assertEqual(len(result["rankings"]["positive"]), 1)
+        self.assertEqual([r["reasons"][0] for r in result["rejected"]],
+                         ["input_mismatch", "workload_mismatch", "timing_mismatch", "timing_mismatch"])
+        other = copy.deepcopy(report)
+        other["precision_path"] = "other-path"
+        other["cases"]["positive"]["kernels"][0]["timing"]["iterations"] = 200
+        second = measurements_from_report(other)[0]
+        result = rank({PRECISION_PATH: report, "other-path": other}, [base, second])
+        self.assertFalse(result["rankings"])
+        self.assertTrue(all(r["reasons"] == ["iteration_count_mismatch"] for r in result["rejected"]))
 
     def test_incomplete_nonfinite_and_failed_evidence(self):
         for change in ("nan", "missing", "update", "shape", "arithmetic"):
@@ -70,9 +100,12 @@ class CpuRankingGateTests(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "posix" and shutil.which("cc"), "POSIX C compiler required")
     def test_native_report_identifies_path(self):
-        report = build_and_run()
+        report = build_and_run(iterations=100)
         self.assertEqual(report["precision_path"], PRECISION_PATH)
         self.assertEqual(assess(report, "positive", "scalar"), [])
+        result = rank({PRECISION_PATH: report}, measurements_from_report(report))
+        self.assertTrue(result["rankings"]["positive"])
+        self.assertTrue(any(r["measurement"]["case"] == "cancellation" for r in result["rejected"]))
 
 
 if __name__ == "__main__":

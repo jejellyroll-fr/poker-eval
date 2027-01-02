@@ -159,7 +159,7 @@ int main(int argc, char **argv)
            "\"precision\":\"%s\",\"traversal\":\"%s\",\"update_device\":\"%s\","
            "\"combos\":[%u,%u],\"unified\":%d,\"shared_bytes\":%llu,\"budgeted_host_bytes\":%llu,"
            "\"nodes\":%zu,\"decisions\":%zu,\"terminals\":%zu,\"actions\":%llu,\"slots\":%llu,"
-           "\"bytes_per_slot\":%u,\"value_arrays\":%u,\"storage_bytes\":%llu,"
+           "\"bytes_per_slot\":%u,\"value_arrays\":%u,\"tree_bytes\":%llu,\"storage_bytes\":%llu,"
            "\"scratch_bytes\":%llu,\"thread_bytes\":%llu,\"locked_bytes\":%llu,"
            "\"terminal_bytes\":%llu,\"host_bytes\":%llu,\"device_bytes\":%llu,"
            "\"checkpoint_bytes\":%llu,\"checkpoint_budget_bytes\":%llu",
@@ -171,6 +171,7 @@ int main(int argc, char **argv)
            report.nodes, report.decisions, report.terminals,
            (unsigned long long)report.actions, (unsigned long long)report.slots,
            report.plan.bytes_per_slot, report.plan.value_arrays,
+           (unsigned long long)report.nodes * sizeof(pe_plo4_river_tree_node_t),
            (unsigned long long)report.plan.storage_bytes, (unsigned long long)report.plan.scratch_bytes,
            (unsigned long long)report.thread_scratch_bytes, (unsigned long long)report.locked_bytes,
            (unsigned long long)report.terminal_bytes, (unsigned long long)report.host_peak_bytes,

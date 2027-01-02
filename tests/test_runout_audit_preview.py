@@ -25,10 +25,10 @@ class AuditPreviewTests(unittest.TestCase):
 
     def test_ineligible_receipt_is_rejected(self):
         resolution = resolve(self.snapshot, self.selection)
-        receipt = {"schema": "pe-runout-lock-transaction/v1", "backend": "test",
+        receipt = {"schema": "pe-runout-lock-transaction/v1", "backend": "pe-storage-f64-detached/v1",
                    "request_digest": resolution["request_digest"],
                    "resolved_digest": resolution["resolved_digest"],
-                   "policy_digest": "test", "policy_identity": "test", "revision": 1,
+                   "policy_digest": "sha256:" + "a" * 64, "policy_identity": "test", "revision": 1,
                    "applied_infosets": 1, "applied_combos": 1, "live_cfr": False}
         with self.assertRaisesRegex(ValueError, "ineligible"):
             audit_manifest(resolution, receipt)

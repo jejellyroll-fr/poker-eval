@@ -99,6 +99,21 @@ checks row identities, blockers, completeness and weights, and records the
 export digest. The denominator must describe all hands before the decision in
 the same units as native reach weights. A missing denominator cannot be
 replaced by the sum of observed rows. Zero reach leaves the policy unavailable.
+An optional `export_sha256` pins the exact JSONL bytes to a previously recorded
+digest. A mismatch fails the report. Bindings record whether the digest was
+pinned. Known zero reach retains its target mass without contributing a policy
+or EV to the aggregate.
+
+Native bindings default to four private cards. For Hold'em set
+`hand_card_count` to `2` in `native_policy`; for other supported Omaha widths
+declare `4`, `5` or `6` explicitly. Hold'em requires a compatible producer
+of the same JSONL schema. The current `pe-strategy-rules` producer supports
+four to six cards. The declared count must match the export manifest and every
+hand mask. Bind the game and action semantics independently when creating the
+input manifest. The binding records the count used.
+For card reports, native hands must also exclude the manifest's `dead` cards.
+The adapter rejects blocked rows and records the declared dead cards in the
+binding. The caller must supply a denominator consistent with those blockers.
 
 For `flop_jobs`, `campaign` may replace `targets`. Its `path` names a #536
 campaign manifest and `board_bindings` maps every derived job ID to `board`
