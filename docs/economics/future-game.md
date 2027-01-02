@@ -30,6 +30,40 @@ and their sum are reported separately for each seat.
 
 ## Policy and settlement
 
+### Fold or match decisions
+
+`pe_future_evaluate_decisions` accepts a deterministic callback that supplies
+relative joint weights for each nonempty participant mask and winner seat.
+The callback sees the current stacks, bounties, button and blind schedule.
+It can express correlated participation and showdown outcomes. Only active
+participants can win, and a player whose forced payment exhausts their stack
+cannot fold. Invalid or empty distributions fail without changing the result.
+The weights are normalized across all supplied outcomes.
+
+The button rotates among active seats. Heads-up, the button posts the small
+blind; with three or more players the next two active seats post the small
+and big blinds. Every player posts the ante. Participants match the big blind
+plus ante, capped at the smallest active stack. Folded players pay their
+positional blind and ante, capped at that same stake. The winner receives all
+contributions. This is a bounded fold-or-match model with a common cap. It
+does not model raises, ties, separate side pots or action order within a hand.
+It supports no bounty, fixed bounty and progressive bounty utility. Exact and
+sampled evaluations use the same transitions and node limits as the matched
+policy. The existing mystery and qualification APIs do not accept this policy.
+
+The CLI example uses independent fold probabilities by absolute seat,
+conditioned on at least one participant. Forced all-in seats participate.
+Showdown weights are relative to the button and normalized among participants.
+The CLI rejects an empty conditional distribution.
+
+```sh
+tools/pe-fgs-future --policy fold --stacks 12,20,35 --payouts 60,30,10 \
+  --weights 3,2,1 --fold-probabilities 0.25,0.5,0.3333333333 \
+  --hands 2 --small-blinds 3,5 --big-blinds 6,10 --antes 1,2 --button 1
+```
+
+### Matched-blind policy
+
 Each hand every active player contributes the big blind plus ante, capped at
 the smallest active stack. One winner receives the pot. The caller supplies
 positive winner weights in clockwise order from the button, and probabilities
@@ -303,3 +337,23 @@ publishing partial results. The cases use the declared matched-blind policy.
 ```sh
 ctest --test-dir build -R '^future_pool_oracle$' --output-on-failure
 ```
+
+## Independent horizon component checks
+
+The horizon runner v2 enumerates the declared matched-blind paths and ICM
+finish orders independently using rational arithmetic. It checks prize and
+bounty EV separately against the native exact result at every horizon.
+The report includes rational component values and sampled component
+differences. The five-standard-error check applies to total EV only.
+
+```sh
+python3 -m research.future_game.horizon_sensitivity \
+  --binary build/tools/pe-fgs-future --output /tmp/horizons-v2.json
+python3 -m unittest tests.test_future_component_oracle
+```
+
+The oracle supports two to six players, the stack or relative-weight policy,
+and up to eight hands. Its node budget includes ICM enumeration. Unsupported
+inputs or an exhausted budget fail the audit. The small model uses the big
+blind plus ante as the matched stake and rotates the button past eliminated
+seats. It does not model general betting or an equilibrium.

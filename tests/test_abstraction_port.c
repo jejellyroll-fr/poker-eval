@@ -45,6 +45,80 @@ static mask_t hand4(int r0, int s0, int r1, int s1,
     return mask_set(result, MODERN_MAKE_CARD(r3, s3));
 }
 
+static int test_training_memory_estimate(void)
+{
+    EvalConfig cfg=eval_config_holdem();
+    EvalContext *ctx=eval_context_create(&cfg);
+    const pe_abstraction_ops_t *ops=pe_abstraction_ops();
+    pe_abstraction_config_t options={0};
+    pe_abstraction_training_memory_t estimate={17,19}, previous=estimate;
+    mask_t board=card(8,0)|card(9,1)|card(10,2);
+    mask_t hands[]={hand(0,0,1,1),hand(2,0,3,1),hand(4,0,5,1),hand(6,0,7,1)};
+    int status=1;
+    if (!ctx) return 1;
+    options.strength.n_buckets=2;
+    options.strength.hole_cards=2;
+    options.strength.max_iterations=2;
+    if (!pe_abstraction_estimate_training(PE_ABSTRACTION_POLICY_NONE,0,&options,&estimate) ||
+        memcmp(&estimate,&previous,sizeof(estimate)) ||
+        !pe_abstraction_estimate_training(PE_ABSTRACTION_POLICY_COUNT,4,&options,&estimate) ||
+        !pe_abstraction_estimate_training(PE_ABSTRACTION_POLICY_NONE,SIZE_MAX,&options,&estimate))
+        goto done;
+    {
+        pe_abstraction_training_memory_t small,large,capped;
+        if (pe_abstraction_estimate_training(PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2,
+                                             2,&options,&small) ||
+            pe_abstraction_estimate_training(PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2,
+                                             4,&options,&large))
+            goto done;
+        options.strength.n_buckets=100;
+        if (pe_abstraction_estimate_training(PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2,
+                                             2,&options,&capped) ||
+            small.peak_requested_bytes_upper!=capped.peak_requested_bytes_upper ||
+            small.peak_requested_bytes_upper>=large.peak_requested_bytes_upper)
+            goto done;
+        options.strength.n_buckets=2;
+        {
+            pe_abstraction_training_memory_t many;
+            if (pe_abstraction_estimate_training(PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2,
+                                                 1000,&options,&many) ||
+                many.peak_requested_bytes_upper < many.resident_requested_bytes_upper +
+                    1000u * (3u * sizeof(double)))
+                goto done;
+        }
+        options.texture_filter=PE_TEXTURE_FILTER_MEDIUM;
+        if (!pe_abstraction_estimate_training(PE_ABSTRACTION_POLICY_NONE,4,&options,&estimate) ||
+            !pe_abstraction_estimate_training(PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2,
+                                              4,&options,&estimate))
+            goto done;
+        options.texture_filter=PE_TEXTURE_FILTER_NONE;
+    }
+    for (int p=0;p<PE_ABSTRACTION_POLICY_COUNT;++p)
+    {
+        pe_abstraction_model_t *model=NULL;
+        pe_abstraction_model_info_t info;
+        if (pe_abstraction_estimate_training((pe_abstraction_policy_id_t)p,4,&options,&estimate) ||
+            estimate.peak_requested_bytes_upper<estimate.resident_requested_bytes_upper ||
+            pe_abstraction_train_with_policy(&model,ctx,board,hands,4,&options,
+                                              (pe_abstraction_policy_id_t)p) ||
+            pe_abstraction_model_info(model,&info))
+        {
+            ops->destroy(model);
+            goto done;
+        }
+        if (info.resident_model_bytes>estimate.resident_requested_bytes_upper || info.cache_bytes)
+        {
+            ops->destroy(model);
+            goto done;
+        }
+        ops->destroy(model);
+    }
+    status=0;
+done:
+    eval_context_destroy(ctx);
+    return status;
+}
+
 static int test_checked_model_load(void)
 {
     const pe_abstraction_ops_t *ops = pe_abstraction_ops();
@@ -925,6 +999,10 @@ cleanup:
 
 int main(void)
 {
+    if (test_training_memory_estimate() != 0) {
+        fprintf(stderr, "abstraction training memory estimate failed\n");
+        return 1;
+    }
     const pe_abstraction_ops_t *ops = pe_abstraction_ops();
     char path_buffer[512] = {0};
     const char *path = path_buffer;

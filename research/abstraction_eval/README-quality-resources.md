@@ -16,6 +16,10 @@ Each target is the first observed checkpoint, with no interpolation.
 Phase comparisons require every declared abstraction mode and target for each
 repeat and card count. Duplicate runs or targets, missing references, invalid
 observed timings and differing original-game fingerprints are rejected.
+The v2 campaign also checks the full requested card/repeat/mode grid.
+First target crossings and phase costs are reconstructed from the measured
+checkpoints before comparison. Missing whole groups or altered crossing
+claims fail validation. Historical v1 reports remain unchanged.
 
 The lossy modes did not reach the declared original-game targets in these
 fixtures. Their matched speedups are therefore unavailable. The results

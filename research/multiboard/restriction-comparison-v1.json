@@ -1,0 +1,1247 @@
+{
+  "schema": "pe-multiboard-restriction-comparison/v1",
+  "ordinary": {
+    "schema": "pe-multiboard-sampled-study/v2",
+    "samples_per_run": 3,
+    "platform": {
+      "system": "Darwin",
+      "machine": "arm64",
+      "pointer_bits": 64
+    },
+    "scope": "exact BR within each empirical 1-street game; no full-deck certificate",
+    "fixtures": [
+      {
+        "fixture": "five-player-fold-or-allin-v1.json",
+        "fixture_sha256": "bc4c669d79eda84710ae1dc347128b8b1514d6d323a7d3edaef9825c8c612324",
+        "runs": [
+          {
+            "seed": 123,
+            "distinct_deals": 3,
+            "deals_sha256": "b2cb9d2610e50aee6b90c794731ee212ddbbbeae1ccf64312c0502f34da4e781",
+            "footprint_bytes": 42628,
+            "players": [
+              {
+                "seat": 0,
+                "policy_ev": 1.8541666666666667,
+                "br_ev": 1.8541666666666667,
+                "br_gap": 0,
+                "nodes": 76
+              },
+              {
+                "seat": 1,
+                "policy_ev": 3,
+                "br_ev": 3,
+                "br_gap": 0,
+                "nodes": 76
+              },
+              {
+                "seat": 2,
+                "policy_ev": -0.4583333333333333,
+                "br_ev": 0.16666666666666666,
+                "br_gap": 0.625,
+                "nodes": 76
+              },
+              {
+                "seat": 3,
+                "policy_ev": 0.3958333333333333,
+                "br_ev": 1.3333333333333333,
+                "br_gap": 0.9375,
+                "nodes": 76
+              },
+              {
+                "seat": 4,
+                "policy_ev": -4.791666666666667,
+                "br_ev": -2,
+                "br_gap": 2.791666666666667,
+                "nodes": 76
+              }
+            ],
+            "deals": [
+              {
+                "weight": 1,
+                "boards": [
+                  "2c3d4h5c7s",
+                  "KcKh4sThJs"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "2c3d4hJdJc",
+                  "KcKh4s3h7c"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "2c3d4h7dQs",
+                  "KcKh4s6hAh"
+                ]
+              }
+            ],
+            "schedule": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "private": [
+              "AsAd",
+              "KsKd",
+              "TsTd",
+              "6s6d",
+              "5s5d"
+            ],
+            "variant": "nlhe",
+            "limit": "nl"
+          },
+          {
+            "seed": 456,
+            "distinct_deals": 3,
+            "deals_sha256": "6a9f6435262fa612044c2408dce1fc1e1ad1bcc562c9014ac7cb953ef2285cba",
+            "footprint_bytes": 42628,
+            "players": [
+              {
+                "seat": 0,
+                "policy_ev": 1.5416666666666667,
+                "br_ev": 1.5416666666666667,
+                "br_gap": 0,
+                "nodes": 76
+              },
+              {
+                "seat": 1,
+                "policy_ev": 3,
+                "br_ev": 3,
+                "br_gap": 0,
+                "nodes": 76
+              },
+              {
+                "seat": 2,
+                "policy_ev": 0.22916666666666666,
+                "br_ev": 1.25,
+                "br_gap": 1.0208333333333333,
+                "nodes": 76
+              },
+              {
+                "seat": 3,
+                "policy_ev": -1.9583333333333333,
+                "br_ev": -1.0833333333333333,
+                "br_gap": 0.875,
+                "nodes": 76
+              },
+              {
+                "seat": 4,
+                "policy_ev": -2.8125,
+                "br_ev": -1.5833333333333333,
+                "br_gap": 1.2291666666666667,
+                "nodes": 76
+              }
+            ],
+            "deals": [
+              {
+                "weight": 1,
+                "boards": [
+                  "2c3d4h4dJc",
+                  "KcKh4s2d9s"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "2c3d4hJd6c",
+                  "KcKh4s3sQs"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "2c3d4hQcJs",
+                  "KcKh4s3h9c"
+                ]
+              }
+            ],
+            "schedule": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "private": [
+              "AsAd",
+              "KsKd",
+              "TsTd",
+              "6s6d",
+              "5s5d"
+            ],
+            "variant": "nlhe",
+            "limit": "nl"
+          }
+        ],
+        "gap_ranges": [
+          {
+            "seat": 0,
+            "mean_br_gap": 0.0,
+            "min_br_gap": 0,
+            "max_br_gap": 0
+          },
+          {
+            "seat": 1,
+            "mean_br_gap": 0.0,
+            "min_br_gap": 0,
+            "max_br_gap": 0
+          },
+          {
+            "seat": 2,
+            "mean_br_gap": 0.8229166666666666,
+            "min_br_gap": 0.625,
+            "max_br_gap": 1.0208333333333333
+          },
+          {
+            "seat": 3,
+            "mean_br_gap": 0.90625,
+            "min_br_gap": 0.875,
+            "max_br_gap": 0.9375
+          },
+          {
+            "seat": 4,
+            "mean_br_gap": 2.010416666666667,
+            "min_br_gap": 1.2291666666666667,
+            "max_br_gap": 2.791666666666667
+          }
+        ]
+      },
+      {
+        "fixture": "six-player-plo4-smoke-v1.json",
+        "fixture_sha256": "66be0558b61efb008e8b73e486483f320a35b7357c34ec9f990560955bae917a",
+        "runs": [
+          {
+            "seed": 123,
+            "distinct_deals": 3,
+            "deals_sha256": "a27b65bbd777407480ca7be5ed8426c7fcc86fefd72f3efe766d83146e7964c7",
+            "footprint_bytes": 38780,
+            "players": [
+              {
+                "seat": 0,
+                "policy_ev": 0,
+                "br_ev": 0,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 1,
+                "policy_ev": 0,
+                "br_ev": 0,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 2,
+                "policy_ev": 3.125,
+                "br_ev": 3.125,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 3,
+                "policy_ev": 0,
+                "br_ev": 0,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 4,
+                "policy_ev": -2.375,
+                "br_ev": -1.5,
+                "br_gap": 0.875,
+                "nodes": 28
+              },
+              {
+                "seat": 5,
+                "policy_ev": -0.75,
+                "br_ev": 0.5,
+                "br_gap": 1.25,
+                "nodes": 28
+              }
+            ],
+            "deals": [
+              {
+                "weight": 1,
+                "boards": [
+                  "Jc8d7c9hAh",
+                  "8hQh9d5dAc"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "Jc8d7c9h6s",
+                  "8hQh9d5sJs"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "Jc8d7c4d7d",
+                  "8hQh9dAhJd"
+                ]
+              }
+            ],
+            "schedule": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "private": [
+              "3s6dJhKh",
+              "AdAsKs4h",
+              "Td8c5cKd",
+              "9cTh5h6h",
+              "3cTc2hKc",
+              "2s2d8sQc"
+            ],
+            "variant": "plo4",
+            "limit": "pl"
+          },
+          {
+            "seed": 456,
+            "distinct_deals": 3,
+            "deals_sha256": "2a1c21e56df954ef8d44043576b5e5f4bf72d3a4536a24b6346f8ded0185d569",
+            "footprint_bytes": 38780,
+            "players": [
+              {
+                "seat": 0,
+                "policy_ev": 2,
+                "br_ev": 2,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 1,
+                "policy_ev": -2,
+                "br_ev": -2,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 2,
+                "policy_ev": -1.75,
+                "br_ev": -1.75,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 3,
+                "policy_ev": 4,
+                "br_ev": 4,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 4,
+                "policy_ev": -1.5,
+                "br_ev": -1,
+                "br_gap": 0.5,
+                "nodes": 28
+              },
+              {
+                "seat": 5,
+                "policy_ev": -0.75,
+                "br_ev": 0.5,
+                "br_gap": 1.25,
+                "nodes": 28
+              }
+            ],
+            "deals": [
+              {
+                "weight": 1,
+                "boards": [
+                  "Jc8d7c2c4s",
+                  "8hQh9d5d9s"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "Jc8d7c7d6s",
+                  "8hQh9d9hJd"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "Jc8d7c5d7s",
+                  "8hQh9d2cTs"
+                ]
+              }
+            ],
+            "schedule": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "private": [
+              "3s6dJhKh",
+              "AdAsKs4h",
+              "Td8c5cKd",
+              "9cTh5h6h",
+              "3cTc2hKc",
+              "2s2d8sQc"
+            ],
+            "variant": "plo4",
+            "limit": "pl"
+          }
+        ],
+        "gap_ranges": [
+          {
+            "seat": 0,
+            "mean_br_gap": 0.0,
+            "min_br_gap": 0,
+            "max_br_gap": 0
+          },
+          {
+            "seat": 1,
+            "mean_br_gap": 0.0,
+            "min_br_gap": 0,
+            "max_br_gap": 0
+          },
+          {
+            "seat": 2,
+            "mean_br_gap": 0.0,
+            "min_br_gap": 0,
+            "max_br_gap": 0
+          },
+          {
+            "seat": 3,
+            "mean_br_gap": 0.0,
+            "min_br_gap": 0,
+            "max_br_gap": 0
+          },
+          {
+            "seat": 4,
+            "mean_br_gap": 0.6875,
+            "min_br_gap": 0.5,
+            "max_br_gap": 0.875
+          },
+          {
+            "seat": 5,
+            "mean_br_gap": 1.25,
+            "min_br_gap": 1.25,
+            "max_br_gap": 1.25
+          }
+        ]
+      }
+    ],
+    "streets": 1,
+    "capacity": 256,
+    "max_br_nodes": 10000000,
+    "binary_sha256": "4972875b43cd8138a7d878e3decdb9ced253bff38e96bd282e50db4c3f7dcc29"
+  },
+  "restricted": {
+    "schema": "pe-multiboard-sampled-study/v3",
+    "samples_per_run": 3,
+    "platform": {
+      "system": "Darwin",
+      "machine": "arm64",
+      "pointer_bits": 64
+    },
+    "scope": "exact BR within each empirical 1-street game; no full-deck certificate",
+    "fixtures": [
+      {
+        "fixture": "five-player-fold-or-allin-v1.json",
+        "fixture_sha256": "bc4c669d79eda84710ae1dc347128b8b1514d6d323a7d3edaef9825c8c612324",
+        "runs": [
+          {
+            "seed": 123,
+            "distinct_deals": 3,
+            "deals_sha256": "b2cb9d2610e50aee6b90c794731ee212ddbbbeae1ccf64312c0502f34da4e781",
+            "footprint_bytes": 41944,
+            "players": [
+              {
+                "seat": 0,
+                "policy_ev": 2.2708333333333335,
+                "br_ev": 2.2708333333333335,
+                "br_gap": 0,
+                "nodes": 55
+              },
+              {
+                "seat": 1,
+                "policy_ev": 3,
+                "br_ev": 3,
+                "br_gap": 0,
+                "nodes": 55
+              },
+              {
+                "seat": 2,
+                "policy_ev": -1.625,
+                "br_ev": -0.5,
+                "br_gap": 1.125,
+                "nodes": 55
+              },
+              {
+                "seat": 3,
+                "policy_ev": -0.9375,
+                "br_ev": 0.8333333333333334,
+                "br_gap": 1.7708333333333335,
+                "nodes": 55
+              },
+              {
+                "seat": 4,
+                "policy_ev": -2.7083333333333335,
+                "br_ev": -2,
+                "br_gap": 0.7083333333333335,
+                "nodes": 55
+              }
+            ],
+            "deals": [
+              {
+                "weight": 1,
+                "boards": [
+                  "2c3d4h5c7s",
+                  "KcKh4sThJs"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "2c3d4hJdJc",
+                  "KcKh4s3h7c"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "2c3d4h7dQs",
+                  "KcKh4s6hAh"
+                ]
+              }
+            ],
+            "schedule": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "private": [
+              "AsAd",
+              "KsKd",
+              "TsTd",
+              "6s6d",
+              "5s5d"
+            ],
+            "variant": "nlhe",
+            "limit": "nl"
+          },
+          {
+            "seed": 456,
+            "distinct_deals": 3,
+            "deals_sha256": "6a9f6435262fa612044c2408dce1fc1e1ad1bcc562c9014ac7cb953ef2285cba",
+            "footprint_bytes": 41944,
+            "players": [
+              {
+                "seat": 0,
+                "policy_ev": 2.1666666666666665,
+                "br_ev": 2.1666666666666665,
+                "br_gap": 0,
+                "nodes": 55
+              },
+              {
+                "seat": 1,
+                "policy_ev": 3,
+                "br_ev": 3,
+                "br_gap": 0,
+                "nodes": 55
+              },
+              {
+                "seat": 2,
+                "policy_ev": -1.3958333333333333,
+                "br_ev": 0.4166666666666667,
+                "br_gap": 1.8125,
+                "nodes": 55
+              },
+              {
+                "seat": 3,
+                "policy_ev": -1.7083333333333333,
+                "br_ev": -1.1666666666666667,
+                "br_gap": 0.5416666666666665,
+                "nodes": 55
+              },
+              {
+                "seat": 4,
+                "policy_ev": -2.0625,
+                "br_ev": -1.5833333333333333,
+                "br_gap": 0.47916666666666674,
+                "nodes": 55
+              }
+            ],
+            "deals": [
+              {
+                "weight": 1,
+                "boards": [
+                  "2c3d4h4dJc",
+                  "KcKh4s2d9s"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "2c3d4hJd6c",
+                  "KcKh4s3sQs"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "2c3d4hQcJs",
+                  "KcKh4s3h9c"
+                ]
+              }
+            ],
+            "schedule": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "private": [
+              "AsAd",
+              "KsKd",
+              "TsTd",
+              "6s6d",
+              "5s5d"
+            ],
+            "variant": "nlhe",
+            "limit": "nl"
+          }
+        ],
+        "gap_ranges": [
+          {
+            "seat": 0,
+            "mean_br_gap": 0.0,
+            "min_br_gap": 0,
+            "max_br_gap": 0
+          },
+          {
+            "seat": 1,
+            "mean_br_gap": 0.0,
+            "min_br_gap": 0,
+            "max_br_gap": 0
+          },
+          {
+            "seat": 2,
+            "mean_br_gap": 1.46875,
+            "min_br_gap": 1.125,
+            "max_br_gap": 1.8125
+          },
+          {
+            "seat": 3,
+            "mean_br_gap": 1.15625,
+            "min_br_gap": 0.5416666666666665,
+            "max_br_gap": 1.7708333333333335
+          },
+          {
+            "seat": 4,
+            "mean_br_gap": 0.5937500000000001,
+            "min_br_gap": 0.47916666666666674,
+            "max_br_gap": 0.7083333333333335
+          }
+        ]
+      },
+      {
+        "fixture": "six-player-plo4-smoke-v1.json",
+        "fixture_sha256": "66be0558b61efb008e8b73e486483f320a35b7357c34ec9f990560955bae917a",
+        "runs": [
+          {
+            "seed": 123,
+            "distinct_deals": 3,
+            "deals_sha256": "a27b65bbd777407480ca7be5ed8426c7fcc86fefd72f3efe766d83146e7964c7",
+            "footprint_bytes": 38780,
+            "players": [
+              {
+                "seat": 0,
+                "policy_ev": 0,
+                "br_ev": 0,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 1,
+                "policy_ev": 0,
+                "br_ev": 0,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 2,
+                "policy_ev": 3.125,
+                "br_ev": 3.125,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 3,
+                "policy_ev": 0,
+                "br_ev": 0,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 4,
+                "policy_ev": -2.375,
+                "br_ev": -1.5,
+                "br_gap": 0.875,
+                "nodes": 28
+              },
+              {
+                "seat": 5,
+                "policy_ev": -0.75,
+                "br_ev": 0.5,
+                "br_gap": 1.25,
+                "nodes": 28
+              }
+            ],
+            "deals": [
+              {
+                "weight": 1,
+                "boards": [
+                  "Jc8d7c9hAh",
+                  "8hQh9d5dAc"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "Jc8d7c9h6s",
+                  "8hQh9d5sJs"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "Jc8d7c4d7d",
+                  "8hQh9dAhJd"
+                ]
+              }
+            ],
+            "schedule": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "private": [
+              "3s6dJhKh",
+              "AdAsKs4h",
+              "Td8c5cKd",
+              "9cTh5h6h",
+              "3cTc2hKc",
+              "2s2d8sQc"
+            ],
+            "variant": "plo4",
+            "limit": "pl"
+          },
+          {
+            "seed": 456,
+            "distinct_deals": 3,
+            "deals_sha256": "2a1c21e56df954ef8d44043576b5e5f4bf72d3a4536a24b6346f8ded0185d569",
+            "footprint_bytes": 38780,
+            "players": [
+              {
+                "seat": 0,
+                "policy_ev": 2,
+                "br_ev": 2,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 1,
+                "policy_ev": -2,
+                "br_ev": -2,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 2,
+                "policy_ev": -1.75,
+                "br_ev": -1.75,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 3,
+                "policy_ev": 4,
+                "br_ev": 4,
+                "br_gap": 0,
+                "nodes": 28
+              },
+              {
+                "seat": 4,
+                "policy_ev": -1.5,
+                "br_ev": -1,
+                "br_gap": 0.5,
+                "nodes": 28
+              },
+              {
+                "seat": 5,
+                "policy_ev": -0.75,
+                "br_ev": 0.5,
+                "br_gap": 1.25,
+                "nodes": 28
+              }
+            ],
+            "deals": [
+              {
+                "weight": 1,
+                "boards": [
+                  "Jc8d7c2c4s",
+                  "8hQh9d5d9s"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "Jc8d7c7d6s",
+                  "8hQh9d9hJd"
+                ]
+              },
+              {
+                "weight": 1,
+                "boards": [
+                  "Jc8d7c5d7s",
+                  "8hQh9d2cTs"
+                ]
+              }
+            ],
+            "schedule": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "private": [
+              "3s6dJhKh",
+              "AdAsKs4h",
+              "Td8c5cKd",
+              "9cTh5h6h",
+              "3cTc2hKc",
+              "2s2d8sQc"
+            ],
+            "variant": "plo4",
+            "limit": "pl"
+          }
+        ],
+        "gap_ranges": [
+          {
+            "seat": 0,
+            "mean_br_gap": 0.0,
+            "min_br_gap": 0,
+            "max_br_gap": 0
+          },
+          {
+            "seat": 1,
+            "mean_br_gap": 0.0,
+            "min_br_gap": 0,
+            "max_br_gap": 0
+          },
+          {
+            "seat": 2,
+            "mean_br_gap": 0.0,
+            "min_br_gap": 0,
+            "max_br_gap": 0
+          },
+          {
+            "seat": 3,
+            "mean_br_gap": 0.0,
+            "min_br_gap": 0,
+            "max_br_gap": 0
+          },
+          {
+            "seat": 4,
+            "mean_br_gap": 0.6875,
+            "min_br_gap": 0.5,
+            "max_br_gap": 0.875
+          },
+          {
+            "seat": 5,
+            "mean_br_gap": 1.25,
+            "min_br_gap": 1.25,
+            "max_br_gap": 1.25
+          }
+        ]
+      }
+    ],
+    "streets": 1,
+    "capacity": 256,
+    "max_br_nodes": 10000000,
+    "binary_sha256": "4972875b43cd8138a7d878e3decdb9ced253bff38e96bd282e50db4c3f7dcc29",
+    "fold_or_allin": true
+  },
+  "comparisons": [
+    {
+      "fixture": "five-player-fold-or-allin-v1.json",
+      "paired_runs": [
+        {
+          "seed": 123,
+          "seats": [
+            {
+              "seat": 0,
+              "policy_ev_change": 0.41666666666666674,
+              "br_ev_change": 0.41666666666666674,
+              "br_gap_change": 0
+            },
+            {
+              "seat": 1,
+              "policy_ev_change": 0,
+              "br_ev_change": 0,
+              "br_gap_change": 0
+            },
+            {
+              "seat": 2,
+              "policy_ev_change": -1.1666666666666667,
+              "br_ev_change": -0.6666666666666666,
+              "br_gap_change": 0.5
+            },
+            {
+              "seat": 3,
+              "policy_ev_change": -1.3333333333333333,
+              "br_ev_change": -0.4999999999999999,
+              "br_gap_change": 0.8333333333333335
+            },
+            {
+              "seat": 4,
+              "policy_ev_change": 2.0833333333333335,
+              "br_ev_change": 0,
+              "br_gap_change": -2.0833333333333335
+            }
+          ]
+        },
+        {
+          "seed": 456,
+          "seats": [
+            {
+              "seat": 0,
+              "policy_ev_change": 0.6249999999999998,
+              "br_ev_change": 0.6249999999999998,
+              "br_gap_change": 0
+            },
+            {
+              "seat": 1,
+              "policy_ev_change": 0,
+              "br_ev_change": 0,
+              "br_gap_change": 0
+            },
+            {
+              "seat": 2,
+              "policy_ev_change": -1.625,
+              "br_ev_change": -0.8333333333333333,
+              "br_gap_change": 0.7916666666666667
+            },
+            {
+              "seat": 3,
+              "policy_ev_change": 0.25,
+              "br_ev_change": -0.08333333333333348,
+              "br_gap_change": -0.3333333333333335
+            },
+            {
+              "seat": 4,
+              "policy_ev_change": 0.75,
+              "br_ev_change": 0.0,
+              "br_gap_change": -0.75
+            }
+          ]
+        }
+      ],
+      "seat_ranges": [
+        {
+          "seat": 0,
+          "policy_ev_change": {
+            "mean": 0.5208333333333333,
+            "min": 0.41666666666666674,
+            "max": 0.6249999999999998
+          },
+          "br_ev_change": {
+            "mean": 0.5208333333333333,
+            "min": 0.41666666666666674,
+            "max": 0.6249999999999998
+          },
+          "br_gap_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "seat": 1,
+          "policy_ev_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "br_ev_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "br_gap_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "seat": 2,
+          "policy_ev_change": {
+            "mean": -1.3958333333333335,
+            "min": -1.625,
+            "max": -1.1666666666666667
+          },
+          "br_ev_change": {
+            "mean": -0.75,
+            "min": -0.8333333333333333,
+            "max": -0.6666666666666666
+          },
+          "br_gap_change": {
+            "mean": 0.6458333333333334,
+            "min": 0.5,
+            "max": 0.7916666666666667
+          }
+        },
+        {
+          "seat": 3,
+          "policy_ev_change": {
+            "mean": -0.5416666666666666,
+            "min": -1.3333333333333333,
+            "max": 0.25
+          },
+          "br_ev_change": {
+            "mean": -0.2916666666666667,
+            "min": -0.4999999999999999,
+            "max": -0.08333333333333348
+          },
+          "br_gap_change": {
+            "mean": 0.25,
+            "min": -0.3333333333333335,
+            "max": 0.8333333333333335
+          }
+        },
+        {
+          "seat": 4,
+          "policy_ev_change": {
+            "mean": 1.4166666666666667,
+            "min": 0.75,
+            "max": 2.0833333333333335
+          },
+          "br_ev_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "br_gap_change": {
+            "mean": -1.4166666666666667,
+            "min": -2.0833333333333335,
+            "max": -0.75
+          }
+        }
+      ]
+    },
+    {
+      "fixture": "six-player-plo4-smoke-v1.json",
+      "paired_runs": [
+        {
+          "seed": 123,
+          "seats": [
+            {
+              "seat": 0,
+              "policy_ev_change": 0,
+              "br_ev_change": 0,
+              "br_gap_change": 0
+            },
+            {
+              "seat": 1,
+              "policy_ev_change": 0,
+              "br_ev_change": 0,
+              "br_gap_change": 0
+            },
+            {
+              "seat": 2,
+              "policy_ev_change": 0.0,
+              "br_ev_change": 0.0,
+              "br_gap_change": 0
+            },
+            {
+              "seat": 3,
+              "policy_ev_change": 0,
+              "br_ev_change": 0,
+              "br_gap_change": 0
+            },
+            {
+              "seat": 4,
+              "policy_ev_change": 0.0,
+              "br_ev_change": 0.0,
+              "br_gap_change": 0.0
+            },
+            {
+              "seat": 5,
+              "policy_ev_change": 0.0,
+              "br_ev_change": 0.0,
+              "br_gap_change": 0.0
+            }
+          ]
+        },
+        {
+          "seed": 456,
+          "seats": [
+            {
+              "seat": 0,
+              "policy_ev_change": 0,
+              "br_ev_change": 0,
+              "br_gap_change": 0
+            },
+            {
+              "seat": 1,
+              "policy_ev_change": 0,
+              "br_ev_change": 0,
+              "br_gap_change": 0
+            },
+            {
+              "seat": 2,
+              "policy_ev_change": 0.0,
+              "br_ev_change": 0.0,
+              "br_gap_change": 0
+            },
+            {
+              "seat": 3,
+              "policy_ev_change": 0,
+              "br_ev_change": 0,
+              "br_gap_change": 0
+            },
+            {
+              "seat": 4,
+              "policy_ev_change": 0.0,
+              "br_ev_change": 0,
+              "br_gap_change": 0.0
+            },
+            {
+              "seat": 5,
+              "policy_ev_change": 0.0,
+              "br_ev_change": 0.0,
+              "br_gap_change": 0.0
+            }
+          ]
+        }
+      ],
+      "seat_ranges": [
+        {
+          "seat": 0,
+          "policy_ev_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "br_ev_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "br_gap_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "seat": 1,
+          "policy_ev_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "br_ev_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "br_gap_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "seat": 2,
+          "policy_ev_change": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "br_ev_change": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "br_gap_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "seat": 3,
+          "policy_ev_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "br_ev_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "br_gap_change": {
+            "mean": 0.0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "seat": 4,
+          "policy_ev_change": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "br_ev_change": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "br_gap_change": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        {
+          "seat": 5,
+          "policy_ev_change": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "br_ev_change": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "br_gap_change": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        }
+      ]
+    }
+  ],
+  "scope": "restricted minus ordinary on matched empirical deals; descriptive seed ranges only"
+}

@@ -222,3 +222,25 @@ action-tie planes independently of the primal vertex enumeration.
 python3 -m research.conditional_fold_plo4.shared_ranges --output /tmp/shared-ranges.json
 python3 -m unittest tests.test_conditional_fold_shared_ranges
 ```
+
+## Shared intervals with certificates
+
+`shared_interval_v1.json` records both endpoints for each fixed upstream
+scenario under a shared 25–75% fold interval. Each endpoint includes a policy,
+direct tree replays and a dual certificate. The input rows, action order and
+specification digest are included. Generate it with
+
+```sh
+python3 -m research.conditional_fold_plo4.shared_interval --output /tmp/shared-interval.json
+python3 -m research.conditional_fold_plo4.shared_interval --lower 1/2 --upper 4/5
+python3 -m unittest tests.test_conditional_fold_shared_interval
+```
+
+For each scenario the fold mass must lie between the bounds times the total
+facing mass. The lower constraint uses `weight * (lower - is_fold)` and the
+upper uses `weight * (is_fold - upper)`, each with a nonnegative multiplier.
+An equality uses one signed multiplier. Subtract the multiplier-weighted
+constraints from the signed, normalized objective action values and sum the
+largest adjusted value per row. The resulting bound must equal the feasible
+witness value. The verifier checks this directly without enumerating primal
+vertices. The upstream policies and denominators remain fixed in each scenario.
