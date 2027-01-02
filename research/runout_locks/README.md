@@ -55,7 +55,11 @@ slot can still make a selection ineligible for native compilation.
 
 The compact audit retains the mass scope, per-bucket collision details and
 detached-native preview. An ineligible preview cannot be paired with a receipt
-claiming applied locks. Run the focused checks with
+claiming applied locks. Receipt counts must fit the selected infosets and their
+combo capacities. Pass `policy_digest` to `audit_manifest` to compare the
+receipt against a separately pinned explicit policy digest. Receipts also
+require a valid digest, policy identity, supported backend and revision.
+Run the focused checks with
 `python3 -m unittest tests.test_runout_audit_preview tests.test_wave2_runout_manifest`.
 
 Port binding resolves the reachable states once per distinct ordered history
