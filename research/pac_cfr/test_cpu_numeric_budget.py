@@ -115,12 +115,13 @@ int main(int argc, char **argv) {
             binary = Path(temp) / "rounding"
             source.write_text(wrapper)
             compiler = str(Path(shutil.which("cc")).resolve())
-            subprocess.run([compiler, "-std=c11", "-O2", "-ffp-contract=off", "-fno-fast-math",
+            # Compile and execute only the temporary test fixture, without a shell.
+            subprocess.run([compiler, "-std=c11", "-O2", "-ffp-contract=off", "-fno-fast-math",  # nosec B603  # nosemgrep
                             "-I", str(ROOT / "include"), "-I", str(SOURCE.parent), str(source),
-                            str(KERNEL), "-lm", "-o", str(binary)], check=True)  # nosec B603
+                            str(KERNEL), "-lm", "-o", str(binary)], check=True)
             for mode in ("up", "down"):
-                result = subprocess.run([str(binary), mode], input="1\n0x1p+0 0x1p+0\n",
-                                        text=True, capture_output=True, check=False)  # nosec B603
+                result = subprocess.run([str(binary), mode], input="1\n0x1p+0 0x1p+0\n",  # nosec B603  # nosemgrep
+                                        text=True, capture_output=True, check=False)
                 if result.returncode == 77:
                     continue  # The host does not support this rounding mode.
                 self.assertEqual(result.returncode, 0, result.stderr)
