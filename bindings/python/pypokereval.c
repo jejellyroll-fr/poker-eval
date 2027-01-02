@@ -413,7 +413,7 @@ static int py_validate_range_weight_product(const PlayerRange *ranges, int count
   for (int p = 0; p < count; ++p)
   {
     double next = product * ranges[p].total_weight;
-    if (!isfinite(next) || (product > 0.0 && ranges[p].total_weight > 0.0 && next == 0.0))
+    if (!isfinite(next) || (product > 0.0 && ranges[p].total_weight > 0.0 && !(next > 0.0)))
     {
       PyErr_SetString(PyExc_ValueError, "Combined range weight must be representable as a finite double.");
       return -1;
