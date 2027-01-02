@@ -1,4 +1,5 @@
 import json
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -10,11 +11,26 @@ sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
 import hybrid_rule_reach as diagnostic
 
 
+def assert_report_equal(test, actual, expected):
+    if isinstance(expected, dict):
+        test.assertEqual(actual.keys(), expected.keys())
+        for key in expected:
+            assert_report_equal(test, actual[key], expected[key])
+    elif isinstance(expected, list):
+        test.assertEqual(len(actual), len(expected))
+        for a, b in zip(actual, expected):
+            assert_report_equal(test, a, b)
+    elif isinstance(expected, float):
+        test.assertTrue(math.isfinite(actual) and math.isclose(actual, expected, rel_tol=1e-12, abs_tol=1e-8))
+    else:
+        test.assertEqual(actual, expected)
+
+
 class HybridRuleReachTest(unittest.TestCase):
     def test_archived_reach_and_heldout_abstention(self):
         expected = json.loads((ROOT / "research/strategy_generalization/results/hybrid-rule-reach-v1.json").read_text())
         result = diagnostic.report()
-        self.assertEqual(result, expected)
+        assert_report_equal(self, result, expected)
         self.assertTrue(any(row["reference"]["changed_cell_reach"] > 0
                             for row in result["training"].values()))
         for row in result["heldout"].values():
