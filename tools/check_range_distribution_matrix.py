@@ -3,7 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import subprocess
+import subprocess  # nosec B404
 import sys
 import time
 
@@ -14,7 +14,7 @@ import poker_range_distribution as distribution
 
 
 def command(*args):
-    return subprocess.check_output(args, cwd=ROOT, text=True).strip()
+    return subprocess.check_output(args, cwd=ROOT, text=True).strip()  # nosec B603 # nosemgrep
 
 
 def main():

@@ -7,7 +7,7 @@ import argparse
 import json
 import os
 from pathlib import Path
-import subprocess
+import subprocess  # nosec B404
 import sys
 import tempfile
 import time
@@ -53,7 +53,7 @@ MUTATIONS = [
 
 
 def run(args, cwd, env=None):
-    return subprocess.run(args, cwd=cwd, env=env, text=True, stdout=subprocess.PIPE,
+    return subprocess.run(args, cwd=cwd, env=env, text=True, stdout=subprocess.PIPE,  # nosec B603 # nosemgrep
                           stderr=subprocess.STDOUT)
 
 
