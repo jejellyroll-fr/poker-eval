@@ -150,6 +150,14 @@ class FutureOracleTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse(result.stdout)
 
+    def test_fold_policy_rejects_underflowed_winner_weight(self):
+        args = [self.binary, '--stacks', '10,10', '--payouts', '1e300', '--hands', '1',
+                '--big-blinds', '10', '--small-blinds', '5', '--weights', '1e-300,1e100',
+                '--policy', 'fold', '--fold-probabilities', '0,0']
+        result = subprocess.run(args, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(result.stdout)
+
     def test_no_folds_matches_existing_policy(self):
         args = [self.binary, '--stacks', '12,20,35', '--payouts', '60,30,10',
                 '--weights', '3,2,1', '--hands', '2', '--small-blinds', '3,5',

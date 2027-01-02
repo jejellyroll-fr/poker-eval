@@ -68,7 +68,7 @@ static int fold_policy(const pe_future_policy_view_t *v,
         fold[p]=forced>=v->stacks[p] ? 0. : data->fold[p];
     }
     for (uint32_t mask=1;mask<(1u<<v->players);++mask) {
-        double mass=1., winner_total=0., winner[PE_FUTURE_MAX_PLAYERS]={0};
+        double mass=1., winner_total=0., largest=0., winner[PE_FUTURE_MAX_PLAYERS]={0};
         if (mask & ~v->active_mask) continue;
         for (p=0;p<v->players;++p) if (v->active_mask & (1u<<p)) {
             double factor=(mask & (1u<<p)) ? 1.-fold[p] : fold[p];
@@ -79,12 +79,19 @@ static int fold_policy(const pe_future_policy_view_t *v,
         p=v->button;
         for (int k=0;k<count;++k) {
             winner[p]=data->config->winner_weight[k];
-            if (mask & (1u<<p)) winner_total+=winner[p];
+            if ((mask & (1u<<p)) && winner[p]>largest) largest=winner[p];
             do { p=(p+1)%v->players; } while (!(v->active_mask & (1u<<p)));
         }
-        if (!(winner_total>0.)) return -1;
-        for (p=0;p<v->players;++p) if (mask & (1u<<p))
+        if (!(largest>0.)) return -1;
+        for (p=0;p<v->players;++p) if (mask & (1u<<p)) {
+            winner[p]/=largest;
+            if (!(winner[p]>0.)) return -1;
+            winner_total+=winner[p];
+        }
+        for (p=0;p<v->players;++p) if (mask & (1u<<p)) {
             weights[mask][p]=mass*(winner[p]/winner_total);
+            if (!(weights[mask][p]>0.)) return -1;
+        }
     }
     return 0;
 }
