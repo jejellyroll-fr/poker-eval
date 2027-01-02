@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from . import plo4_paired_targets as paired
+from benchmarks.solver import plo4_paired_targets as paired
 
 
 def run(method, seed, solve=2):
