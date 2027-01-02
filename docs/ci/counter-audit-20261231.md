@@ -97,3 +97,10 @@ change scope independently before using the cohort for a gain claim.
 python3 scripts/ci/analyze_actions.py analyze --data /tmp/poker-741-telemetry \
   --workflow-inventory /path/to/reviewed-inventory.json --json /tmp/ci-matched.json
 ```
+
+## Ambiguous required check names
+
+The analyzer excludes sets where multiple jobs share a required check name.
+A successful job with the same name cannot establish which check satisfied
+branch protection. The report lists the ambiguous names and excludes the set
+from first-attempt comparison cohorts.
