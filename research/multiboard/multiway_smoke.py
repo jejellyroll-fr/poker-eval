@@ -29,7 +29,7 @@ def evaluate(node, policy):
     return tuple((1 - probability) * x + probability * y for x, y in zip(a, b))
 
 
-def solve(data, max_policies=4096):
+def solve(data, max_policies=4096, *, fold_or_allin=False):
     if not isinstance(data, dict) or set(data) != {"schema", "variant", "button", "ante", "stacks", "deals"}:
         raise ModelError("invalid smoke fixture fields")
     if data["schema"] != "pe-multiboard-multiway-smoke/v1" or data["variant"] not in ("nlhe", "plo4"):
@@ -80,7 +80,8 @@ def solve(data, max_policies=4096):
             raise ModelError("all deals must share the public flops")
         flops = public
         state = start_betting(stacks, data["button"], data["ante"],
-                              "pl" if data["variant"] == "plo4" else "nl")
+                              "pl" if data["variant"] == "plo4" else "nl",
+                              fold_or_allin=fold_or_allin)
         roots.append(build(state, private, boards, ()))
         weights.append(weight)
 

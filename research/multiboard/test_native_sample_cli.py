@@ -83,6 +83,49 @@ class NativeSampleCliTests(unittest.TestCase):
                 self.assertEqual(refused.stdout, "")
         self.assertNotEqual(self.run_cli(HERE / name, "--streets", "2").returncode, 0)
 
+    def test_restricted_responses_match_oracle_with_unequal_stacks(self):
+        fixture = json.loads((HERE / "five-player-fold-or-allin-v1.json").read_text())
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.json"
+            path.write_text(json.dumps(fixture))
+            args = ("--samples", "3", "--seed", "123", "--fold-or-allin", "1")
+            run = self.run_cli(path, *args)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            report = json.loads(run.stdout)
+            self.assertTrue(report["fold_or_allin"])
+            ordinary = self.run_cli(path, "--samples", "3", "--seed", "123")
+            self.assertEqual(ordinary.returncode, 0, ordinary.stderr)
+            self.assertNotEqual([r["policy_ev"] for r in report["players"]],
+                                [r["policy_ev"] for r in json.loads(ordinary.stdout)["players"]])
+            private = fixture["deals"][0]["private"]
+            fixture["deals"] = [
+                {"private": private, "weight": d["weight"],
+                 "boards": [[b[i:i+2] for i in range(0, 10, 2)] for b in d["boards"]]}
+                for d in report["deals"]]
+            oracle = solve(fixture, fold_or_allin=True)
+            for p, row in enumerate(report["players"]):
+                self.assertAlmostEqual(row["policy_ev"], float(Fraction(oracle["profile_ev"][p])), places=10)
+                self.assertAlmostEqual(row["br_gap"], float(Fraction(oracle["unilateral_gaps"][p])), places=10)
+            street = self.run_cli(path, "--samples", "1", "--streets", "3", "--fold-or-allin", "1")
+            self.assertEqual(street.returncode, 0, street.stderr)
+            self.assertTrue(json.loads(street.stdout)["fold_or_allin"])
+            refused = self.run_cli(path, "--fold-or-allin", "2")
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertEqual(refused.stdout, "")
+
+    def test_nonbinding_restriction_preserves_results(self):
+        for name in ("five-player-bomb-smoke-v1.json", "six-player-plo4-smoke-v1.json"):
+            path = HERE / name
+            ordinary = self.run_cli(path, "--samples", "3", "--seed", "123")
+            restricted = self.run_cli(path, "--samples", "3", "--seed", "123", "--fold-or-allin", "1")
+            self.assertEqual(ordinary.returncode, 0, ordinary.stderr)
+            self.assertEqual(restricted.returncode, 0, restricted.stderr)
+            a, b = json.loads(ordinary.stdout), json.loads(restricted.stdout)
+            self.assertEqual(a["deals"], b["deals"])
+            for x, y in zip(a["players"], b["players"]):
+                self.assertAlmostEqual(x["policy_ev"], y["policy_ev"], places=10)
+                self.assertAlmostEqual(x["br_gap"], y["br_gap"], places=10)
+
     def test_strict_json_and_equivalent_escaped_strings(self):
         source = (HERE / "five-player-bomb-smoke-v1.json").read_text()
         original = json.loads(source)

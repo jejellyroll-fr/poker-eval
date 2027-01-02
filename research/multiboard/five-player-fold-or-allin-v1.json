@@ -1,0 +1,14 @@
+{
+  "schema": "pe-multiboard-multiway-smoke/v1",
+  "variant": "nlhe",
+  "button": 0,
+  "ante": 2,
+  "stacks": [2, 2, 6, 12, 20],
+  "deals": [
+    {
+      "private": [["As", "Ad"], ["Ks", "Kd"], ["Ts", "Td"], ["6s", "6d"], ["5s", "5d"]],
+      "boards": [["2c", "3d", "4h", "8s", "9c"], ["Kc", "Kh", "4s", "8c", "9d"]],
+      "weight": 1
+    }
+  ]
+}
