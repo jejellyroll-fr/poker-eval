@@ -223,3 +223,24 @@ independently supplied source.
 ```sh
 PYTHONPATH=. python3 -m unittest discover -s tests -p test_runout_lock_reconciliation.py -v
 ```
+
+## Reach from conditional action paths
+
+A joint deal may supply `action_paths` instead of `reach`. Each entry
+contains `cards` (one next card or an ordered turn/river pair) and
+`actions`, a list of objects with `seat`, `action` and `probability`.
+The actions must match the template's ordered prefix exactly. For example,
+a check with probability 1/2 followed by a bet with conditional probability
+2/3 gives reach 1/3. Rational strings and finite numbers are accepted.
+
+Supply paths for every legal runout of each deal. All deals must use the same
+evidence mode. The report multiplies action probabilities before combining
+private-deal weights and public-card chance. The caller must supply probabilities
+conditional on preceding actions and the appropriate information available to
+each actor. These declarations do not establish that the probabilities came
+from a particular solver or policy. Native row reach, when supplied, is checked
+against the derived conditional reach.
+
+```sh
+python3 -m unittest tests.test_runout_path_reach
+```

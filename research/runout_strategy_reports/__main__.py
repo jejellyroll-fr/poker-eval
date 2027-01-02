@@ -26,14 +26,24 @@ def decision(data):
     return Decision(**data)
 
 
-def joint_deals(rows, ordered):
+def joint_deals(rows, ordered, template=None):
     """Decode explicit private deals without silently merging duplicate reach keys."""
     from .joint_chance import JointDeal, OrderedJointDeal
     result = []
     for row in rows:
         pockets = tuple(tuple(pocket) for pocket in row["pockets"])
+        if ("reach" in row) == ("action_paths" in row):
+            raise ValueError("each joint deal requires reach or action_paths exclusively")
+        if "action_paths" in row:
+            if template is None:
+                raise ValueError("action paths require a decision template")
+            from .path_reach import path_reach
+            paths = path_reach(row["action_paths"], template.prefix, ordered)
+            entries = [[*(key if ordered else (key,)), value] for key, value in paths.items()]
+        else:
+            entries = row["reach"]
         reach = {}
-        for entry in row["reach"]:
+        for entry in entries:
             if not isinstance(entry, list) or len(entry) != (3 if ordered else 2):
                 raise ValueError("invalid joint reach entry")
             cards = entry[:-1]
@@ -98,7 +108,10 @@ def main():
         if "joint_hand_card_count" in data and joint is None:
             raise ValueError("joint_hand_card_count requires joint deals")
         if joint is not None:
-            deals = joint_deals(joint, data["mode"] == "ordered_runout")
+            path_modes = {"action_paths" in row for row in joint}
+            if len(path_modes) > 1:
+                raise ValueError("joint deals must use a consistent reach evidence mode")
+            deals = joint_deals(joint, data["mode"] == "ordered_runout", template)
             if deals and deals[0].pockets and any(
                     b["hand_card_count"] != len(deals[0].pockets[0]) for b in bindings):
                 raise ValueError("native policy and joint deals use different private-card widths")
@@ -151,6 +164,8 @@ def main():
             report = with_textures(report, NativeTextureIds(args.texture_library))
         if bindings:
             report["native_policy_bindings"] = sorted(bindings, key=lambda b: b["id"])
+        if joint is not None and path_modes == {True}:
+            report["reach_evidence"] = "product_of_declared_conditional_action_probabilities/v1"
         print(report_json(report))
     except (OSError, KeyError, TypeError, ValueError, OverflowError) as error:
         print(f"report failed: {error}", file=sys.stderr)
