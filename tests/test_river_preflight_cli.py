@@ -141,9 +141,11 @@ class RiverPreflightCliTests(unittest.TestCase):
         self.assertGreaterEqual(report["rectangular_slots"], report["slots"])
         self.assertGreater(report["span_peak_bytes"], 0)
         self.assertLessEqual(report["span_retained_bytes"], report["span_peak_bytes"])
-        self.assertEqual(report["host_bytes"], sum(report[k] for k in (
+        self.assertEqual(report["solve_host_bytes"], sum(report[k] for k in (
             "tree_bytes", "storage_bytes", "scratch_bytes", "span_peak_bytes", "thread_bytes",
             "locked_bytes", "terminal_bytes")))
+        self.assertEqual(report["host_bytes"], max(report["solve_host_bytes"],
+                                                    report["tree_build_peak_bytes"]))
         self.assertGreater(report["tree_bytes"], 0)
         self.assertEqual(report["tree_bytes"] % report["nodes"], 0)
         self.assertIn("process RSS", report["excluded"])
@@ -187,6 +189,31 @@ class RiverPreflightCliTests(unittest.TestCase):
                     "terminal_bytes", "checkpoint_bytes", "budgeted_host_bytes"):
             self.assertEqual(implicit[key], explicit[key])
         self.assertEqual(implicit["thread_bytes"], 0)
+
+    def test_tree_construction_and_solve_peaks_are_separate(self):
+        args = ("--combos", 1, "--bet", .5, "--raise", .5)
+        result, report = self.run_cli(*args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(report["tree_build_peak_bytes"],
+                         2 * report["tree_bytes"] - report["tree_bytes"] // report["nodes"])
+        self.assertGreater(report["tree_build_peak_bytes"], report["solve_host_bytes"])
+        self.assertEqual(report["host_bytes"], report["tree_build_peak_bytes"])
+        # A device allocation belongs to the solve phase and is absent while
+        # the tree is being built. Count the maximum of the two phases.
+        device = ("--device", "metal", "--device-available", 1,
+                  "--device-extra-bytes", 1024, "--unified", 1)
+        result, unified = self.run_cli(*args, *device)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(unified["budgeted_host_bytes"], max(
+            unified["tree_build_peak_bytes"], unified["solve_host_bytes"] + unified["device_bytes"]))
+        self.assertEqual(unified["budgeted_host_bytes"], unified["tree_build_peak_bytes"])
+        limit = unified["budgeted_host_bytes"]
+        self.assertEqual(self.run_cli(*args, *device, "--host-bytes", limit)[0].returncode, 0)
+        self.assertEqual(self.run_cli(*args, *device, "--host-bytes", limit - 1)[0].returncode, 2)
+        result, shared = self.run_cli(*args, *device, "--shared-bytes", 1024)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(shared["budgeted_host_bytes"], max(shared["tree_build_peak_bytes"],
+            shared["solve_host_bytes"] + shared["device_bytes"] - shared["shared_bytes"]))
 
     def test_checkpoint_disk_budget_is_separate(self):
         _, baseline = self.run_cli("--combos", 8)

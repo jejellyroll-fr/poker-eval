@@ -177,6 +177,20 @@ selected tree, board, ranges and runtime budget. The status view shows the
 CLI report. Inspection does not write a checkpoint or start training. An
 indeterminate result leaves the runtime guard necessary for a subsequent solve.
 
+## Tree construction and solve peaks
+
+The report separates `tree_bytes`, `tree_build_peak_bytes` and
+`solve_host_bytes`. The bounded tree builder grows its node array with
+`realloc` for each node. The construction estimate allows the final old and
+new arrays to coexist, totaling `(2 * nodes - 1) * sizeof(node)` bytes.
+An in-place reallocation may use less memory. The host peak is the maximum
+of the construction and solve phases. On unified memory, the budgeted peak is
+the maximum of the construction peak and the solve host plus device payloads,
+less their declared shared allocation. Device allocations are assumed to
+start after tree construction. Allocator overhead, retained pages and process
+RSS are excluded. The bounded dry run itself still constructs the public tree
+before it can report a verdict, so `--max-nodes` limits that work.
+
 ## Isolated storage accounting probe
 
 Build `test_river_preflight`, then run the probe against its executable.

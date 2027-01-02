@@ -210,12 +210,15 @@ int main(int argc, char **argv)
     else
         printf(",\"actions\":null,\"slots\":null");
     printf(",\"bytes_per_slot\":%u,\"value_arrays\":%u,\"tree_bytes\":%llu,\"storage_bytes\":%llu,"
+           "\"tree_build_peak_bytes\":%llu,\"solve_host_bytes\":%llu,"
            "\"scratch_bytes\":%llu,\"thread_bytes\":%llu,\"locked_bytes\":%llu,"
            "\"terminal_bytes\":%llu,\"host_bytes\":%llu,\"device_bytes\":%llu,"
            "\"checkpoint_bytes\":%llu,\"checkpoint_budget_bytes\":%llu",
            report.plan.bytes_per_slot, report.plan.value_arrays,
-           (unsigned long long)report.nodes * sizeof(pe_plo4_river_tree_node_t),
-           (unsigned long long)report.plan.storage_bytes, (unsigned long long)report.plan.scratch_bytes,
+           (unsigned long long)report.tree_bytes,
+           (unsigned long long)report.plan.storage_bytes,
+           (unsigned long long)report.tree_build_peak_bytes, (unsigned long long)report.solve_host_bytes,
+           (unsigned long long)report.plan.scratch_bytes,
            (unsigned long long)report.thread_scratch_bytes, (unsigned long long)report.locked_bytes,
            (unsigned long long)report.terminal_bytes, (unsigned long long)report.host_peak_bytes,
            (unsigned long long)report.device_peak_bytes, (unsigned long long)report.checkpoint_bytes,
