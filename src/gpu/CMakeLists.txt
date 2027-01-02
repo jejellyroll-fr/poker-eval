@@ -242,6 +242,8 @@ here instead of silently skipping it.")
             eval_multi_gpu.c
             gpu_table_loader.c
         )
+        # This archive is also linked into the shared poker_solver library.
+        set_target_properties(poker_gpu_unified PROPERTIES POSITION_INDEPENDENT_CODE ON)
         target_include_directories(poker_gpu_unified PUBLIC ${GPU_INCLUDE_DIRS})
 
         # eval_batched_cuda.c includes CUDA's cuda_runtime.h; its driver_types.h
