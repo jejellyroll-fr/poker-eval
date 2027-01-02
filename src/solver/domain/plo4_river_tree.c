@@ -1331,9 +1331,11 @@ static int preflight_identity(const pe_river_preflight_config_t *cfg,
     return 0;
 }
 
-int pe_river_preflight(const pe_river_preflight_config_t *config,
-                       const pe_execution_plan_t *plan,
-                       pe_river_preflight_report_t *out)
+/* A borrowed tree is used by the lane adapter, which already owns the
+   validated tree. Avoid allocating a second copy during its preflight. */
+static int river_preflight(const pe_river_preflight_config_t *config,
+    const pe_execution_plan_t *plan, pe_river_preflight_report_t *out,
+    const pe_plo4_river_tree_t *borrowed)
 {
     pe_plo4_river_tree_t tree;
     pe_problem_config_t shape;
@@ -1358,7 +1360,13 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
             if (config->betting.raise_fractions[i] > 1.0) return 0;
     }
     out->reason = "invalid betting configuration or tree exceeds node/depth limit";
-    if (tree_build_bounded(&config->betting, 1, config->max_nodes, &tree) != 0)
+    if (borrowed)
+    {
+        if (!borrowed->nodes || !borrowed->node_count || borrowed->node_count > config->max_nodes)
+            return 0;
+        tree = *borrowed;
+    }
+    else if (tree_build_bounded(&config->betting, 1, config->max_nodes, &tree) != 0)
         return 0;
     /* A capped or rounded size can collapse onto another root action. Do not
        silently certify a tree that omitted a requested opening size. */
@@ -1369,7 +1377,7 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
             if (tree.nodes[0].actions[a].size_index == (int)i) break;
         if (a == tree.nodes[0].action_count)
         {
-            pe_plo4_river_tree_free(&tree);
+            if (!borrowed) pe_plo4_river_tree_free(&tree);
             out->reason = "requested opening sizes collapse or are illegal";
             return 0;
         }
@@ -1385,7 +1393,7 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
                                (int)sizeof(tree.hash), tree.hash);
         if (written < 0 || (size_t)written >= sizeof(out->tree_hash))
         {
-            pe_plo4_river_tree_free(&tree);
+            if (!borrowed) pe_plo4_river_tree_free(&tree);
             out->reason = "tree hash exceeds report capacity";
             return 0;
         }
@@ -1409,7 +1417,7 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
                         if (node->actions[a].size_index == (int)r) break;
                     if (a == node->action_count)
                     {
-                        pe_plo4_river_tree_free(&tree);
+                        if (!borrowed) pe_plo4_river_tree_free(&tree);
                         out->reason = "requested raise sizes collapse or are illegal";
                         return 0;
                     }
@@ -1423,7 +1431,7 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
     shape.expected_actions = tree.max_action_count;
     shape.expected_combos = config->combos[0] > config->combos[1]
                                 ? config->combos[0] : config->combos[1];
-    pe_plo4_river_tree_free(&tree);
+    if (!borrowed) pe_plo4_river_tree_free(&tree);
     out->reason = "memory estimate overflow or empty tree";
     if (pe_plan_estimate(plan, &shape, 0, &out->plan, NULL) != PE_VALID_OK) return 0;
     out->reason = "storage capacity overflow or unsupported precision";
@@ -1496,6 +1504,40 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
     return 0;
 }
 
+int pe_river_preflight(const pe_river_preflight_config_t *config,
+                       const pe_execution_plan_t *plan,
+                       pe_river_preflight_report_t *out)
+{
+    return river_preflight(config, plan, out, NULL);
+}
+
+/* Check the borrowed builder output before using its counts and identity. */
+static int preflight_tree_valid(const pe_plo4_river_tree_t *tree)
+{
+    size_t decisions = 0u, terminals = 0u;
+    uint16_t max_actions = 0u;
+    char hash[72] = {0};
+    if (!tree_config_valid(&tree->config, 0) || tree->version != tree->config.version ||
+        !memchr(tree->hash, 0, sizeof(tree->hash))) return 0;
+    for (size_t i = 0u; i < tree->node_count; ++i)
+    {
+        const pe_plo4_river_tree_node_t *node = &tree->nodes[i];
+        if (node->id != i || node->terminal > 1u || !memchr(node->path, 0, sizeof(node->path)) ||
+            node->action_count > PE_PLO4_RIVER_TREE_MAX_ACTIONS) return 0;
+        if (node->terminal) { ++terminals; continue; }
+        if (node->player < 0 || node->player > 1 || !node->action_count) return 0;
+        ++decisions;
+        if (node->action_count > max_actions) max_actions = node->action_count;
+        for (size_t a = 0u; a < node->action_count; ++a)
+            if (node->actions[a].child >= tree->node_count ||
+                !memchr(node->actions[a].id, 0, sizeof(node->actions[a].id))) return 0;
+    }
+    if (decisions != tree->decision_count || terminals != tree->terminal_count ||
+        max_actions != tree->max_action_count) return 0;
+    tree_hash_build(tree, hash);
+    return hash[0] && strcmp(hash, tree->hash) == 0;
+}
+
 int pe_plo4_lane_river_preflight(const pe_plo4_river_tree_t *tree,
     const uint32_t combos[2], const pe_execution_plan_t *plan,
     uint64_t host_budget_bytes, int cached_blockers, int frozen_profile,
@@ -1510,7 +1552,7 @@ int pe_plo4_lane_river_preflight(const pe_plo4_river_tree_t *tree,
         tree->decision_count > tree->node_count ||
         tree->max_action_count > PE_PLO4_RIVER_TREE_MAX_ACTIONS + 2u ||
         !combos[0] || !combos[1] || combos[0] > PE_PLO4_RIVER_RANGE_MAX_COMBOS ||
-        combos[1] > PE_PLO4_RIVER_RANGE_MAX_COMBOS) return -1;
+        combos[1] > PE_PLO4_RIVER_RANGE_MAX_COMBOS || !preflight_tree_valid(tree)) return -1;
     width = combos[0] > combos[1] ? combos[0] : combos[1];
     cfg.model = PE_RIVER_PLO4;
     cfg.betting = tree->config;
@@ -1542,7 +1584,7 @@ int pe_plo4_lane_river_preflight(const pe_plo4_river_tree_t *tree,
             UINT64_MAX - cfg.terminal_bytes < index_bytes) return -1;
         cfg.terminal_bytes += index_bytes;
     }
-    return pe_river_preflight(&cfg, plan, out);
+    return river_preflight(&cfg, plan, out, tree);
 }
 
 static int tree_state_equal(const pe_betting_state_t *state,

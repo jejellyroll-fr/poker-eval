@@ -284,6 +284,19 @@ int main(int argc, char **argv)
               bounded.verdict==PE_PREFLIGHT_FITS);
         CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,frozen.budgeted_host_bytes-1,1,1,&bounded)==0 &&
               bounded.verdict==PE_PREFLIGHT_EXCEEDS);
+        {
+            pe_river_preflight_config_t direct = cfg;
+            direct.combos[0] = widths[0]; direct.combos[1] = widths[1];
+            direct.max_nodes = PE_PLO4_RIVER_TREE_MAX_NODES;
+            CHECK(pe_river_preflight(&direct, &plan, &bounded) == 0 &&
+                  strcmp(plain.tree_hash, bounded.tree_hash) == 0 &&
+                  plain.nodes == bounded.nodes && plain.slots == bounded.slots);
+            CHECK(tree.nodes && tree.nodes[0].action_count > 0);
+            tree.nodes[0].actions[0].commitment += 1;
+            CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,0,0,&bounded) == -1);
+            tree.nodes[0].actions[0].commitment -= 1;
+            CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,0,0,&bounded) == 0);
+        }
         pe_plo4_river_tree_free(&tree);
     }
     cfg.host_budget_bytes = 123;
