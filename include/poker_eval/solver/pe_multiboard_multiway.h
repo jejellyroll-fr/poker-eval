@@ -105,6 +105,27 @@ pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked_restricted(
 pe_mb_multi_context_t *pe_mb_multi_create_ranked(const pe_mb_multi_rules_t *rules,
     const pe_mb_multi_deal_t *deals, const pe_mb_multi_ranks_t *ranks, size_t count,
     int boards, int hilo, pe_mb_multi_policy_fn policy, void *policy_user);
+
+/* Weighted variants use one allocation row per settled pot, in the order
+   defined by pe_mb_settle_weighted. Each terminal uses the corresponding
+   prefix of the supplied rows. Construction fails if a terminal needs more
+   rows. Uncalled refunds are never weighted. Rows are read during creation
+   only. The street variant supports two boards and the same restrictions as
+   pe_mb_multi_create_streets_ranked_restricted. */
+pe_mb_multi_context_t *pe_mb_multi_create_ranked_weighted(const pe_mb_multi_rules_t *rules,
+    const pe_mb_multi_deal_t *deals, const pe_mb_multi_ranks_t *ranks, size_t count,
+    int boards, int hilo, const pe_mb_board_weights_t *weights, size_t pot_rows,
+    pe_mb_multi_policy_fn policy, void *policy_user);
+/* Flop-only weighted game with optional response restrictions. */
+pe_mb_multi_context_t *pe_mb_multi_create_ranked_weighted_restricted(const pe_mb_multi_rules_t *rules,
+    const pe_mb_multi_deal_t *deals, const pe_mb_multi_ranks_t *ranks, size_t count,
+    int boards, int hilo, const pe_mb_board_weights_t *weights, size_t pot_rows,
+    pe_mb_multi_policy_fn policy, void *policy_user, unsigned restrictions);
+pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked_weighted_restricted(
+    const pe_mb_multi_rules_t *rules, const pe_mb_multi_deal_t *deals,
+    const pe_mb_multi_runout_t *runouts, const pe_mb_multi_ranks_t *ranks,
+    size_t count, int hilo, const pe_mb_board_weights_t *weights, size_t pot_rows,
+    pe_mb_multi_street_policy_fn policy, void *policy_user, unsigned restrictions);
 const pe_external_game_t *pe_mb_multi_game(pe_mb_multi_context_t *context);
 void pe_mb_multi_destroy(pe_mb_multi_context_t *context);
 #ifdef __cplusplus

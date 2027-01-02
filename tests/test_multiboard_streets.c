@@ -186,6 +186,27 @@ int main(void)
         CHECK(fabs(result.br_value - brute(g,root,p)) < 1e-8);
     }
     pe_mb_multi_destroy(ctx);
+    {
+        pe_mb_multi_rules_t weighted_rules = {3, 0, 2, {12, 12, 12}, 0, PE_MB_MULTI_NL};
+        pe_mb_multi_runout_t runout = {{1, 2}, {3, 4}};
+        pe_mb_multi_ranks_t ranks = {0};
+        pe_mb_board_weights_t weight = {{0, 1, 0, 0}};
+        ranks.high[0][0] = 5; ranks.high[1][2] = 5;
+        ctx = pe_mb_multi_create_streets_ranked_weighted_restricted(
+            &weighted_rules, deals, &runout, &ranks, 1, 0, &weight, 1, NULL, NULL, 0);
+        CHECK(ctx);
+        const pe_external_game_t *game = pe_mb_multi_game(ctx);
+        const void *state = game->apply_chance(game->root, 0, game->user);
+        state = checks(game, state, 9);
+        CHECK(game->is_terminal(state, game->user));
+        CHECK(fabs(game->terminal_value(state, 0, game->user) + 2) < 1e-12);
+        CHECK(fabs(game->terminal_value(state, 1, game->user) + 2) < 1e-12);
+        CHECK(fabs(game->terminal_value(state, 2, game->user) - 4) < 1e-12);
+        pe_mb_multi_destroy(ctx);
+        weight.board[1] = 0;
+        CHECK(!pe_mb_multi_create_streets_ranked_weighted_restricted(
+            &weighted_rules, deals, &runout, &ranks, 1, 0, &weight, 1, NULL, NULL, 0));
+    }
     runouts[0].river[0] = runouts[0].turn[0];
     CHECK(!pe_mb_multi_create_streets(&rules,deals,runouts,1,settle,NULL,NULL,NULL));
     CHECK(!pe_mb_multi_create_streets(&rules,deals,NULL,1,settle,NULL,NULL,NULL));
