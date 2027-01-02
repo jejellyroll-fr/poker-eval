@@ -139,3 +139,14 @@ and quality gates. It reports source hash changes. The recorded `kuhn_campaign.p
 hash predates the native-library loading change. Use `--strict-source` to
 reject any source drift. Historical checkpoint policies and elapsed times
 cannot be independently reconstructed from this archive.
+
+## Ablation quality gate
+
+New `cd-cfr-plo-ablations/v2` reports also require no regression in the best
+certified NashConv for any paired repetition against uniform traversal. Each
+target reports the speed-only decision, number of quality comparisons and
+regressions, and the combined gate. The quality comparison uses the exact
+rational values of the retained policies. Historical v1 reports retain their
+speed-only gate. Evaluate them under the new rule by calling
+`research.cd_cfr.plo_ablations.summarize` on the recorded spots and repeat
+count. The archived reports remain unchanged.

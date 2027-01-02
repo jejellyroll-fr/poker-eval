@@ -50,8 +50,8 @@ def worker(library, spot_id, variant, rounds, batch, interval, hands, seconds):
                 peak_process_rss_bytes=peak_rss(), run=result, best_snapshot_replayed=True)
 
 
-def summarize(spots, repeats):
-    """Require complete paired runs; keep censored pairs out of speed claims."""
+def summarize_v1(spots, repeats):
+    """Reconstruct historical v1 summaries, whose gate considered speed only."""
     summary = {}
     for spot in spots:
         rows = {(r["repeat"], r["variant"]): r for r in spot["runs"]}
@@ -81,6 +81,27 @@ def summarize(spots, repeats):
                 median_certification_seconds=statistics.median(r["run"]["seconds"]["certification"] for r in runs),
                 median_peak_rss_bytes=statistics.median(rss) if len(rss) == repeats else None,
                 targets=targets)
+    return summary
+
+
+def summarize(spots, repeats):
+    """Require paired speed and independently certified quality for a gate."""
+    if type(repeats) is not int or repeats < 1:
+        raise ValueError("positive repeat count required")
+    summary = summarize_v1(spots, repeats)
+    for spot in spots:
+        rows = {(r["repeat"], r["variant"]): r for r in spot["runs"]}
+        for variant in VARIANTS:
+            gaps = [(selective.F(rows[i, "uniform"]["run"]["best_nashconv"]),
+                     selective.F(rows[i, variant]["run"]["best_nashconv"])) for i in range(repeats)]
+            if any(a < 0 or b < 0 for a, b in gaps):
+                raise ValueError("negative certified NashConv")
+            regressions = sum(candidate > baseline for baseline, candidate in gaps)
+            for target in summary[f'{spot["spot"]}/{variant}']["targets"].values():
+                target["speed_gate_passed"] = target["gate_passed"]
+                target["quality_pairs"] = repeats
+                target["quality_regressions"] = regressions
+                target["gate_passed"] = target["speed_gate_passed"] and regressions == 0
     return summary
 
 
@@ -140,7 +161,7 @@ def main():
     sources = [Path(__file__), Path(selective.__file__), Path(selective.river.__file__),
                Path(__file__).with_name("response_oracle.py"), Path(__file__).with_name("kuhn_campaign.py"),
                root / "src/solver/domain/cd_cfr_scheduler.c", root / "include/poker_eval/solver/pe_cd_cfr_scheduler.h"]
-    report = dict(schema="cd-cfr-plo-ablations/v1", platform=platform.platform(), python=sys.version,
+    report = dict(schema="cd-cfr-plo-ablations/v2", platform=platform.platform(), python=sys.version,
                   library_sha256=hashlib.sha256(library.read_bytes()).hexdigest(),
                   spots_sha256=hashlib.sha256(selective.river.SPOTS.read_bytes()).hexdigest(),
                   source_sha256={str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
