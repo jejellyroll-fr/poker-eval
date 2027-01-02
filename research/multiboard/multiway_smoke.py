@@ -29,7 +29,7 @@ def evaluate(node, policy):
     return tuple((1 - probability) * x + probability * y for x, y in zip(a, b))
 
 
-def solve(data, max_policies=4096, *, fold_or_allin=False):
+def solve(data, max_policies=4096, *, fold_or_allin=False, pot_board_weights=None):
     if not isinstance(data, dict) or set(data) != {"schema", "variant", "button", "ante", "stacks", "deals"}:
         raise ModelError("invalid smoke fixture fields")
     if data["schema"] != "pe-multiboard-multiway-smoke/v1" or data["variant"] not in ("nlhe", "plo4"):
@@ -56,7 +56,7 @@ def solve(data, max_policies=4096, *, fold_or_allin=False):
                          for p in range(n))
         if state.status != "betting" or state.street != 0:
             result = showdown(deck, private, [], boards, list(state.contributions), list(state.folded),
-                              data["button"], data["variant"])
+                              data["button"], data["variant"], pot_board_weights=pot_board_weights)
             return tuple(result["awards"][p] - state.contributions[p] for p in range(n))
         player = state.pending[0]
         legal = actions(state)

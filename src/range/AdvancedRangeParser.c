@@ -1074,12 +1074,37 @@ static int arp_lookup_plo_category(const char *str, size_t len, PLOHandCategory 
     return 0;
 }
 
+/* A concrete PLO4 token is distinct from a rank/suit-shape pattern. */
+static int arp_concrete_omaha4(const char *text, size_t length, StdDeck_CardMask *hand)
+{
+    if (!text || length != 8u) return 0;
+    StdDeck_CardMask_RESET(*hand);
+    int duplicate = 0;
+    for (size_t i = 0; i < length; i += 2u) {
+        int rank = arp_char_to_rank(text[i]);
+        int suit = arp_char_to_suit(text[i + 1u]);
+        if (rank < 0 || suit < 0) return 0;
+        int card = StdDeck_MAKE_CARD(rank, suit);
+        if (StdDeck_CardMask_CARD_IS_SET(*hand, card)) duplicate = 1;
+        StdDeck_CardMask_SET(*hand, card);
+    }
+    return duplicate ? -1 : 1;
+}
+
 /* Parse a PLO pattern and add hands to range */
 static int arp_parse_plo_pattern(const char *pattern, StdDeck_CardMask dead_cards, arp_range_t *range)
 {
     if (!pattern || !range)
         return 0;
 
+
+    StdDeck_CardMask concrete;
+    int concrete_status = arp_concrete_omaha4(pattern, strlen(pattern), &concrete);
+    if (concrete_status < 0) return 0;
+    if (concrete_status > 0) {
+        if (StdDeck_CardMask_ANY_SET(concrete, dead_cards)) return 1;
+        return arp_add_hand_to_range(range, concrete, 1.0);
+    }
 
     /* Use PLO integration to generate hands */
     OmahaHandList hand_list;
@@ -2032,6 +2057,7 @@ static int arp_range_complement(const arp_range_t *range, enum_game_t game_type,
 
                         if (!found_in_range) {
                             if (!arp_add_hand_to_range(result, hand, 1.0)) {
+                               ARP_FreeRange(result);
                                return 0;
                             }
                         }
@@ -2060,6 +2086,7 @@ static int arp_range_complement(const arp_range_t *range, enum_game_t game_type,
 
                 if (!found_in_range) {
                     if (!arp_add_hand_to_range(result, hand, 1.0)) {
+                        ARP_FreeRange(result);
                         return 0;
                     }
                 }
@@ -2338,8 +2365,10 @@ static int arp_evaluate_expression_node(arp_expr_node_t *node, StdDeck_CardMask 
         if (!arp_init_range_with_game_and_capacity(result, game_type, estimated_size))
             return 0;
 
-        if (!arp_evaluate_range_token(&node->data.range.token, dead_cards, game_type, result))
+        if (!arp_evaluate_range_token(&node->data.range.token, dead_cards, game_type, result)) {
+            ARP_FreeRange(result);
             return 0;
+        }
 
         if (node->data.range.token.has_weight)
         {
@@ -2532,8 +2561,61 @@ static int arp_parse_with_context(arp_context_t *ctx, StdDeck_CardMask dead_card
         return 0;
     }
 
+    /* The ARP pattern and percentage dialect is PLO4 only. Reject short
+     * tokens even when blocked cards would otherwise hide their expansion. */
+    if (arp_is_omaha_game(game_type)) {
+        int wide = game_type == game_omaha5 || game_type == game_omaha6 ||
+                   game_type == game_omaha85 || game_type == game_omaha86 ||
+                   game_type == game_doubleboard_omaha85;
+        for (size_t i = 0; i < ctx->token_count; ++i) {
+            int type = ctx->tokens[i].type;
+            if (type == ARP_TOKEN_PAIR_RANGE || type == ARP_TOKEN_HAND_RANGE ||
+                type == ARP_TOKEN_SUITED || type == ARP_TOKEN_OFFSUIT ||
+                type == ARP_TOKEN_BOTH || type == ARP_TOKEN_SPECIFIC_HAND ||
+                type == ARP_TOKEN_STUD_PATTERN ||
+                (wide && (type == ARP_TOKEN_PLO_PATTERN || type == ARP_TOKEN_PLO_CATEGORY ||
+                          type == ARP_TOKEN_PERCENTAGE))) {
+                snprintf(ctx->error_message, sizeof(ctx->error_message),
+                         "Unsupported Omaha token for declared private-card width");
+                return 0;
+            }
+        }
+        if (wide) {
+            snprintf(ctx->error_message, sizeof(ctx->error_message),
+                     "Use pe_range_parse for fixed-width PLO5/6 ranges");
+            return 0;
+        }
+    }
+
     /* Evaluate the expression tree */
     int success = arp_evaluate_expression_node(ctx->expr_tree, dead_cards, game_type, result);
+    if (success && arp_is_omaha_game(game_type)) {
+        size_t kept = 0;
+        double total = 0.0;
+        for (size_t i = 0; i < result->count; ++i) {
+            if (StdDeck_numCards(result->hands[i]) != 4) {
+                ARP_FreeRange(result);
+                snprintf(ctx->error_message, sizeof(ctx->error_message),
+                         "Omaha range contains a hand with incorrect width");
+                return 0;
+            }
+            /* Complements can introduce blocked cards after token expansion. */
+            if (StdDeck_CardMask_ANY_SET(result->hands[i], dead_cards)) continue;
+            result->hands[kept] = result->hands[i];
+            result->weights[kept] = result->weights[i];
+            total += result->weights[kept++];
+        }
+        if (kept != result->count) {
+            if (result->internal_data) {
+                arp_hash_table_t *ht = (arp_hash_table_t *)result->internal_data;
+                arp_hash_free(ht);
+                free(ht);
+                result->internal_data = NULL;
+            }
+            result->count = kept;
+            result->total_weight = total;
+        }
+    }
     if (success)
     {
         arp_normalize_range_weights(result);
@@ -4120,7 +4202,13 @@ static int arp_tokenize(arp_context_t *ctx)
                 }
                 size_t token_len = token_end - ctx->position;
 
-                int is_plo = arp_is_plo_pattern(&ctx->input[ctx->position], token_len);
+                StdDeck_CardMask concrete;
+                int concrete_status = arp_concrete_omaha4(&ctx->input[ctx->position], token_len, &concrete);
+                if (concrete_status < 0) {
+                    snprintf(ctx->error_message, sizeof(ctx->error_message), "Duplicate card in Omaha hand");
+                    return 0;
+                }
+                int is_plo = concrete_status > 0 || arp_is_plo_pattern(&ctx->input[ctx->position], token_len);
                 if (is_plo)
                 {
                     size_t pattern_end = ctx->position;

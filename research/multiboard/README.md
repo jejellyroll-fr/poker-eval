@@ -83,6 +83,21 @@ insufficient row count. The original constructors and `pe_mb_settle` retain
 equal allocation. The HU port accepts precomputed conditional net chips, so
 callers include the desired allocation when computing those values.
 
+The sampled CLI accepts the same rows with `--board-weights`. Separate boards
+with commas and pots with semicolons. The report records the rows in
+`pot_board_weights`. The option works with both flop-only and three-street
+games, including the fold-or-all-in restriction.
+
+```sh
+pe-multiboard-sample --fixture research/multiboard/five-player-fold-or-allin-v1.json \
+  --samples 3 --seed 123 --fold-or-allin 1 --board-weights '3,1;1,3;2,1;1,2'
+```
+
+The CLI regression compares flop results with the rational multiway oracle
+and a single-deal three-street game with an independent recursive best
+response. The latter check assumes one supplied deal and does not establish
+best-response correctness for hidden multiple-deal beliefs.
+
 The shared-library CTest `test_multiboard_weighted_python_oracle` compares
 native settlement against Python integer allocation on 700 seeded cases and
 448 exhaustive three-seat contribution/fold combinations. It covers tied

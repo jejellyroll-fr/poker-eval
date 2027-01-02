@@ -1,6 +1,7 @@
 """Compare the native sampled CLI with the independent rational smoke oracle."""
 import json
 from fractions import Fraction
+from functools import lru_cache
 import os
 from pathlib import Path
 import subprocess  # nosec B404: local CLI execution
@@ -9,9 +10,37 @@ import tempfile
 import unittest
 
 from multiway_smoke import solve
+from betting import actions, start_betting, step
+from showdown import showdown
 
 HERE = Path(__file__).resolve().parent
 BIN = os.environ.get("PE_MULTIBOARD_SAMPLE_BIN")
+
+
+def single_deal_street_values(fixture, deal, weights, restricted):
+    """Independent perfect-information BR for one supplied joint deal."""
+    private = fixture["deals"][0]["private"]
+    boards = [[b[i:i+2] for i in range(0, 10, 2)] for b in deal["boards"]]
+    n = len(private)
+    deck = [r + s for r in "23456789TJQKA" for s in "cdhs"]
+    initial = start_betting(fixture["stacks"], fixture["button"], fixture["ante"],
+                            "pl" if fixture["variant"] == "plo4" else "nl",
+                            fold_or_allin=restricted)
+
+    @lru_cache(None)
+    def value(state, responder):
+        if state.status != "betting":
+            awards = showdown(deck, private, [], boards, list(state.contributions),
+                              list(state.folded), fixture["button"], fixture["variant"],
+                              pot_board_weights=weights)["awards"]
+            return tuple(Fraction(awards[p] - state.contributions[p]) for p in range(n))
+        children = [value(step(state, action), responder) for action in actions(state)]
+        if state.pending[0] == responder:
+            return max(children, key=lambda x: x[responder])
+        return tuple(sum(child[p] for child in children) / len(children) for p in range(n))
+
+    baseline = value(initial, -1)
+    return baseline, [value(initial, p)[p] for p in range(n)]
 
 
 @unittest.skipUnless(BIN, "set PE_MULTIBOARD_SAMPLE_BIN to the native executable")
@@ -20,6 +49,42 @@ class NativeSampleCliTests(unittest.TestCase):
         # nosemgrep
         return subprocess.run([BIN, "--fixture", str(fixture), *args],  # nosec B603: explicit argument list
                               text=True, capture_output=True, timeout=60)
+
+    def test_per_pot_weights_match_independent_flop_oracle(self):
+        path = HERE / "five-player-fold-or-allin-v1.json"
+        weights = [[3, 1], [1, 3], [2, 1], [1, 2]]
+        args = ("--samples", "3", "--seed", "123", "--fold-or-allin", "1",
+                "--board-weights", "3,1;1,3;2,1;1,2")
+        run = self.run_cli(path, *args)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        report = json.loads(run.stdout)
+        self.assertEqual(report["pot_board_weights"], weights)
+        fixture = json.loads(path.read_text())
+        private = fixture["deals"][0]["private"]
+        fixture["deals"] = [
+            {"private": private, "weight": d["weight"],
+             "boards": [[b[i:i+2] for i in range(0, 10, 2)] for b in d["boards"]]}
+            for d in report["deals"]]
+        oracle = solve(fixture, fold_or_allin=True, pot_board_weights=weights)
+        for p, row in enumerate(report["players"]):
+            self.assertAlmostEqual(row["policy_ev"], float(Fraction(oracle["profile_ev"][p])), places=10)
+            self.assertAlmostEqual(row["br_gap"], float(Fraction(oracle["unilateral_gaps"][p])), places=10)
+        street = self.run_cli(path, *args, "--streets", "3", "--samples", "1")
+        self.assertEqual(street.returncode, 0, street.stderr)
+        street_report = json.loads(street.stdout)
+        self.assertEqual(street_report["pot_board_weights"], weights)
+        baseline, best = single_deal_street_values(fixture, street_report["deals"][0], weights, True)
+        for p, row in enumerate(street_report["players"]):
+            self.assertAlmostEqual(row["policy_ev"], float(baseline[p]), places=10)
+            self.assertAlmostEqual(row["br_ev"], float(best[p]), places=10)
+        for bad in ("", "0,0", "1", "1,2,3", "1,2;", "1,-1", "1000000000000001,1"):
+            refused = self.run_cli(path, "--samples", "1", "--board-weights", bad)
+            self.assertNotEqual(refused.returncode, 0, bad)
+            self.assertFalse(refused.stdout)
+        refused = self.run_cli(path, "--samples", "3", "--seed", "123", "--fold-or-allin", "1",
+                               "--board-weights", "1,1")
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertFalse(refused.stdout)
 
     def test_sampled_games_against_rational_oracle(self):
         for name in ("five-player-bomb-smoke-v1.json", "six-player-plo4-smoke-v1.json"):
