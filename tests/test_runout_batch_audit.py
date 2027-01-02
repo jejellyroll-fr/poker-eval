@@ -51,6 +51,10 @@ class BatchAuditTests(unittest.TestCase):
         changed[0]["strategy_digest"] = "different"
         with self.assertRaisesRegex(ValueError, "source identities"):
             audit_batch(changed, self.receipt)
+        changed = deepcopy(self.resolutions)
+        changed[0]["projection_weights_digest"] = "sha256:" + "b" * 64
+        with self.assertRaisesRegex(ValueError, "source identities"):
+            audit_batch(changed, self.receipt)
 
     @unittest.skipUnless(os.environ.get("POKER_EVAL_SOLVER_LIBRARY"), "native library not supplied")
     def test_native_batch_receipt_and_replay(self):

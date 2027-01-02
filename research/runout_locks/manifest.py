@@ -130,7 +130,8 @@ def audit_batch(resolutions, receipt: dict, *, expected_entries=None) -> dict:
     if not resolutions or receipt.get("schema") != "pe-runout-lock-batch/v1":
         raise ValueError("unsupported or empty batch")
     manifests = [audit_manifest(r) for r in resolutions]
-    identity_fields = ("tree_digest", "strategy_digest", "baseline_digest", "generation")
+    identity_fields = ("tree_digest", "strategy_digest", "baseline_digest", "generation",
+                       "projection_weights_digest")
     if any(len({r[field] for r in resolutions}) != 1 for field in identity_fields):
         raise ValueError("batch resolutions have different source identities")
     fields = ("request_digest", "resolved_digest", "projection_weights_digest")
