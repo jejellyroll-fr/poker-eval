@@ -57,8 +57,8 @@ static scaled_mass mass_sum(scaled_mass a, scaled_mass b)
 /* Signed sums are needed for covariance, including cancellation between paths. */
 static scaled_mass mass_signed_sum(scaled_mass a, scaled_mass b)
 {
-    if (a.fraction == 0.) return b;
-    if (b.fraction == 0.) return a;
+    if (a.fraction <= 0. && a.fraction >= 0.) return b;
+    if (b.fraction <= 0. && b.fraction >= 0.) return a;
     if (a.exponent < b.exponent) { scaled_mass tmp=a; a=b; b=tmp; }
     return mass_normalize(a.fraction+scalbn(b.fraction,b.exponent-a.exponent),a.exponent);
 }
