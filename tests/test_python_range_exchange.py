@@ -158,7 +158,7 @@ class ExchangeTests(unittest.TestCase):
         hashes = dict.fromkeys("canonical_game game_tree frozen_policy ordered_history seat_state pot_commitments_stacks rules payoff rake antes legal_actions range_provenance chance_provenance".split(), D(5))
         hashes["frozen_policy"] = D(4)
         native = {"schema": "pe-strategy-context/v1", "decision_context_hash": D(2),
-                  "board_mask": hex(sum(1 << i for i in (0+26, 1+13, 2))),
+                  "board_mask": f"0x{sum(1 << i for i in (0+26, 1+13, 2)):016x}",
                   "game_id": 1, "variant_id": 1, "deck_card_count": 52, "street_id": 1,
                   "acting_seat": 0, "seat_count": 2, "board_card_count": 3,
                   "legal_action_count": 2, "hashes": hashes}
@@ -170,7 +170,7 @@ class ExchangeTests(unittest.TestCase):
                   "hand_card_count": 4, "weight_kind": "realization_reach",
                   "weight_semantics_status": "exact_traversal_for_supplied_game_and_context_artifacts_verified",
                   "context_identity_status": "component_artifacts_verified", "source_sha256": D(1),
-                  "decision_context": native, "weight_provenance_sha256": D(3), "hand_id": hex(mask),
+                  "decision_context": native, "weight_provenance_sha256": D(3), "hand_id": f"0x{mask:016x}",
                   "reach_weight": .2, "action_probabilities": [{"action": "call", "probability": .5},
                                                                {"action": "fold", "probability": .5}]}
         _, result = x.read_exchange(x.adapt_strategy_rows(h, [source], native_binding=binding), verify_evidence=verify)
@@ -180,6 +180,13 @@ class ExchangeTests(unittest.TestCase):
             bad = dict(source, **{key: value})
             self.assertCode("adapter", x.read_exchange, x.adapt_strategy_rows(h, [bad], native_binding=binding),
                             verify_evidence=verify)
+        bad_mask = dict(source, hand_id="0x0010000000000000")
+        self.assertCode("adapter", x.read_exchange, x.adapt_strategy_rows(h, [bad_mask], native_binding=binding),
+                        verify_evidence=verify)
+        bad_context = dict(native, board_mask="0x0010000000000000")
+        bad_board = dict(binding, decision_context=bad_context)
+        self.assertCode("adapter", x.read_exchange, x.adapt_strategy_rows(h, [source], native_binding=bad_board),
+                        verify_evidence=verify)
         bad_binding = dict(binding, variant="plo5_hi_lo_8")
         self.assertCode("adapter", x.read_exchange, x.adapt_strategy_rows(h, [source], native_binding=bad_binding),
                         verify_evidence=verify)
