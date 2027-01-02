@@ -14,6 +14,8 @@ SEEDS = (0x3492026, 0x3492027, 0x3492028)
 BUCKETS = (2, 4, 8, 16)
 POLICY_METADATA = {"none_identity": (1, False), "lossless_suit": (3, False),
                    "strength_ehs_ehs2": (2, True), "strength_texture_medium": (0, True)}
+# The v4 native fixture sets spec.pot to 100 chips.
+REFERENCE_POT_CHIPS = 100.0
 
 
 def validate_board(header, rows):
@@ -46,6 +48,15 @@ def validate_board(header, rows):
                 raise ValueError(f"invalid byte count: {field}")
         if row["projection_max_error"] > 1:
             raise ValueError("invalid projection error")
+        if (type(row["projection_lossless"]) is not bool or
+                row["projection_lossless"] != (row["projection_max_error"] <= 1e-12)):
+            raise ValueError("projection losslessness differs from measured error")
+        expected_pct = row["original_exploitability_chips_per_hand"] / REFERENCE_POT_CHIPS * 100
+        if not math.isclose(row["original_exploitability_pct_pot"], expected_pct,
+                            rel_tol=1e-12, abs_tol=1e-12):
+            raise ValueError("inconsistent exploitability units")
+        if type(row["bucket_count"]) is not int or row["bucket_count"] != len(row["bucket_distribution"]):
+            raise ValueError("inconsistent bucket count")
         if any(type(count) is not int or count < 0 for count in row["bucket_distribution"]):
             raise ValueError("invalid bucket distribution")
         if (row["board_mask"] != header["board_mask"] or row["joint_mass"] != mass or mass <= 0 or

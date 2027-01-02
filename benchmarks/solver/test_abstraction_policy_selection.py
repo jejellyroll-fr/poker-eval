@@ -27,10 +27,28 @@ class AbstractionPolicySelectionTests(unittest.TestCase):
         report = copy.deepcopy(self.report)
         row = report["boards"][2]["rows"][2]
         row["original_exploitability_pct_pot"] = 10000
+        row["original_exploitability_chips_per_hand"] = 10000
         result = select(report, 0.5)
         candidate = next(c for c in result["candidates"] if c["policy"] == row["policy"]
                          and c["requested_buckets"] == row["strength_options"]["buckets"])
         self.assertEqual(candidate["rejections"], ["quality_limit"])
+
+    def test_lossless_projection_is_independent_of_policy_label(self):
+        result = select(self.report, 100, require_lossless_projection=True)
+        self.assertEqual(result["selected"]["policy"], "none_identity")
+        suit = next(c for c in result["candidates"] if c["policy"] == "lossless_suit")
+        self.assertFalse(suit["projection_lossless"])
+        self.assertIn("projection_loss", suit["rejections"])
+        self.assertGreater(suit["max_projection_error"], 0)
+        self.assertIsNone(select(self.report, 100, max_bytes=1, require_lossless_projection=True)["selected"])
+
+    def test_reject_inconsistent_quality_units_and_projection(self):
+        for field, value in (("original_exploitability_pct_pot", 1),
+                             ("projection_lossless", True), ("bucket_count", 999)):
+            report = copy.deepcopy(self.report)
+            report["boards"][0]["rows"][2][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                select(report, 100)
 
     def test_reject_incomplete_incomparable_and_invalid_limits(self):
         for limit in (-1, float("nan"), float("inf"), True):

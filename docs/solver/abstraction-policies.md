@@ -91,6 +91,14 @@ is selected if none meets the limits. The example limits are illustrative.
 These fixed synthetic projections do not measure trained solver quality or
 cross-board texture merging. Validate those separately before deployment.
 
+Add `--require-lossless-projection` to require preservation of the supplied
+reference policy on every board and seed. The `lossless_suit` card mapping
+can still change an asymmetric reference policy, so the selector checks the
+measured projection error separately from the policy's card-lossiness label.
+The v4 fixture uses a 100-chip pot. Validation checks the reported percentage
+against the chip exploitability and checks the lossless flag against the
+reported maximum projection error before selecting a policy.
+
 ## Checked model loading
 
 Use `pe_abstraction_load_checked` when restoring a model for a known game.

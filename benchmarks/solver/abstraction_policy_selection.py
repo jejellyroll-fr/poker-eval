@@ -7,10 +7,10 @@ from pathlib import Path
 from .abstraction_multiboard import BOARDS, validate_board
 
 
-def select(report, max_loss_pp, max_bytes=None):
+def select(report, max_loss_pp, max_bytes=None, *, require_lossless_projection=False):
     """Compare each board and seed to that board's identity reference."""
     if (type(max_loss_pp) not in (int, float) or not math.isfinite(max_loss_pp)
-            or max_loss_pp < 0 or (max_bytes is not None and
+            or max_loss_pp < 0 or type(require_lossless_projection) is not bool or (max_bytes is not None and
             (type(max_bytes) is not int or max_bytes <= 0))):
         raise ValueError("limits must be finite and nonnegative, with positive bytes")
     if report.get("schema") != "pe-abstraction-multiboard/v1":
@@ -44,6 +44,8 @@ def select(report, max_loss_pp, max_bytes=None):
                 "board": board_id, "seed": row["seed"],
                 "loss_pp": row["original_exploitability_pct_pot"] - baseline,
                 "bytes": row["total_abstraction_bytes"],
+                "projection_lossless": row["projection_lossless"],
+                "projection_max_error": row["projection_max_error"],
                 "fingerprint": row["fingerprint_fnv1a64"]})
     candidates = []
     for (policy, buckets), observations in groups.items():
@@ -54,14 +56,19 @@ def select(report, max_loss_pp, max_bytes=None):
             reasons.append("quality_limit")
         if max_bytes is not None and peak > max_bytes:
             reasons.append("memory_limit")
+        if require_lossless_projection and not all(row["projection_lossless"] for row in observations):
+            reasons.append("projection_loss")
         candidates.append({"policy": policy, "requested_buckets": buckets,
                            "peak_bytes": peak, "worst_loss_pp": loss,
+                           "projection_lossless": all(row["projection_lossless"] for row in observations),
+                           "max_projection_error": max(row["projection_max_error"] for row in observations),
                            "rejections": reasons, "observations": observations})
     eligible = sorted((c for c in candidates if not c["rejections"]),
                       key=lambda c: (c["peak_bytes"], c["worst_loss_pp"],
                                      c["policy"], c["requested_buckets"]))
     return {"selected": eligible[0] if eligible else None, "candidates": candidates,
             "max_loss_pp": max_loss_pp, "max_bytes": max_bytes,
+            "require_lossless_projection": require_lossless_projection,
             "scope": "Fixed synthetic projections on separate boards; no solver convergence claim."}
 
 
@@ -71,8 +78,11 @@ def main():
     parser.add_argument("--max-loss-pp", type=float, required=True,
                         help="maximum increase in original-game exploitability, in pot percentage points")
     parser.add_argument("--max-bytes", type=int)
+    parser.add_argument("--require-lossless-projection", action="store_true",
+                        help="require preservation of the reference policy on every board and seed")
     args = parser.parse_args()
-    result = select(json.loads(args.report.read_text()), args.max_loss_pp, args.max_bytes)
+    result = select(json.loads(args.report.read_text()), args.max_loss_pp, args.max_bytes,
+                    require_lossless_projection=args.require_lossless_projection)
     print(json.dumps(result, indent=2, allow_nan=False))
 
 
