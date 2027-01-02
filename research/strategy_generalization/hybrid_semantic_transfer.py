@@ -13,6 +13,8 @@ from hybrid_oracle_independent import RANGES, load_inputs, traverse
 from policy_interventions import _validate_policy_probabilities, validate_evaluation_context
 from solver_profile_rows import omaha_best_value, parse_weighted_range
 from solver_profiles import canonical_profile_hash
+from policy_interventions import _weighted_range_hash
+from fixed_opponent_profile_eval import compose_one_seat_policy
 
 
 def _rows(profile: dict[str, Any]) -> dict[int, dict[str, Any]]:
@@ -36,8 +38,10 @@ def apply_rule(reference, donor, board, ranges, rule, seat=1):
             raise ValueError(f"incompatible {field}")
     if len(ranges) != 2:
         raise ValueError("two ordered ranges required")
+    if [_weighted_range_hash(text, f"range{i}") for i, text in enumerate(ranges)] != reference["range_hashes"]:
+        raise ValueError("ordered ranges differ from policy")
     hands = parse_weighted_range(ranges[seat], f"range{seat}")
-    if len(hands) != reference["combo_width"]:
+    if len(hands) > reference["combo_width"]:
         raise ValueError("range width differs from policy")
     categories = [omaha_best_value(hand["cards"], board)[0] for hand in hands]
     source = _rows(donor)
@@ -91,14 +95,11 @@ def candidate_rules(reference, donor, board, ranges):
 
 
 def joint_policy(reference, hero, opponent):
-    result = copy.deepcopy(reference)
-    sources = (_rows(opponent), _rows(hero))
-    for row in result["decisions"]:
-        row["probabilities"] = copy.deepcopy(
-            sources[int(row["player"])][int(row["node"])]["probabilities"])
-    result["averaging"] = "declared"
-    result["strategy_hash"] = canonical_profile_hash(result)
-    return result
+    for profile in (reference, hero, opponent):
+        if profile.get("strategy_hash") != canonical_profile_hash(profile):
+            raise ValueError("stale joint policy source hash")
+    result = compose_one_seat_policy(reference, hero, 1)
+    return compose_one_seat_policy(result, opponent, 0)
 
 
 def evaluate(manifest, reference, hero, opponents, ranges):

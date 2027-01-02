@@ -14,6 +14,7 @@ from safety_constrained_selection import solve, verify_certificate
 from solver_profile_rows import omaha_best_value, parse_weighted_range
 from solver_profiles import canonical_profile_hash
 from verify_hybrid_semantic_native import verify as verify_native
+from verify_hybrid_semantic_native import validate_joint_certificate
 
 HELD_RANGES = (
     "AcAdKsQd:2,AsKhJdJh:1,KcKdTs9h:0.5,8c8d6h6s:1",
@@ -144,6 +145,42 @@ def score(matrix, solution, pure, cap):
     return scores
 
 
+def validate_frozen_report(frozen, rebuilt):
+    """Compare identities exactly and independently check frozen derived fields."""
+    identities = ("schema", "issue", "semantics", "prior", "training_tree", "heldout_tree",
+                  "training_policy_hashes", "heldout_policies", "rules", "training_constraints")
+    if any(frozen[k] != rebuilt[k] for k in identities):
+        raise ValueError("frozen policy identities differ")
+    for key in ("training_ev", "heldout_ev"):
+        a, b = frozen[key], rebuilt[key]
+        if set(a) != set(b) or any(set(a[c]) != set(b[c]) for c in a):
+            raise ValueError("frozen matrix shape differs")
+        for c in a:
+            for m in a[c]:
+                x, y = a[c][m], b[c][m]
+                if (type(x) not in (int, float) or type(y) not in (int, float)
+                        or not math.isfinite(x) or not math.isfinite(y)
+                        or not math.isclose(x, y, rel_tol=1e-12, abs_tol=1e-8)):
+                    raise ValueError("frozen EV differs")
+    digest = hashlib.sha256(json.dumps(frozen["training_ev"], sort_keys=True,
+        separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+    if digest != frozen["training_matrix_sha256"]:
+        raise ValueError("frozen training digest differs")
+    solutions, pure, constraints = fit(frozen["training_ev"])
+    encoded = {k: [{a: str(v) if isinstance(v, Fraction) else v for a, v in row.items()}
+                   for row in rows] for k, rows in constraints.items()}
+    if (solutions != frozen["training_solutions"] or pure != frozen["training_nominal_pure"]
+            or encoded != frozen["training_constraints"]):
+        raise ValueError("frozen training solutions differ")
+    caps = {"regret_0.6": Fraction(3, 5), "regret_0.1": Fraction(1, 10),
+            "regret_1.5": Fraction(3, 2), "joint": Fraction(3, 5), "joint_1.5": Fraction(3, 2)}
+    if ({k: score(frozen["heldout_ev"], v, pure, caps[k]) for k, v in solutions.items()}
+            != frozen["heldout_scores"] or
+            {k: score(frozen["heldout_ev"], v, pure, None) for k, v in frozen["training_baselines"].items()}
+            != frozen["heldout_baseline_scores"]):
+        raise ValueError("frozen heldout scores differ")
+
+
 def run(root, export_dir=None):
     manifest, reference, _, donor, report = load_inputs(root)
     board = manifest["board"].split(",")
@@ -182,7 +219,7 @@ def run(root, export_dir=None):
     certified = {}
     for label, evidence in native_check["cases"].items():
         cert = json.loads((native_dir / "certificates" / f"{label}.json").read_text())
-        certified[cert["strategy_hash"]] = evidence["certificate_sha256"]
+        certified[cert["strategy_hash"]] = (evidence["certificate_sha256"], cert)
     evidence_dir = root / "research/strategy_generalization/results/safety-semantic-holdout-v1"
     if export_dir:
         export_dir.mkdir(parents=True, exist_ok=False)
@@ -200,22 +237,22 @@ def run(root, export_dir=None):
                 raw = cert_path.read_bytes()
                 cert = json.loads(raw)
                 saved = json.loads(policy_path.read_text())
-                if (canonical_profile_hash(saved) != identity or cert["strategy_hash"] != identity
-                        or cert["tree_hash"] != held_manifest["tree_hash"]
-                        or cert["range_hashes"] != joint["range_hashes"]
-                        or cert["verdict"] != "certified"
-                        or not cert["exactness_scope"]["all_legal_deviations"]):
-                    raise ValueError("native certificate identity or scope differs")
-                certified[identity] = hashlib.sha256(raw).hexdigest()
+                validate_joint_certificate(saved, cert, held_manifest["tree_hash"], HELD_RANGES,
+                                           held_board, held[f"r{index}"][name])
+                if saved["strategy_hash"] != identity:
+                    raise ValueError("native certificate policy differs")
+                certified[identity] = (hashlib.sha256(raw).hexdigest(), cert)
             if export_dir and identity not in certified:
                 path = export_dir / f"{digest}.json"
                 if not path.exists():
                     path.write_text(json.dumps(joint, indent=2, sort_keys=True) + "\n")
-            joint_certificates[name] = certified.get(identity)
-            if cert_path.exists():
-                measured = json.loads(cert_path.read_text())["policy_value"]["chips"][1]
-                if not math.isfinite(measured) or abs(measured - held[f"r{index}"][name]) > 1e-8:
-                    raise ValueError("native and Python EV differ")
+            if identity in certified:
+                digest, cert = certified[identity]
+                validate_joint_certificate(joint, cert, held_manifest["tree_hash"], HELD_RANGES,
+                                           held_board, held[f"r{index}"][name])
+                joint_certificates[name] = digest
+            else:
+                joint_certificates[name] = None
         changes[f"r{index}"] = {"policy_hash": hero["strategy_hash"], "changed_cells": changed,
                                 "native_certificate_sha256": joint_certificates}
     caps = {"regret_0.6": Fraction(3, 5), "regret_0.1": Fraction(1, 10),

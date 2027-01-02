@@ -7,6 +7,21 @@ import math
 from pathlib import Path
 
 from solver_profiles import canonical_profile_hash
+from native_certificate_contract import validate_native_plo4_certificate
+from policy_interventions import _weighted_range_hash
+
+
+def validate_joint_certificate(policy, certificate, tree, ranges, board, expected):
+    if type(expected) not in (int, float) or not math.isfinite(expected):
+        raise ValueError("expected seat-one EV must be finite")
+    hashes = [_weighted_range_hash(text, f"range{seat}") for seat, text in enumerate(ranges)]
+    identity = canonical_profile_hash(policy)
+    if (policy.get("strategy_hash") != identity or policy.get("tree_hash") != tree
+            or policy.get("range_hashes") != hashes or sorted(policy.get("board", [])) != sorted(board)):
+        raise ValueError("joint policy context differs")
+    return validate_native_plo4_certificate(certificate, expected_tree_hash=tree,
+        expected_strategy_hash=identity, expected_range_hashes=hashes, expected_board=board,
+        expected_root_ev_chips=(None, expected), comparison_tolerance_chips=1e-8)
 
 
 def verify(report, directory):
@@ -21,19 +36,13 @@ def verify(report, directory):
         policy = json.loads(policy_path.read_text())
         raw = certificate_path.read_bytes()
         cert = json.loads(raw)
-        if (canonical_profile_hash(policy) != expected_hash
-                or policy["strategy_hash"] != expected_hash
-                or cert["strategy_hash"] != expected_hash
-                or cert["tree_hash"] != report["heldout_tree"]
-                or cert["range_hashes"] != policy["range_hashes"]
-                or cert["verdict"] != "certified"
-                or not cert["exactness_scope"]["all_legal_deviations"]):
+        if policy["strategy_hash"] != expected_hash:
             raise ValueError(f"{label}: certificate identity or scope differs")
         kind, opponent = label.split("-", 1)
         expected = report[f"heldout_{'baseline_ev' if kind == 'baseline' else 'ev'}"][opponent]
-        measured = cert["policy_value"]["chips"][1]
-        if not math.isfinite(measured) or abs(expected - measured) > 1e-8:
-            raise ValueError(f"{label}: native and Python EV differ")
+        checked = validate_joint_certificate(policy, cert, report["heldout_tree"],
+            report["heldout_ranges"], policy["board"], expected)
+        measured = checked["policy_value_chips"][1]
         results[label] = {"certificate_sha256": hashlib.sha256(raw).hexdigest(),
                           "native_ev": measured, "absolute_difference": abs(expected - measured)}
     return {"schema": "pe-hybrid-semantic-native-check/v1", "cases": results}
