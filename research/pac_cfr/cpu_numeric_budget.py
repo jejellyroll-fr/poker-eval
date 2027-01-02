@@ -215,7 +215,7 @@ def build_and_run(compiler="cc", iterations=0):
             # Execute only the probe built in the private temporary directory.
             # nosemgrep
             command = [str(binary)] + ([str(iterations)] if iterations else [])
-            output = subprocess.run(command, input=data, text=True, capture_output=True, check=True)  # nosec B603
+            output = subprocess.run(command, input=data, text=True, capture_output=True, check=True)  # nosec B603  # nosemgrep
             observed = json.loads(output.stdout)
             result = evaluate(left, right, observed)
             if result["status"] == "evaluated":

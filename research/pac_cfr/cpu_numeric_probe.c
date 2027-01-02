@@ -51,6 +51,7 @@ static int time_kernel(pe_simd_kernel_t kernel, const double *left, const double
     double r[128], a[128];
     float policy[128];
     volatile double sink = 0;
+    if (!count || count > sizeof(r) / sizeof(r[0])) return 1;
     for (unsigned long n = 0; n < iterations + 32; ++n) {
         if (n == 32 && clock_gettime(CLOCK_MONOTONIC, &start)) return 1;
         double dot = pe_compute_simd_dot(kernel, left, right, count);
@@ -60,8 +61,10 @@ static int time_kernel(pe_simd_kernel_t kernel, const double *left, const double
         if (normalized) sink += policy[n % count];
         for (int weighted = 0; weighted <= 1; ++weighted) {
             for (int clamp = 0; clamp <= 1; ++clamp) {
-                memcpy(r, left, count * sizeof(*r));
-                memcpy(a, right, count * sizeof(*a));
+                for (size_t i = 0; i < count; ++i) {
+                    r[i] = left[i];
+                    a[i] = right[i];
+                }
                 int ok = weighted
                     ? pe_compute_simd_apply_weighted(kernel, r, a, right, left, count,
                                                      0.75, 0.5, 0.25, clamp)
