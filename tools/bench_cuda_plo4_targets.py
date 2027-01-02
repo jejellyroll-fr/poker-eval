@@ -9,6 +9,10 @@ import subprocess  # nosec B404
 import time
 from pathlib import Path
 
+# Limits of pe_plo4_certify on its default five-card board (47 choose 4).
+MAX_COMBOS = math.comb(47, 4)
+MAX_ITERATIONS = 100_000
+
 
 def measure(binary, backend, combos, iterations, invoke=subprocess.run, timeout=300):
     command = [str(binary), "--solve", "--probe-metrics", "--preset", "cfr+", "--combos", str(combos),
@@ -101,7 +105,11 @@ def main():
     parser.add_argument("--timeout-seconds", type=float, default=300,
                         help="Maximum wall time per solver process")
     args = parser.parse_args()
-    if (args.combos < 1 or args.repeats < 1 or any(b < 1 for b in args.budgets)
+    if not 1 <= args.combos <= MAX_COMBOS:
+        parser.error(f"--combos must be between 1 and {MAX_COMBOS}")
+    if any(not 1 <= b <= MAX_ITERATIONS for b in args.budgets):
+        parser.error(f"--budgets must be between 1 and {MAX_ITERATIONS}")
+    if (args.repeats < 1
             or len(set(args.budgets)) != len(args.budgets)
             or not math.isfinite(args.target_mbb) or args.target_mbb <= 0
             or not math.isfinite(args.parity_tolerance_mbb) or args.parity_tolerance_mbb < 0):
