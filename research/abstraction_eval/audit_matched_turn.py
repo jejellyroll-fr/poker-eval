@@ -16,12 +16,27 @@ def finite_number(value, *, nonnegative=True):
 def legal_deal_count(spec):
     """Count compatible private hands and ordered public runouts without ranking."""
     hands, flop = spec["hands"], set(spec["flop"])
-    if len(hands) != 2 or len(flop) != 3:
+    deck = set(matched.multi.DECK)
+    size = spec["hole_cards"]
+    if (type(size) is not int or size not in (4, 5, 6) or len(hands) != 2
+            or len(spec["flop"]) != 3 or len(flop) != 3 or not flop <= deck):
         raise ValueError("invalid game cards")
+    for street in ("turns", "rivers"):
+        cards = spec[street]
+        if not cards or len(set(cards)) != len(cards) or not set(cards) <= deck - flop:
+            raise ValueError("invalid public runout cards")
+    weights = spec["weights"]
+    if not isinstance(weights, (list, tuple)) or len(weights) != 2:
+        raise ValueError("invalid seat weights")
     for seat in hands:
-        if not seat or any(len(hand) != spec["hole_cards"] or len(set(hand)) != len(hand)
-                           or set(hand) & flop for hand in seat):
+        if (not seat or any(len(hand) != size or len(set(hand)) != size
+                            or not set(hand) <= deck - flop for hand in seat)
+                or len({frozenset(hand) for hand in seat}) != len(seat)):
             raise ValueError("invalid private hand")
+    for seat, values in zip(hands, weights):
+        if (not isinstance(values, (list, tuple)) or len(values) != len(seat)
+                or not all(finite_number(value) for value in values) or not any(values)):
+            raise ValueError("invalid seat weights")
     count = 0
     for first in hands[0]:
         for second in hands[1]:

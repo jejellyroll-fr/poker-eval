@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-from .audit_matched_turn import audit, reconcile_frozen
+from .audit_matched_turn import audit, legal_deal_count, reconcile_frozen
 
 
 class AuditMatchedTurnTests(unittest.TestCase):
@@ -14,6 +14,21 @@ class AuditMatchedTurnTests(unittest.TestCase):
 
     def test_recorded_report(self):
         self.assertEqual(audit(self.report)["repetitions"], 36)
+
+    def test_invalid_card_and_weight_specifications(self):
+        original = self.report["runs"][0]["specification"]
+        for field in ("flop", "turns", "rivers", "hands", "weights"):
+            spec = copy.deepcopy(original)
+            if field == "flop":
+                spec[field][0] = spec[field][1]
+            elif field in ("turns", "rivers"):
+                spec[field][0] = spec[field][1]
+            elif field == "hands":
+                spec[field][0][1] = list(reversed(spec[field][0][0]))
+            else:
+                spec[field][0].pop()
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                legal_deal_count(spec)
 
     def test_reconcile_all_timed_checkpoints(self):
         path = Path(__file__).with_name("frozen_turn_policies_v1.json.gz")
