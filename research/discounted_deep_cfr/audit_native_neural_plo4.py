@@ -13,7 +13,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "research/sequence_form"))
 from plo_game import WeightedPloSubgame
 from plo_reference import load_weighted_plo_fixture
-from research.discounted_deep_cfr.compare_native_neural_plo4 import checked_point, memory_from_report, solver_seconds
+from research.discounted_deep_cfr.compare_native_neural_plo4 import (
+    checked_point, memory_from_report, solver_seconds, validate_resources)
 from research.strategy_interop.verify_neural_policies import verify
 
 
@@ -57,6 +58,7 @@ def audit(fixture_path, directory):
                 raise ValueError("invalid process wall time")
             if point["memory"] != memory_from_report(kind, report):
                 raise ValueError("summary memory differs")
+            validate_resources(kind, report, source, point["process_wall_seconds"])
             if summary["schema"].endswith("/v2") and point["solver_verification_seconds"] != solver_seconds(kind, source):
                 raise ValueError("solver timing differs")
             if summary["schema"].endswith("/v2") and kind == "neural":

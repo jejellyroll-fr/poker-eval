@@ -36,6 +36,12 @@ are hashed when a standard CMake build tree is available. System libraries
 are not hashed. Different iteration counts represent different amounts of
 work for the two algorithms.
 
+The audit checks that resource measurements are finite and nonnegative,
+that RSS values have declared units, and that measured phases fit within
+the fresh process wall time. Use process wall time for end-to-end comparisons.
+The partial solver and verification times have different boundaries on the
+native and neural paths.
+
 ## Reproduce
 
 Build the native bridge and install the optional research dependencies.

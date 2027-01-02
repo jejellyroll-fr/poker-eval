@@ -26,6 +26,22 @@ def solver_seconds(kind, point):
     return point["solve_seconds"] + point["policy_export_seconds"] + point["certification_seconds"]
 
 
+def validate_resources(kind, report, point, wall):
+    """Reject impossible measurements even when summary and report agree."""
+    memory = memory_from_report(kind, report)
+    if memory["unit"] not in ("bytes", "KiB") or any(
+            type(value) is not int or value <= 0 for key, value in memory.items() if key != "unit"):
+        raise ValueError("invalid memory measurement")
+    fields = (("native_process_seconds", "independent_verification_seconds") if kind == "native"
+              else ("solve_seconds", "policy_export_seconds", "certification_seconds"))
+    times = [point[field] for field in fields]
+    if (type(wall) not in (int, float) or not math.isfinite(wall) or wall <= 0
+            or any(type(t) not in (int, float) or not math.isfinite(t) or t < 0 for t in times)
+            or sum(times) > wall + 1e-6):
+        raise ValueError("invalid timing measurement")
+    return memory
+
+
 def checked_point(directory, fixture_hash, iteration):
     report = json.loads((directory / "report.json").read_text())
     if report["fixture_sha256"] != fixture_hash or len(report["checkpoints"]) != 1:
@@ -77,7 +93,7 @@ def run(args):
                 if runs["native"] and report["build_identity"] != native_build:
                     raise ValueError("native build identity differs between checkpoints")
                 native_build = report["build_identity"]
-            memory = memory_from_report(kind, report)
+            memory = validate_resources(kind, report, point, wall)
             runs[kind].append({"iteration": iteration, "process_wall_seconds": wall,
                                "solver_verification_seconds": solver_seconds(kind, point),
                                "pot_normalized_exploitability": point["pot_normalized_exploitability"],
