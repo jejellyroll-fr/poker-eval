@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 from research.discounted_deep_cfr.compare_native_neural_plo4 import checked_point
+from research.discounted_deep_cfr.aggregate_native_neural_plo4 import aggregate
 from research.discounted_deep_cfr.native_plo4_comparison import card_mask, native_ranges
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,6 +41,15 @@ class NativeComparisonTest(unittest.TestCase):
             (path / "policy-1.json").write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError, "hash"):
                 checked_point(path, "fixture", 1)
+
+    def test_archived_seed_aggregation_and_duplicate_rejection(self):
+        results = ROOT / "research/discounted_deep_cfr/results"
+        runs = [results / name for name in ("native-neural-plo4-v1", "native-neural-plo4-seed2",
+                                             "native-neural-plo4-seed3")]
+        expected = json.loads((results / "native-neural-plo4-aggregate-v1.json").read_text())
+        self.assertEqual(aggregate(FIXTURE, runs), expected)
+        with self.assertRaisesRegex(ValueError, "duplicate seed"):
+            aggregate(FIXTURE, [runs[0], runs[0]])
 
     @unittest.skipUnless(os.environ.get("PE_PLO4_LOCK_SOLVE"), "native executable not supplied")
     def test_native_export_agrees_with_independent_evaluators(self):

@@ -15,8 +15,11 @@ all eight policies.
 | 20 | 1.693% | 9.233% |
 
 At the 5% target, native first reaches the threshold at budget 10 and the
-neural run is censored at 20. Neither reaches 0.1%. This is one neural seed
-and a tiny synthetic game. It does not cover the #284 native spot corpus,
+neural run is censored at 20. Neither reaches 0.1%. The table shows seed 1.
+The [three-seed aggregate](results/native-neural-plo4-aggregate-v1.json)
+records neural final exploitability from 9.233% to 14.023%, with all three
+seeds censored at 5%. Native reaches 5% in all three repetitions.
+This is a tiny synthetic game. It does not cover the #284 native spot corpus,
 establish a population speedup, or change the production NO-GO decision.
 
 Each budget starts a fresh process. Wall time includes interpreter imports,
@@ -49,5 +52,16 @@ PE_PLO4_LOCK_SOLVE=/tmp/plo4-native-build/tools/pe-plo4-lock-solve \\
   python -m unittest research.discounted_deep_cfr.test_native_plo4_comparison
 ```
 
-Repeat with other seeds, baselines and `--variant discounted` to assess
-variability. The archived results retain each policy and its source report.
+For repeated runs, use fresh directories with `--seed 2` and `--seed 3`,
+then aggregate them with the first run.
+
+```sh
+python research/discounted_deep_cfr/aggregate_native_neural_plo4.py \\
+  --fixture "$F" --run /tmp/plo4-native-neural --run /tmp/plo4-seed2 \\
+  --run /tmp/plo4-seed3 --output /tmp/plo4-aggregate.json
+```
+
+The aggregator rechecks every policy and rejects mismatched builds, settings
+and duplicate seeds. Repeat with other baselines and `--variant discounted`
+for further comparisons. The archived results retain each policy and its
+source report.

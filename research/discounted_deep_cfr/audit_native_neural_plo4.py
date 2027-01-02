@@ -49,7 +49,9 @@ def audit(fixture_path, directory):
                 raise ValueError("native build identity differs")
             if kind == "neural" and (report["variant"] != summary["neural_variant"]
                     or report["baseline"] != summary["neural_baseline"]
-                    or report["seed"] != summary["seed"]):
+                    or report["seed"] != summary["seed"]
+                    or report["config"]["traversals"] != summary["traversals_per_player_per_iteration"]
+                    or report["config"]["iterations"] != iteration):
                 raise ValueError("neural configuration differs")
             if not math.isfinite(point["process_wall_seconds"]) or point["process_wall_seconds"] <= 0:
                 raise ValueError("invalid process wall time")
