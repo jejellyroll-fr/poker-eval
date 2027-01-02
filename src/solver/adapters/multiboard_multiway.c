@@ -36,7 +36,7 @@ struct pe_mb_multi_context {
     size_t allocated;
     pe_mb_multi_boards_runout_t runouts[PE_MB_MULTI_EXT_MAX_DEALS];
     int boards;
-    uint8_t observation[PE_MB_MULTI_EXT_MAX_DEALS][3];
+    uint16_t observation[PE_MB_MULTI_EXT_MAX_DEALS][3];
     pe_mb_multi_street_policy_fn street_policy;
     pe_mb_multi_boards_policy_fn boards_policy;
     void *street_policy_user;
@@ -231,8 +231,10 @@ static uint64_t infoset(const void *s, void *u)
     int p = actor(s, u);
     if (p >= 0 && c->streets) {
         int street = c->tree[v->node].street;
+        uint64_t observation = c->observation[v->deal][street];
+        /* Preserve the original keys for the first 256 observations. */
         return ((uint64_t)(v->node + 1) << 16) |
-            ((uint64_t)c->observation[v->deal][street] << 8) |
+            ((observation & 255u) << 8) | ((observation >> 8) << 48) |
             ((uint64_t)p << 4) | c->deals[v->deal].type[p];
     }
     return p < 0 ? 0 : (c->tree[v->node].history << 8) | ((uint64_t)p << 4) | c->deals[v->deal].type[p];
@@ -356,7 +358,7 @@ static pe_mb_multi_context_t *create_internal(const pe_mb_multi_rules_t *r,
                 for (; first < d; ++first)
                     if (!memcmp(c->runouts[first].turn, c->runouts[d].turn, (size_t)c->boards) &&
                         (street == 1 || !memcmp(c->runouts[first].river, c->runouts[d].river, (size_t)c->boards))) break;
-                c->observation[d][street] = (uint8_t)first;
+                c->observation[d][street] = (uint16_t)first;
             }
         }
     }

@@ -91,6 +91,97 @@ static void tree_size(const pe_external_game_t *g, const void *s, size_t *nodes,
         tree_size(g,g->apply_action(s,a,g->user),nodes,terminals);
 }
 
+static double check_boards_policy(int player, uint8_t type, uint64_t history, int street,
+                                  const uint8_t visible[8], void *user)
+{
+    int *state=user;
+    (void)player; (void)type; (void)history;
+    if (street < 0 || street > 2) { state[1]=1; return 0.5; }
+    ++state[2+street];
+    for (int b=0;b<4;++b)
+        if (((b >= state[0] || street < 1) != (visible[b] == 255)) ||
+            ((b >= state[0] || street < 2) != (visible[b+4] == 255))) state[1]=1;
+    return 0.5;
+}
+
+static int check_joint_street_boards(void)
+{
+    pe_mb_multi_rules_t rules={3,0,2,{12,12,12},0,PE_MB_MULTI_NL};
+    pe_mb_cards_t flops={0};
+    uint8_t deck[52], schedule[8];
+    for (int i=0;i<52;++i) deck[i]=(uint8_t)i;
+    flops.variant=PE_MB_CARDS_NLHE; flops.players=3;
+    for (int p=0;p<3;++p) for (int h=0;h<2;++h) flops.private_cards[p][h]=(uint8_t)(2*p+h);
+    for (int b=0;b<4;++b) {
+        for (int k=0;k<3;++k) flops.board_cards[b][k]=(uint8_t)(6+3*b+k);
+    }
+    for (int boards=2;boards<=4;++boards) {
+        flops.boards=boards;
+        for (int b=0;b<boards;++b) schedule[b]=schedule[b+boards]=(uint8_t)b;
+        pe_mb_board_weights_t allocation={0};
+        for (int b=0;b<boards;++b) allocation.board[b]=(uint64_t)(b+1);
+        pe_mb_joint_game_options_t options={1,1,2,42,2,&allocation,1,PE_MB_RESTRICT_FOLD_OR_ALLIN};
+        pe_mb_scheduled_deal_t deals[2]={0}, replay[2]={0};
+        pe_mb_multi_deal_t derived[2]={0};
+        size_t count=0, repeated=0; uint64_t ordered=0;
+        int state[5]={boards,0,0,0,0};
+        pe_mb_multi_context_t *ctx=pe_mb_multi_create_joint_street_boards(&rules,&flops,
+            deck,52,schedule,(size_t)(2*boards),&options,deals,derived,&count,&ordered,
+            check_boards_policy,state);
+        CHECK(ctx && count==2 && ordered==2 && !state[1] && state[2] && state[3] && state[4]);
+        const pe_external_game_t *g=pe_mb_multi_game(ctx);
+        for (size_t d=0;d<count;++d) {
+            uint32_t weight=1;
+            pe_mb_multi_context_t *single=pe_mb_multi_create_street_cards_boards_restricted(
+                &rules,&deals[d].cards,&weight,1,&allocation,1,NULL,NULL,NULL,options.restrictions);
+            CHECK(single && derived[d].weight==deals[d].weight);
+            const pe_external_game_t *one=pe_mb_multi_game(single);
+            const void *a=g->apply_chance(g->root,(int)d,g->user);
+            const void *r=one->apply_chance(one->root,0,one->user);
+            for (int i=0;i<9;++i) { a=g->apply_action(a,0,g->user); r=one->apply_action(r,0,one->user); }
+            CHECK(g->is_terminal(a,g->user) && one->is_terminal(r,one->user));
+            for (int p=0;p<3;++p) CHECK(g->terminal_value(a,p,g->user)==one->terminal_value(r,p,one->user));
+            pe_mb_multi_destroy(single);
+        }
+        pe_mb_multi_destroy(ctx);
+        ctx=pe_mb_multi_create_joint_street_boards(&rules,&flops,deck,52,schedule,(size_t)(2*boards),
+            &options,replay,NULL,&repeated,NULL,NULL,NULL);
+        CHECK(ctx && repeated==count && !memcmp(deals,replay,count*sizeof(*deals)));
+        pe_mb_multi_destroy(ctx);
+        options.capacity=1; count=99; ordered=99;
+        CHECK(!pe_mb_multi_create_joint_street_boards(&rules,&flops,deck,52,schedule,(size_t)(2*boards),
+            &options,NULL,NULL,&count,&ordered,NULL,NULL));
+        CHECK(count==99 && ordered==99);
+    }
+    {
+        /* Six remaining cards give 6! ordered three-board runouts. In
+           particular, observation 256 must not alias observation 0. */
+        pe_mb_multi_rules_t heads_up={2,0,2,{3,3},0,PE_MB_MULTI_NL};
+        pe_mb_cards_t small={0};
+        uint8_t reduced[19], order[6]={0,1,2,0,1,2};
+        for (int i=0;i<19;++i) reduced[i]=(uint8_t)i;
+        small.variant=PE_MB_CARDS_NLHE; small.players=2; small.boards=3;
+        for (int p=0;p<2;++p) for (int h=0;h<2;++h) small.private_cards[p][h]=(uint8_t)(2*p+h);
+        for (int b=0;b<3;++b) for (int h=0;h<3;++h) small.board_cards[b][h]=(uint8_t)(4+3*b+h);
+        pe_mb_joint_game_options_t options={0,1,720,0,720,NULL,0,0};
+        size_t count=0; uint64_t ordered=0;
+        pe_mb_multi_context_t *ctx=pe_mb_multi_create_joint_street_boards(&heads_up,&small,
+            reduced,19,order,6,&options,NULL,NULL,&count,&ordered,NULL,NULL);
+        CHECK(ctx && count==720 && ordered==720);
+        const pe_external_game_t *g=pe_mb_multi_game(ctx);
+        const void *a=g->apply_chance(g->root,0,g->user), *b=g->apply_chance(g->root,256,g->user);
+        CHECK(g->infoset_key(a,g->user)==g->infoset_key(b,g->user));
+        for (int i=0;i<4;++i) { a=g->apply_action(a,0,g->user); b=g->apply_action(b,0,g->user); }
+        CHECK(g->infoset_key(a,g->user)!=g->infoset_key(b,g->user));
+        pe_mb_multi_destroy(ctx);
+        options.budget=719; count=99; ordered=99;
+        CHECK(!pe_mb_multi_create_joint_street_boards(&heads_up,&small,reduced,19,order,6,
+            &options,NULL,NULL,&count,&ordered,NULL,NULL));
+        CHECK(count==99 && ordered==99);
+    }
+    return 0;
+}
+
 static int check_joint_weighted(const pe_mb_multi_rules_t *rules, const pe_mb_cards_t *flops,
     const uint8_t *deck, size_t deck_count, const uint8_t *schedule, const uint8_t remaining[4])
 {
@@ -166,6 +257,7 @@ static int check_joint_weighted(const pe_mb_multi_rules_t *rules, const pe_mb_ca
 
 static int check_scheduled_game(void)
 {
+    CHECK(!check_joint_street_boards());
     pe_mb_cards_t flops = {0};
     pe_mb_multi_rules_t rules = {3, 0, 2, {12, 12, 12}, 0, PE_MB_MULTI_NL};
     pe_mb_scheduled_deal_t deals[PE_MB_MULTI_MAX_DEALS] = {0}, saved[PE_MB_MULTI_MAX_DEALS];

@@ -183,7 +183,7 @@ including side pots and refunds. Public histories and the acting seat's private
 type define information sets. Future cards are never exposed to the policy.
 The context is immutable after creation and reports its memory footprint.
 
-The port allows at most six seats, 256 supplied deals, sixteen types per
+The port allows at most six seats, 1,024 supplied deals, sixteen types per
 seat, 4,096 elementary chance outcomes and 1,024 public tree nodes. It stops
 after the flop betting round and settles the supplied boards. The caller must
 validate card compatibility and public flop consistency before supplying deals.
@@ -222,7 +222,7 @@ order, ignoring card order, and checks that every deal shares the visible
 flops and exposed dead cards. Future board cards remain hidden in the
 information sets. The optional derived-deal output is written only on success
 and lets callers map policy type IDs back to their supplied deals. The
-constructor accepts up to 256 deals and 4,096 weighted outcomes.
+constructor accepts up to 1,024 deals and 4,096 weighted outcomes.
 
 `pe_mb_multi_create_joint_weighted` combines joint dealing with per-pot board
 allocations. Set `sampled` to zero for bounded enumeration or one for seeded
@@ -317,10 +317,10 @@ seed, sample count, deck and schedule with any reported result. Repeat with
 independent seeds to assess sampling sensitivity.
 
 For larger empirical games, use `pe_mb_multi_create_sampled_extended`.
-The caller supplies the capacity of the optional output arrays. Up to 256
+The caller supplies the capacity of the optional output arrays. Up to 1,024
 distinct assignments and 4,096 total weighted outcomes are supported.
 Exceeding capacity rejects the entire construction. The ranked and card
-constructors also accept up to 256 supplied deals. The game allocates
+constructors also accept up to 1,024 supplied deals. The game allocates
 per-deal cursor and terminal-value storage and includes it in
 `footprint_bytes`; memory grows with the number of distinct deals.
 The original sampled constructor retains its eight-entry output contract.
@@ -419,7 +419,7 @@ street and fold/call responses. Unmatched chips are refunded at each street
 close. A fold to one player or an all-in runout ends betting early. The
 existing flop-only constructors retain their original behavior.
 
-The constructor accepts two to six players, at most 256 distinct supplied
+The constructor accepts two to six players, at most 1,024 distinct supplied
 deals and total weight 4,096. It refuses trees above 16,384 nodes or
 256 MiB of adapter storage. These are construction limits, not guarantees
 that a particular game fits. Exact best responses apply to the supplied
@@ -447,9 +447,14 @@ level API must validate card compatibility themselves. The generalized policy
 callback receives turns in slots 0–3 and rivers in slots 4–7. Hidden and unused
 slots contain 255. The existing two-board callback layout is unchanged.
 
-The scheduled and sampled joint-deal constructors still support two-board
-three-street games. For larger board counts, supply complete joint deals to the
-card-validated constructor. Run `test_multiboard_streets` for two-board parity,
+`pe_mb_multi_create_joint_street_boards` also generates joint deals for two to
+four boards, by bounded enumeration or seeded sampling. It accepts optional
+per-pot weights and preserves the dealing schedule. Three boards with exactly
+six remaining cards have 720 ordered runouts and fit the deal limit. Four
+boards require at least 40,320 ordered runouts, exceeding the current 4,096
+outcome budget; use sampling or supply a declared finite set of deals. Failed
+construction leaves outputs unchanged. The older joint APIs retain their
+two-board street contract. Run `test_multiboard_streets` for two-board parity,
 three- and four-board settlement, observation visibility and invalid-card tests.
 
 For games that explicitly prohibit a non-all-in call, use

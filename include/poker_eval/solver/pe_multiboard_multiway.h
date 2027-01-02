@@ -12,7 +12,7 @@ extern "C" {
 #define PE_MB_MULTI_MAX_PLAYERS 6
 #define PE_MB_MULTI_MAX_DEALS 8 /* Legacy scheduled/sample output capacity. */
 /* Base, ranked and card constructors accept up to this many supplied deals. */
-#define PE_MB_MULTI_EXT_MAX_DEALS 256
+#define PE_MB_MULTI_EXT_MAX_DEALS 1024
 #define PE_MB_MULTI_MAX_TYPES 16
 #define PE_MB_MULTI_MAX_WEIGHT 4096
 #define PE_MB_MULTI_MAX_NODES 1024
