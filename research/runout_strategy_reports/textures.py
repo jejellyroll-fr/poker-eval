@@ -1,5 +1,6 @@
 """Optional #149 native board texture IDs for reported decisions."""
 import ctypes
+from math import fsum
 
 from .report import _cards
 
@@ -24,13 +25,68 @@ class NativeTextureIds:
 
 
 def with_textures(report, provider):
-    """Attach identified texture evidence without merging or changing weights."""
+    """Attach texture evidence and summarize observed reach within each texture."""
     if not getattr(provider, "identity", None):
         raise ValueError("texture provider requires an identity")
+    cache, groups = {}, {}
+
+    def texture_for(board):
+        board = tuple(board)
+        if board not in cache:
+            texture = provider(board)
+            if type(texture) is not int or texture < 0:
+                raise ValueError("invalid texture ID")
+            cache[board] = texture
+        return cache[board]
+
+    def group_for(texture):
+        return groups.setdefault(texture, {"rows": [], "excluded": [], "censored": []})
+
     rows = []
     for row in report["rows"]:
-        texture = provider(row["identity"].board)
-        if type(texture) is not int or texture < 0:
-            raise ValueError("invalid texture ID")
+        texture = texture_for(row["identity"].board)
         rows.append({**row, "texture_id": texture})
-    return {**report, "rows": rows, "texture_provider": provider.identity}
+        group_for(texture)["rows"].append(row)
+    for kind in ("excluded", "censored"):
+        for row in report[kind]:
+            group_for(texture_for(row["board"]))[kind].append(row)
+
+    summaries = []
+    for texture, group in sorted(groups.items()):
+        local = group["rows"]
+        positive = [row for row in local if row["exposure"] > 0]
+        exposure = fsum(row["exposure"] for row in positive)
+        completed = fsum(row["target_mass"] for row in local)
+        excluded = {}
+        for row in group["excluded"]:
+            excluded.setdefault(row["reason"], []).append(row["target_mass"])
+        excluded = {reason: fsum(masses) for reason, masses in sorted(excluded.items())}
+        censored = fsum(row["target_mass"] for row in group["censored"])
+        frequencies = ev = None
+        if exposure:
+            action_count = len(positive[0]["frequencies"])
+            frequencies = tuple(fsum(row["exposure"] * row["frequencies"][i] for row in positive)
+                                / exposure for i in range(action_count))
+            if all(row["ev"] is not None for row in positive):
+                ev = tuple(fsum(row["exposure"] * row["ev"][i] for row in positive)
+                           / exposure for i in range(action_count))
+        warnings = []
+        if group["excluded"] or group["censored"]:
+            warnings.append("incomplete_target_coverage")
+        if any(row["sampled"] is None for row in positive):
+            warnings.append("unknown_policy_coverage")
+        if any(row["sampled"] is True for row in positive):
+            warnings.append("sampled_policy_coverage")
+        if exposure and ev is None:
+            warnings.append("missing_ev")
+        if not exposure:
+            warnings.append("zero_exposure")
+        summaries.append({"texture_id": texture, "expected_mass": fsum([completed, censored, *excluded.values()]),
+                          "completed_mass": completed, "excluded_mass": excluded, "censored_mass": censored,
+                          "row_ids": [row["id"] for row in local],
+                          "excluded_ids": [row["id"] for row in group["excluded"]],
+                          "censored_ids": [row["id"] for row in group["censored"]],
+                          "exposure": exposure, "frequencies": frequencies, "ev": ev,
+                          "warnings": warnings, "certified": False})
+    return {**report, "rows": rows, "texture_provider": provider.identity,
+            "texture_groups": summaries, "texture_weight_definition": "target_mass * conditional_reach"}
