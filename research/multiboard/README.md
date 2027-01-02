@@ -460,3 +460,17 @@ forced to check through.
 The CLI uses uniform legal actions and fixed private holdings. These examples
 do not certify full-deck play. Run the CLI checks with
 `PE_MULTIBOARD_SAMPLE_BIN=/absolute/path/to/pe-multiboard-sample python3 research/multiboard/test_native_sample_cli.py`.
+
+For repeated three-street studies, start with small samples because the
+three-street tree has separate construction limits.
+
+```sh
+python3 research/multiboard/sample_study.py --binary build/tools/pe-multiboard-sample \
+  --streets 3 --samples 2 --seeds 123 456 --capacity 2 --max-br-nodes 10000000
+```
+
+The v2 study includes the ordered sampled deals, private cards, schedule,
+binary and fixture hashes, resource limits and per-seat gap ranges. Each
+run certifies only its empirical game. If any seed exceeds a limit or fails
+validation, the study exits without emitting a partial report. The default
+flop-only study retains its v1 output format.
