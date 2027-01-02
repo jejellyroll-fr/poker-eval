@@ -1359,6 +1359,15 @@ if(Python3_Interpreter_FOUND)
                     set_property(TEST pe_delta_sweep_rational_audit APPEND PROPERTY
                         ENVIRONMENT "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=detect_leaks=0")
                 endif()
+                # These Python tests dlopen instrumented libraries. Preload the
+                # runtime before Python starts. Native test processes retain LSan.
+                foreach(_pe_ctypes_test future_pool_oracle pe_compare_uncertainty_plo
+                        test_multiboard_native_betting_parity test_multiboard_weighted_python_oracle)
+                    if(TEST ${_pe_ctypes_test})
+                        set_property(TEST ${_pe_ctypes_test} APPEND PROPERTY ENVIRONMENT
+                            "LD_PRELOAD=${wave2_asan}" "ASAN_OPTIONS=halt_on_error=1:detect_leaks=0")
+                    endif()
+                endforeach()
             endif()
         endif()
     endif()
@@ -2959,7 +2968,10 @@ foreach(_slow_san_test
         test_montecarlo_convergence_unity
         test_omaha_range_parser
         test_cfr_chance_nodes
-        test_mpf_stack_index)
+        test_mpf_stack_index
+        # PLO4 full-range comparisons exceed the main sanitizer timeouts.
+        test_plo4_weighted_raised_compare
+        test_plo4_river_raise_native)
     if(TARGET ${_slow_san_test} OR TEST ${_slow_san_test})
         set_property(TEST ${_slow_san_test} APPEND PROPERTY LABELS "sanitizer-skip")
     endif()
