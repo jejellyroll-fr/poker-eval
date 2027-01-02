@@ -41,6 +41,9 @@ typedef struct {
     char tree_hash[72];
     size_t nodes, decisions, terminals;
     uint64_t actions, slots; /* exact for the bounded betting tree */
+    /* Public decisions and private-range upper bounds per seat. Counts use
+       the declared range widths; blockers can reduce reachable infosets. */
+    uint64_t seat_decisions[2], seat_infosets[2], seat_slots[2];
     pe_estimate_t plan; /* rectangular storage/scratch estimate, not an RSS bound */
     /* Host peak includes nodes * sizeof(pe_plo4_river_tree_node_t). */
     uint64_t host_peak_bytes, device_peak_bytes, shared_bytes, checkpoint_bytes;

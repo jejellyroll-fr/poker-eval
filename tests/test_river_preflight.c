@@ -245,6 +245,9 @@ int main(int argc, char **argv)
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0);
     CHECK(report.verdict == PE_PREFLIGHT_FITS);
     CHECK(report.nodes == 9 && report.decisions == 4 && report.terminals == 5);
+    CHECK(report.seat_decisions[0] == 2 && report.seat_decisions[1] == 2);
+    CHECK(report.seat_infosets[0] == 4 && report.seat_infosets[1] == 6);
+    CHECK(report.seat_slots[0] == 8 && report.seat_slots[1] == 12 && report.slots == 20);
     CHECK(report.host_peak_bytes == report.nodes * sizeof(pe_plo4_river_tree_node_t) + report.plan.host_bytes);
     {
         uint64_t without_tree = report.plan.host_bytes;

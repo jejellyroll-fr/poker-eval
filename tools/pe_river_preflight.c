@@ -182,6 +182,10 @@ int main(int argc, char **argv)
         if (report.plan.host_bytes >= report.plan.storage_bytes &&
             report.plan.host_bytes - report.plan.storage_bytes >= report.plan.scratch_bytes)
             span_peak = report.plan.host_bytes - report.plan.storage_bytes - report.plan.scratch_bytes;
+        printf(",\"seat_decisions\":[%llu,%llu],\"seat_infosets\":[%llu,%llu],\"seat_slots\":[%llu,%llu]",
+               (unsigned long long)report.seat_decisions[0], (unsigned long long)report.seat_decisions[1],
+               (unsigned long long)report.seat_infosets[0], (unsigned long long)report.seat_infosets[1],
+               (unsigned long long)report.seat_slots[0], (unsigned long long)report.seat_slots[1]);
         printf(",\"span_peak_bytes\":%llu,\"span_retained_bytes\":%llu,"
                "\"rectangular_slots\":%llu,\"host_budget_bytes\":%llu,\"device_budget_bytes\":%llu,"
                "\"max_nodes\":%zu,\"raise_cap\":%u,\"bet_fractions\":[",

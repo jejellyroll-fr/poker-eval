@@ -1447,6 +1447,9 @@ static int river_preflight(const pe_river_preflight_config_t *config,
                 }
             }
             out->actions += node->action_count;
+            ++out->seat_decisions[node->player];
+            out->seat_infosets[node->player] += config->combos[node->player];
+            out->seat_slots[node->player] += (uint64_t)node->action_count * config->combos[node->player];
             out->slots += (uint64_t)node->action_count * config->combos[node->player];
         }
     }

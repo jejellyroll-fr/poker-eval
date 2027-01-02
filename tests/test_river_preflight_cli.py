@@ -21,6 +21,9 @@ class RiverPreflightCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(report["combos"], [2, 3])
         self.assertEqual(report["slots"], 20)
+        self.assertEqual(report["seat_decisions"], [2, 2])
+        self.assertEqual(report["seat_infosets"], [4, 6])
+        self.assertEqual(report["seat_slots"], [8, 12])
         self.assertEqual(report["precision"], "f32")
         peak = report["budgeted_host_bytes"]
         self.assertEqual(self.run_cli("--seat0-combos", 2, "--seat1-combos", 3,
