@@ -23,6 +23,104 @@ static int split_pool_policy(const pe_future_policy_view_t *view, double *weight
     return 0;
 }
 
+static int rare_pool_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)user;
+    for (int p=0;p<view->players;++p) weights[p]=p==0 ? 1. : p==2 ? .001 : 0.;
+    return 0;
+}
+
+static int check_scaled_pool_covariance(void)
+{
+    pe_future_config_t c={0};
+    pe_future_pool_covariance_t covariance={0};
+    pe_future_mystery_moments_t marginal={0};
+    const double tickets[]={0,0,0,2.2e154,2.2e154,2.2e154};
+    c.players=4; c.payouts=4; c.hands=1; c.big_blind[0]=10;
+    c.stacks[0]=10; c.stacks[1]=10; c.stacks[2]=30; c.stacks[3]=70;
+    c.prize[0]=60; c.prize[1]=30; c.prize[2]=10;
+    CHECK(!pe_future_evaluate_mystery_pool_moments_policy(
+        &c,rare_pool_policy,NULL,tickets,6,0,0,5,&marginal));
+    CHECK(!pe_future_evaluate_mystery_pool_covariance_policy(
+        &c,rare_pool_policy,NULL,tickets,6,0,0,5,&covariance));
+    for (int p=0;p<c.players;++p) {
+        double expected=marginal.total_variance[p];
+        CHECK(isfinite(covariance.total_covariance[p][p]));
+        CHECK(fabs(covariance.total_covariance[p][p]-expected)<=fabs(expected)*1e-12);
+    }
+    return 0;
+}
+
+static int check_scaled_path_covariance(void)
+{
+    pe_future_config_t c={0};
+    pe_future_pool_covariance_t covariance={0};
+    pe_future_mystery_moments_t marginal={0};
+    const double tickets[]={0,0};
+    c.players=3; c.payouts=3; c.hands=1; c.big_blind[0]=10;
+    c.prize[0]=1e155;
+    for (int p=0;p<3;++p) {
+        c.stacks[p]=10;
+        c.winner_weight[p]=p==2 ? 1. : .0001;
+    }
+    CHECK(!pe_future_evaluate_mystery_pool_moments(&c,tickets,2,0,0,4,&marginal));
+    CHECK(!pe_future_evaluate_mystery_pool_covariance(&c,tickets,2,0,0,4,&covariance));
+    for (int p=0;p<3;++p) {
+        double expected=marginal.total_variance[p];
+        CHECK(isfinite(covariance.total_covariance[p][p]));
+        CHECK(fabs(covariance.total_covariance[p][p]-expected)<=fabs(expected)*1e-12);
+    }
+    return 0;
+}
+
+static int check_pool_covariance(void)
+{
+    pe_future_config_t c={0};
+    pe_future_pool_covariance_t out={0}, mc={0}, saved;
+    pe_future_mystery_moments_t marginal={0};
+    const double tickets[]={0,20,40};
+    c.players=3; c.payouts=3; c.hands=1; c.big_blind[0]=10;
+    c.prize[0]=60; c.prize[1]=30; c.prize[2]=10;
+    for (int p=0;p<3;++p) { c.stacks[p]=10; c.winner_weight[p]=1; }
+    CHECK(!pe_future_evaluate_mystery_pool_covariance(&c,tickets,3,0,0,4,&out));
+    CHECK(!pe_future_evaluate_mystery_pool_moments(&c,tickets,3,0,0,4,&marginal));
+    /* Each winner is equally likely. The winner's conditional total is 100,
+       the other seats receive 20. Two distinct tickets go to the winner. */
+    for (int p=0;p<3;++p) for (int q=0;q<3;++q) {
+        CHECK(NEAR(out.path_covariance[p][q],p==q ? 12800./9 : -6400./9));
+        CHECK(NEAR(out.reward_covariance[p][q],p==q ? 800./9 : 0));
+        CHECK(NEAR(out.total_covariance[p][q],out.path_covariance[p][q]+out.reward_covariance[p][q]));
+        if (p==q) CHECK(NEAR(out.total_covariance[p][q],marginal.total_variance[p]));
+    }
+    CHECK(!pe_future_evaluate_mystery_pool_covariance(&c,tickets,3,50000,123,100000,&mc));
+    for (int p=0;p<3;++p) for (int q=0;q<3;++q) {
+        CHECK(fabs(mc.path_covariance[p][q]-out.path_covariance[p][q])<30);
+        CHECK(fabs(mc.reward_covariance[p][q]-out.reward_covariance[p][q])<2);
+    }
+    saved=out;
+    CHECK(pe_future_evaluate_mystery_pool_covariance(&c,tickets,1,0,0,4,&out)!=0);
+    CHECK(!memcmp(&saved,&out,sizeof(out)));
+    CHECK(pe_future_evaluate_mystery_pool_covariance_policy(&c,NULL,NULL,tickets,3,0,0,4,&out)!=0);
+    CHECK(!memcmp(&saved,&out,sizeof(out)));
+
+    /* Independently enumerate assignments to two recipients on a fixed path. */
+    c.players=4; c.payouts=4; c.hands=2;
+    c.stacks[0]=10; c.stacks[1]=10; c.stacks[2]=30; c.stacks[3]=70;
+    c.big_blind[1]=60; c.winner_weight[3]=1;
+    const double varied[]={0,3,11,26};
+    CHECK(!pe_future_evaluate_mystery_pool_covariance_policy(
+        &c,split_pool_policy,NULL,varied,4,0,0,3,&out));
+    double sum=0; int assignments=0;
+    for (int a=0;a<4;++a) for (int b=0;b<4;++b) if (b!=a)
+        for (int d=0;d<4;++d) if (d!=a && d!=b) {
+            sum+=(varied[a]+varied[b]-20)*(varied[d]-10);
+            ++assignments;
+        }
+    CHECK(NEAR(out.reward_covariance[2][3],sum/assignments));
+    CHECK(NEAR(out.reward_covariance[3][2],sum/assignments));
+    return 0;
+}
+
 static int check_mystery_pool(void)
 {
     pe_future_config_t c={0};
@@ -474,6 +572,9 @@ static int check_sampled_mystery_coverage(void)
 
 int main(void)
 {
+    CHECK(!check_scaled_pool_covariance());
+    CHECK(!check_scaled_path_covariance());
+    CHECK(!check_pool_covariance());
     CHECK(!check_mystery_pool());
     CHECK(!check_sampled_mystery_coverage());
     CHECK(!check_joint_mystery());

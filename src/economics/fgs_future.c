@@ -54,6 +54,15 @@ static scaled_mass mass_sum(scaled_mass a, scaled_mass b)
     return mass_normalize(a.fraction+scalbn(b.fraction,b.exponent-a.exponent),a.exponent);
 }
 
+/* Signed sums are needed for covariance, including cancellation between paths. */
+static scaled_mass mass_signed_sum(scaled_mass a, scaled_mass b)
+{
+    if (a.fraction == 0.) return b;
+    if (b.fraction == 0.) return a;
+    if (a.exponent < b.exponent) { scaled_mass tmp=a; a=b; b=tmp; }
+    return mass_normalize(a.fraction+scalbn(b.fraction,b.exponent-a.exponent),a.exponent);
+}
+
 static scaled_mass mass_ratio(scaled_mass a, scaled_mass b)
 {
     return mass_normalize(a.fraction/b.fraction,a.exponent-b.exponent);
@@ -73,12 +82,43 @@ static double mass_times(scaled_mass a, double value)
 }
 
 typedef struct {
+    scaled_mass path[PE_FUTURE_MAX_PLAYERS][PE_FUTURE_MAX_PLAYERS];
+    scaled_mass reward[PE_FUTURE_MAX_PLAYERS][PE_FUTURE_MAX_PLAYERS];
+} scaled_covariance;
+
+typedef struct {
     /* Payoffs are stored at half scale so prize + bounty need not fit in
        double. Deviations are stored as square roots of population variances. */
     double weight, mean[PE_FUTURE_MAX_PLAYERS], sd[PE_FUTURE_MAX_PLAYERS];
     double reward_sd[PE_FUTURE_MAX_PLAYERS];
     scaled_mass exact_weight;
+    scaled_covariance *covariance;
+    double pool_variance;
+    size_t pool_size;
 } moment_accumulator;
+
+/* Update covariance using the same weighted merge as the marginal moments.
+   Path means use half units, matching add_moments. */
+static void add_pool_covariance(moment_accumulator *a, int n, scaled_mass old,
+    scaled_mass next, const double *prize, const double *bounty, const future_state *s)
+{
+    if (!a->covariance) return;
+    scaled_mass cross=mass_root(mass_product(old,next));
+    scaled_mass delta[PE_FUTURE_MAX_PLAYERS];
+    for (int p=0;p<n;++p)
+        delta[p]=mass_product(cross,mass_normalize(prize[p]*0.5+bounty[p]*0.5-a->mean[p],0));
+    for (int p=0;p<n;++p) for (int q=0;q<n;++q) {
+        double kp=(double)s->pool_seat_draws[p], kq=(double)s->pool_seat_draws[q];
+        double size=(double)a->pool_size;
+        double factor=size>1 ? (p==q ? kp*(size-kp) : -kp*kq)/(size-1) : 0;
+        scaled_mass *path=&a->covariance->path[p][q];
+        scaled_mass *reward=&a->covariance->reward[p][q];
+        *path=mass_signed_sum(mass_product(old,*path),mass_product(delta[p],delta[q]));
+        scaled_mass weighted_factor=mass_product(next,mass_normalize(factor,0));
+        *reward=mass_signed_sum(mass_product(old,*reward),
+            mass_product(weighted_factor,mass_normalize(a->pool_variance,0)));
+    }
+}
 
 static void add_moments(moment_accumulator *a, int n, double weight,
                         const double *prize, const double *bounty, const future_state *s)
@@ -87,6 +127,7 @@ static void add_moments(moment_accumulator *a, int n, double weight,
     double total=a->weight+weight;
     double old_fraction=a->weight/total, new_fraction=weight/total;
     double old_root=sqrt(old_fraction), new_root=sqrt(new_fraction);
+    add_pool_covariance(a,n,mass_normalize(old_fraction,0),mass_normalize(new_fraction,0),prize,bounty,s);
     for (int p=0;p<n;++p) {
         double x=prize[p]*0.5+bounty[p]*0.5, delta=x-a->mean[p];
         /* Use the pre-update delta even when the new mean rounds to x. */
@@ -106,6 +147,7 @@ static void add_exact_moments(moment_accumulator *a, int n, scaled_mass weight,
     scaled_mass old=mass_ratio(a->exact_weight,total), next=mass_ratio(weight,total);
     scaled_mass old_root=mass_root(old), new_root=mass_root(next);
     scaled_mass cross=mass_root(mass_product(old,next));
+    add_pool_covariance(a,n,old,next,prize,bounty,s);
     for (int p=0;p<n;++p) {
         double x=prize[p]*0.5+bounty[p]*0.5, delta=x-a->mean[p];
         a->sd[p]=hypot(mass_times(old_root,a->sd[p]),mass_times(cross,fabs(delta)));
@@ -439,6 +481,11 @@ static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
     } else {
         uint64_t rng=seed;
         moment_accumulator path_moments={0};
+        if (moments) {
+            path_moments.covariance=moments->covariance;
+            path_moments.pool_variance=moments->pool_variance;
+            path_moments.pool_size=moments->pool_size;
+        }
         r.seed=seed; r.samples=samples;
         for (uint64_t sample=0;sample<samples;++sample) {
             future_state s=initial;
@@ -502,12 +549,16 @@ int pe_future_evaluate_mystery(const pe_future_config_t *c,
     return evaluate(c,samples,seed,max_nodes,result,&table,NULL,NULL);
 }
 
-static int mystery_moments(const pe_future_config_t *c, const mystery_table *table,
+static int mystery_moments_cov(const pe_future_config_t *c, const mystery_table *table,
     uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result,
-    const future_policy *policy)
+    const future_policy *policy, pe_future_pool_covariance_t *covariance)
 {
     moment_accumulator moments={0};
     pe_future_mystery_moments_t out={0};
+    scaled_covariance scaled={0};
+    moments.covariance=covariance ? &scaled : NULL;
+    moments.pool_size=table->pool_size;
+    moments.pool_variance=table->pool_variance;
     if (!result || evaluate(c,samples,seed,max_nodes,&out.result,table,&moments,policy) ||
         !pe_finite_double(moments.weight) || moments.weight<=0) return -1;
     for (int p=0;p<c->players;++p) {
@@ -521,8 +572,19 @@ static int mystery_moments(const pe_future_config_t *c, const mystery_table *tab
             !pe_finite_double(out.reward_variance[p]) || !pe_finite_double(out.total_variance[p]) ||
             !pe_finite_double(out.total_standard_error[p])) return -1;
     }
+    if (covariance) for (int p=0;p<c->players;++p) for (int q=0;q<c->players;++q) {
+        covariance->path_covariance[p][q]=mass_times(scaled.path[p][q],1.);
+        covariance->reward_covariance[p][q]=mass_times(scaled.reward[p][q],1.);
+    }
     *result=out;
     return 0;
+}
+
+static int mystery_moments(const pe_future_config_t *c, const mystery_table *table,
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result,
+    const future_policy *policy)
+{
+    return mystery_moments_cov(c,table,samples,seed,max_nodes,result,policy,NULL);
 }
 
 int pe_future_evaluate_mystery_moments(const pe_future_config_t *c,
@@ -565,7 +627,7 @@ int pe_future_evaluate_joint_mystery_moments_policy(const pe_future_config_t *c,
 
 static int pool_moments(const pe_future_config_t *c, const double *tickets, size_t count,
     uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_mystery_moments_t *result,
-    const future_policy *policy)
+    const future_policy *policy, pe_future_pool_covariance_t *covariance)
 {
     mystery_table table={.track_variance=1,.pool=1,.pool_size=count};
     if (!tickets || !count || count>4096) return -1;
@@ -577,14 +639,14 @@ static int pool_moments(const pe_future_config_t *c, const double *tickets, size
     int status=pe_bounty_mystery_moments(outcomes,count,&table.pool_mean,&table.pool_variance);
     free(outcomes);
     if (status) return -1;
-    return mystery_moments(c,&table,samples,seed,max_nodes,result,policy);
+    return mystery_moments_cov(c,&table,samples,seed,max_nodes,result,policy,covariance);
 }
 
 int pe_future_evaluate_mystery_pool_moments(const pe_future_config_t *c,
     const double *tickets,size_t count,uint64_t samples,uint64_t seed,uint64_t max_nodes,
     pe_future_mystery_moments_t *result)
 {
-    return pool_moments(c,tickets,count,samples,seed,max_nodes,result,NULL);
+    return pool_moments(c,tickets,count,samples,seed,max_nodes,result,NULL,NULL);
 }
 
 int pe_future_evaluate_mystery_pool_moments_policy(const pe_future_config_t *c,
@@ -593,5 +655,40 @@ int pe_future_evaluate_mystery_pool_moments_policy(const pe_future_config_t *c,
 {
     future_policy policy={callback,user};
     if (!callback) return -1;
-    return pool_moments(c,tickets,count,samples,seed,max_nodes,result,&policy);
+    return pool_moments(c,tickets,count,samples,seed,max_nodes,result,&policy,NULL);
+}
+
+static int pool_covariance(const pe_future_config_t *c, const double *tickets, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_pool_covariance_t *result,
+    const future_policy *policy)
+{
+    pe_future_pool_covariance_t out={0};
+    if (!result || pool_moments(c,tickets,count,samples,seed,max_nodes,&out.moments,policy,&out))
+        return -1;
+    for (int p=0;p<c->players;++p) for (int q=0;q<c->players;++q) {
+        double path=out.path_covariance[p][q]*4;
+        if (samples) path*=(double)samples/(double)(samples-1);
+        double reward=out.reward_covariance[p][q], total=path+reward;
+        if (!pe_finite_double(path) || !pe_finite_double(reward) || !pe_finite_double(total)) return -1;
+        out.path_covariance[p][q]=path;
+        out.total_covariance[p][q]=total;
+    }
+    *result=out;
+    return 0;
+}
+
+int pe_future_evaluate_mystery_pool_covariance(const pe_future_config_t *c,
+    const double *tickets,size_t count,uint64_t samples,uint64_t seed,uint64_t max_nodes,
+    pe_future_pool_covariance_t *result)
+{
+    return pool_covariance(c,tickets,count,samples,seed,max_nodes,result,NULL);
+}
+
+int pe_future_evaluate_mystery_pool_covariance_policy(const pe_future_config_t *c,
+    pe_future_policy_fn callback,void *user,const double *tickets,size_t count,
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_pool_covariance_t *result)
+{
+    future_policy policy={callback,user};
+    if (!callback) return -1;
+    return pool_covariance(c,tickets,count,samples,seed,max_nodes,result,&policy);
 }

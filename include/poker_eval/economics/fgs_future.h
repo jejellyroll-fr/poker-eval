@@ -147,6 +147,24 @@ int pe_future_evaluate_mystery_pool_moments_policy(const pe_future_config_t *con
     pe_future_policy_fn policy, void *user, const double *tickets, size_t count,
     uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_mystery_moments_t *result);
 
+/* Cross-seat covariance of total utility. The diagonal agrees with the
+   marginal moments API. In sampled mode path covariance uses the unbiased
+   sample estimator and reward covariance averages conditional pool covariance.
+   Only the first config->players rows and columns are populated. */
+typedef struct {
+    pe_future_mystery_moments_t moments;
+    double path_covariance[PE_FUTURE_MAX_PLAYERS][PE_FUTURE_MAX_PLAYERS];
+    double reward_covariance[PE_FUTURE_MAX_PLAYERS][PE_FUTURE_MAX_PLAYERS];
+    double total_covariance[PE_FUTURE_MAX_PLAYERS][PE_FUTURE_MAX_PLAYERS];
+} pe_future_pool_covariance_t;
+
+int pe_future_evaluate_mystery_pool_covariance(const pe_future_config_t *config,
+    const double *tickets, size_t count, uint64_t samples, uint64_t seed,
+    uint64_t max_nodes, pe_future_pool_covariance_t *result);
+int pe_future_evaluate_mystery_pool_covariance_policy(const pe_future_config_t *config,
+    pe_future_policy_fn policy, void *user, const double *tickets, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_pool_covariance_t *result);
+
 #ifdef __cplusplus
 }
 #endif
