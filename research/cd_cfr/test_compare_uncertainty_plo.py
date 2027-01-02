@@ -2,6 +2,7 @@ import os
 import ctypes as C
 import gzip
 import json
+import math
 import shutil
 import subprocess  # nosec B404 - compile the repository's native test fixture
 import sys
@@ -30,8 +31,25 @@ class ComparisonTest(unittest.TestCase):
             priority = GapPriority(lib)
             self.assertEqual(priority.order([0., 0.], [1, 1], [1, 1], 2), [0, 1])
             self.assertEqual(priority.order([100., 0.001], [1, 1], [1, 1], 2)[0], 1)
+            lib.pe_work_priority_score.argtypes = [C.POINTER(type(priority.config)), C.POINTER(Item)]
+            lib.pe_work_priority_score.restype = C.c_double
             lib.pe_work_priority_bucket.argtypes = [C.POINTER(type(priority.config)), C.POINTER(Item), C.c_uint64]
             lib.pe_work_priority_bucket.restype = C.c_uint32
+            config = C.byref(priority.config)
+            def score(item):
+                return lib.pe_work_priority_score(config, C.byref(item))
+            def bucket(item, epoch=1):
+                return lib.pe_work_priority_bucket(config, C.byref(item), epoch)
+            # Missing spread uses the assumed stderr. The exact powers of two
+            # cross the geometric bucket boundaries without floating rounding.
+            self.assertEqual(score(Item(0.5, 0., 0., 0., 1, 1, 2)), 2.)
+            self.assertEqual(bucket(Item(0.5, 0., 0., 0., 1, 1, 2)), 2)
+            self.assertEqual(bucket(Item(0.5001, 0., 0., 0., 1, 1, 2)), 1)
+            self.assertTrue(math.isinf(score(Item(1., 1., 0., 0., 1, 1, 2))))
+            self.assertEqual(score(Item(5., 0., 3., 4., 1, 1, 2)), 1.)
+            settled = Item(100., 0., 0., 0., 1, 1, 2)
+            self.assertEqual(bucket(settled, 9), bucket(settled, 1) + 1)
+            self.assertEqual(priority.order([2., 2., 2.], [1, 0, 1], [1, 1, 1], 1), [1, 0, 2])
             item = Item(100., 0., 0., 0., 1, 1, 2)
             self.assertGreater(lib.pe_work_priority_bucket(C.byref(priority.config), C.byref(item), 57),
                                lib.pe_work_priority_bucket(C.byref(priority.config), C.byref(item), 1))
