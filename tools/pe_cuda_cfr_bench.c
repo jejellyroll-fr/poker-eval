@@ -170,6 +170,7 @@ static int run_backend(const pe_compute_ops_t *ops, size_t groups, int iteration
     result->available = 1;
     rc = 0;
 cleanup:
+    pe_update_batch_destroy(&batch);
     free(offsets);
     free(actions);
     free(policy_input);
