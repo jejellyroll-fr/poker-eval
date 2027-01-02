@@ -8,12 +8,32 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from functools import cache
+from functools import lru_cache
 from pathlib import Path
 
 from native_turn_policy_adapter import adapt_native_turn_policy
 from solver_profile_rows import omaha_best_value
 from turn_river_chance import DECK
+
+
+@lru_cache(maxsize=65536)
+def _rank(board: tuple, hand: tuple, river: str) -> tuple:
+    return omaha_best_value(hand, list(board) + [river])
+
+
+@lru_cache(maxsize=16384)
+def _equity(board: tuple, hand0: tuple, hand1: tuple) -> float | None:
+    dead = set(board + hand0 + hand1)
+    if len(dead) != 12:
+        return None
+    scores = []
+    for river in DECK:
+        if river not in dead:
+            a, b = _rank(board, hand0, river), _rank(board, hand1, river)
+            scores.append(1.0 if a > b else 0.5 if a == b else 0.0)
+    if len(scores) != 40:
+        raise ValueError("expected forty legal rivers")
+    return math.fsum(scores) / 40
 
 
 def evaluate(native: dict) -> dict:
@@ -46,28 +66,10 @@ def evaluate(native: dict) -> dict:
     if set(nodes) != set(children) or any(nodes[n]["actor"] != a for n, a in actors.items()):
         raise ValueError("unexpected fixed-bet tree")
 
-    @cache
-    def rank(hand: tuple, river: str) -> tuple:
-        return omaha_best_value(hand, list(board) + [river])
-
-    @cache
-    def equity(hand0: tuple, hand1: tuple) -> float | None:
-        dead = set(board + hand0 + hand1)
-        if len(dead) != 12:
-            return None
-        scores = []
-        for river in DECK:
-            if river not in dead:
-                a, b = rank(hand0, river), rank(hand1, river)
-                scores.append(1.0 if a > b else 0.5 if a == b else 0.0)
-        if len(scores) != 40:
-            raise ValueError("expected forty legal rivers")
-        return math.fsum(scores) / 40
-
     pairs = {}
     for i, (h0, w0) in enumerate(ranges[0]):
         for j, (h1, w1) in enumerate(ranges[1]):
-            e = equity(h0, h1)
+            e = _equity(board, h0, h1)
             if e is not None and w0 * w1 > 0:
                 pairs[i, j] = (w0 * w1, e)
     mass = math.fsum(w for w, _ in pairs.values())
