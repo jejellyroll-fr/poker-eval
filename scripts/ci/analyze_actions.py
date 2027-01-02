@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import collections
 import datetime as dt
+import hashlib
 import itertools
 import json
 import math
@@ -733,6 +734,52 @@ def comparison_exclusions(runs, result):
     return sorted(reasons)
 
 
+def workflow_inventory_index(manifest):
+    """Validate an explicitly supplied, revision-bound workflow expectation."""
+    if (not isinstance(manifest, dict) or manifest.get("schema") != "actions-workflow-inventory/v1"
+            or not isinstance(manifest.get("sets"), list)):
+        raise ValueError("unsupported workflow inventory")
+    index = {}
+    for row in manifest.get("sets", []):
+        if not isinstance(row, dict):
+            raise ValueError("invalid workflow inventory entry")
+        sha, revision = row.get("head_sha"), row.get("rules_revision")
+        event, branch, pr = row.get("event"), row.get("head_branch"), row.get("pull_request_number")
+        workflows = row.get("workflows")
+        if (not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha) or
+                not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision) or
+                event not in ("pull_request", "push", "schedule") or not isinstance(branch, str) or not branch or
+                (event == "pull_request" and (type(pr) is not int or pr < 1)) or
+                (event != "pull_request" and pr is not None) or
+                not isinstance(workflows, list) or not workflows or
+                any(not isinstance(w, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+\.ya?ml", w)
+                    for w in workflows) or len(set(workflows)) != len(workflows)):
+            raise ValueError("invalid workflow inventory entry")
+        key = (sha, event, branch, pr if pr is not None else "")
+        if key in index:
+            raise ValueError("duplicate workflow inventory set")
+        index[key] = (revision, set(workflows))
+    if not index:
+        raise ValueError("empty workflow inventory")
+    return index
+
+
+def reconcile_workflows(runs, expected):
+    """Compare observed workflow paths with the declared inventory for one set."""
+    if expected is None:
+        return {"status": "unverified", "reason": "no_inventory"}
+    revision, wanted = expected
+    counts = collections.Counter(
+        workflow_file(run) if re.fullmatch(r"\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml",
+                                          (run.get("path") or "").split("@")[0]) else "?"
+        for run in runs)
+    missing, unexpected = sorted(wanted - counts.keys()), sorted(counts.keys() - wanted)
+    duplicates = sorted(name for name, count in counts.items() if count != 1)
+    return {"status": "matched" if not (missing or unexpected or duplicates) else "mismatch",
+            "rules_revision": revision, "missing": missing, "unexpected": unexpected,
+            "duplicate_workflows": duplicates}
+
+
 def aggregate(sets):
     """Statistics over a list of ``analyze_set`` results."""
     n = len(sets)
@@ -947,17 +994,23 @@ def load_annotations(path):
     return dict(counts.most_common())
 
 
-def analyze(data_dir):
+def analyze(data_dir, workflow_inventory=None):
     data_dir = Path(data_dir)
     runs = list(load_runs(data_dir / "runs.jsonl").values())
     sample_path = data_dir / "sample.json"
     sample = (json.loads(sample_path.read_text())
               if sample_path.exists() else {})
     sets = []
-    for (sha, event, _, _), members in group_sets(runs).items():
+    inventory = workflow_inventory_index(workflow_inventory) if workflow_inventory is not None else None
+    observed_keys = set()
+    for key, members in group_sets(runs).items():
+        sha, event, _, _ = key
+        observed_keys.add(key)
         result = analyze_set(members)
         result["stratum"] = sample.get(f"{sha}:{event}", "unsampled")
         result["comparison_exclusions"] = comparison_exclusions(members, result)
+        if inventory is not None:
+            result["workflow_inventory"] = reconcile_workflows(members, inventory.get(key))
         sets.append(result)
     sets.sort(key=lambda s: (s["created_at"], s["head_sha"], s["event"]))
 
@@ -982,7 +1035,11 @@ def analyze(data_dir):
          if s["required_ok"] and s["stratum"] == "green-candidate"])
     groups["pull_request/observed_complete_first_attempt"] = aggregate(
         [s for s in pr if not s["comparison_exclusions"]])
-    return {
+    if inventory is not None:
+        groups["pull_request/inventory_matched_first_attempt"] = aggregate(
+            [s for s in pr if not s["comparison_exclusions"] and
+             s["workflow_inventory"]["status"] == "matched"])
+    report = {
         "required_checks": list(REQUIRED_CHECKS),
         "n_runs": len(runs),
         "n_sets": len(sets),
@@ -998,6 +1055,14 @@ def analyze(data_dir):
                   if k not in ("queue_s", "compute_s_by_config")}
                  for s in sets],
     }
+    if inventory is not None:
+        report["workflow_inventory_sha256"] = hashlib.sha256(json.dumps(
+            workflow_inventory, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        report["workflow_inventory_unobserved"] = [
+            {"head_sha": k[0], "event": k[1], "head_branch": k[2], "pull_request_number": k[3] or None,
+             "rules_revision": inventory[k][0], "workflows": sorted(inventory[k][1])}
+            for k in sorted(inventory.keys() - observed_keys)]
+    return report
 
 
 def fmt(value):
@@ -1017,9 +1082,15 @@ def to_markdown(report):
              ("For first-attempt comparisons, use the observed-complete cohort. "
               "It excludes failed, pending, rerun and unmeasured jobs. It cannot "
               "prove that every expected workflow was collected."), ""]
+    if "workflow_inventory_unobserved" in report:
+        lines += ["The inventory-matched cohort requires an explicit revision-bound "
+                  "workflow inventory. Its completeness depends on the supplied rules.",
+                  f"Inventory SHA-256: `{report['workflow_inventory_sha256']}`.",
+                  f"Unobserved inventory sets: {len(report['workflow_inventory_unobserved'])}.", ""]
     for name, group in report["groups"].items():
         if not group["n_sets"]:
-            if name == "pull_request/observed_complete_first_attempt":
+            if name in ("pull_request/observed_complete_first_attempt",
+                        "pull_request/inventory_matched_first_attempt"):
                 lines += [f"## {name}", "", "No comparable observations.", ""]
             continue
         jobs = group["runnable_jobs_per_set"]
@@ -1113,6 +1184,7 @@ def build_parser():
     a.add_argument("--data", required=True)
     a.add_argument("--json")
     a.add_argument("--markdown")
+    a.add_argument("--workflow-inventory", help="revision-bound expected workflow inventory JSON")
     return parser
 
 
@@ -1128,7 +1200,11 @@ def main(argv=None):
             parser.error("--since and --until go together")
         fetch(args)
         return 0
-    report = analyze(args.data)
+    try:
+        inventory = json.loads(Path(args.workflow_inventory).read_text()) if args.workflow_inventory else None
+        report = analyze(args.data, inventory)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
     if args.json:
         Path(args.json).write_text(
             json.dumps(report, indent=1, sort_keys=True) + "\n")

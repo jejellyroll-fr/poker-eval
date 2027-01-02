@@ -63,3 +63,37 @@ This cohort only validates the workflows actually collected. Before claiming a
 gain, verify the expected workflow inventory for each change and record the
 workflow revision and scope. A workflow not yet created by GitHub is invisible
 to the analyzer. The current queue snapshot does not establish a gain.
+
+## Revision-bound workflow inventory
+
+`analyze --workflow-inventory PATH` adds an inventory-matched cohort. Supply
+an independently reviewed JSON inventory for the exact event, head SHA,
+branch and PR number. Push and schedule entries omit the PR number. The
+`rules_revision` identifies the trusted revision used to determine expected
+workflows, including event and path filters. Example with illustrative hashes
+
+```json
+{
+  "schema": "actions-workflow-inventory/v1",
+  "sets": [{
+    "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "event": "pull_request",
+    "head_branch": "topic/example",
+    "pull_request_number": 123,
+    "rules_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "workflows": ["ci.yml", "cmake.yml", "infra-sanitizers.yml"]
+  }]
+}
+```
+
+The analyzer rejects duplicate inventory entries and excludes missing,
+unexpected or duplicate workflow runs from this cohort. Sets without an
+inventory remain unverified. Inventory entries with no observed set are listed
+separately. The existing successful first-attempt checks still apply. The
+inventory is an external assertion of expected workflows. Review its rules and
+change scope independently before using the cohort for a gain claim.
+
+```sh
+python3 scripts/ci/analyze_actions.py analyze --data /tmp/poker-741-telemetry \
+  --workflow-inventory /path/to/reviewed-inventory.json --json /tmp/ci-matched.json
+```
