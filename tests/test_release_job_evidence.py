@@ -2,6 +2,7 @@ import copy
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from ci.release_job_evidence import REQUIRED, STEPS, WORKFLOW_NAMES, api, verify
 
@@ -23,6 +24,16 @@ def example():
 
 
 class ReleaseJobEvidenceTest(unittest.TestCase):
+    def test_api_executes_resolved_gh_path(self):
+        workflow = next(iter(REQUIRED))
+        path = f"actions/workflows/{workflow}/runs?head_sha={SHA}&per_page=100&page=1"
+        executable = str(Path("/usr/bin/gh").resolve())
+        with patch("ci.release_job_evidence.shutil.which", return_value=executable), \
+                patch("ci.release_job_evidence.subprocess.run") as run:
+            run.return_value.stdout = '{}'
+            self.assertEqual(api("owner/repo", path), {})
+            self.assertEqual(run.call_args.args[0], [executable, "api", f"repos/owner/repo/{path}"])
+
     def test_api_rejects_unexpected_endpoints_before_invoking_gh(self):
         path = f"actions/workflows/ci.yml/runs?head_sha={SHA}&per_page=100&page=1"
         with self.assertRaises(ValueError):

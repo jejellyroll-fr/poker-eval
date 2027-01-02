@@ -50,8 +50,8 @@ def api(repo, path):
     if not executable:
         raise RuntimeError("gh is required to collect release evidence")
     # The executable is resolved locally and the endpoint is restricted above. No shell is used.
-    proc = subprocess.run(["gh", "api", f"repos/{repo}/{path}"],  # nosec B603  # nosemgrep
-                          executable=str(Path(executable).resolve()), capture_output=True, text=True, check=True)
+    proc = subprocess.run([str(Path(executable).resolve()), "api", f"repos/{repo}/{path}"],  # nosec B603  # nosemgrep
+                          capture_output=True, text=True, check=True)
     return json.loads(proc.stdout)
 
 
