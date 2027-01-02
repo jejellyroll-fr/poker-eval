@@ -81,6 +81,24 @@ Different hands remain independent conditional on the policy path. Finite
 reward pools and reward-dependent future decisions are outside this model.
 The existing per-victim API retains its independent-draw semantics.
 
+## Finite mystery reward pools
+
+`pe_future_evaluate_mystery_pool_moments` takes an array of equally likely
+cash tickets. Each eliminated player consumes one ticket without replacement,
+and the hand winner receives all tickets drawn for that hand. The policy
+variant accepts the same deterministic callback as `pe_future_evaluate_policy`.
+Cash rewards do not affect future policy or stacks. Use zero bounty balances
+and `bounty_mode=0`. A pool may contain 1 to 4096 tickets. Evaluation fails
+if any reachable path needs more tickets than the pool contains.
+
+The evaluator integrates the pool analytically. Given a policy path on which
+a seat receives `k` of `N` tickets, its conditional reward mean is `k` times
+the pool mean. Its conditional variance is the population variance of a ticket
+times `k * (N - k) / (N - 1)`, or zero for a one-ticket pool. This accounts
+for depletion across hands as well as simultaneous eliminations. The reported
+moments are marginal per seat. Monte Carlo samples policy paths, with the same
+coverage and budget checks as the other mystery APIs.
+
 The `test_fgs_future` target includes a three-seat hand-computed joint fixture
 and a seeded Monte Carlo comparison. Run it with
 `ctest --test-dir build -R '^test_fgs_future$' --output-on-failure`.

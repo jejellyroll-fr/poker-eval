@@ -8,6 +8,53 @@
 
 static int stack_policy(const pe_future_policy_view_t *view, double *weights, void *user);
 
+static int pool_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)user;
+    for (int p=0;p<view->players;++p) weights[p]=(p==2);
+    return 0;
+}
+
+static int check_mystery_pool(void)
+{
+    pe_future_config_t c={0};
+    pe_future_mystery_moments_t exact={0}, mc={0}, saved;
+    const double tickets[]={0,0,20,20};
+    c.players=4; c.payouts=4; c.hands=2;
+    c.stacks[0]=10; c.stacks[1]=10; c.stacks[2]=30; c.stacks[3]=50;
+    c.prize[0]=60; c.prize[1]=30; c.prize[2]=10;
+    c.big_blind[0]=10; c.big_blind[1]=40;
+    for (int p=0;p<4;++p) c.winner_weight[p]=1;
+    CHECK(!pe_future_evaluate_mystery_pool_moments_policy(&c,pool_policy,NULL,tickets,4,0,0,3,&exact));
+    /* Seat 2 wins two tickets on hand 0 and one on hand 1. Sampling
+       three of four tickets gives mean 30 and variance 100. */
+    CHECK(NEAR(exact.result.bounty_ev[2],30));
+    CHECK(NEAR(exact.path_variance[2],0) && NEAR(exact.reward_variance[2],100));
+    CHECK(!pe_future_evaluate_mystery_pool_moments_policy(&c,pool_policy,NULL,tickets,4,100,123,300,&mc));
+    CHECK(NEAR(mc.reward_variance[2],100) && NEAR(mc.total_standard_error[2],1));
+    saved=exact;
+    CHECK(pe_future_evaluate_mystery_pool_moments_policy(&c,pool_policy,NULL,tickets,2,0,0,3,&exact)!=0);
+    CHECK(!memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(pe_future_evaluate_mystery_pool_moments_policy(&c,pool_policy,NULL,tickets,2,2,123,6,&exact)!=0);
+    CHECK(!memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(pe_future_evaluate_mystery_pool_moments(&c,NULL,0,0,0,3,&exact)!=0);
+    CHECK(pe_future_evaluate_mystery_pool_moments_policy(&c,NULL,NULL,tickets,4,0,0,3,&exact)!=0);
+    CHECK(!pe_future_evaluate_mystery_pool_moments_policy(&c,pool_policy,NULL,tickets,3,0,0,3,&mc));
+    CHECK(NEAR(mc.result.bounty_ev[2],20) && NEAR(mc.reward_variance[2],0));
+    {
+        const double invalid[]={0,NAN};
+        CHECK(pe_future_evaluate_mystery_pool_moments(&c,invalid,2,0,0,100,&exact)!=0);
+        CHECK(!memcmp(&saved,&exact,sizeof(saved)));
+    }
+    CHECK(!pe_future_evaluate_mystery_pool_moments(&c,tickets,4,0,0,100,&exact));
+    CHECK(!pe_future_evaluate_mystery_pool_moments(&c,tickets,4,50000,123,150000,&mc));
+    for (int p=0;p<4;++p) {
+        CHECK(fabs(mc.result.total_ev[p]-exact.result.total_ev[p])<5*mc.total_standard_error[p]+1e-8);
+        CHECK(fabs(mc.reward_variance[p]-exact.reward_variance[p])<2);
+    }
+    return 0;
+}
+
 static int joint_path_policy(const pe_future_policy_view_t *view, double *weights, void *user)
 {
     (void)user;
@@ -366,6 +413,7 @@ static int check_sampled_mystery_coverage(void)
 
 int main(void)
 {
+    CHECK(!check_mystery_pool());
     CHECK(!check_sampled_mystery_coverage());
     CHECK(!check_joint_mystery());
     CHECK(!check_state_policy());

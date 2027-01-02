@@ -2,12 +2,14 @@
 #include <poker_eval/economics/icm.h>
 #include "../solver/domain/finite_double.h"
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct {
     double stack[PE_FUTURE_MAX_PLAYERS], bounty[PE_FUTURE_MAX_PLAYERS];
     double prize_paid[PE_FUTURE_MAX_PLAYERS], cash[PE_FUTURE_MAX_PLAYERS];
     double reward_sd[PE_FUTURE_MAX_PLAYERS];
+    size_t pool_draws, pool_seat_draws[PE_FUTURE_MAX_PLAYERS];
     int button;
 } future_state;
 
@@ -18,6 +20,9 @@ typedef struct {
     const pe_future_joint_mystery_distribution_t *joint_rows;
     size_t joint_count;
     int joint;
+    int pool;
+    size_t pool_size;
+    double pool_mean, pool_variance;
 } mystery_table;
 
 typedef struct {
@@ -125,6 +130,7 @@ uint64_t pe_future_mystery_event(int hand, uint32_t active, int winner, int vict
 
 static int valid_mystery(const pe_future_config_t *c, const mystery_table *table)
 {
+    if (table->pool) return !c->bounty_mode && table->pool_size > 0 && table->pool_size <= 4096;
     if (table->joint) {
         uint32_t valid_mask=(1u<<c->players)-1u;
         if (c->bounty_mode || table->joint_count>PE_FUTURE_MAX_JOINT_DISTRIBUTIONS ||
@@ -281,7 +287,20 @@ static int transition(const pe_future_config_t *c,const future_state *s,int hand
     if (mystery && after<before) {
         uint32_t active=0, eligible=1u<<winner;
         for (int p=0;p<n;++p) if (s->stack[p]>0) active|=1u<<p;
-        if (mystery->joint) {
+        if (mystery->pool) {
+            size_t victims=0;
+            for (int p=0;p<n;++p) if (s->stack[p]>0 && next->stack[p]<=0) ++victims;
+            if (victims > mystery->pool_size - s->pool_draws) return -1;
+            next->pool_draws+=victims;
+            next->pool_seat_draws[winner]+=victims;
+            next->cash[winner]+=(double)victims*mystery->pool_mean;
+            if (mystery->track_variance) {
+                double k=(double)next->pool_seat_draws[winner], size=(double)mystery->pool_size;
+                double factor=size > 1 ? k*(size-k)/(size-1) : 0;
+                next->reward_sd[winner]=sqrt(mystery->pool_variance)*sqrt(factor);
+            }
+            if (!pe_finite_double(next->cash[winner]) || !pe_finite_double(next->reward_sd[winner])) return -1;
+        } else if (mystery->joint) {
             uint32_t victims=0;
             const pe_future_joint_mystery_distribution_t *row=NULL;
             double mean, variance;
@@ -532,4 +551,37 @@ int pe_future_evaluate_joint_mystery_moments_policy(const pe_future_config_t *c,
     mystery_table table={.track_variance=1,.joint_rows=distributions,.joint_count=count,.joint=1};
     if (!callback) return -1;
     return mystery_moments(c,&table,samples,seed,max_nodes,result,&policy);
+}
+
+static int pool_moments(const pe_future_config_t *c, const double *tickets, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_mystery_moments_t *result,
+    const future_policy *policy)
+{
+    mystery_table table={.track_variance=1,.pool=1,.pool_size=count};
+    if (!tickets || !count || count>4096) return -1;
+    pe_bounty_outcome_t *outcomes=malloc(count*sizeof(*outcomes));
+    if (!outcomes) return -1;
+    for (size_t i=0;i<count;++i) {
+        outcomes[i].reward=tickets[i]; outcomes[i].probability=1./(double)count;
+    }
+    int status=pe_bounty_mystery_moments(outcomes,count,&table.pool_mean,&table.pool_variance);
+    free(outcomes);
+    if (status) return -1;
+    return mystery_moments(c,&table,samples,seed,max_nodes,result,policy);
+}
+
+int pe_future_evaluate_mystery_pool_moments(const pe_future_config_t *c,
+    const double *tickets,size_t count,uint64_t samples,uint64_t seed,uint64_t max_nodes,
+    pe_future_mystery_moments_t *result)
+{
+    return pool_moments(c,tickets,count,samples,seed,max_nodes,result,NULL);
+}
+
+int pe_future_evaluate_mystery_pool_moments_policy(const pe_future_config_t *c,
+    pe_future_policy_fn callback,void *user,const double *tickets,size_t count,
+    uint64_t samples,uint64_t seed,uint64_t max_nodes,pe_future_mystery_moments_t *result)
+{
+    future_policy policy={callback,user};
+    if (!callback) return -1;
+    return pool_moments(c,tickets,count,samples,seed,max_nodes,result,&policy);
 }

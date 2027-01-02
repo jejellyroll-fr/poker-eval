@@ -130,6 +130,20 @@ int pe_future_evaluate_joint_mystery_moments_policy(const pe_future_config_t *co
     const pe_future_joint_mystery_distribution_t *distributions, size_t count,
     uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_mystery_moments_t *result);
 
+/* A shared finite pool of equally likely cash tickets, sampled without
+   replacement, one ticket per eliminated player. All tickets go to the
+   winner of that hand. Rewards do not affect future policy or stacks.
+   Marginal moments account for depletion and correlations among a seat's
+   draws. Pool size is 1..4096; insufficient reachable draws fail. Cash-only
+   with zero bounty balances. Inputs and failure semantics match the other
+   mystery moment APIs. */
+int pe_future_evaluate_mystery_pool_moments(const pe_future_config_t *config,
+    const double *tickets, size_t count, uint64_t samples, uint64_t seed,
+    uint64_t max_nodes, pe_future_mystery_moments_t *result);
+int pe_future_evaluate_mystery_pool_moments_policy(const pe_future_config_t *config,
+    pe_future_policy_fn policy, void *user, const double *tickets, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_mystery_moments_t *result);
+
 #ifdef __cplusplus
 }
 #endif
