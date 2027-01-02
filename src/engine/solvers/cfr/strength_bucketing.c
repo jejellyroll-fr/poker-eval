@@ -25,6 +25,7 @@
 #include <poker_eval/engine/solvers/cfr/strength_bucketing.h>
 
 #include <errno.h>
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -263,6 +264,26 @@ struct pe_strength_table_t
     size_t cache_used;
 };
 
+int pe_strength_table_train_memory_estimate(size_t hand_count,
+    const pe_strength_cluster_opts_t *options, uint64_t *peak_bytes,
+    uint64_t *resident_bytes)
+{
+    pe_sbk_opts_t o;
+    uint64_t n, k, resident;
+    if (!hand_count || hand_count > INT_MAX || !peak_bytes || !resident_bytes)
+        return -1;
+    pe_sbk_opts_normalize(options, &o);
+    n = (uint64_t)hand_count;
+    k = (uint64_t)o.n_buckets < n ? (uint64_t)o.n_buckets : n;
+    resident = sizeof(pe_strength_table_t) + k * (4u * sizeof(double) + sizeof(uint32_t));
+    /* Feature vectors and assignments coexist with the final remapping
+       arrays: six doubles, two counts and one ordering index per bucket. */
+    *resident_bytes = resident;
+    *peak_bytes = resident + n * (2u * sizeof(double) + sizeof(int)) +
+        k * (6u * sizeof(double) + 2u * sizeof(uint32_t) + sizeof(int));
+    return 0;
+}
+
 static double pe_sbk_dist2(double ehs, double ehs2, const pe_strength_table_t *t, int c)
 {
     double de = ehs - t->ehs[c];
@@ -287,7 +308,7 @@ static int pe_sbk_nearest(double ehs, double ehs2, const pe_strength_table_t *t)
 }
 
 /* k-means++ seeding over the given points. */
-static void pe_sbk_seed(const double *ehs, const double *ehs2, int n,
+static int pe_sbk_seed(const double *ehs, const double *ehs2, int n,
                         pe_strength_table_t *t, pe_sbk_pcg32_t *rng)
 {
     /* First centroid: deterministic (first point). */
@@ -295,7 +316,7 @@ static void pe_sbk_seed(const double *ehs, const double *ehs2, int n,
     t->ehs2[0] = ehs2[0];
     double *d2 = (double *)calloc((size_t)n, sizeof(double));
     if (!d2)
-        return;
+        return -1;
     for (int c = 1; c < t->k; ++c)
     {
         double total = 0.0;
@@ -326,6 +347,7 @@ static void pe_sbk_seed(const double *ehs, const double *ehs2, int n,
         t->ehs2[c] = ehs2[chosen];
     }
     free(d2);
+    return 0;
 }
 
 static pe_strength_table_t *pe_sbk_cluster(const EvalContext *ctx,
@@ -366,7 +388,11 @@ static pe_strength_table_t *pe_sbk_cluster(const EvalContext *ctx,
 
     pe_sbk_pcg32_t rng;
     pe_sbk_pcg32_seed(&rng, (uint64_t)o->seed * 0x85EBCA77C2B9AE3DULL + (uint64_t)board + 1u);
-    pe_sbk_seed(ehs, ehs2, n, t, &rng);
+    if (pe_sbk_seed(ehs, ehs2, n, t, &rng) != 0)
+    {
+        pe_strength_table_free(t);
+        return NULL;
+    }
 
     int *assign = (int *)calloc((size_t)n, sizeof(int));
     if (!assign)
@@ -441,6 +467,20 @@ static pe_strength_table_t *pe_sbk_cluster(const EvalContext *ctx,
     double *be = (double *)calloc((size_t)k, sizeof(double));
     double *be2 = (double *)calloc((size_t)k, sizeof(double));
     uint32_t *bs = (uint32_t *)calloc((size_t)k, sizeof(uint32_t));
+    int *order = (int *)calloc((size_t)k, sizeof(int));
+    double *re = (double *)calloc((size_t)k, sizeof(double));
+    double *re2 = (double *)calloc((size_t)k, sizeof(double));
+    double *rbe = (double *)calloc((size_t)k, sizeof(double));
+    double *rbe2 = (double *)calloc((size_t)k, sizeof(double));
+    uint32_t *rbs = (uint32_t *)calloc((size_t)k, sizeof(uint32_t));
+    if (!be || !be2 || !bs || !order || !re || !re2 || !rbe || !rbe2 || !rbs)
+    {
+        free(be); free(be2); free(bs); free(order);
+        free(re); free(re2); free(rbe); free(rbe2); free(rbs);
+        free(assign);
+        pe_strength_table_free(t);
+        return NULL;
+    }
     for (int i = 0; i < n; ++i)
     {
         int c = assign[i];
@@ -449,7 +489,6 @@ static pe_strength_table_t *pe_sbk_cluster(const EvalContext *ctx,
         bs[c]++;
     }
     /* Stable ordering: assign a temp bucket order by ascending ehs, then remap. */
-    int *order = (int *)calloc((size_t)k, sizeof(int));
     for (int c = 0; c < k; ++c)
         order[c] = c;
     for (int a = 0; a + 1 < k; ++a)
@@ -461,11 +500,6 @@ static pe_strength_table_t *pe_sbk_cluster(const EvalContext *ctx,
                 order[b] = tmp;
             }
     /* Build remapped centroids. */
-    double *re = (double *)calloc((size_t)k, sizeof(double));
-    double *re2 = (double *)calloc((size_t)k, sizeof(double));
-    double *rbe = (double *)calloc((size_t)k, sizeof(double));
-    double *rbe2 = (double *)calloc((size_t)k, sizeof(double));
-    uint32_t *rbs = (uint32_t *)calloc((size_t)k, sizeof(uint32_t));
     for (int c = 0; c < k; ++c)
     {
         int src = order[c];
@@ -498,7 +532,7 @@ pe_strength_table_t *pe_strength_table_train(const EvalContext *ctx,
                                              const pe_strength_cluster_opts_t *opts,
                                              int *k_out)
 {
-    if (!ctx || !hands || n_hands == 0)
+    if (!ctx || !hands || n_hands == 0 || n_hands > INT_MAX)
         return NULL;
 
     pe_sbk_opts_t o;

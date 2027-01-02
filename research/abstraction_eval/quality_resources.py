@@ -35,9 +35,28 @@ def worker(cards, mode):
 
 
 def target_costs(run):
+    checkpoints = run["checkpoints"]
+    if not checkpoints or any(
+            type(c["iteration"]) is not int or c["iteration"] <= 0 or
+            (i and c["iteration"] <= checkpoints[i-1]["iteration"]) or
+            any(type(c[k]) not in (int, float) or not math.isfinite(c[k]) or c[k] < 0
+                for k in ("original_nashconv_bb", "solve_seconds", "evaluation_seconds")) or
+            (i and c["solve_seconds"] < checkpoints[i-1]["solve_seconds"])
+            for i, c in enumerate(checkpoints)):
+        raise ValueError("invalid quality checkpoints")
+    preprocessing = run["preprocessing_seconds"]
+    if type(preprocessing) not in (int, float) or not math.isfinite(preprocessing) or preprocessing < 0:
+        raise ValueError("invalid preprocessing time")
+    declared = [t["target_original_nashconv_bb"] for t in run["targets"]]
+    if len(set(declared)) != len(declared) or set(declared) != set(quality.TARGETS):
+        raise ValueError("quality target coverage mismatch")
     costs = []
     for target in run["targets"]:
         hit = target["first_observed"]
+        expected = next((c for c in checkpoints
+                         if c["original_nashconv_bb"] <= target["target_original_nashconv_bb"]), None)
+        if hit != expected:
+            raise ValueError("first observed target differs from checkpoint evidence")
         row = {"target_original_nashconv_bb": target["target_original_nashconv_bb"],
                "status": "observed" if hit else "censored",
                "iteration": hit["iteration"] if hit else None}
@@ -78,7 +97,7 @@ def summarize(rows):
     return result
 
 
-def phase_comparisons(rows):
+def phase_comparisons(rows, *, cards=None, repeats=None):
     references, seen = {}, set()
 
     def targets(row):
@@ -116,12 +135,22 @@ def phase_comparisons(rows):
             references[key] = (row, costs)
     if not indexed:
         raise ValueError("missing quality runs")
+    if (cards is None) != (repeats is None):
+        raise ValueError("both requested cards and repeats are required")
+    if cards is not None:
+        expected = {(repeat, size, mode) for repeat in range(repeats)
+                    for size in cards for mode in quality.MODES}
+        if seen != expected:
+            raise ValueError("requested quality campaign coverage mismatch")
     for key in {key for _, key, _ in indexed}:
         if {mode for repeat, cards, mode in seen if (repeat, cards) == key} != set(quality.MODES):
             raise ValueError("abstraction mode coverage mismatch")
     comparisons = []
     for row, key, costs in indexed:
         run = row["run"]
+        reconstructed = {c["target_original_nashconv_bb"]: c for c in target_costs(run)}
+        if costs != reconstructed:
+            raise ValueError("target costs differ from checkpoint evidence")
         if key not in references:
             raise ValueError("missing identity reference")
         reference, baseline_costs = references[key]
@@ -173,7 +202,8 @@ def campaign(cards, repeats):
                    for repeat in range(repeats)]
     source_files = (Path(__file__), Path(quality.__file__),
                     Path(quality.river.__file__))
-    return {"schema": "pe-plo-quality-resources/v1", "platform": platform.platform(),
+    return {"schema": "pe-plo-quality-resources/v2", "platform": platform.platform(),
+            "requested": {"cards": list(cards), "repeats": repeats, "modes": list(quality.MODES)},
             "machine": platform.machine(), "python": sys.version, "workers": 1,
             "source_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in source_files},
             "scope": "finite synthetic PLO4/5/6 river; exact original-game responses",
@@ -182,7 +212,7 @@ def campaign(cards, repeats):
             "memory_scope": "worker process peak RSS over the full run, including Python and NumPy; "
                             "not a per-target or solver-only bound",
             "runs": rows, "summary": summarize(rows), "matched_comparisons": comparisons,
-            "phase_comparisons": phase_comparisons(rows)}
+            "phase_comparisons": phase_comparisons(rows, cards=cards, repeats=repeats)}
 
 
 def main():

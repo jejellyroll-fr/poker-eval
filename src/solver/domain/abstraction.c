@@ -443,6 +443,49 @@ static void normalize_strength_options(pe_strength_cluster_opts_t *options)
         options->max_iterations = PE_SBK_DEFAULT_ITERATIONS;
 }
 
+int pe_abstraction_estimate_training(pe_abstraction_policy_id_t policy,
+    size_t hand_count, const pe_abstraction_config_t *config,
+    pe_abstraction_training_memory_t *out)
+{
+    pe_abstraction_training_memory_t estimate;
+    const pe_abstraction_policy_descriptor_t *descriptor = pe_abstraction_policy_descriptor(policy);
+    pe_strength_cluster_opts_t options = {0};
+    pe_texture_filter_level_t filter = PE_TEXTURE_FILTER_NONE;
+    uint64_t peak, resident, distribution;
+    if (!out || !descriptor || !descriptor->implemented || !hand_count ||
+        hand_count > (PE_ABSTRACTION_MAX_FILE_BYTES - PE_ABSTRACTION_FILE_HEADER_BYTES) / sizeof(mask_t))
+        return -1;
+    if (config)
+    {
+        options = config->strength;
+        filter = config->texture_filter;
+    }
+    if (filter < PE_TEXTURE_FILTER_NONE || filter >= PE_TEXTURE_FILTER_COUNT)
+        return -1;
+    distribution = (uint64_t)hand_count * sizeof(uint32_t);
+    if (policy == PE_ABSTRACTION_POLICY_NONE || policy == PE_ABSTRACTION_POLICY_LOSSLESS_SUIT)
+    {
+        if (filter != PE_TEXTURE_FILTER_NONE) return -1;
+        resident = (uint64_t)hand_count * sizeof(mask_t) + distribution;
+        peak = resident;
+    }
+    else
+    {
+        normalize_strength_options(&options);
+        if (options.hole_cards < 0 || options.hole_cards >= 32 ||
+            !(descriptor->hole_cards_mask & PE_ABSTRACTION_HOLE_CARDS_BIT(options.hole_cards)) ||
+            (policy == PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2 && filter != PE_TEXTURE_FILTER_NONE) ||
+            pe_strength_table_train_memory_estimate(hand_count, &options, &peak, &resident))
+            return -1;
+        if (resident + distribution > peak) peak = resident + distribution;
+        resident += distribution;
+    }
+    estimate.peak_requested_bytes_upper = sizeof(pe_abstraction_model_t) + peak;
+    estimate.resident_requested_bytes_upper = sizeof(pe_abstraction_model_t) + resident;
+    *out = estimate;
+    return 0;
+}
+
 static int abstraction_train_policy(pe_abstraction_model_t **out,
                                     const EvalContext *ctx,
                                     mask_t board,

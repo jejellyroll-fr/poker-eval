@@ -228,6 +228,12 @@ COMPLETE_DEALS = {
     "drawmaha_dugi": ([["As", "Ah", "Kd", "Qc", "2h"], ["7s", "8s", "9d", "Tc", "3h"]],
                       ["Ad", "Ac", "5s", "6d", "Jc"]),
 }
+# Pineapple starts with three private cards and an ordered board.
+for _game in ("pineapple", "pineapple8", "pineapple_crazy", "pineapple_lazy"):
+    COMPLETE_DEALS[_game] = (
+        [["As", "Ks", "Qs"], ["Qd", "Qc", "2c"]],
+        ["2h", "7d", "9c", "Ts", "3h"],
+    )
 for _game in FIVE_CARD_DRAW:
     COMPLETE_DEALS[_game] = ([HI_LOSER, HI_WINNER], [])
 for _game, _size in (("omaha5", 5), ("omaha6", 6), ("omaha85", 5), ("omaha86", 6)):

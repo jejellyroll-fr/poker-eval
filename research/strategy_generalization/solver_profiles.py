@@ -142,10 +142,12 @@ def _require_matching_board_cards(cards: Any, expected: str, label: str) -> None
 
 def validate_fixture(fixture: Any) -> dict[str, Any]:
     """Validate the solver-profile fixture before any tool runs."""
-    _require(isinstance(fixture, dict) and set(fixture) == _FIXTURE_FIELDS,
+    _require(isinstance(fixture, dict) and set(fixture) - {"training_priors"} == _FIXTURE_FIELDS,
              "fixture has missing or unsupported fields")
     _require(fixture.get("schema") == FIXTURE_SCHEMA,
              f"fixture schema must be {FIXTURE_SCHEMA}")
+    training_priors = fixture.get("training_priors", "weighted")
+    _require(training_priors in ("weighted", "legacy-unweighted"), "invalid training_priors")
     tree_family = fixture.get("tree_family")
     _require(isinstance(tree_family, str) and tree_family.strip(),
              "tree_family must be a non-empty string")
@@ -226,7 +228,9 @@ def validate_fixture(fixture: Any) -> dict[str, Any]:
             "exploitability_interval": int(profile["exploitability_interval"]),
             "certify_max_iterations": int(profile["certify_max_iterations"]),
         })
-    return {"tree_family": tree_family, "profiles": parsed_profiles}
+        if training_priors != "weighted":
+            parsed_profiles[-1]["training_priors"] = training_priors
+    return {"tree_family": tree_family, "profiles": parsed_profiles, "training_priors": training_priors}
 
 
 def _format_number(value: float) -> str:
@@ -654,6 +658,7 @@ def _lane_command(lane_a: Path, spec: dict[str, Any],
         "--iterations", str(spec["iterations"]),
         "--exploitability-interval", str(spec["exploitability_interval"]),
         "--algorithm", spec["algorithm"],
+        *(["--training-priors", spec["training_priors"]] if "training_priors" in spec else []),
         "--seed", str(spec["seed"]),
         "--range0", spec["range0"],
         "--range1", spec["range1"],

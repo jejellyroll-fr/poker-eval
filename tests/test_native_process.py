@@ -146,3 +146,15 @@ def test_output_limit_does_not_deadlock(monkeypatch, stream, tmp_path):
             timeout=2,
         )
     assert time.monotonic() - start < 7
+
+def test_native_training_priors_are_bounded(tmp_path):
+    import native_process
+
+    executable = tmp_path / native_process.native_certifier_name().replace("certify", "lane-a")
+    args = native_lane_arguments(tmp_path)
+    index = args.index("--seed")
+    args[index:index] = ["--training-priors", "legacy-unweighted"]
+    native_process._validate_native_arguments(executable, tmp_path, args)
+    args[index + 1] = "unknown"
+    with pytest.raises(NativeProcessError, match="training priors"):
+        native_process._validate_native_arguments(executable, tmp_path, args)

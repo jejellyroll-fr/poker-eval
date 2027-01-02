@@ -2348,7 +2348,7 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
     pe_plo4_tree_profile_t *out_profile,
     pe_plo4_cert_average_strategy_fn strategy_callback, void *strategy_user,
     pe_plo4_cert_solve_timing_t *timing, pe_storage_adaptive_usage_t *usage,
-    const pe_plo4_cert_range_lock_t *locks, size_t lock_count)
+    const pe_plo4_cert_range_lock_t *locks, size_t lock_count, int legacy_unweighted)
 {
     plo4_cert_ctx_t ctx;
     pe_betting_rules_t rules;
@@ -2398,6 +2398,7 @@ static pe_solver_status_t pe_plo4_cert_solve_impl(
             if (!(spec->ranges[player].combos[i].weight >= 1.0 &&
                   spec->ranges[player].combos[i].weight <= 1.0))
                 weighted_priors = 1;
+    if (legacy_unweighted) weighted_priors = 0;
     /* Root weights must participate in training as well as BR measurement. */
     if (weighted_priors)
     {
@@ -2661,7 +2662,7 @@ pe_solver_status_t pe_plo4_cert_solve(
     pe_plo4_cert_solve_result_t *out_result)
 {
     return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result, NULL,
-                                   NULL, NULL, 0u, NULL, NULL, NULL, NULL, NULL, NULL, 0u);
+                                   NULL, NULL, 0u, NULL, NULL, NULL, NULL, NULL, NULL, 0u, 0);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_locked_ranges(
@@ -2687,7 +2688,7 @@ pe_solver_status_t pe_plo4_cert_solve_locked_ranges(
     }
     return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result,
         NULL, NULL, NULL, 0u, NULL, on_average_strategy_row, user,
-        NULL, NULL, locks, lock_count);
+        NULL, NULL, locks, lock_count, 0);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_locked_combos(
@@ -2700,7 +2701,7 @@ pe_solver_status_t pe_plo4_cert_solve_locked_combos(
         return PE_SOLVER_ERR_INVALID_CONFIG;
     return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result,
         NULL, NULL, NULL, 0u, NULL, on_average_strategy_row, user,
-        NULL, NULL, locks, lock_count);
+        NULL, NULL, locks, lock_count, 0);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_export(
@@ -2711,7 +2712,7 @@ pe_solver_status_t pe_plo4_cert_solve_export(
     if (!on_average_strategy_row) return PE_SOLVER_ERR_NULL_ARGUMENT;
     return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result,
         NULL, NULL, NULL, 0u, NULL, on_average_strategy_row, user,
-        NULL, NULL, NULL, 0u);
+        NULL, NULL, NULL, 0u, 0);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_observed(
@@ -2720,7 +2721,7 @@ pe_solver_status_t pe_plo4_cert_solve_observed(
     pe_plo4_cert_solve_result_t *out_result)
 {
     return pe_plo4_cert_solve_impl(spec, config, observer, 0, out_result,
-                                   NULL, NULL, NULL, 0u, NULL, NULL, NULL, NULL, NULL, NULL, 0u);
+                                   NULL, NULL, NULL, 0u, NULL, NULL, NULL, NULL, NULL, NULL, 0u, 0);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_observed_turn_strategy(
@@ -2735,7 +2736,7 @@ pe_solver_status_t pe_plo4_cert_solve_observed_turn_strategy(
         return PE_SOLVER_ERR_INVALID_CONFIG;
     return pe_plo4_cert_solve_impl(
         spec, config, observer, 0, out_result, NULL, NULL, NULL, 0u, NULL,
-        on_average_strategy_row, average_strategy_user, NULL, NULL, NULL, 0u);
+        on_average_strategy_row, average_strategy_user, NULL, NULL, NULL, 0u, 0);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_tree_profile(
@@ -2748,7 +2749,7 @@ pe_solver_status_t pe_plo4_cert_solve_tree_profile(
         return PE_SOLVER_ERR_NULL_ARGUMENT;
     memset(out_profile, 0, sizeof(*out_profile));
     return pe_plo4_cert_solve_impl(spec, config, NULL, 0, out_result, NULL,
-                                   NULL, ranges, board, out_profile, NULL, NULL, NULL, NULL, NULL, 0u);
+                                   NULL, ranges, board, out_profile, NULL, NULL, NULL, NULL, NULL, 0u, 0);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile(
@@ -2762,7 +2763,23 @@ pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile(
         return PE_SOLVER_ERR_NULL_ARGUMENT;
     memset(out_profile, 0, sizeof(*out_profile));
     return pe_plo4_cert_solve_impl(spec, config, observer, 0, out_result,
-                                   NULL, NULL, ranges, board, out_profile, NULL, NULL, NULL, NULL, NULL, 0u);
+                                   NULL, NULL, ranges, board, out_profile, NULL, NULL, NULL, NULL, NULL, 0u, 0);
+}
+
+/* Reproduce historical profiles trained without root priors. Certification
+ * and exported range weights still use the declared weighted ranges. */
+pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile_legacy_unweighted(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_observer_t *observer,
+    const pe_plo4_weighted_range_t ranges[2], mask_t board,
+    pe_plo4_tree_profile_t *out_profile,
+    pe_plo4_cert_solve_result_t *out_result)
+{
+    if (!out_profile || !out_result)
+        return PE_SOLVER_ERR_NULL_ARGUMENT;
+    memset(out_profile, 0, sizeof(*out_profile));
+    return pe_plo4_cert_solve_impl(spec, config, observer, 0, out_result,
+        NULL, NULL, ranges, board, out_profile, NULL, NULL, NULL, NULL, NULL, 0u, 1);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile_usage(
@@ -2780,7 +2797,7 @@ pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile_usage(
         return PE_SOLVER_ERR_INVALID_CONFIG;
     return pe_plo4_cert_solve_impl(spec, config, observer, 0, out_result,
                                    NULL, NULL, ranges, board, out_profile,
-                                   NULL, NULL, NULL, usage, NULL, 0u);
+                                   NULL, NULL, NULL, usage, NULL, 0u, 0);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
@@ -2793,7 +2810,7 @@ pe_solver_status_t pe_plo4_cert_solve_with_delta_sweep(
     return pe_plo4_cert_solve_impl(
         spec, config, NULL, 1, &out_result->solve,
         &out_result->delta_sweep_used, out_result->delta_sweep,
-        NULL, 0u, NULL, NULL, NULL, NULL, NULL, NULL, 0u);
+        NULL, 0u, NULL, NULL, NULL, NULL, NULL, NULL, 0u, 0);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_timed(
@@ -2808,7 +2825,7 @@ pe_solver_status_t pe_plo4_cert_solve_timed(
     return pe_plo4_cert_solve_impl(
         spec, config, NULL, use_delta_sweep, &out_result->solve,
         &out_result->delta_sweep_used, out_result->delta_sweep,
-        NULL, 0u, NULL, NULL, NULL, timing, NULL, NULL, 0u);
+        NULL, 0u, NULL, NULL, NULL, timing, NULL, NULL, 0u, 0);
 }
 
 pe_solver_status_t pe_plo4_cert_solve_timed_export(
@@ -2826,7 +2843,7 @@ pe_solver_status_t pe_plo4_cert_solve_timed_export(
     memset(timing, 0, sizeof(*timing));
     return pe_plo4_cert_solve_impl(spec, config, NULL, use_delta_sweep,
         &out_result->solve, &out_result->delta_sweep_used, out_result->delta_sweep,
-        NULL, 0u, NULL, on_average_strategy_row, user, timing, NULL, NULL, 0u);
+        NULL, 0u, NULL, on_average_strategy_row, user, timing, NULL, NULL, 0u, 0);
 }
 
 const char *pe_plo4_cert_verdict_name(pe_plo4_cert_verdict_t verdict)
