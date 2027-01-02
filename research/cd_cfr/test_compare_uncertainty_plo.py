@@ -3,7 +3,7 @@ import ctypes as C
 import gzip
 import json
 import shutil
-import subprocess
+import subprocess  # nosec B404 - compile the repository's native test fixture
 import sys
 import tempfile
 import unittest
@@ -22,10 +22,10 @@ class ComparisonTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             library = Path(directory) / ("priority.dylib" if sys.platform == "darwin" else "priority.so")
             compiler = str(Path(shutil.which("cc")).resolve())
-            subprocess.run([compiler, "-dynamiclib" if sys.platform == "darwin" else "-shared", "-fPIC",
+            subprocess.run([compiler, "-dynamiclib" if sys.platform == "darwin" else "-shared", "-fPIC",  # nosec B603
                             "-I", str(root / "include"), str(root / "src/solver/domain/work_priority.c"),
                             str(root / "src/solver/domain/online_stats.c"), "-lm", "-o", str(library)],
-                           check=True, capture_output=True)  # nosec B603
+                           check=True, capture_output=True)
             lib = C.CDLL(str(library))
             priority = GapPriority(lib)
             self.assertEqual(priority.order([0., 0.], [1, 1], [1, 1], 2), [0, 1])
