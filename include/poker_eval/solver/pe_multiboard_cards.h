@@ -32,6 +32,13 @@ pe_mb_multi_context_t *pe_mb_multi_create_cards(const pe_mb_multi_rules_t *rules
     const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
     pe_mb_multi_deal_t *derived, pe_mb_multi_policy_fn policy, void *policy_user);
 
+/* Card-validated flop game with per-pot board allocations. Rows follow
+   pe_mb_multi_create_ranked_weighted. Outputs are unchanged on failure. */
+pe_mb_multi_context_t *pe_mb_multi_create_cards_weighted(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
+    const pe_mb_board_weights_t *board_weights, size_t pot_rows, pe_mb_multi_deal_t *derived,
+    pe_mb_multi_policy_fn policy, void *policy_user);
+
 /* Three-street version for two boards. Complete joint deals are validated
    against all private, public and dead cards. Flops are fixed across deals;
    turn and river order is preserved. Optional derived output is written
@@ -45,6 +52,12 @@ pe_mb_multi_context_t *pe_mb_multi_create_street_cards_restricted(const pe_mb_mu
     const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
     pe_mb_multi_deal_t *derived, pe_mb_multi_street_policy_fn policy,
     void *policy_user, unsigned restrictions);
+
+/* Two-board three-street game with the same per-pot allocation contract. */
+pe_mb_multi_context_t *pe_mb_multi_create_street_cards_weighted_restricted(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
+    const pe_mb_board_weights_t *board_weights, size_t pot_rows, pe_mb_multi_deal_t *derived,
+    pe_mb_multi_street_policy_fn policy, void *policy_user, unsigned restrictions);
 
 typedef struct {
     pe_mb_cards_t cards;

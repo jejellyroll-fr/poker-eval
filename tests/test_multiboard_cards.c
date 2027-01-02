@@ -15,6 +15,57 @@ typedef struct {
 
 static int order(uint64_t a, uint64_t b) { return (a > b) - (a < b); }
 
+static int check_weighted_cards(void)
+{
+    const pe_mb_cards_t *cards = &card_cases[0].cards;
+    pe_mb_multi_rules_t rules = {3, 0, 2, {12, 7, 12}, 0, PE_MB_MULTI_NL};
+    pe_mb_board_weights_t rows[2] = {{{3, 1}}, {{0, 1}}};
+    pe_mb_multi_deal_t derived, saved;
+    uint32_t weight = 1;
+    pe_mb_multi_ranks_t ranks;
+    pe_mb_settle_input_t input = {0};
+    pe_mb_settle_result_t result;
+    CHECK(!pe_mb_multi_rank_cards(cards, &ranks));
+    input.players = 3; input.boards = 2; input.button = 0;
+    for (int p = 0; p < 3; ++p) input.contributions[p] = rules.stacks[p];
+    for (int b = 0; b < 2; ++b) for (int p = 0; p < 3; ++p)
+        input.high[b][p] = ranks.high[b][p];
+    CHECK(!pe_mb_settle_weighted(&input, rows, 2, &result));
+    memset(&derived, 0x5a, sizeof(derived)); saved = derived;
+    CHECK(!pe_mb_multi_create_cards_weighted(&rules, cards, &weight, 1, NULL, 2, &derived, NULL, NULL));
+    CHECK(!pe_mb_multi_create_cards_weighted(&rules, cards, &weight, 1, rows, 1, &derived, NULL, NULL));
+    CHECK(!memcmp(&derived, &saved, sizeof(saved)));
+    pe_mb_multi_context_t *ctx = pe_mb_multi_create_cards_weighted(
+        &rules, cards, &weight, 1, rows, 2, &derived, NULL, NULL);
+    CHECK(ctx && derived.weight == 1);
+    const pe_external_game_t *g = pe_mb_multi_game(ctx);
+    const void *s = g->apply_chance(g->root, 0, g->user);
+    s = g->apply_action(s, 0, g->user);
+    for (int i = 0; i < 3; ++i) s = g->apply_action(s, 1, g->user);
+    CHECK(g->is_terminal(s, g->user));
+    for (int p = 0; p < 3; ++p)
+        CHECK(fabs(g->terminal_value(s, p, g->user) - (result.awards[p] - input.contributions[p])) < 1e-12);
+    pe_mb_multi_destroy(ctx);
+
+    /* Check through all streets; only the main pot is settled. */
+    input.contributions[0] = input.contributions[1] = input.contributions[2] = 2;
+    CHECK(!pe_mb_settle_weighted(&input, rows, 1, &result));
+    ctx = pe_mb_multi_create_street_cards_weighted_restricted(
+        &rules, cards, &weight, 1, rows, 2, &derived, NULL, NULL, 0);
+    CHECK(ctx);
+    g = pe_mb_multi_game(ctx); s = g->apply_chance(g->root, 0, g->user);
+    for (int i = 0; i < 9; ++i) s = g->apply_action(s, 0, g->user);
+    CHECK(g->is_terminal(s, g->user));
+    for (int p = 0; p < 3; ++p)
+        CHECK(fabs(g->terminal_value(s, p, g->user) - (result.awards[p] - 2)) < 1e-12);
+    pe_mb_multi_destroy(ctx);
+    saved = derived; rows[1].board[0] = rows[1].board[1] = 0;
+    CHECK(!pe_mb_multi_create_street_cards_weighted_restricted(
+        &rules, cards, &weight, 1, rows, 2, &derived, NULL, NULL, 0));
+    CHECK(!memcmp(&derived, &saved, sizeof(saved)));
+    return 0;
+}
+
 static void tree_size(const pe_external_game_t *g, const void *s, size_t *nodes, size_t *terminals)
 {
     ++*nodes;
@@ -267,6 +318,7 @@ int main(void)
 {
     CHECK(!check_scheduled_game());
     CHECK(!check_card_solver());
+    CHECK(!check_weighted_cards());
     for (size_t i = 0; i < sizeof(card_cases) / sizeof(card_cases[0]); ++i) {
         const card_case_t *c = &card_cases[i];
         pe_mb_multi_ranks_t ranks, unchanged;

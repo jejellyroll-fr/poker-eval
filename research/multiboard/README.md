@@ -65,6 +65,11 @@ merging identical eligibility. Refunds remain unweighted. It uses the same
 largest-remainder rule and supports high/low settlement. The ranked multiway
 constructors `pe_mb_multi_create_ranked_weighted` and
 `pe_mb_multi_create_streets_ranked_weighted_restricted` accept the same rows.
+For complete card inputs, use `pe_mb_multi_create_cards_weighted` or
+`pe_mb_multi_create_street_cards_weighted_restricted`. These validate card
+compatibility and derive ranks before passing the allocation rows to the
+corresponding ranked constructor. Rows are copied into terminal payouts during
+construction and may be released after it returns.
 Each terminal uses the prefix corresponding to its settled pots. Supply enough
 rows for every reachable terminal. Construction fails for invalid rows or an
 insufficient row count. The original constructors and `pe_mb_settle` retain
