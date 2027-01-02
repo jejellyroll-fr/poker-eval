@@ -28,7 +28,7 @@ from preflop_transfer_campaign import (
     sha256_file,
 )
 from preflop_transfer_scenarios import ScenarioError, validate_manifest
-from preflop_transfer_sampled_reach import sampled_range_reach, sampled_transfer_metrics
+from preflop_transfer_sampled_reach import case_confidence, sampled_range_reach, sampled_transfer_metrics
 
 
 HERE = Path(__file__).resolve().parent
@@ -836,6 +836,17 @@ def run_six_seat_solve(
     }
 
 
+def reach_sampling_family_size(manifest: dict, seed_count: int) -> int:
+    """Count planned target estimates using the campaign's variant and stack loops."""
+    if type(seed_count) is not int or seed_count < 1:
+        raise ValueError("seed count must be a positive integer")
+    total = 0
+    for variant in ("holdem", "plo4"):
+        cases = [c for c in manifest["scenarios"] if c["variant"] == variant]
+        total += sum(c["limper_count"] != 0 for c in cases) * len(cases[0]["stack_sweep_bb"])
+    return total * seed_count
+
+
 def run_campaign(args: argparse.Namespace) -> int:
     validation = validate_manifest(args.manifest)
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
@@ -1068,7 +1079,8 @@ def run_campaign(args: argparse.Namespace) -> int:
                     try:
                         estimate = sampled_range_reach(
                             target_run["range_profiles"], target_run["history_rows"],
-                            draws=args.reach_samples, seed=sample_seed, confidence=args.reach_confidence,
+                            draws=args.reach_samples, seed=sample_seed,
+                            confidence=getattr(args, "reach_case_confidence", args.reach_confidence),
                         )
                         estimate["local_metrics"] = (
                             {"status": "unsupported_rejected_assessments", "metrics": {}}
@@ -1094,6 +1106,9 @@ def run_campaign(args: argparse.Namespace) -> int:
             "max_range_assignments": args.max_range_assignments,
             "reach_samples_when_over_budget": args.reach_samples,
             "reach_sampling_confidence": args.reach_confidence,
+            "reach_confidence_scope": getattr(args, "reach_confidence_scope", "case"),
+            "reach_confidence_family_size": getattr(args, "reach_family_size", 1),
+            "reach_case_confidence": getattr(args, "reach_case_confidence", args.reach_confidence),
             "population_claim": False,
             "global_exploitability_claim": False,
         },
@@ -1133,7 +1148,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reach-samples", type=int, default=0,
                         help="optional independent draws when exact reach exceeds the assignment budget")
     parser.add_argument("--reach-confidence", type=float, default=0.95,
-                        help="simultaneous confidence per sampled reach estimate")
+                        help="confidence at the requested scope")
+    parser.add_argument("--reach-confidence-scope", choices=("case", "campaign"), default="case",
+                        help="allocate confidence per case or across all cases and seed replicates")
     parser.add_argument("--holdem-ranges", nargs=6, default=DEFAULT_HOLDEM_RANGES)
     parser.add_argument("--plo4-ranges", nargs=6, default=DEFAULT_PLO4_RANGES)
     args = parser.parse_args(argv)
@@ -1150,6 +1167,14 @@ def main(argv: list[str] | None = None) -> int:
     args.holdem_ranges = tuple(args.holdem_ranges)
     args.plo4_ranges = tuple(args.plo4_ranges)
     try:
+        family_size = 1
+        if args.reach_confidence_scope == "campaign":
+            validate_manifest(args.manifest)
+            manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+            # Include targets that may ultimately use exact reach instead of sampling.
+            family_size = reach_sampling_family_size(manifest, len(seeds))
+        args.reach_family_size = family_size
+        args.reach_case_confidence = case_confidence(args.reach_confidence, family_size)
         if len(seeds) == 1:
             return run_campaign(args)
         seed_reports = []
