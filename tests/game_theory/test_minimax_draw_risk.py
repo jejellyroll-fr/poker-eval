@@ -38,6 +38,20 @@ class DrawRiskTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "identity"):
             risk.report(source + b" ", selection, "1", "1/5")
 
+    def test_rejects_forged_selection_and_training_digest(self):
+        source = (RESULTS / "safety-semantic-holdout-v1/report.json").read_bytes()
+        selection = json.loads((RESULTS / "minimax-semantic-holdout-v1/report.json").read_text())
+        selection["training_solution"]["weights"] = {"r0": "1"}
+        with self.assertRaisesRegex(ValueError, "risk mismatch|not minimax"):
+            risk.report(source, selection, "1", "1/5")
+        source_data = json.loads(source)
+        source_data["training_ev"]["r0"][next(iter(source_data["training_ev"]["r0"]))] += 1
+        changed = json.dumps(source_data).encode()
+        import hashlib
+        selection["source_report_sha256"] = hashlib.sha256(changed).hexdigest()
+        with self.assertRaisesRegex(ValueError, "matrix digest"):
+            risk.report(changed, selection, "1", "1/5")
+
 
 if __name__ == "__main__":
     unittest.main()

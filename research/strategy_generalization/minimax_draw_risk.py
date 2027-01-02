@@ -6,6 +6,40 @@ import json
 from fractions import Fraction
 from pathlib import Path
 
+from minimax_regret_independent_oracle import independent_minimax_regret
+from safety_constrained_selection import verify_certificate
+
+
+def verify_selection(source, selection):
+    training = source["training_ev"]
+    raw = json.dumps(training, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    if hashlib.sha256(raw).hexdigest() != source["training_matrix_sha256"]:
+        raise ValueError("training matrix digest mismatch")
+    models = sorted(next(iter(training.values())))
+    prior = {m: Fraction(1, len(models)) for m in models}
+    best = {m: max(Fraction(row[m]) for row in training.values()) for m in models}
+    solution = selection["training_solution"]
+    weights = {c: Fraction(w) for c, w in solution["weights"].items()}
+    if set(weights) - set(training) or min(weights.values()) < 0 or sum(weights.values()) != 1:
+        raise ValueError("invalid frozen mixture")
+    risk = max(best[m] - sum(w * Fraction(training[c][m]) for c, w in weights.items()) for m in models)
+    if risk != Fraction(solution["max_regret_chips"]):
+        raise ValueError("frozen minimax risk mismatch")
+    certificate = independent_minimax_regret(training, exact_certificate=True)["exact_certificate"]
+    dual = {m: Fraction(w) for m, w in certificate["dual_model_weights"].items()}
+    if set(dual) != set(models) or min(dual.values()) < 0 or sum(dual.values()) != 1:
+        raise ValueError("invalid minimax dual")
+    bound = sum(dual[m] * best[m] for m in models) - max(
+        sum(dual[m] * Fraction(row[m]) for m in models) for row in training.values())
+    if risk != bound:
+        raise ValueError("frozen mixture is not minimax")
+    floors = [{"type": "min_ev", "model": m, "value": best[m] - risk} for m in models]
+    witness = solution["feasibility_witness"]
+    verify_certificate(training, prior, floors, witness)
+    nominal = sum(prior[m] * sum(w * Fraction(training[c][m]) for c, w in weights.items()) for m in models)
+    if nominal != Fraction(witness["nominal_ev_chips"]) or nominal != Fraction(solution["nominal_ev_chips"]):
+        raise ValueError("frozen minimax nominal tie-break mismatch")
+
 
 def tail_mean(distribution, tail_mass):
     """Mean of the worst tail_mass probability, splitting boundary atoms."""
@@ -62,6 +96,7 @@ def report(source_raw, selection, threshold, tail_mass):
             or selection["training_tree"] != source["training_tree"]
             or selection["heldout_tree"] != source["heldout_tree"]):
         raise ValueError("selection source identity mismatch")
+    verify_selection(source, selection)
     weights = selection["training_solution"]["weights"]
     return {"schema": "pe-minimax-draw-risk/v1", "source_report_sha256": hashlib.sha256(source_raw).hexdigest(),
             "threshold_chips": str(Fraction(threshold)), "tail_mass": str(Fraction(tail_mass)),

@@ -22,4 +22,7 @@ python3 -m unittest discover -s tests/game_theory -p test_minimax_draw_risk.py
 ```
 
 The threshold is a strict exceedance in chips. Variance is in chips squared.
-The source report and selection identities are checked before evaluation.
+The source report and selection identities are checked before evaluation. The
+training matrix digest, exact independent minimax bound and nominal-EV
+certificate are also checked. This verifies the frozen selection against the
+declared matrix, without re-evaluating the underlying poker policies.
