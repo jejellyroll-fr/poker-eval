@@ -15,6 +15,7 @@
  */
 
 #include <poker_eval/solver/pe_range.h>
+#include <poker_eval/range/AdvancedRangeParser.h>
 
 #include <math.h>
 #include <stdio.h>
@@ -358,8 +359,122 @@ static void test_pineapple_named_ranges(void)
     }
 }
 
+/* Both public parsers must reject short Omaha tokens before dead-card filtering. */
+static void test_omaha_private_width(void)
+{
+    const enum_game_t four[] = {game_omaha, game_omaha8};
+    const enum_game_t five[] = {game_omaha5, game_omaha85, game_doubleboard_omaha85};
+    const enum_game_t six[] = {game_omaha6, game_omaha86};
+    const char *bad[] = {"AA@100", "AA@100,KK@50", "AsKsQhJc,AA@100",
+                         "AAxx,KK", "AsKs", "AsKsQsQs"};
+    StdDeck_CardMask dead = no_dead();
+    StdDeck_CardMask_SET(dead, StdDeck_MAKE_CARD(StdDeck_Rank_ACE, StdDeck_Suit_SPADES));
+    for (size_t g = 0; g < sizeof(four)/sizeof(four[0]); ++g) {
+        for (size_t i = 0; i < sizeof(bad)/sizeof(bad[0]); ++i) {
+            pe_range_t *pe = NULL;
+            arp_range_t arp = {0};
+            CHECK(pe_range_parse(four[g], bad[i], dead, NULL, &pe) != PE_STATUS_OK &&
+                  pe == NULL, "PE accepted invalid Omaha %s", bad[i]);
+            int ok = ARP_ParseOmahaRange(bad[i], dead, four[g], &arp);
+            CHECK(!ok, "ARP accepted invalid Omaha %s", bad[i]);
+            if (ok) ARP_FreeRange(&arp);
+        }
+    }
+
+    arp_range_t invalid = {0};
+    arp_error_details_t detail = {0};
+    CHECK(!ARP_ParseRangeWithError("AA", no_dead(), game_omaha, &invalid, &detail) &&
+          strstr(detail.error_message, "Omaha") != NULL, "specific Omaha error");
+
+    for (size_t g = 0; g < sizeof(four)/sizeof(four[0]); ++g) {
+        pe_range_t *pe = NULL;
+        arp_range_t arp = {0};
+        const char *weighted = "KcKd9c9d@100,AcAdKhQs@50";
+        int ok = pe_range_parse(four[g], weighted, no_dead(), NULL, &pe) == PE_STATUS_OK;
+        CHECK(ok && pe && pe->count == 2, "PE weighted concrete PLO4");
+        if (ok && pe) {
+            CHECK(fabs(pe->combos[0].weight / pe->combos[1].weight - 2.0) < 1e-10,
+                  "PE weight ratio");
+            for (size_t i = 0; i < pe->count; ++i)
+                CHECK(StdDeck_numCards(pe->combos[i].hand) == 4, "PE width");
+        }
+        pe_range_free(pe);
+        ok = ARP_ParseOmahaRange(weighted, no_dead(), four[g], &arp);
+        CHECK(ok && arp.count == 2, "ARP weighted concrete PLO4");
+        if (ok) {
+            CHECK(arp.has_weights && fabs(arp.weights[0] / arp.weights[1] - 2.0) < 1e-10,
+                  "ARP weight ratio");
+            for (size_t i = 0; i < arp.count; ++i)
+                CHECK(StdDeck_numCards(arp.hands[i]) == 4, "ARP width");
+            ARP_FreeRange(&arp);
+        }
+        pe = NULL;
+        CHECK(pe_range_parse(four[g], "KcKd9c9d:1,AcAdKhQs:0.5", no_dead(), NULL, &pe)
+              == PE_STATUS_OK && pe && pe->count == 2, "colon weights");
+        pe_range_free(pe);
+        pe = NULL;
+        CHECK(pe_range_parse(four[g], "AsKsQhJc,KcKd9c9d", dead, NULL, &pe)
+              == PE_STATUS_OK && pe && pe->count == 1, "blocked concrete");
+        pe_range_free(pe);
+        const char *expressions[] = {"AsKsQhJc@50 + AcKcQdJh@50",
+                                     "AsKsQhJc@50 - AcKcQdJh@50", "AAxx + 10%"};
+        for (size_t i = 0; i < sizeof(expressions)/sizeof(expressions[0]); ++i) {
+            pe = NULL;
+            arp_range_t reference = {0};
+            int parsed = ARP_ParseOmahaRange(expressions[i], no_dead(), four[g], &reference);
+            int status = pe_range_parse(four[g], expressions[i], no_dead(), NULL, &pe);
+            CHECK(parsed && status == PE_STATUS_OK && pe && pe->count == reference.count,
+                  "weighted Omaha expression %s", expressions[i]);
+            if (parsed) ARP_FreeRange(&reference);
+            pe_range_free(pe);
+        }
+    }
+
+    for (size_t g = 0; g < sizeof(five)/sizeof(five[0]); ++g) {
+        pe_range_t *pe = NULL;
+        CHECK(pe_range_parse(five[g], "AsKsQd3c9h", no_dead(), NULL, &pe)
+              == PE_STATUS_OK && pe && pe->count == 1 &&
+              StdDeck_numCards(pe->combos[0].hand) == 5, "PLO5 width");
+        pe_range_free(pe);
+        pe = NULL;
+        CHECK(pe_range_parse(five[g], "AsKsQd3c9h,AA", no_dead(), NULL, &pe)
+              != PE_STATUS_OK && !pe, "PLO5 partial failure");
+    }
+    for (size_t g = 0; g < sizeof(six)/sizeof(six[0]); ++g) {
+        pe_range_t *pe = NULL;
+        CHECK(pe_range_parse(six[g], "AsKsQd3c9hTc", no_dead(), NULL, &pe)
+              == PE_STATUS_OK && pe && pe->count == 1 &&
+              StdDeck_numCards(pe->combos[0].hand) == 6, "PLO6 width");
+        pe_range_free(pe);
+    }
+    /* The PLO4 ARP dialect reserves wildcards for non-ace ranks. */
+    StdDeck_CardMask restricted = no_dead();
+    for (int card = 0; card < 52; ++card) {
+        int keep = 0;
+        const int ranks[] = {StdDeck_Rank_ACE, StdDeck_Rank_KING, StdDeck_Rank_QUEEN};
+        for (size_t r = 0; r < sizeof(ranks)/sizeof(ranks[0]); ++r)
+            for (int suit = 0; suit < 4; ++suit)
+                if (card == StdDeck_MAKE_CARD(ranks[r], suit) &&
+                    (r == 0 || (r == 1 && suit < 2) || (r == 2 && suit == 0))) keep = 1;
+        if (!keep) StdDeck_CardMask_SET(restricted, card);
+    }
+    arp_range_t exactly = {0}, at_least = {0};
+    int a = ARP_ParseOmahaRange("AAxx", restricted, game_omaha, &exactly);
+    int b = ARP_ParseOmahaRange("AAxx + AAAx + AsAhAdAc", restricted, game_omaha, &at_least);
+    CHECK(a && exactly.count == 18, "exactly two aces: %zu", exactly.count);
+    CHECK(b && at_least.count == 31, "at least two aces: %zu", at_least.count);
+    if (a) ARP_FreeRange(&exactly);
+    if (b) ARP_FreeRange(&at_least);
+
+    pe_range_t *hold = NULL;
+    CHECK(pe_range_parse(game_holdem, "AA", no_dead(), NULL, &hold)
+          == PE_STATUS_OK && hold && hold->count == 6, "Hold'em pair");
+    pe_range_free(hold);
+}
+
 int main(void)
 {
+    test_omaha_private_width();
     test_hand_counts();
     test_pineapple_named_ranges();
     test_refusals();
