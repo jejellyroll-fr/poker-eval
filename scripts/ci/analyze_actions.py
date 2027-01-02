@@ -902,12 +902,14 @@ def peak_concurrency(runs):
 
 def superseded(runs, sample):
     """Obsolete revisions of the branches whose every run was fetched."""
-    heads = collections.defaultdict(list)
-    for (sha, event, _, _), members in group_sets(runs).items():
+    heads = collections.defaultdict(lambda: collections.defaultdict(list))
+    for run in runs:
+        sha, event = run["head_sha"], run["event"]
         if str(sample.get(f"{sha}:{event}", "")).startswith("branch:"):
-            heads[(members[0].get("head_branch"), event)].append(members)
+            heads[(run.get("head_branch"), event)][sha].append(run)
     out = []
-    for (branch, event), sets in sorted(heads.items()):
+    for (branch, event), revisions in sorted(heads.items()):
+        sets = list(revisions.values())
         sets.sort(key=lambda m: min(r["created_at"] for r in m))
         stale = 0
         for current, newer in itertools.pairwise(sets):

@@ -273,6 +273,13 @@ class HelperTest(unittest.TestCase):
         self.assertEqual((row["revisions"], row["still_live_when_replaced"]),
                          (3, 1))
 
+    def test_superseded_workflows_on_same_revision_are_not_replacements(self):
+        runs = [{"id": i, "head_sha": "abc", "event": "pull_request",
+                 "head_branch": "topic/x", "created_at": f"2026-01-05T10:0{i}:00Z",
+                 "updated_at": f"2026-01-05T10:1{i}:00Z"} for i in (1, 2, 3)]
+        row = aa.superseded(runs, {"abc:pull_request": "branch:topic/x"})[0]
+        self.assertEqual((row["revisions"], row["runs"], row["still_live_when_replaced"]), (1, 3, 0))
+
     def test_unnamed_matrix_leg_names_are_shortened(self):
         self.assertEqual(aa.job_name("gui-build (windows-2022, cmake -S . x)"),
                          "gui-build (windows-2022)")
