@@ -78,6 +78,10 @@ def fixed_run(method: str, seed: int, seconds: float, solve: float,
         "br_mode": "exact",
         "guarantee": "nash",
         "stopping_reason": "iteration_budget",
+        "game_identity": {"game": "plo4", "board": "Ks9d4c", "pot": 63,
+                          "stack": 68.5, "bet_size": 63, "big_blind": 2,
+                          "first_to_act": 1, "combos": 64, "range_hashes": ["a", "b"]},
+        "chance": {"mode": "enumerated"},
         "dcfr_params": {"alpha": 1.5, "beta": 0.0, "gamma": 2.0},
         "checkpoints": [
             {
@@ -714,6 +718,30 @@ class FixedHorizonTests(unittest.TestCase):
         self.assertEqual(entry["status"], "incompatible_pair_inputs")
         self.assertEqual(entry["incompatible_seeds"], [1])
         self.assertEqual(entry["paired_seed_count"], 0)
+
+    def test_comparisons_reject_unmatched_game_or_missing_evidence(self) -> None:
+        import copy
+
+        reference = fixed_run("cfr", 1, 1.0, 0.8, 0.2, 100.0)
+        for field in ("board", "pot", "stack", "bet_size", "first_to_act", "range_hashes",
+                      "chance", "missing_identity", "conflicting_range_hashes"):
+            candidate = copy.deepcopy(fixed_run("dcfr", 1, 1.0, 0.8, 0.2, 90.0))
+            if field == "chance":
+                candidate["chance"]["mode"] = "sampled"
+            elif field == "missing_identity":
+                candidate.pop("game_identity")
+            elif field == "conflicting_range_hashes":
+                candidate["range_hashes"] = ["other", "range"]
+            else:
+                candidate["game_identity"][field] = "different"
+            with self.subTest(field=field):
+                paired = probe.paired_seed_uncertainty([reference, candidate], [SPOT])
+                entry = paired["spots"][SPOT]["dcfr"]
+                self.assertEqual(entry["incompatible_seeds"], [1])
+                self.assertEqual(entry["paired_seed_count"], 0)
+                timed = probe.equal_time_quality([reference, candidate], [SPOT], ["cfr", "dcfr"], "cfr")
+                self.assertEqual(timed["spots"][SPOT]["incompatible_seeds"], [1])
+                self.assertEqual(timed["spots"][SPOT]["matched_seed_count"], 0)
 
     def test_fixed_markdown_discloses_paired_uncertainty(self) -> None:
         runs = [
