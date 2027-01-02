@@ -55,3 +55,26 @@ or runtime libraries. The report covers only sources in that profile, and does
 not determine what is linked or shipped. Review headers, package payloads,
 runtime dependencies and grants separately. Unreviewed sources do not receive
 a license expression from the repository-level license texts.
+
+## Installed wheel inventory
+
+The [SPDX inventory](installed-wheel-1.3.8-15b4ea9d.spdx.json) covers the
+repaired macOS ARM64 CPython 3.13 wheel from source `15b4ea9d`. The
+[verification record](installed-wheel-1.3.8-15b4ea9d-verification.json)
+binds its SHA-256 to the installed-wheel evidence in [PR 1256](https://github.com/jejellyroll-fr/poker-eval/pull/1256).
+The wheel RECORD, project notice bytes, all SPDX file checksums and the loaded
+wrapper and extension hashes were checked. File and package licenses remain
+`NOASSERTION`. This check does not establish copyright or redistribution rights.
+
+With the original repaired wheel and installed evidence file, run
+
+```sh
+python3 -m ci.verify_candidate_sbom \
+  --wheel /path/to/pypoker_eval-1.3.8-cp313-cp313-macosx_27_0_arm64.whl \
+  --sbom docs/governance/installed-wheel-1.3.8-15b4ea9d.spdx.json \
+  --evidence /path/to/installed-evidence.json --notice-root .
+```
+
+A rebuilt wheel may have different bytes. Generate a new SBOM and installed
+evidence for that artifact. Other platforms and the native release archives
+require their own inventories and notice checks.

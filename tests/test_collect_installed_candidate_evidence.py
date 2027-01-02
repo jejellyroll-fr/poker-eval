@@ -17,10 +17,13 @@ class CandidateEvidenceTests(unittest.TestCase):
         self.wheel, self.ext = root / "candidate.whl", root / "pypokereval.so"
         self.wheel.write_bytes(b"wheel")
         self.ext.write_bytes(b"extension")
+        self.wrapper = root / "pokereval.py"
+        self.wrapper.write_bytes(b"wrapper")
         digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
         self.trial = dict(candidate_sha="a" * 40, wheel_sha256=digest(self.wheel),
                           extension_sha256=digest(self.ext), extension_path=str(self.ext),
-                          wrapper_path="wrapper", exact={"holdem": [1., 0.], "omaha": [0., 1.],
+                          wrapper_path=str(self.wrapper), wrapper_sha256=digest(self.wrapper),
+                          exact={"holdem": [1., 0.], "omaha": [0., 1.],
                           "lowball27": [1., 0.], "27_triple_draw": [1., 0.]},
                           weighted_reference=[599/2664, 319/592, 1259/5328],
                           sample_absolute_tolerance=.015,
@@ -28,7 +31,7 @@ class CandidateEvidenceTests(unittest.TestCase):
                                     "duplicate_card": "ValueError"})
         self.trial["weighted_samples"] = {s: self.trial["weighted_reference"][:]
                                           for s in ("89", "190", "291")}
-        self.probe = dict(wrapper="wrapper", extension=str(self.ext))
+        self.probe = dict(wrapper=str(self.wrapper), extension=str(self.ext))
         self.paths = [root / n for n in ("trial.json", "probe.json", "junit.xml",
                                           "binding.json", "baseline.json")]
         cases = [{"class": m + ".Test", "name": "test_" + str(i), "verdict": "passed"}
@@ -39,7 +42,7 @@ class CandidateEvidenceTests(unittest.TestCase):
         self.cases = cases
         self.paths[2].write_text(self.junit(cases))
         self.binding = {k: self.trial[k] for k in ("candidate_sha", "wheel_sha256",
-                        "extension_sha256", "extension_path", "wrapper_path")}
+                        "extension_sha256", "extension_path", "wrapper_path", "wrapper_sha256")}
         self.binding.update(junit_sha256=digest(self.paths[2]), pytest_exit_code=0)
 
     @staticmethod
@@ -86,6 +89,15 @@ class CandidateEvidenceTests(unittest.TestCase):
         self.binding["candidate_sha"] = self.trial["candidate_sha"]
         self.ext.write_bytes(b"changed")
         with self.assertRaises(ValueError):
+            self.collect()
+
+    def test_wrapper_bytes_and_binding_are_verified(self):
+        self.binding["wrapper_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "binding mismatch"):
+            self.collect()
+        self.binding["wrapper_sha256"] = self.trial["wrapper_sha256"]
+        self.wrapper.write_bytes(b"modified")
+        with self.assertRaisesRegex(ValueError, "wrapper hash"):
             self.collect()
 
     def test_samples_and_refusals_are_verified(self):

@@ -22,14 +22,18 @@ def identity(wheel, revision):
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("revision must be a full Git SHA")
     extension = Path(pypokereval.__file__)
+    wrapper = Path(pokereval.__file__)
     with zipfile.ZipFile(wheel) as archive:
+        wrappers = [x for x in archive.namelist() if Path(x).name == "pokereval.py"]
+        if len(wrappers) != 1 or hashlib.sha256(archive.read(wrappers[0])).hexdigest() != sha(wrapper):
+            raise ValueError("loaded wrapper differs from wheel")
         members = [x for x in archive.namelist() if x.split("/")[-1] in
                    ("pypokereval.so", "pypokereval.pyd")]
         if len(members) != 1 or hashlib.sha256(archive.read(members[0])).hexdigest() != sha(extension):
             raise ValueError("loaded extension differs from wheel")
     return {"candidate_sha": revision, "wheel": wheel.name, "wheel_sha256": sha(wheel),
             "extension_path": str(extension), "extension_sha256": sha(extension),
-            "wrapper_path": pokereval.__file__, "python": sys.version,
+            "wrapper_path": str(wrapper), "wrapper_sha256": sha(wrapper), "python": sys.version,
             "platform": platform.platform(), "architecture": platform.machine(),
             "abi": sysconfig.get_config_var("SOABI")}
 
