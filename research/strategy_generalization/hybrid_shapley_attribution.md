@@ -1,6 +1,6 @@
 # Hybrid intervention attribution
 
-The [report](results/hybrid-shapley-attribution-v1.json) allocates the
+The [report](results/hybrid-shapley-attribution-v2.json) allocates the
 full-minus-reference root EV change across the three frozen interventions
 for each registry-v2 opponent. It checks the source matrix and its native
 certificate bindings before computing the attribution.
@@ -11,6 +11,11 @@ among its members. The resulting Shapley values equal the average marginal
 change over all six intervention orders and sum exactly to the total change.
 The report also gives each intervention's minimum and maximum marginal
 change and its marginal contribution to the full coalition.
+
+V2 gives the exact range of each allocation and each pairwise allocation
+difference over all priors on the declared opponents. It includes uniform
+averages and the models attaining each bound. Pairwise differences use the
+same opponent for both interventions, preserving their dependence.
 
 Arithmetic is exact on the archived binary64 EVs. Tiny interaction values
 can reflect rounding. The attribution describes fixed policies in one

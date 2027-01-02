@@ -41,6 +41,27 @@ def strings(value):
     return str(value)
 
 
+def prior_sensitivity(attributions):
+    """Exact extrema of linear Shapley allocations over the model simplex."""
+    if not attributions:
+        raise ValueError("at least one model attribution is required")
+    models = sorted(attributions)
+
+    def bounds(values):
+        low, high = min(values.values()), max(values.values())
+        return {"minimum": str(low), "maximum": str(high),
+                "uniform": str(sum(values.values()) / len(values)),
+                "minimizing_models": [m for m in models if values[m] == low],
+                "maximizing_models": [m for m in models if values[m] == high]}
+
+    allocations = {p: bounds({m: attributions[m]["shapley"][p] for m in models}) for p in PLAYERS}
+    differences = {a + "-" + b: bounds({m: attributions[m]["shapley"][a] -
+                                        attributions[m]["shapley"][b] for m in models})
+                   for a, b in combinations(PLAYERS, 2)}
+    return {"total_delta": bounds({m: attributions[m]["total_delta"] for m in models}),
+            "shapley": allocations, "pairwise_shapley_differences": differences}
+
+
 def build_report(path):
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != SOURCE_SHA256:
@@ -51,17 +72,20 @@ def build_report(path):
     source = json.loads(raw)
     models = sorted(next(iter(matrix.values())))
     rows = {}
+    attributions = {}
     for model in models:
         values = {s: matrix[s or "none"][model] for s in SUBSETS}
         result = attribution(values)
+        attributions[model] = result
         # Archived interactions use floating-point subtraction.
         for subset in ("AB", "AC", "BC", "ABC"):
             archived = F(source["pair_and_three_way_interactions_chips"][model][subset])
             if abs(result["dividends"][subset] - archived) > F(1, 10**10):
                 raise ValueError("archived interaction differs")
         rows[model] = strings(result)
-    return {"schema": "pe-hybrid-shapley-attribution/v1", "source_sha256": SOURCE_SHA256,
+    return {"schema": "pe-hybrid-shapley-attribution/v2", "source_sha256": SOURCE_SHA256,
             "semantic_sha256": provenance["semantic_sha256"], "models": rows,
+            "prior_sensitivity": prior_sensitivity(attributions),
             "interventions": {
                 p: {k: source["intervention_attribution_by_candidate_model"][p][models[0]]["interventions"][p][k]
                     for k in ("intervention_node", "ordered_hero_combo_index", "hero_hand")}
