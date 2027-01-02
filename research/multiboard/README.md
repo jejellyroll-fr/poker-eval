@@ -438,6 +438,20 @@ reference. Reproduce the reference values with
 `python3 -m unittest discover -s research/multiboard -p test_street_hilo_payoff.py`.
 This verifies the supplied deal and betting paths, not full-deck play.
 
+For three or four simultaneous boards, use
+`pe_mb_multi_create_street_cards_boards_restricted` with complete card-validated
+deals. It preserves ordered turn and river observations and accepts optional
+per-pot board weights and the same betting restrictions. The ranked equivalent
+is `pe_mb_multi_create_streets_ranked_boards_restricted`; callers of that lower
+level API must validate card compatibility themselves. The generalized policy
+callback receives turns in slots 0–3 and rivers in slots 4–7. Hidden and unused
+slots contain 255. The existing two-board callback layout is unchanged.
+
+The scheduled and sampled joint-deal constructors still support two-board
+three-street games. For larger board counts, supply complete joint deals to the
+card-validated constructor. Run `test_multiboard_streets` for two-board parity,
+three- and four-board settlement, observation visibility and invalid-card tests.
+
 For games that explicitly prohibit a non-all-in call, use
 `pe_mb_multi_create_streets_restricted` or
 `pe_mb_multi_create_street_cards_restricted` with

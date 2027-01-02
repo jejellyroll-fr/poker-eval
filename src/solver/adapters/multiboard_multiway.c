@@ -34,9 +34,11 @@ struct pe_mb_multi_context {
     int streets;
     unsigned restrictions;
     size_t allocated;
-    pe_mb_multi_runout_t runouts[PE_MB_MULTI_EXT_MAX_DEALS];
+    pe_mb_multi_boards_runout_t runouts[PE_MB_MULTI_EXT_MAX_DEALS];
+    int boards;
     uint8_t observation[PE_MB_MULTI_EXT_MAX_DEALS][3];
     pe_mb_multi_street_policy_fn street_policy;
+    pe_mb_multi_boards_policy_fn boards_policy;
     void *street_policy_user;
     node_t *tree;
     cursor_t root, *cursors;
@@ -140,7 +142,7 @@ static int build(pe_mb_multi_context_t *ctx, betting_t state,
         (ctx->rules.limit == PE_MB_MULTI_FL && remaining > ctx->rules.fixed_raise)))
         node->actions = 1;
     for (int t = 0; t < PE_MB_MULTI_MAX_TYPES; ++t) node->probability[t] = -1;
-    if (node->actions == 2 && ctx->streets && ctx->street_policy) {
+    if (node->actions == 2 && ctx->streets && (ctx->street_policy || ctx->boards_policy)) {
         size_t bytes = ctx->count * sizeof(double);
         if (ctx->allocated + bytes + (size_t)ctx->tree_capacity*sizeof(*ctx->tree) > STREET_MAX_BYTES)
             return -1;
@@ -154,13 +156,16 @@ static int build(pe_mb_multi_context_t *ctx, betting_t state,
                     ctx->deals[prior].type[actor] == ctx->deals[d].type[actor]) break;
             if (prior < d) node->street_probability[d] = node->street_probability[prior];
             else {
-                uint8_t visible[4] = {255,255,255,255};
-                for (int b = 0; b < 2; ++b) {
+                uint8_t visible[8] = {255,255,255,255,255,255,255,255};
+                for (int b = 0; b < ctx->boards; ++b) {
                     if (state.street >= 1) visible[b] = ctx->runouts[d].turn[b];
-                    if (state.street >= 2) visible[b+2] = ctx->runouts[d].river[b];
+                    if (state.street >= 2) visible[b + (ctx->boards_policy ? 4 : 2)] = ctx->runouts[d].river[b];
                 }
-                double p = ctx->street_policy(actor, ctx->deals[d].type[actor], state.history,
-                                               state.street, visible, ctx->street_policy_user);
+                double p = ctx->boards_policy
+                    ? ctx->boards_policy(actor, ctx->deals[d].type[actor], state.history,
+                                         state.street, visible, ctx->street_policy_user)
+                    : ctx->street_policy(actor, ctx->deals[d].type[actor], state.history,
+                                         state.street, visible, ctx->street_policy_user);
                 if (!pe_finite_double(p) || p < 0 || p > 1) return -1;
                 node->street_probability[d] = p;
             }
@@ -292,15 +297,17 @@ static int8_t street_of(const void *s, void *u)
     return s == &c->root ? -1 : (int8_t)(1 + c->tree[((const cursor_t *)s)->node].street);
 }
 
-static pe_mb_multi_context_t *create(const pe_mb_multi_rules_t *r,
+static pe_mb_multi_context_t *create_internal(const pe_mb_multi_rules_t *r,
     const pe_mb_multi_deal_t *deals, size_t count, pe_mb_multi_settle_fn settle,
     void *settle_user, pe_mb_multi_policy_fn policy, void *policy_user,
     const pe_mb_multi_runout_t *runouts, pe_mb_multi_street_policy_fn street_policy,
-    void *street_user, unsigned restrictions)
+    void *street_user, unsigned restrictions,
+    const pe_mb_multi_boards_runout_t *board_runouts, int boards,
+    pe_mb_multi_boards_policy_fn boards_policy)
 {
     if ((restrictions & ~PE_MB_RESTRICT_FOLD_OR_ALLIN) ||
         !r || !deals || !settle || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
-        r->players < (runouts ? 2 : 3) || r->players > PE_MB_MULTI_MAX_PLAYERS || r->button < 0 ||
+        r->players < ((runouts || board_runouts) ? 2 : 3) || r->players > PE_MB_MULTI_MAX_PLAYERS || r->button < 0 ||
         r->button >= r->players || r->ante <= 0 || r->ante > MAX_CHIPS ||
         r->limit < PE_MB_MULTI_NL || r->limit > PE_MB_MULTI_FL ||
         (r->limit == PE_MB_MULTI_FL ? r->fixed_raise <= 0 || r->fixed_raise > MAX_CHIPS : r->fixed_raise != 0)) return NULL;
@@ -321,29 +328,34 @@ static pe_mb_multi_context_t *create(const pe_mb_multi_rules_t *r,
     pe_mb_multi_context_t *c = calloc(1, sizeof(*c));
     if (!c) return NULL;
     c->rules = *r; c->count = count; c->outcome_count = total;
-    c->streets = runouts != NULL;
+    c->streets = runouts != NULL || board_runouts != NULL;
+    c->boards = board_runouts ? boards : 2;
     c->restrictions = restrictions;
     c->street_policy = street_policy;
+    c->boards_policy = boards_policy;
     c->street_policy_user = street_user;
     for (size_t d = 0; d < count; ++d) {
         c->deals[d] = deals[d];
-        if (runouts) {
-            c->runouts[d] = runouts[d];
-            for (int k = 0; k < 4; ++k) {
-                unsigned card = k < 2 ? runouts[d].turn[k] : runouts[d].river[k-2];
+        if (runouts || board_runouts) {
+            for (int b = 0; b < c->boards; ++b) {
+                c->runouts[d].turn[b] = board_runouts ? board_runouts[d].turn[b] : runouts[d].turn[b];
+                c->runouts[d].river[b] = board_runouts ? board_runouts[d].river[b] : runouts[d].river[b];
+            }
+            for (int k = 0; k < 2 * c->boards; ++k) {
+                unsigned card = k < c->boards ? c->runouts[d].turn[k] : c->runouts[d].river[k-c->boards];
                 /* Check uniqueness within the public runout. The caller
                    validates it against private cards and the fixed flop. */
                 if (card >= 52) { pe_mb_multi_destroy(c); return NULL; }
                 for (int j = 0; j < k; ++j) {
-                    unsigned previous = j < 2 ? runouts[d].turn[j] : runouts[d].river[j-2];
+                    unsigned previous = j < c->boards ? c->runouts[d].turn[j] : c->runouts[d].river[j-c->boards];
                     if (card == previous) { pe_mb_multi_destroy(c); return NULL; }
                 }
             }
             for (int street = 1; street <= 2; ++street) {
                 size_t first = 0;
                 for (; first < d; ++first)
-                    if (!memcmp(runouts[first].turn, runouts[d].turn, 2) &&
-                        (street == 1 || !memcmp(runouts[first].river, runouts[d].river, 2))) break;
+                    if (!memcmp(c->runouts[first].turn, c->runouts[d].turn, (size_t)c->boards) &&
+                        (street == 1 || !memcmp(c->runouts[first].river, c->runouts[d].river, (size_t)c->boards))) break;
                 c->observation[d][street] = (uint8_t)first;
             }
         }
@@ -374,6 +386,16 @@ static pe_mb_multi_context_t *create(const pe_mb_multi_rules_t *r,
     c->game.footprint_bytes = footprint;
     if (c->streets) c->game.street_of = street_of;
     return c;
+}
+
+static pe_mb_multi_context_t *create(const pe_mb_multi_rules_t *r,
+    const pe_mb_multi_deal_t *deals, size_t count, pe_mb_multi_settle_fn settle,
+    void *settle_user, pe_mb_multi_policy_fn policy, void *policy_user,
+    const pe_mb_multi_runout_t *runouts, pe_mb_multi_street_policy_fn street_policy,
+    void *street_user, unsigned restrictions)
+{
+    return create_internal(r, deals, count, settle, settle_user, policy, policy_user,
+        runouts, street_policy, street_user, restrictions, NULL, 2, NULL);
 }
 
 pe_mb_multi_context_t *pe_mb_multi_create(const pe_mb_multi_rules_t *r,
@@ -544,4 +566,26 @@ pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked_weighted_restricted(
     ranked_settlement_t settlement = {rules, ranks, 2, hilo, weights, pot_rows};
     return pe_mb_multi_create_streets_restricted(rules, deals, runouts, count, settle_ranked,
                                        &settlement, policy, policy_user, restrictions);
+}
+
+pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked_boards_restricted(
+    const pe_mb_multi_rules_t *rules, const pe_mb_multi_deal_t *deals,
+    const pe_mb_multi_boards_runout_t *runouts, const pe_mb_multi_ranks_t *ranks,
+    size_t count, int boards, int hilo, const pe_mb_board_weights_t *weights,
+    size_t pot_rows, pe_mb_multi_boards_policy_fn policy, void *policy_user,
+    unsigned restrictions)
+{
+    if (!rules || !deals || !runouts || !ranks || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
+        rules->players < 2 || rules->players > PE_MB_MULTI_MAX_PLAYERS ||
+        boards < 2 || boards > PE_MB_SETTLE_BOARDS || (hilo != 0 && hilo != 1) ||
+        (weights ? (!pot_rows || !valid_board_weights(weights, pot_rows, rules->players, boards))
+                 : pot_rows != 0)) return NULL;
+    uint32_t seats = (1u << rules->players) - 1u;
+    for (size_t d = 0; d < count; ++d)
+        for (int b = 0; b < boards; ++b)
+            if ((ranks[d].low_qualified[b] & ~seats) || (!hilo && ranks[d].low_qualified[b]))
+                return NULL;
+    ranked_settlement_t settlement = {rules, ranks, boards, hilo, weights, pot_rows};
+    return create_internal(rules, deals, count, settle_ranked, &settlement, NULL, NULL,
+        NULL, NULL, policy_user, restrictions, runouts, boards, policy);
 }

@@ -54,6 +54,15 @@ typedef struct {
 typedef double (*pe_mb_multi_street_policy_fn)(int player, uint8_t type,
     uint64_t history, int street, const uint8_t visible[4], void *user);
 
+/* Generalized street runouts support two through four ordered boards. Only
+   the first `boards` entries of each array are used. The policy sees turns
+   at indices 0..3 and rivers at 4..7, with unused or hidden cards set to 255. */
+typedef struct {
+    uint8_t turn[PE_MB_SETTLE_BOARDS], river[PE_MB_SETTLE_BOARDS];
+} pe_mb_multi_boards_runout_t;
+typedef double (*pe_mb_multi_boards_policy_fn)(int player, uint8_t type,
+    uint64_t history, int street, const uint8_t visible[8], void *user);
+
 /* Opt-in three-street check/jam, fold/call game. Joint deals are selected
    at the root, but only revealed public cards enter information sets.
    The settlement callback receives final contributions for the full deal.
@@ -126,6 +135,17 @@ pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked_weighted_restricted(
     const pe_mb_multi_runout_t *runouts, const pe_mb_multi_ranks_t *ranks,
     size_t count, int hilo, const pe_mb_board_weights_t *weights, size_t pot_rows,
     pe_mb_multi_street_policy_fn policy, void *policy_user, unsigned restrictions);
+
+/* Ranked multi-board street game. Optional weights follow the same per-pot
+   convention as the weighted two-board constructor. NULL weights with zero
+   rows selects equal board shares. The caller validates runout compatibility
+   with private cards and the common visible flops. */
+pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked_boards_restricted(
+    const pe_mb_multi_rules_t *rules, const pe_mb_multi_deal_t *deals,
+    const pe_mb_multi_boards_runout_t *runouts, const pe_mb_multi_ranks_t *ranks,
+    size_t count, int boards, int hilo, const pe_mb_board_weights_t *weights,
+    size_t pot_rows, pe_mb_multi_boards_policy_fn policy, void *policy_user,
+    unsigned restrictions);
 const pe_external_game_t *pe_mb_multi_game(pe_mb_multi_context_t *context);
 void pe_mb_multi_destroy(pe_mb_multi_context_t *context);
 #ifdef __cplusplus

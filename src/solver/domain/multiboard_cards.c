@@ -78,15 +78,17 @@ static uint64_t card_set(const uint8_t *cards, int count)
     return mask;
 }
 
-static pe_mb_multi_context_t *create_cards(const pe_mb_multi_rules_t *rules,
+static pe_mb_multi_context_t *create_cards_internal(const pe_mb_multi_rules_t *rules,
     const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
     pe_mb_multi_deal_t *derived, pe_mb_multi_policy_fn policy, void *policy_user,
     int streets, pe_mb_multi_street_policy_fn street_policy, void *street_user,
-    unsigned restrictions, const pe_mb_board_weights_t *board_weights, size_t pot_rows)
+    unsigned restrictions, const pe_mb_board_weights_t *board_weights, size_t pot_rows,
+    int generalized, pe_mb_multi_boards_policy_fn boards_policy)
 {
     pe_mb_multi_ranks_t *ranks=NULL;
     pe_mb_multi_deal_t *deals=NULL;
     pe_mb_multi_runout_t *runouts=NULL;
+    pe_mb_multi_boards_runout_t *boards_runouts=NULL;
     uint64_t (*private_sets)[PE_MB_MULTI_MAX_PLAYERS]=NULL;
     pe_mb_multi_context_t *ctx=NULL;
     unsigned types[PE_MB_MULTI_MAX_PLAYERS] = {0};
@@ -98,14 +100,20 @@ static pe_mb_multi_context_t *create_cards(const pe_mb_multi_rules_t *rules,
     ranks=calloc(count,sizeof(*ranks));
     deals=calloc(count,sizeof(*deals));
     private_sets=calloc(count,sizeof(*private_sets));
-    if (streets) runouts=calloc(count,sizeof(*runouts));
-    if (!ranks || !deals || !private_sets || (streets && !runouts)) goto done;
+    if (streets && !generalized) runouts=calloc(count,sizeof(*runouts));
+    if (generalized) boards_runouts=calloc(count,sizeof(*boards_runouts));
+    if (!ranks || !deals || !private_sets || (streets && !generalized && !runouts) ||
+        (generalized && !boards_runouts)) goto done;
     for (size_t d = 0; d < count; ++d) {
         const pe_mb_cards_t *c = &cards[d];
-        if (c->players != rules->players || (streets && c->boards != 2) ||
+        if (c->players != rules->players || (streets && !generalized && c->boards != 2) ||
             !weights[d] || weights[d] > PE_MB_MULTI_MAX_WEIGHT - total ||
             pe_mb_multi_rank_cards(c, &ranks[d])) goto done;
-        if (streets) for (int b = 0; b < 2; ++b) {
+        if (generalized) for (int b = 0; b < c->boards; ++b) {
+            boards_runouts[d].turn[b] = c->board_cards[b][3];
+            boards_runouts[d].river[b] = c->board_cards[b][4];
+        }
+        else if (streets) for (int b = 0; b < 2; ++b) {
             runouts[d].turn[b] = c->board_cards[b][3];
             runouts[d].river[b] = c->board_cards[b][4];
         }
@@ -126,7 +134,11 @@ static pe_mb_multi_context_t *create_cards(const pe_mb_multi_rules_t *rules,
             deals[d].type[p] = prior < d ? deals[prior].type[p] : (uint8_t)types[p]++;
         }
     }
-    if (streets && board_weights)
+    if (generalized)
+        ctx = pe_mb_multi_create_streets_ranked_boards_restricted(rules, deals, boards_runouts,
+            ranks, count, cards[0].boards, cards[0].variant == PE_MB_CARDS_PLO4_HILO8,
+            board_weights, pot_rows, boards_policy, street_user, restrictions);
+    else if (streets && board_weights)
         ctx = pe_mb_multi_create_streets_ranked_weighted_restricted(rules, deals, runouts, ranks,
             count, cards[0].variant == PE_MB_CARDS_PLO4_HILO8, board_weights, pot_rows,
             street_policy, street_user, restrictions);
@@ -142,8 +154,29 @@ static pe_mb_multi_context_t *create_cards(const pe_mb_multi_rules_t *rules,
     if (ctx && derived)
         for (size_t d = 0; d < count; ++d) derived[d] = deals[d];
 done:
-    free(runouts); free(private_sets); free(deals); free(ranks);
+    free(boards_runouts); free(runouts); free(private_sets); free(deals); free(ranks);
     return ctx;
+}
+
+static pe_mb_multi_context_t *create_cards(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
+    pe_mb_multi_deal_t *derived, pe_mb_multi_policy_fn policy, void *policy_user,
+    int streets, pe_mb_multi_street_policy_fn street_policy, void *street_user,
+    unsigned restrictions, const pe_mb_board_weights_t *board_weights, size_t pot_rows)
+{
+    return create_cards_internal(rules, cards, weights, count, derived, policy, policy_user,
+        streets, street_policy, street_user, restrictions, board_weights, pot_rows, 0, NULL);
+}
+
+pe_mb_multi_context_t *pe_mb_multi_create_street_cards_boards_restricted(
+    const pe_mb_multi_rules_t *rules, const pe_mb_cards_t *cards, const uint32_t *weights,
+    size_t count, const pe_mb_board_weights_t *board_weights, size_t pot_rows,
+    pe_mb_multi_deal_t *derived, pe_mb_multi_boards_policy_fn policy,
+    void *policy_user, unsigned restrictions)
+{
+    if (!board_weights && pot_rows) return NULL;
+    return create_cards_internal(rules, cards, weights, count, derived, NULL, NULL, 1, NULL,
+        policy_user, restrictions, board_weights, pot_rows, 1, policy);
 }
 
 pe_mb_multi_context_t *pe_mb_multi_create_cards(const pe_mb_multi_rules_t *rules,

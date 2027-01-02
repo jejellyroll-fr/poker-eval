@@ -64,6 +64,14 @@ pe_mb_multi_context_t *pe_mb_multi_create_street_cards_weighted_restricted(const
     const pe_mb_board_weights_t *board_weights, size_t pot_rows, pe_mb_multi_deal_t *derived,
     pe_mb_multi_street_policy_fn policy, void *policy_user, unsigned restrictions);
 
+/* Card-validated two- through four-board street game. Optional board weights
+   use the ranked-boards per-pot contract. Derived output is written on success. */
+pe_mb_multi_context_t *pe_mb_multi_create_street_cards_boards_restricted(
+    const pe_mb_multi_rules_t *rules, const pe_mb_cards_t *cards, const uint32_t *weights,
+    size_t count, const pe_mb_board_weights_t *board_weights, size_t pot_rows,
+    pe_mb_multi_deal_t *derived, pe_mb_multi_boards_policy_fn policy,
+    void *policy_user, unsigned restrictions);
+
 typedef struct {
     pe_mb_cards_t cards;
     uint32_t weight;
