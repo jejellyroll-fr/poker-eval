@@ -7,8 +7,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define PE_SHOWDOWN_DELTA_SWEEP_EPSILON 1e-9
-
 struct pe_showdown_delta_t
 {
     mask_t *hero_masks;
@@ -149,19 +147,28 @@ static pe_solver_status_t rebuild_error_bounds(
     double mass_bound;
     double share_bound;
     size_t index;
-    uint64_t subset_factor = ((uint64_t)1u << state->hole_cards) - 1u;
+    double subset_count = (double)((uint64_t)1u << state->hole_cards);
+    double operations = (double)state->opponent_count + subset_count + 4.0;
+    double unit_error = upper_product(operations, DBL_EPSILON);
+    double gamma;
 
     for (index = 0u; index < state->opponent_count; ++index)
         if ((state->opponent_masks[index] & state->dead) == 0u)
             reach_sum = upper_sum(reach_sum, reach[index]);
-    mass_bound = upper_product(
-        PE_SHOWDOWN_DELTA_SWEEP_EPSILON, upper_sum(1.0, reach_sum));
-    share_bound = upper_product(
-        PE_SHOWDOWN_DELTA_SWEEP_EPSILON,
-        upper_product(state->pot,
-                      upper_sum(1.0,
-                                upper_product((double)subset_factor,
-                                              reach_sum))));
+    if (!(unit_error < 0.5))
+        return PE_SOLVER_ERR_INVALID_STATE;
+    gamma = nextafter(unit_error / (1.0 - unit_error), INFINITY);
+    /* Each subset sum contains at most opponent_count additions. The
+       inclusion-exclusion query combines at most subset_count terms, each
+       bounded in magnitude by the total reach. gamma bounds rounding along
+       either path. The unit floor also covers subnormal additions. Clamping
+       a negative result to zero cannot increase error for a nonnegative mass.
+       Wins and ties are separate queries; the factor two covers their
+       weighted combination and the final pot multiplication. */
+    mass_bound = upper_product(gamma,
+        upper_product(subset_count, upper_sum(1.0, reach_sum)));
+    share_bound = upper_sum(DBL_MIN, upper_product(2.0,
+        upper_product(state->pot, mass_bound)));
     if (!isfinite(mass_bound) || !isfinite(share_bound) ||
         !isfinite(nextafter(mass_bound, INFINITY)) ||
         !isfinite(nextafter(share_bound, INFINITY)))

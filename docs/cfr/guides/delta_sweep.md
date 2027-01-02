@@ -32,11 +32,23 @@ subtraction, with the corresponding product allowance. This accounting assumes
 IEEE-754 binary64, round-to-nearest and gradual underflow, without fast-math
 or contraction changing the operations. An unrepresentable bound rejects the
 update before committing any state. A rebuild replaces the accumulated budget
-with the wide sweep's tolerance. The derivation is conditional on that initial
-sweep bound being valid; the fixed sweep tolerance itself still requires a
-general proof. Clamping a negative value to zero cannot increase error against
+with the wide sweep bound derived below. Clamping a negative value to zero cannot increase error against
 the nonnegative exact value. No bound on a conditional EV ratio or game-level
 exploitability follows without further analysis.
+
+## Rebuild error accounting
+
+Let `n` be the opponent count, `q = 2^k` the number of inclusion-exclusion
+terms, and `R` an upward-rounded sum of legal reaches. Each subset sum uses
+at most `n` additions and each query combines at most `q` terms. Each exact
+subset sum is bounded by `R`. With `u = DBL_EPSILON`, the standard rounding
+bound `gamma_m = m*u / (1 - m*u)` for `m = n + q + 4` bounds the accumulated
+rounding along a term's path. Summing the absolute contributions gives a
+mass allowance of `gamma_m * q * (1 + R)`. The unit floor covers absolute
+underflow allowances under the stated binary64 assumptions. The share allowance
+is twice the pot times the mass allowance, plus `DBL_MIN`, covering the two
+queries, their weighted combination and the final multiplication. Bound
+arithmetic is rounded upward and unrepresentable bounds are rejected.
 
 The rational audit also exercises repeated cancellation, forced rebuilds and
 fresh-state restarts, subnormal tie factors, and atomic rejection when the
