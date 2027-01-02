@@ -338,7 +338,7 @@ static int decision_events(const pe_future_config_t *c,const future_state *s,int
         for (int p=0;p<PE_FUTURE_MAX_PLAYERS;++p) {
             double w=weights[mask][p];
             if (!pe_finite_double(w) || w<0) return -1;
-            if (w==0.) continue;
+            if (!(w>0.)) continue;
             if (!mask || (mask & ~view.active_mask) || p>=c->players || !(mask & (1u<<p)))
                 return -1;
             for (int q=0;q<c->players;++q)
@@ -346,7 +346,7 @@ static int decision_events(const pe_future_config_t *c,const future_state *s,int
                     forced[q]>=s->stack[q] && stake>0) return -1;
             if (w>largest) largest=w;
         }
-    if (largest==0.) return -1;
+    if (!(largest>0.)) return -1;
     *count=0;
     for (uint32_t mask=1;mask<(1u<<PE_FUTURE_MAX_PLAYERS);++mask)
         for (int p=0;p<c->players;++p) if (weights[mask][p]>0) {
