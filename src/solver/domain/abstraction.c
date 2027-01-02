@@ -1731,3 +1731,50 @@ int pe_abstraction_load_checked(pe_abstraction_model_t **out, const char *path,
     *out = model;
     return 0;
 }
+
+int pe_abstraction_model_matches_options(const pe_abstraction_model_t *model,
+    const EvalContext *ctx, mask_t board, uint32_t hole_cards,
+    const pe_abstraction_policy_plan_t *plan,
+    const pe_strength_cluster_opts_t *strength, const uint64_t *fingerprint)
+{
+    pe_strength_cluster_opts_t expected = {0};
+    const pe_strength_cluster_opts_t *actual;
+    if (pe_abstraction_model_matches(model, ctx, board, hole_cards, plan, fingerprint))
+        return -1;
+    if (!model->strength) return strength == NULL ? 0 : -1;
+    if (strength) expected = *strength;
+    if (expected.n_buckets < 0 || expected.hole_cards < 0 || expected.max_iterations < 0)
+        return -1;
+    normalize_strength_options(&expected);
+    if (expected.n_buckets > PE_SBK_MAX_BUCKETS) expected.n_buckets = PE_SBK_MAX_BUCKETS;
+    if (expected.opp_samples > PE_SBK_MAX_OPP_SAMPLES)
+        expected.opp_samples = PE_SBK_MAX_OPP_SAMPLES;
+    if ((uint32_t)expected.n_buckets > model->training_hand_count)
+        expected.n_buckets = (int)model->training_hand_count;
+    actual = &model->strength_options;
+    return expected.n_buckets == actual->n_buckets &&
+           expected.hole_cards == actual->hole_cards &&
+           expected.max_samples == actual->max_samples &&
+           expected.opp_samples == actual->opp_samples &&
+           expected.seed == actual->seed &&
+           expected.max_iterations == actual->max_iterations ? 0 : -1;
+}
+
+int pe_abstraction_load_options_checked(pe_abstraction_model_t **out, const char *path,
+    const EvalContext *ctx, mask_t board, uint32_t hole_cards,
+    const pe_abstraction_policy_plan_t *plan,
+    const pe_strength_cluster_opts_t *strength, const uint64_t *fingerprint)
+{
+    pe_abstraction_model_t *model = NULL;
+    if (!out || *out || pe_abstraction_load_checked(&model, path, ctx, board,
+                                                     hole_cards, plan, fingerprint))
+        return -1;
+    if (pe_abstraction_model_matches_options(model, ctx, board, hole_cards, plan,
+                                              strength, fingerprint))
+    {
+        abstraction_destroy(model);
+        return -1;
+    }
+    *out = model;
+    return 0;
+}
