@@ -29,3 +29,32 @@ policy and freeze all other decisions. Unreachable rows have no conditional
 EV or local loss. Reach-weighted local losses can overlap across decisions
 and are not a global exploitability certificate. The finite single-bet river
 results do not certify full-range or earlier-street play.
+
+`counterfactual_actions` also reports action values weighted by chance and
+opponent reach, excluding the acting player's own reach. This exposes decisions
+that the player's current earlier actions make unreachable. Counterfactual
+losses still freeze the continuation and cannot be summed into a global bound.
+`best_response_witnesses` contains one complete pure response per seat, with its
+gain checked against the exhaustive original-game calculation. The witness rows
+use the original hand indices in `specification`.
+
+The recorded examples are in `simplified_policy_results_v2.json`. Regenerate them
+with the command below. The example rules leave a gap between strength intervals.
+The three fixtures have no rows in that gap, so their fallback count is zero.
+The command explicitly permits baseline fallback for other fixtures.
+
+The recorded simplified policies have original-game NashConv of 3.75, 2.5 and
+3.75 bb for PLO4, PLO5 and PLO6 respectively. The corresponding baselines
+have zero NashConv within numerical tolerance. These rules are unsuitable as
+quality-preserving replacements on the tested games.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 - <<'PY'
+import json
+from research.abstraction_eval import simplified_policy as policy
+reports = [policy.evaluate(n, policy.example_rules(), fallback="baseline") for n in (4, 5, 6)]
+with open("research/abstraction_eval/simplified_policy_results_v2.json", "w") as output:
+    json.dump(reports, output, indent=2, allow_nan=False)
+    output.write("\n")
+PY
+```

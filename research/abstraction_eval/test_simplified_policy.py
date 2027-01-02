@@ -40,7 +40,23 @@ class SimplifiedPolicyTest(unittest.TestCase):
                 self.assertEqual(result["coverage"], {"matched": 12, "overlap": 0, "fallback": 0})
                 for policy in result["policies"]:
                     self.assertEqual(len(policy["local_actions"]), 12)
+                    self.assertEqual(len(policy["counterfactual_actions"]), 12)
+                    for witness, gain in zip(policy["best_response_witnesses"], policy["deviation_gains_bb"]):
+                        self.assertAlmostEqual(witness["gain_bb"], gain)
+                        self.assertEqual(len(witness["rows"]), 6)
                     self.assertTrue(all(r["reach_weighted_loss_bb"] >= 0 for r in policy["local_actions"]))
+
+    def test_counterfactual_reach_includes_own_off_path_decisions(self):
+        policy = [{(n, 0): 0. for n in river.NODES[p]} for p in (0, 1)]
+        policy[0]["open0", 0] = 1.  # P0 always bets, so facing0 is unreachable.
+        policy[1]["after1", 0] = 1.  # P1 bets if P0 checks.
+        deals = [(0, 0, 1., 1.)]
+        ordinary = {(r["player"], r["node"]): r for r in simple.local_losses(deals, policy)}
+        counterfactual = {(r["player"], r["node"]): r for r in simple.counterfactual_losses(deals, policy)}
+        self.assertIsNone(ordinary[0, "facing0"]["action_ev_bb"])
+        self.assertEqual(counterfactual[0, "facing0"]["counterfactual_reach"], 1.)
+        self.assertEqual(counterfactual[0, "facing0"]["action_ev_bb"], [-5., 15.])
+        self.assertEqual(counterfactual[0, "facing0"]["weighted_loss_bb"], 20.)
 
 
 if __name__ == "__main__":

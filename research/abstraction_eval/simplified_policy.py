@@ -95,6 +95,75 @@ def local_losses(deals, profile):
     return records
 
 
+def counterfactual_losses(deals, profile):
+    """One-action values weighted by chance and opponent reach, including off-path rows."""
+    sums = {}
+    for i, j, share, weight in deals:
+        hands = (i, j)
+        leaves = {"checkdown": 10 * share - 5, "fold0": -5, "fold1": 5,
+                  "showdown": 30 * share - 15}
+
+        def value(node):
+            if node in leaves:
+                return leaves[node]
+            p, left, right = CHILDREN[node]
+            q = profile[p][node, hands[p]]
+            return (1 - q) * value(left) + q * value(right)
+
+        def visit(node, hero, reach):
+            if node in leaves or reach == 0:
+                return
+            p, left, right = CHILDREN[node]
+            hand = hands[p]
+            q = profile[p][node, hand]
+            if p == hero:
+                row = sums.setdefault((p, node, hand), [0., 0., 0.])
+                sign = 1 if p == 0 else -1
+                row[0] += reach
+                row[1] += reach * sign * value(left)
+                row[2] += reach * sign * value(right)
+                visit(left, hero, reach)
+                visit(right, hero, reach)
+            else:
+                visit(left, hero, reach * (1 - q))
+                visit(right, hero, reach * q)
+
+        for hero in (0, 1):
+            visit("open0", hero, weight)
+    records = []
+    for p in (0, 1):
+        for node in river.NODES[p]:
+            for hand in sorted(h for n, h in profile[p] if n == node):
+                reach, a, b = sums.get((p, node, hand), (0., 0., 0.))
+                q = profile[p][node, hand]
+                loss = max(0., max(a, b) - ((1 - q) * a + q * b))
+                records.append({"player": p, "node": node, "hand_index": hand,
+                                "counterfactual_reach": reach,
+                                "action_ev_bb": [a / reach, b / reach] if reach else None,
+                                "weighted_loss_bb": loss})
+    return records
+
+
+def response_witnesses(deals, original, profile, pure):
+    """Return reproducible pure responses and verify their gains by direct replay."""
+    root = river.replay(deals, original, profile)
+    witnesses = []
+    for p in (0, 1):
+        candidates = []
+        for plan in pure[p]:
+            candidate = list(profile)
+            candidate[p] = plan
+            candidates.append((river.replay(deals, original, candidate), plan))
+        value, plan = (max if p == 0 else min)(candidates, key=lambda x: x[0])
+        gain = (value - root) * (1 if p == 0 else -1)
+        if gain < -1e-8:
+            raise ArithmeticError("best response has negative gain")
+        witnesses.append({"player": p, "deviation_value_bb": value, "gain_bb": max(0., gain),
+                          "rows": [{"node": n, "hand_index": h, "probability": q}
+                                   for (n, h), q in sorted(plan.items())]})
+    return witnesses
+
+
 def evaluate(size, rules, overlap="reject", fallback="reject"):
     hands, weights = river.fixture(size)
     deals, ranks = river.deals(hands, weights)
@@ -107,8 +176,13 @@ def evaluate(size, rules, overlap="reject", fallback="reject"):
     reports = []
     for name, policy in (("baseline", baseline), ("simplified", profile)):
         value, gains = original_gains(deals, original, policy, pure)
+        witnesses = response_witnesses(deals, original, policy, pure)
+        if any(abs(w["gain_bb"] - g) > 1e-8 for w, g in zip(witnesses, gains)):
+            raise ArithmeticError("response witness differs from original BR")
         reports.append({"policy": name, "value_bb": value, "deviation_gains_bb": gains,
                         "nashconv_bb": sum(gains), "local_actions": local_losses(deals, policy),
+                        "counterfactual_actions": counterfactual_losses(deals, policy),
+                        "best_response_witnesses": witnesses,
                         "rows": [[{"node": n, "hand_index": h, "probability": q}
                                   for (n, h), q in sorted(policy[p].items())] for p in (0, 1)]})
     specification = {"cards": size, "board": river.BOARD, "hands": hands, "weights": weights,
