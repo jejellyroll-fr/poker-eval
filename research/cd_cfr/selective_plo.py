@@ -59,6 +59,20 @@ def selected_delta(game, policy, index, keys):
     return result
 
 
+def service_wait_bound(count, batch, minimum_visits, overdue_threshold):
+    """Conservative round bound for current local certificates and fixed capacity.
+
+    Initial coverage can consume up to ceil(count * minimum_visits / batch)
+    rounds. Thereafter overdue items are served oldest first, at most count
+    items ahead of any one item. The threshold alone is not a service bound.
+    """
+    if any(type(x) is not int or x < 1 for x in (count, batch, minimum_visits, overdue_threshold)) or batch > count:
+        raise ValueError("invalid service bound configuration")
+    coverage_rounds = (count * minimum_visits + batch - 1) // batch
+    overdue_rounds = (count + batch - 1) // batch
+    return coverage_rounds + overdue_threshold + overdue_rounds
+
+
 def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
         priority_model="observed", cost_model="pairs", minimum_visits=1,
         max_wait_epochs=8, stale_evidence=False):
@@ -101,6 +115,8 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
     checkpoints = []
     timing = dict(setup=0., traversal=0., scheduling=0., certification=0., averaging=0.)
     pair_visits = updates = recertifications = max_observed_wait = 0
+    first_full_coverage = None
+    wait_bound = service_wait_bound(count, batch, minimum_visits, max_wait_epochs) if mode == "selective" else None
     previous_cert = None
     timing["setup"] = time.perf_counter() - start
     for iteration in range(1, rounds + 1):
@@ -148,6 +164,8 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
                 raise RuntimeError("scheduler rejected current bounded evidence")
             previous_cert = cert
             max_observed_wait = max(max_observed_wait, max(item.waited_epochs for item in work))
+            if max_observed_wait > wait_bound:
+                raise RuntimeError("selective scheduler exceeded conservative service bound")
             chosen = [item.candidate_index for item in work[:batch]]
             timing["scheduling"] += time.perf_counter() - tick
         tick = time.perf_counter()
@@ -175,6 +193,8 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
             visits[k] += 1
             last[k] = iteration
         updates += len(chosen)
+        if mode == "selective" and first_full_coverage is None and min(visits) >= minimum_visits:
+            first_full_coverage = iteration
         timeout = seconds is not None and time.perf_counter() - start >= seconds
         if iteration % interval == 0 or iteration == rounds or timeout:
             tick = time.perf_counter()
@@ -210,6 +230,9 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
                                 minimum_visits=minimum_visits, max_wait_epochs=max_wait_epochs,
                                 stale_evidence=stale_evidence),
                 recertifications=recertifications, max_observed_wait_epochs=max_observed_wait,
+                fairness={"service_wait_bound_epochs": wait_bound,
+                          "first_full_coverage_epoch": first_full_coverage,
+                          "minimum_observed_visits": min(visits)} if mode == "selective" else None,
                 updates=updates, visits=visits, pair_visits=pair_visits, seconds=timing,
                 total_seconds=time.perf_counter() - start, checkpoints=checkpoints, targets=targets,
                 best_policy=best_policy, best_nashconv=str(best_gap), best_snapshot=best_id)

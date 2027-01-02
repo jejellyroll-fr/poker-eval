@@ -11,7 +11,15 @@ updates. Pair visits count these loop iterations.
 The scheduler receives a conservative local interval from the payoff range.
 Its priority is the last observed local gain divided by a compatible-deal
 cost proxy. This priority is heuristic and may be stale. The native
-scheduler enforces initial coverage and an eight-epoch maximum wait.
+scheduler prioritizes initial coverage and promotes items after eight epochs.
+The threshold is not a hard service deadline when several items compete for
+the same batch. Current runs report the first full-coverage epoch, minimum
+visits and a conservative service-wait bound. For fixed capacity and current
+local certificates, the bound is the initial coverage allowance
+`ceil(items * minimum_visits / batch)` plus the overdue threshold and
+`ceil(items / batch)` rounds. Overdue items are ordered oldest first.
+Runs reject a wait exceeding this bound. A short run can end before full
+coverage, in which case the first full-coverage epoch is null.
 Average policies are accumulated every round with own reach. Independent
 rational best responses certify the frozen average at each checkpoint.
 The best snapshot is replayed at termination, including on a time limit.
