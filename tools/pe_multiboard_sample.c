@@ -157,8 +157,11 @@ static int parse_board_weights(const char *text, int boards, int players,
 {
     char buffer[512], *p, *start;
     size_t r=0;
-    if (!text || strlen(text)>=sizeof(buffer)) return 0;
-    strcpy(buffer,text);
+    size_t length=0;
+    if (!text) return 0;
+    while (length<sizeof(buffer) && text[length]) ++length;
+    if (length==sizeof(buffer)) return 0;
+    memcpy(buffer,text,length+1);
     p=buffer;
     while (*p) {
         int b=0;
@@ -389,8 +392,11 @@ int main(int argc,char **argv)
         printf("\"pot_board_weights\":[");
         for (size_t r=0;r<pot_rows;++r) {
             printf("%s[",r ? "," : "");
-            for (int b=0;b<c.boards;++b)
-                printf("%s%" PRIu64,b ? "," : "",board_weights[r].board[b]);
+            for (int b=0;b<c.boards;++b) {
+                if (b) putchar(',');
+                // nosemgrep: constant format with an integer argument
+                printf("%" PRIu64,board_weights[r].board[b]);
+            }
             printf("]");
         }
         printf("],");
