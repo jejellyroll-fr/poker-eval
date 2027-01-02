@@ -116,3 +116,18 @@ The archived run used a small shared library built from `work_priority.c`,
 `cd_cfr_scheduler.c` and `online_stats.c` with the repository include directory.
 The report pins the binary and source hashes. Timings include scheduling,
 traversal, averaging and certification. Shared fixture generation is excluded.
+
+Replay the v2 comparison without a native library or retraining.
+
+```sh
+python3 -m research.cd_cfr.replay_uncertainty_plo \
+  benchmarks/baseline/pe_cd_cfr_uncertainty_plo_64_current_v2.json.gz
+python3 -m unittest research.cd_cfr.test_replay_uncertainty_plo
+```
+
+The replay verifies all 45 saved policies against the rational response
+oracle, checks update and pair counts, and recomputes paired target ratios
+and quality gates. It reports source hash changes. The recorded `kuhn_campaign.py`
+hash predates the native-library loading change. Use `--strict-source` to
+reject any source drift. Historical checkpoint policies and elapsed times
+cannot be independently reconstructed from this archive.
