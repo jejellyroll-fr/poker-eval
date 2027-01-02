@@ -65,7 +65,7 @@ def main():
     for path in (args.discounted, args.predictive):
         with gzip.open(path, "rt", encoding="utf-8") as source:
             archives.append(json.load(source))
-    result = summarize(*archives)
+    result = summarize(archives[0], archives[1])
     result["archive_sha256"] = [hashlib.sha256(path.read_bytes()).hexdigest()
                                 for path in (args.discounted, args.predictive)]
     with args.output.open("x", encoding="utf-8") as output:
