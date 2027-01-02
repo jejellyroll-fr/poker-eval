@@ -19,6 +19,7 @@ import time
 from . import plo_river_campaign as river
 from .kuhn_campaign import Best, Candidate, Certificate, ScheduleConfig, Work, certificate, load_scheduler
 from .response_oracle import best_response_gap
+from .uncertainty_priority import GapPriority
 
 
 def index_pairs(game):
@@ -61,7 +62,7 @@ def selected_delta(game, policy, index, keys):
 def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
         priority_model="observed", cost_model="pairs", minimum_visits=1,
         max_wait_epochs=8, stale_evidence=False):
-    if mode not in ("uniform", "selective") or min(rounds, batch, interval) < 1:
+    if mode not in ("uniform", "selective", "uncertainty") or min(rounds, batch, interval) < 1:
         raise ValueError("invalid run configuration")
     if seconds is not None and (not math.isfinite(seconds) or seconds <= 0):
         raise ValueError("invalid time budget")
@@ -70,15 +71,15 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
             or type(max_wait_epochs) is not int or not 1 <= max_wait_epochs < 2**64
             or type(stale_evidence) is not bool):
         raise ValueError("invalid scheduling configuration")
-    if mode == "uniform" and (priority_model != "observed" or cost_model != "pairs" or
+    if mode != "selective" and (priority_model != "observed" or cost_model != "pairs" or
                               minimum_visits != 1 or max_wait_epochs != 8 or stale_evidence):
-        raise ValueError("scheduling ablations require selective mode")
+        raise ValueError("CD-CFR scheduling ablations require selective mode")
     n = game["hands"]
     count = 4 * n
     if batch > count:
         raise ValueError("batch exceeds information sets")
     start = time.perf_counter()
-    index = index_pairs(game) if mode == "selective" else None
+    index = index_pairs(game) if mode != "uniform" else None
     costs = None
     if index is not None:
         costs = [1. + len(pairs) for pairs in index] if cost_model == "pairs" else [1.] * count
@@ -95,6 +96,8 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
     regrets = [[0., 0.] for _ in range(count)]
     averages = [[0., 0.] for _ in range(count)]
     visits, last, priority = [0] * count, [0] * count, [1.] * count
+    observed_gaps = [0.] * count
+    gap_priority = GapPriority(lib) if mode == "uncertainty" else None
     best, best_policy, best_gap, best_id = Best(), None, None, None
     checkpoints = []
     timing = dict(setup=0., traversal=0., scheduling=0., certification=0., averaging=0.)
@@ -105,7 +108,11 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
         policy = [b / (a + b) if a + b else 0.5
                   for a, b in ((max(0., row[0]), max(0., row[1])) for row in regrets)]
         chosen = list(range(count))
-        if mode == "selective":
+        if mode == "uncertainty":
+            tick = time.perf_counter()
+            chosen = gap_priority.order(observed_gaps, visits, last, iteration)[:batch]
+            timing["scheduling"] += time.perf_counter() - tick
+        elif mode == "selective":
             tick = time.perf_counter()
             sid = river.snapshot(game, policy, iteration)
             cert = Certificate(sid, 1, 0, 0., upper, 0., 0)
@@ -156,6 +163,7 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
             regrets[k][0] -= p * d
             regrets[k][1] += (1 - p) * d
             priority[k] = max(0., (1 - p) * d, -p * d)
+            observed_gaps[k] = abs(d)
             visits[k] += 1
             last[k] = iteration
         updates += len(chosen)

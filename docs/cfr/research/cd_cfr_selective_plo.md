@@ -73,3 +73,36 @@ python3 -m unittest research.cd_cfr.test_replay_selective_plo
 Both reports contain 30 saved policies. Historical checkpoint policies are
 unavailable for replay, and elapsed times and scheduler decisions are not
 independently verified by this command.
+
+## Comparison with the existing priority scheduler
+
+The [64-hand comparison](../../../benchmarks/baseline/pe_cd_cfr_uncertainty_plo_64_macos_arm64.json.gz)
+adds the native #258 scheduler alongside uniform and CD-CFR. It uses the
+last observed absolute action-value gap and the scheduler's assumed standard
+error of 1. No sampling variance is estimated. Its coverage floor is one visit
+and its aging interval is eight rounds. Aging does not guarantee a maximum wait.
+All three methods use the same game, update and averaging rules, checkpoints,
+and independent rational best-response certificate. The selective methods
+update 32 of 256 information sets per round. Method order rotates by repeat.
+
+On macOS ARM64, five spots and three repeats, the 5% pot target was reached
+in 15/15 uniform runs, 3/15 CD-CFR runs and 0/15 gap-priority runs. No paired
+gap-priority/CD-CFR speed ratio is available. At 2%, uniform reached 6/15 and
+both selective methods reached 0/15. At 1%, none reached the target. The
+provisional speed gate remains unpassed. These are bounded synthetic games and
+the gap fallback does not test a variance-estimating sampler.
+
+To reproduce, build the shared solver and run the following commands. The
+output path must be new.
+
+```sh
+export PE_CD_CFR_LIBRARY=/path/to/libpoker_solver.dylib
+python3 -m unittest research.cd_cfr.test_compare_uncertainty_plo
+python3 -m research.cd_cfr.compare_uncertainty_plo \
+  --library "$PE_CD_CFR_LIBRARY" --output /tmp/compare-uncertainty-64.json.gz
+```
+
+The archived run used a small shared library built from `work_priority.c`,
+`cd_cfr_scheduler.c` and `online_stats.c` with the repository include directory.
+The report pins the binary and source hashes. Timings include scheduling,
+traversal, averaging and certification. Shared fixture generation is excluded.
