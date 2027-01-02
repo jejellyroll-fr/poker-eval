@@ -1451,6 +1451,76 @@ done:
     return status;
 }
 
+static int crosswalk_compare(const void *left, const void *right)
+{
+    const pe_abstraction_crosswalk_entry_t *a = left, *b = right;
+    if (a->source_bucket != b->source_bucket)
+        return a->source_bucket < b->source_bucket ? -1 : 1;
+    if (a->target_bucket != b->target_bucket)
+        return a->target_bucket < b->target_bucket ? -1 : 1;
+    return a->weight < b->weight ? -1 : a->weight > b->weight;
+}
+
+int pe_abstraction_crosswalk(const pe_abstraction_model_t *source,
+                            const pe_abstraction_model_t *target,
+                            const EvalContext *ctx, const mask_t *hands,
+                            const double *weights, size_t hand_count,
+                            int source_street, int target_street,
+                            pe_abstraction_crosswalk_entry_t *out,
+                            size_t capacity, size_t *out_required)
+{
+    pe_abstraction_crosswalk_entry_t *rows = NULL;
+    uint32_t *source_ids = NULL, *target_ids = NULL;
+    size_t i, n = 0;
+    int status = -1;
+    if (!weights || !out_required || !hand_count || hand_count > UINT32_MAX ||
+        hand_count > SIZE_MAX / sizeof(*rows) || (!out && capacity != 0u))
+        return -1;
+    rows = malloc(hand_count * sizeof(*rows));
+    source_ids = malloc(hand_count * sizeof(*source_ids));
+    target_ids = malloc(hand_count * sizeof(*target_ids));
+    if (!rows || !source_ids || !target_ids ||
+        pe_abstraction_lift_hands(source, target, ctx, hands, hand_count,
+            source_street, target_street, source_ids, hand_count, target_ids, hand_count))
+        goto done;
+    for (i = 0; i < hand_count; ++i)
+    {
+        if (!isfinite(weights[i]) || weights[i] < 0.)
+            goto done;
+        rows[i].source_bucket = source_ids[i];
+        rows[i].target_bucket = target_ids[i];
+        rows[i].hand_count = 1u;
+        rows[i].weight = weights[i];
+    }
+    /* Sort weights too, so input permutations use the same summation order. */
+    qsort(rows, hand_count, sizeof(*rows), crosswalk_compare);
+    for (i = 0; i < hand_count; ++i)
+    {
+        if (n && rows[n-1].source_bucket == rows[i].source_bucket &&
+            rows[n-1].target_bucket == rows[i].target_bucket)
+        {
+            double sum = rows[n-1].weight + rows[i].weight;
+            if (!isfinite(sum))
+                goto done;
+            rows[n-1].weight = sum;
+            ++rows[n-1].hand_count;
+        }
+        else
+            rows[n++] = rows[i];
+    }
+    if (out && capacity < n)
+        goto done;
+    if (out)
+        memcpy(out, rows, n * sizeof(*rows));
+    *out_required = n;
+    status = 0;
+done:
+    free(rows);
+    free(source_ids);
+    free(target_ids);
+    return status;
+}
+
 static int abstraction_output_ranges_overlap(const void *left,
                                             size_t left_size,
                                             const void *right,
