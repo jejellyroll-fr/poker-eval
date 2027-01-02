@@ -1,0 +1,44 @@
+{
+  "schema": "pe-installed-candidate-evidence/v1",
+  "source_revision": "15b4ea9db48cc0a393300396cf701b0c2add363b",
+  "version": "1.3.8",
+  "python": "3.13.13 (main, Apr  7 2026, 18:19:01) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "wheel": "pypoker_eval-1.3.8-cp313-cp313-macosx_27_0_arm64.whl",
+  "wheel_sha256": "8a0285a9caebf5a87197e8425f064d28a312df037900aeffa4be14075bbc99bd",
+  "loaded_modules": {
+    "pokereval": {
+      "path": "/private/tmp/poker-796-current-installed/lib/python3.13/site-packages/pokereval.py",
+      "sha256": "6a93a4a71112d73d6bf5c31ecc83d1d58bf5e69f289ae31e3b8bb5a9b47c48ad"
+    },
+    "pypokereval": {
+      "path": "/private/tmp/poker-796-current-installed/lib/python3.13/site-packages/pypokereval.so",
+      "sha256": "820c0df283bd9050b34d8bf3f440d83a9010d76f27531778c9e25b17d0420f72"
+    }
+  },
+  "test_sha256": {
+    "test_multiway_equity.py": "998d82f71e7ed32163f841c125e5a113cd2a7541091ea8233f5385bff345d768",
+    "test_range_equity.py": "7eb0853ca5ff5039519af70b078669d8e5f272aba0b252f4dc0ebcca6bafed29",
+    "test_python_low27_routing.py": "955d7ac68f4d8744312313d9b24fbfa5db5f595dc7db8c977b7c0101bdfbe267",
+    "test_explicit_ranking_oracles.py": "1cea2714aae534159edc52148a5f58ec888bb61b21c4f035d983433acf21d363",
+    "test_python_draw_oracles.py": "3bb831ef689e631c99aa4412f2d6e541e5dae05044b2b8a177b5b52242fc5ea4",
+    "test_python_shortdeck_profiles.py": "f2c6fa30e2d615861e7cb8fece43f5724591b2f7349281b459b39394bddd27d3",
+    "test_python_multiway_oracle.py": "e6c09f882e9aacfc23ee619abc9a8bd85334d9b25ff137bb21664a3d841d676d",
+    "test_python_range_interval.py": "ff56a950932ece0716acdc96ad82e9e674e0c6f7d1cefe360d60bb667971ad03",
+    "multiway_share_oracle.py": "cd032d995cf2532be68756a62afa5a2d6e589b61897e6946a6d64a6a9da7ea38",
+    "multiway_extended_fixture.py": "da441e6855c1907244aeba803daaebf92ae0a7b94d64d3b161f8563dc7d50a1e",
+    "plo4_blocked_oracle.py": "83bf1069aa521d1804cf0bf779acc59167cd5cc01ebb0d7ee1f1875b3274f362",
+    "fixtures/wave1-ranking-v1.json": "0a153b3f8ec3098ebc3d3498beeac92851df36425661f59f8dbe1203a9e9b41c"
+  },
+  "tests_run": 59,
+  "subtests": 1736,
+  "failures": [],
+  "errors": [],
+  "skipped": [
+    [
+      "test_winners_agree (test_python_draw_oracles.ExternalOracleTest.test_winners_agree)",
+      "set POKEREVAL_ORACLE to an evaluator file to compare with"
+    ]
+  ],
+  "passed": true
+}
