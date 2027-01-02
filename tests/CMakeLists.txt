@@ -891,6 +891,11 @@ if(Python3_Interpreter_FOUND)
         COMMAND Python3::Interpreter -m unittest research.cd_cfr.test_replay_uncertainty_plo)
     set_tests_properties(pe_uncertainty_plo_replay PROPERTIES
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue356" TIMEOUT 180)
+    add_test(NAME pe_neural_cfr_paired_quality
+        COMMAND Python3::Interpreter -m unittest research.discounted_deep_cfr.test_paired_quality)
+    set_tests_properties(pe_neural_cfr_paired_quality PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue343" TIMEOUT 60)
+
     add_test(NAME pe_compare_uncertainty_plo
         COMMAND Python3::Interpreter -m unittest research.cd_cfr.test_compare_uncertainty_plo)
     set_tests_properties(pe_compare_uncertainty_plo PROPERTIES

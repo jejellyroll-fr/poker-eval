@@ -1,0 +1,448 @@
+{
+  "schema": "neural-cfr-paired-quality/v1",
+  "alpha": 2.0,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "groups": [
+    {
+      "game": "kuhn_poker",
+      "reference": [
+        "discounted",
+        "learned"
+      ],
+      "candidate": [
+        "predictive",
+        "learned"
+      ],
+      "pairs": [
+        {
+          "seed": 1,
+          "reference": 0.036777389046372844,
+          "candidate": 0.05923532052269469,
+          "difference": 0.022457931476321844
+        },
+        {
+          "seed": 2,
+          "reference": 0.07265258191074418,
+          "candidate": 0.07823606198898471,
+          "difference": 0.005583480078240527
+        },
+        {
+          "seed": 3,
+          "reference": 0.08190039916952088,
+          "candidate": 0.08490770011641918,
+          "difference": 0.0030073009468983003
+        }
+      ],
+      "median_difference": 0.005583480078240527,
+      "min_difference": 0.0030073009468983003,
+      "max_difference": 0.022457931476321844,
+      "candidate_better": 0,
+      "equal": 0
+    },
+    {
+      "game": "kuhn_poker",
+      "reference": [
+        "discounted",
+        "zero"
+      ],
+      "candidate": [
+        "predictive",
+        "zero"
+      ],
+      "pairs": [
+        {
+          "seed": 1,
+          "reference": 0.08245416324801129,
+          "candidate": 0.07251127578682448,
+          "difference": -0.009942887461186808
+        },
+        {
+          "seed": 2,
+          "reference": 0.05167606598801211,
+          "candidate": 0.0874525349886861,
+          "difference": 0.035776469000673994
+        },
+        {
+          "seed": 3,
+          "reference": 0.10388662947743926,
+          "candidate": 0.09611185583323952,
+          "difference": -0.007774773644199748
+        }
+      ],
+      "median_difference": -0.007774773644199748,
+      "min_difference": -0.009942887461186808,
+      "max_difference": 0.035776469000673994,
+      "candidate_better": 2,
+      "equal": 0
+    },
+    {
+      "game": "kuhn_poker",
+      "reference": [
+        "discounted",
+        "zero"
+      ],
+      "candidate": [
+        "discounted",
+        "learned"
+      ],
+      "pairs": [
+        {
+          "seed": 1,
+          "reference": 0.08245416324801129,
+          "candidate": 0.036777389046372844,
+          "difference": -0.045676774201638445
+        },
+        {
+          "seed": 2,
+          "reference": 0.05167606598801211,
+          "candidate": 0.07265258191074418,
+          "difference": 0.020976515922732072
+        },
+        {
+          "seed": 3,
+          "reference": 0.10388662947743926,
+          "candidate": 0.08190039916952088,
+          "difference": -0.02198623030791838
+        }
+      ],
+      "median_difference": -0.02198623030791838,
+      "min_difference": -0.045676774201638445,
+      "max_difference": 0.020976515922732072,
+      "candidate_better": 2,
+      "equal": 0
+    },
+    {
+      "game": "kuhn_poker",
+      "reference": [
+        "predictive",
+        "zero"
+      ],
+      "candidate": [
+        "predictive",
+        "learned"
+      ],
+      "pairs": [
+        {
+          "seed": 1,
+          "reference": 0.07251127578682448,
+          "candidate": 0.05923532052269469,
+          "difference": -0.013275955264129793
+        },
+        {
+          "seed": 2,
+          "reference": 0.0874525349886861,
+          "candidate": 0.07823606198898471,
+          "difference": -0.009216472999701394
+        },
+        {
+          "seed": 3,
+          "reference": 0.09611185583323952,
+          "candidate": 0.08490770011641918,
+          "difference": -0.011204155716820333
+        }
+      ],
+      "median_difference": -0.011204155716820333,
+      "min_difference": -0.013275955264129793,
+      "max_difference": -0.009216472999701394,
+      "candidate_better": 3,
+      "equal": 0
+    },
+    {
+      "game": "leduc_poker",
+      "reference": [
+        "discounted",
+        "learned"
+      ],
+      "candidate": [
+        "predictive",
+        "learned"
+      ],
+      "pairs": [
+        {
+          "seed": 1,
+          "reference": 0.15911622969219416,
+          "candidate": 0.1436644176268003,
+          "difference": -0.015451812065393866
+        },
+        {
+          "seed": 2,
+          "reference": 0.12956152409059454,
+          "candidate": 0.1614125647631748,
+          "difference": 0.031851040672580266
+        },
+        {
+          "seed": 3,
+          "reference": 0.15562925565560873,
+          "candidate": 0.14834163457546826,
+          "difference": -0.007287621080140472
+        }
+      ],
+      "median_difference": -0.007287621080140472,
+      "min_difference": -0.015451812065393866,
+      "max_difference": 0.031851040672580266,
+      "candidate_better": 2,
+      "equal": 0
+    },
+    {
+      "game": "leduc_poker",
+      "reference": [
+        "discounted",
+        "zero"
+      ],
+      "candidate": [
+        "predictive",
+        "zero"
+      ],
+      "pairs": [
+        {
+          "seed": 1,
+          "reference": 0.15883896290208413,
+          "candidate": 0.15657069787563554,
+          "difference": -0.002268265026448585
+        },
+        {
+          "seed": 2,
+          "reference": 0.12272303878653308,
+          "candidate": 0.1565767159089779,
+          "difference": 0.03385367712244482
+        },
+        {
+          "seed": 3,
+          "reference": 0.1406916510749139,
+          "candidate": 0.16794239968847668,
+          "difference": 0.027250748613562775
+        }
+      ],
+      "median_difference": 0.027250748613562775,
+      "min_difference": -0.002268265026448585,
+      "max_difference": 0.03385367712244482,
+      "candidate_better": 1,
+      "equal": 0
+    },
+    {
+      "game": "leduc_poker",
+      "reference": [
+        "discounted",
+        "zero"
+      ],
+      "candidate": [
+        "discounted",
+        "learned"
+      ],
+      "pairs": [
+        {
+          "seed": 1,
+          "reference": 0.15883896290208413,
+          "candidate": 0.15911622969219416,
+          "difference": 0.0002772667901100312
+        },
+        {
+          "seed": 2,
+          "reference": 0.12272303878653308,
+          "candidate": 0.12956152409059454,
+          "difference": 0.006838485304061462
+        },
+        {
+          "seed": 3,
+          "reference": 0.1406916510749139,
+          "candidate": 0.15562925565560873,
+          "difference": 0.014937604580694819
+        }
+      ],
+      "median_difference": 0.006838485304061462,
+      "min_difference": 0.0002772667901100312,
+      "max_difference": 0.014937604580694819,
+      "candidate_better": 0,
+      "equal": 0
+    },
+    {
+      "game": "leduc_poker",
+      "reference": [
+        "predictive",
+        "zero"
+      ],
+      "candidate": [
+        "predictive",
+        "learned"
+      ],
+      "pairs": [
+        {
+          "seed": 1,
+          "reference": 0.15657069787563554,
+          "candidate": 0.1436644176268003,
+          "difference": -0.01290628024883525
+        },
+        {
+          "seed": 2,
+          "reference": 0.1565767159089779,
+          "candidate": 0.1614125647631748,
+          "difference": 0.004835848854196911
+        },
+        {
+          "seed": 3,
+          "reference": 0.16794239968847668,
+          "candidate": 0.14834163457546826,
+          "difference": -0.019600765113008428
+        }
+      ],
+      "median_difference": -0.01290628024883525,
+      "min_difference": -0.019600765113008428,
+      "max_difference": 0.004835848854196911,
+      "candidate_better": 2,
+      "equal": 0
+    },
+    {
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "reference": [
+        "discounted",
+        "learned"
+      ],
+      "candidate": [
+        "predictive",
+        "learned"
+      ],
+      "pairs": [
+        {
+          "seed": 1,
+          "reference": 0.3925065402350578,
+          "candidate": 0.4129101133906828,
+          "difference": 0.020403573155624966
+        },
+        {
+          "seed": 2,
+          "reference": 0.42626877652724704,
+          "candidate": 0.37086731448248944,
+          "difference": -0.0554014620447576
+        },
+        {
+          "seed": 3,
+          "reference": 0.3832444807101748,
+          "candidate": 0.41780338034182896,
+          "difference": 0.03455889963165415
+        }
+      ],
+      "median_difference": 0.020403573155624966,
+      "min_difference": -0.0554014620447576,
+      "max_difference": 0.03455889963165415,
+      "candidate_better": 1,
+      "equal": 0
+    },
+    {
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "reference": [
+        "discounted",
+        "zero"
+      ],
+      "candidate": [
+        "predictive",
+        "zero"
+      ],
+      "pairs": [
+        {
+          "seed": 1,
+          "reference": 0.3773670718917458,
+          "candidate": 0.44494426863289727,
+          "difference": 0.06757719674115148
+        },
+        {
+          "seed": 2,
+          "reference": 0.28646254527254134,
+          "candidate": 0.37498726500560253,
+          "difference": 0.0885247197330612
+        },
+        {
+          "seed": 3,
+          "reference": 0.3949061319614894,
+          "candidate": 0.3774089359973518,
+          "difference": -0.01749719596413757
+        }
+      ],
+      "median_difference": 0.06757719674115148,
+      "min_difference": -0.01749719596413757,
+      "max_difference": 0.0885247197330612,
+      "candidate_better": 1,
+      "equal": 0
+    },
+    {
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "reference": [
+        "discounted",
+        "zero"
+      ],
+      "candidate": [
+        "discounted",
+        "learned"
+      ],
+      "pairs": [
+        {
+          "seed": 1,
+          "reference": 0.3773670718917458,
+          "candidate": 0.3925065402350578,
+          "difference": 0.015139468343312035
+        },
+        {
+          "seed": 2,
+          "reference": 0.28646254527254134,
+          "candidate": 0.42626877652724704,
+          "difference": 0.1398062312547057
+        },
+        {
+          "seed": 3,
+          "reference": 0.3949061319614894,
+          "candidate": 0.3832444807101748,
+          "difference": -0.011661651251314575
+        }
+      ],
+      "median_difference": 0.015139468343312035,
+      "min_difference": -0.011661651251314575,
+      "max_difference": 0.1398062312547057,
+      "candidate_better": 1,
+      "equal": 0
+    },
+    {
+      "game": "liars_dice(numdice=1,dice_sides=3,players=2)",
+      "reference": [
+        "predictive",
+        "zero"
+      ],
+      "candidate": [
+        "predictive",
+        "learned"
+      ],
+      "pairs": [
+        {
+          "seed": 1,
+          "reference": 0.44494426863289727,
+          "candidate": 0.4129101133906828,
+          "difference": -0.03203415524221448
+        },
+        {
+          "seed": 2,
+          "reference": 0.37498726500560253,
+          "candidate": 0.37086731448248944,
+          "difference": -0.004119950523113092
+        },
+        {
+          "seed": 3,
+          "reference": 0.3774089359973518,
+          "candidate": 0.41780338034182896,
+          "difference": 0.04039444434447714
+        }
+      ],
+      "median_difference": -0.004119950523113092,
+      "min_difference": -0.03203415524221448,
+      "max_difference": 0.04039444434447714,
+      "candidate_better": 2,
+      "equal": 0
+    }
+  ],
+  "scope": "Differences are candidate minus reference normalized exploitability. Negative values favor the candidate. Ranges describe observed seeds only.",
+  "archive_sha256": [
+    "a2917937c959a0f1c7c74300639efd2e334fad269f8767b8cb18b12b9e5651f4",
+    "468f55ef724997749b2e651b7563b385b99fd0455f303070a24f88b59165a0fc"
+  ]
+}
