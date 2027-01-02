@@ -46,12 +46,12 @@ cmake -S . -B /tmp/plo4-native-build -DCMAKE_BUILD_TYPE=Release -DBUILD_GPU=OFF
 cmake --build /tmp/plo4-native-build --target pe-plo4-lock-solve --parallel
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 F=research/sequence_form/fixtures/weighted_plo4_showdown_v1.json
-python research/discounted_deep_cfr/compare_native_neural_plo4.py \\
-  --fixture "$F" --binary /tmp/plo4-native-build/tools/pe-plo4-lock-solve \\
+python research/discounted_deep_cfr/compare_native_neural_plo4.py \
+  --fixture "$F" --binary /tmp/plo4-native-build/tools/pe-plo4-lock-solve \
   --output /tmp/plo4-native-neural --variant predictive --seed 1
-python research/discounted_deep_cfr/audit_native_neural_plo4.py \\
+python research/discounted_deep_cfr/audit_native_neural_plo4.py \
   --fixture "$F" --results /tmp/plo4-native-neural
-PE_PLO4_LOCK_SOLVE=/tmp/plo4-native-build/tools/pe-plo4-lock-solve \\
+PE_PLO4_LOCK_SOLVE=/tmp/plo4-native-build/tools/pe-plo4-lock-solve \
   python -m unittest research.discounted_deep_cfr.test_native_plo4_comparison
 ```
 
@@ -59,8 +59,8 @@ For repeated runs, use fresh directories with `--seed 2` and `--seed 3`,
 then aggregate them with the first run.
 
 ```sh
-python research/discounted_deep_cfr/aggregate_native_neural_plo4.py \\
-  --fixture "$F" --run /tmp/plo4-native-neural --run /tmp/plo4-seed2 \\
+python research/discounted_deep_cfr/aggregate_native_neural_plo4.py \
+  --fixture "$F" --run /tmp/plo4-native-neural --run /tmp/plo4-seed2 \
   --run /tmp/plo4-seed3 --output /tmp/plo4-aggregate.json
 ```
 

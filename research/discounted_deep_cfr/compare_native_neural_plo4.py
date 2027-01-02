@@ -13,6 +13,19 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
+def memory_from_report(kind, report):
+    if kind == "native":
+        return {"worker": report["peak_worker_rss_native"],
+                "native_child": report["peak_child_rss_native"], "unit": report["peak_rss_unit"]}
+    return {"worker": report["peak_rss_native"], "unit": report["peak_rss_unit"]}
+
+
+def solver_seconds(kind, point):
+    if kind == "native":
+        return point["native_process_seconds"] + point["independent_verification_seconds"]
+    return point["solve_seconds"] + point["policy_export_seconds"] + point["certification_seconds"]
+
+
 def checked_point(directory, fixture_hash, iteration):
     report = json.loads((directory / "report.json").read_text())
     if report["fixture_sha256"] != fixture_hash or len(report["checkpoints"]) != 1:
@@ -52,7 +65,8 @@ def run(args):
                            "--fixture", str(fixture), "--output", str(output),
                            "--variant", args.variant, "--baseline", args.baseline,
                            "--seed", str(args.seed), "--iterations", str(iteration),
-                           "--traversals", str(args.traversals), "--checkpoints", str(iteration)]
+                           "--traversals", str(args.traversals), "--checkpoints", str(iteration),
+                           "--targets", *map(str, args.targets)]
             started = time.perf_counter()
             subprocess.run(command, check=True)  # nosec B603  # nosemgrep
             wall = time.perf_counter() - started
@@ -63,11 +77,9 @@ def run(args):
                 if runs["native"] and report["build_identity"] != native_build:
                     raise ValueError("native build identity differs between checkpoints")
                 native_build = report["build_identity"]
-            memory = ({"worker": report["peak_worker_rss_native"],
-                       "native_child": report["peak_child_rss_native"],
-                       "unit": report["peak_rss_unit"]} if kind == "native" else
-                      {"worker": report["peak_rss_native"], "unit": report["peak_rss_unit"]})
+            memory = memory_from_report(kind, report)
             runs[kind].append({"iteration": iteration, "process_wall_seconds": wall,
+                               "solver_verification_seconds": solver_seconds(kind, point),
                                "pot_normalized_exploitability": point["pot_normalized_exploitability"],
                                "memory": memory,
                                "policy_sha256": point["policy_sha256"],
@@ -81,14 +93,17 @@ def run(args):
                 "status": "reached" if hit else "censored",
                 "first_observed_budget": hit["iteration"] if hit else None,
                 "process_wall_seconds": hit["process_wall_seconds"] if hit else None}
-    summary = {"schema": "native-neural-plo4-comparison/v1", "fixture_sha256": fixture_hash,
+            targets[kind][str(target)]["solver_verification_seconds"] = (
+                hit["solver_verification_seconds"] if hit else None)
+    summary = {"schema": "native-neural-plo4-comparison/v2", "fixture_sha256": fixture_hash,
                "native_binary_sha256": binary_hash, "native_algorithm": "default vanilla CFR",
                "native_build_identity": native_build,
                "neural_variant": args.variant, "neural_baseline": args.baseline, "seed": args.seed,
                "traversals_per_player_per_iteration": args.traversals,
                "runs": runs, "targets": targets,
                "timing_scope": "Fresh process per budget, including imports, solve, export and certification. "
-                               "Budgets are independent runs; times are not cumulative.",
+                               "Solver verification seconds exclude imports and setup outside the native process. "
+                               "Native process includes internal certification. Budgets are independent runs.",
                "scope": "Bounded synthetic river only, not the native #284 spot corpus."}
     (args.output / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
 
