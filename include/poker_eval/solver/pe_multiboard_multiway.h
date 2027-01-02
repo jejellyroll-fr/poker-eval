@@ -116,6 +116,11 @@ pe_mb_multi_context_t *pe_mb_multi_create_ranked_weighted(const pe_mb_multi_rule
     const pe_mb_multi_deal_t *deals, const pe_mb_multi_ranks_t *ranks, size_t count,
     int boards, int hilo, const pe_mb_board_weights_t *weights, size_t pot_rows,
     pe_mb_multi_policy_fn policy, void *policy_user);
+/* Flop-only weighted game with optional response restrictions. */
+pe_mb_multi_context_t *pe_mb_multi_create_ranked_weighted_restricted(const pe_mb_multi_rules_t *rules,
+    const pe_mb_multi_deal_t *deals, const pe_mb_multi_ranks_t *ranks, size_t count,
+    int boards, int hilo, const pe_mb_board_weights_t *weights, size_t pot_rows,
+    pe_mb_multi_policy_fn policy, void *policy_user, unsigned restrictions);
 pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked_weighted_restricted(
     const pe_mb_multi_rules_t *rules, const pe_mb_multi_deal_t *deals,
     const pe_mb_multi_runout_t *runouts, const pe_mb_multi_ranks_t *ranks,

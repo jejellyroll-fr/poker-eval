@@ -504,6 +504,15 @@ pe_mb_multi_context_t *pe_mb_multi_create_ranked_weighted(const pe_mb_multi_rule
     int boards, int hilo, const pe_mb_board_weights_t *weights, size_t pot_rows,
     pe_mb_multi_policy_fn policy, void *policy_user)
 {
+    return pe_mb_multi_create_ranked_weighted_restricted(rules, deals, ranks, count,
+        boards, hilo, weights, pot_rows, policy, policy_user, 0u);
+}
+
+pe_mb_multi_context_t *pe_mb_multi_create_ranked_weighted_restricted(const pe_mb_multi_rules_t *rules,
+    const pe_mb_multi_deal_t *deals, const pe_mb_multi_ranks_t *ranks, size_t count,
+    int boards, int hilo, const pe_mb_board_weights_t *weights, size_t pot_rows,
+    pe_mb_multi_policy_fn policy, void *policy_user, unsigned restrictions)
+{
     if (!rules || !deals || !ranks || !count || count > PE_MB_MULTI_EXT_MAX_DEALS ||
         rules->players < 3 || rules->players > PE_MB_MULTI_MAX_PLAYERS ||
         boards < 2 || boards > PE_MB_SETTLE_BOARDS || (hilo != 0 && hilo != 1) ||
@@ -514,7 +523,8 @@ pe_mb_multi_context_t *pe_mb_multi_create_ranked_weighted(const pe_mb_multi_rule
             if ((ranks[d].low_qualified[b] & ~seats) || (!hilo && ranks[d].low_qualified[b]))
                 return NULL;
     ranked_settlement_t settlement = {rules, ranks, boards, hilo, weights, pot_rows};
-    return pe_mb_multi_create(rules, deals, count, settle_ranked, &settlement, policy, policy_user);
+    return create(rules, deals, count, settle_ranked, &settlement, policy, policy_user,
+                  NULL, NULL, NULL, restrictions);
 }
 
 pe_mb_multi_context_t *pe_mb_multi_create_streets_ranked_weighted_restricted(

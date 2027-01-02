@@ -45,7 +45,24 @@ static int check_weighted_cards(void)
     CHECK(g->is_terminal(s, g->user));
     for (int p = 0; p < 3; ++p)
         CHECK(fabs(g->terminal_value(s, p, g->user) - (result.awards[p] - input.contributions[p])) < 1e-12);
+    s = g->apply_chance(g->root, 0, g->user);
+    s = g->apply_action(s, 1, g->user);
+    CHECK(g->acting_player(s, g->user) == 2 && g->action_count(s, g->user) == 2);
     pe_mb_multi_destroy(ctx);
+
+    /* Seat 1 jams seven chips. Seat 2 has ten behind and owes five,
+       so an ordinary call is available only in the unrestricted game. */
+    ctx = pe_mb_multi_create_cards_weighted_restricted(&rules, cards, &weight, 1,
+        rows, 2, &derived, NULL, NULL, PE_MB_RESTRICT_FOLD_OR_ALLIN);
+    CHECK(ctx);
+    g = pe_mb_multi_game(ctx); s = g->apply_chance(g->root, 0, g->user);
+    s = g->apply_action(s, 1, g->user);
+    CHECK(g->acting_player(s, g->user) == 2 && g->action_count(s, g->user) == 1);
+    pe_mb_multi_destroy(ctx);
+    saved = derived;
+    CHECK(!pe_mb_multi_create_cards_weighted_restricted(&rules, cards, &weight, 1,
+        rows, 2, &derived, NULL, NULL, 2u));
+    CHECK(!memcmp(&derived, &saved, sizeof(saved)));
 
     /* Check through all streets; only the main pot is settled. */
     input.contributions[0] = input.contributions[1] = input.contributions[2] = 2;
@@ -85,7 +102,7 @@ static int check_joint_weighted(const pe_mb_multi_rules_t *rules, const pe_mb_ca
     uint64_t ordered = 0;
     for (int streets = 0; streets <= 1; ++streets) for (int sampled = 0; sampled <= 1; ++sampled) {
         options.streets = streets; options.sampled = sampled; options.budget = sampled ? 6 : 24;
-        options.restrictions = streets ? PE_MB_RESTRICT_FOLD_OR_ALLIN : 0;
+        options.restrictions = PE_MB_RESTRICT_FOLD_OR_ALLIN;
         pe_mb_multi_context_t *ctx = pe_mb_multi_create_joint_weighted(rules, flops, deck,
             deck_count, schedule, 4, &options, deals, derived, &count, &ordered, NULL, NULL, NULL);
         CHECK(ctx && count > 0 && ordered == options.budget);
@@ -117,8 +134,8 @@ static int check_joint_weighted(const pe_mb_multi_rules_t *rules, const pe_mb_ca
             pe_mb_multi_context_t *single = streets
                 ? pe_mb_multi_create_street_cards_weighted_restricted(rules, &deals[d].cards,
                     &weight, 1, rows, 2, NULL, NULL, NULL, options.restrictions)
-                : pe_mb_multi_create_cards_weighted(rules, &deals[d].cards, &weight, 1,
-                    rows, 2, NULL, NULL, NULL);
+                : pe_mb_multi_create_cards_weighted_restricted(rules, &deals[d].cards, &weight, 1,
+                    rows, 2, NULL, NULL, NULL, options.restrictions);
             CHECK(single && derived[d].weight == deals[d].weight);
             const pe_external_game_t *one = pe_mb_multi_game(single);
             const void *reference = one->apply_chance(one->root, 0, one->user);

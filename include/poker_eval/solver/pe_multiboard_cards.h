@@ -38,6 +38,11 @@ pe_mb_multi_context_t *pe_mb_multi_create_cards_weighted(const pe_mb_multi_rules
     const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
     const pe_mb_board_weights_t *board_weights, size_t pot_rows, pe_mb_multi_deal_t *derived,
     pe_mb_multi_policy_fn policy, void *policy_user);
+/* Apply response restrictions to the flop-only weighted game. */
+pe_mb_multi_context_t *pe_mb_multi_create_cards_weighted_restricted(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
+    const pe_mb_board_weights_t *board_weights, size_t pot_rows, pe_mb_multi_deal_t *derived,
+    pe_mb_multi_policy_fn policy, void *policy_user, unsigned restrictions);
 
 /* Three-street version for two boards. Complete joint deals are validated
    against all private, public and dead cards. Flops are fixed across deals;
@@ -67,7 +72,8 @@ typedef struct {
 /* Generate a joint game with explicit per-pot board allocations. sampled=0
    enumerates up to budget ordered deals; sampled=1 draws budget samples using
    seed. streets=1 preserves turn/river order and requires two boards. Set
-   restrictions and street_policy only for streets, policy only for flop games.
+   street_policy only for streets and policy only for flop games. Restrictions
+   apply to both game types.
    capacity bounds both optional output arrays. Outputs are unchanged on failure.
    ordered_count receives the enumerated or sampled outcome count if non-NULL. */
 typedef struct {

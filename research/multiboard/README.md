@@ -429,6 +429,10 @@ The original constructors keep ordinary fold/call responses. This restriction
 is a declared game variant and changes the legal tree. The Python reference
 accepts `fold_or_allin=True` in `start_betting` for the same rule.
 
+For flop-only weighted games, use `pe_mb_multi_create_cards_weighted_restricted`
+or `pe_mb_multi_create_ranked_weighted_restricted`. The `restrictions` field of
+`pe_mb_joint_game_options_t` also applies to flop-only joint games.
+
 Run the same sampled CLI with `--streets 3` to allow betting on the flop,
 turn and river of two boards. The default `--streets 1` retains the flop-only
 game. For example, from the repository root after building the CLI

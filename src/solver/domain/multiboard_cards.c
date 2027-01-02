@@ -134,8 +134,8 @@ static pe_mb_multi_context_t *create_cards(const pe_mb_multi_rules_t *rules,
         ctx = pe_mb_multi_create_streets_ranked_restricted(rules, deals, runouts, ranks, count,
             cards[0].variant == PE_MB_CARDS_PLO4_HILO8, street_policy, street_user, restrictions);
     else if (board_weights)
-        ctx = pe_mb_multi_create_ranked_weighted(rules, deals, ranks, count, cards[0].boards,
-            cards[0].variant == PE_MB_CARDS_PLO4_HILO8, board_weights, pot_rows, policy, policy_user);
+        ctx = pe_mb_multi_create_ranked_weighted_restricted(rules, deals, ranks, count, cards[0].boards,
+            cards[0].variant == PE_MB_CARDS_PLO4_HILO8, board_weights, pot_rows, policy, policy_user, restrictions);
     else
         ctx = pe_mb_multi_create_ranked(rules, deals, ranks, count,
             cards[0].boards, cards[0].variant == PE_MB_CARDS_PLO4_HILO8, policy, policy_user);
@@ -158,9 +158,18 @@ pe_mb_multi_context_t *pe_mb_multi_create_cards_weighted(const pe_mb_multi_rules
     const pe_mb_board_weights_t *board_weights, size_t pot_rows, pe_mb_multi_deal_t *derived,
     pe_mb_multi_policy_fn policy, void *policy_user)
 {
+    return pe_mb_multi_create_cards_weighted_restricted(rules, cards, weights, count,
+        board_weights, pot_rows, derived, policy, policy_user, 0u);
+}
+
+pe_mb_multi_context_t *pe_mb_multi_create_cards_weighted_restricted(const pe_mb_multi_rules_t *rules,
+    const pe_mb_cards_t *cards, const uint32_t *weights, size_t count,
+    const pe_mb_board_weights_t *board_weights, size_t pot_rows, pe_mb_multi_deal_t *derived,
+    pe_mb_multi_policy_fn policy, void *policy_user, unsigned restrictions)
+{
     if (!board_weights) return NULL;
     return create_cards(rules, cards, weights, count, derived, policy, policy_user, 0, NULL, NULL,
-                        0u, board_weights, pot_rows);
+                        restrictions, board_weights, pot_rows);
 }
 
 pe_mb_multi_context_t *pe_mb_multi_create_street_cards(const pe_mb_multi_rules_t *rules,
@@ -293,8 +302,8 @@ static pe_mb_multi_context_t *create_joint_game(const pe_mb_multi_rules_t *rules
         ctx = pe_mb_multi_create_street_cards_weighted_restricted(rules, cards, weights,
             collection.count, board_weights, pot_rows, local_derived, street_policy, policy_user, restrictions);
     else if (board_weights)
-        ctx = pe_mb_multi_create_cards_weighted(rules, cards, weights, collection.count,
-            board_weights, pot_rows, local_derived, policy, policy_user);
+        ctx = pe_mb_multi_create_cards_weighted_restricted(rules, cards, weights, collection.count,
+            board_weights, pot_rows, local_derived, policy, policy_user, restrictions);
     else ctx = streets ? pe_mb_multi_create_street_cards(rules, cards, weights,
         collection.count, local_derived, street_policy, policy_user) :
         pe_mb_multi_create_cards(rules, cards, weights,
@@ -320,7 +329,8 @@ pe_mb_multi_context_t *pe_mb_multi_create_joint_weighted(const pe_mb_multi_rules
 {
     if (!options || !options->board_weights || (options->sampled != 0 && options->sampled != 1) ||
         (options->streets != 0 && options->streets != 1) ||
-        (options->streets ? policy != NULL : (street_policy != NULL || options->restrictions != 0))) return NULL;
+        (options->streets ? policy != NULL : street_policy != NULL) ||
+        (options->restrictions & ~PE_MB_RESTRICT_FOLD_OR_ALLIN)) return NULL;
     return create_joint_game(rules, flops, deck, deck_count, schedule, schedule_count,
         options->budget, options->sampled, options->seed, options->streets, street_policy,
         options->capacity, deals_out, derived, count_out, ordered_count, policy, policy_user,
