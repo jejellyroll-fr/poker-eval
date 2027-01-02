@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from math import fsum, isclose, isfinite
 
 from .report import _cards
+from .numeric import checked_product, weighted_mean
 
 
 @dataclass(frozen=True, order=True)
@@ -52,7 +53,7 @@ class Evidence:
 
     @property
     def exposure(self):
-        return self.chance * self.reach * self.bet_probability
+        return checked_product(self.chance, self.reach, self.bet_probability)
 
 
 @dataclass(frozen=True)
@@ -115,11 +116,11 @@ def paired_report(baseline, scenario, selection, *, reference=None):
         mass = fsum(r.exposure for r in rows)
         observed = fsum(r.exposure for r in known)
         frequencies = None if not observed else tuple(
-            fsum(r.exposure * r.frequencies[i] for r in known) / observed
+            weighted_mean((r.exposure, r.frequencies[i]) for r in known)
             for i in range(len(known[0].key.actions)))
         ev = None
         if observed and all(r.ev is not None for r in known if r.exposure > 0):
-            ev = tuple(fsum(r.exposure * r.ev[i] for r in known if r.exposure > 0) / observed
+            ev = tuple(weighted_mean((r.exposure, r.ev[i]) for r in known if r.exposure > 0)
                        for i in range(len(known[0].key.actions)))
         locks = {status: fsum(r.exposure for r in rows if r.lock == status)
                  for status in ("none", "enforced", "excluded")}
@@ -172,7 +173,7 @@ def paired_report(baseline, scenario, selection, *, reference=None):
             positive = [(weight, pair[index]) for weight, pair in matched if weight > 0]
             if not covered or any(getattr(row, attribute) is None for _, row in positive):
                 return None
-            return tuple(fsum(weight * getattr(row, attribute)[i] for weight, row in positive) / covered
+            return tuple(weighted_mean((weight, getattr(row, attribute)[i]) for weight, row in positive)
                          for i in range(len(positive[0][1].key.actions)))
 
         common = {"reference": reference, "reference_exposure": total,
