@@ -34,11 +34,12 @@ def quantize(values, tier, scale):
         return None
 
 
-def run(rounds=10, step_budget=F(1, 1024), scale=F(1, 256), mode='adaptive'):
+def run(rounds=10, step_budget=F(1, 1024), scale=F(1, 256), mode='adaptive', block_budget=None):
     if isinstance(rounds, bool) or not isinstance(rounds, int) or not 1 <= rounds <= 100:
         raise ValueError('rounds must be between 1 and 100')
     step_budget, scale = number(step_budget), number(scale)
-    if step_budget < 0 or scale <= 0 or mode not in ('adaptive', 'f64'):
+    block_budget = number(block_budget) if block_budget is not None else None
+    if step_budget < 0 or scale <= 0 or (block_budget is not None and block_budget < 0) or mode not in ('adaptive', 'f64'):
         raise ValueError('invalid budget, scale or mode')
     stored = {k: [F(0), F(0)] for k in KEYS}
     tiers = {k: 0 if mode == 'adaptive' else 2 for k in KEYS}
@@ -47,6 +48,7 @@ def run(rounds=10, step_budget=F(1, 1024), scale=F(1, 256), mode='adaptive'):
     errors = {k: F(0) for k in KEYS}
     commits = [0, 0, 0]
     promotions = 0
+    cumulative_budget_promotions = 0
     total_value = F(0)
     for _ in range(rounds):
         policy = {}
@@ -62,6 +64,7 @@ def run(rounds=10, step_budget=F(1, 1024), scale=F(1, 256), mode='adaptive'):
             averages[key][1] += reach[key] * bet
             delta = regrets[key]
             raw = [r + d for r, d in zip(stored[key], delta)]
+            blocked_by_cumulative = False
             for tier in range(tiers[key], len(TIERS)):
                 rounded = quantize(raw, tier, scale)
                 if rounded is None:
@@ -69,11 +72,14 @@ def run(rounds=10, step_budget=F(1, 1024), scale=F(1, 256), mode='adaptive'):
                 # L1 bounds the L2 storage error. This checks the actual
                 # rounded update, including the previous tier's history.
                 error = sum(abs(a - b) for a, b in zip(raw, rounded))
-                if error <= step_budget:
+                if error <= step_budget and (block_budget is None or errors[key] + error <= block_budget):
                     break
+                if error <= step_budget:
+                    blocked_by_cumulative = True
             else:
                 raise ValueError('no precision tier satisfies the storage budget')
             promotions += int(tier > tiers[key])
+            cumulative_budget_promotions += int(tier > tiers[key] and blocked_by_cumulative)
             tiers[key] = tier
             commits[tier] += 1
             errors[key] += error
@@ -93,7 +99,7 @@ def run(rounds=10, step_budget=F(1, 1024), scale=F(1, 256), mode='adaptive'):
         raise ArithmeticError('external regret bound violated')
     if gap != sum(external) / rounds or gap > sum(bounds) / rounds:
         raise ArithmeticError('global NashConv bound violated')
-    return {'schema': 'pac-cfr-adaptive-kuhn/v1', 'mode': mode, 'rounds': rounds,
+    result = {'schema': 'pac-cfr-adaptive-kuhn/v1', 'mode': mode, 'rounds': rounds,
             'step_budget': str(step_budget), 'fixed16_scale': str(scale),
             'tier_commits': dict(zip(TIERS, commits)), 'promotions': promotions,
             'final_blocks': {t: sum(i == j for i in tiers.values()) for j, t in enumerate(TIERS)},
@@ -106,6 +112,10 @@ def run(rounds=10, step_budget=F(1, 1024), scale=F(1, 256), mode='adaptive'):
             'player_external_regrets': list(map(str, external)),
             'nashconv': str(gap), 'nashconv_upper_bound': str(sum(bounds) / rounds),
             'scope': 'exact Kuhn, own-reach averaging, monotone tier promotion; payload only'}
+    if block_budget is not None:
+        result['cumulative_storage_budget'] = str(block_budget)
+        result['cumulative_budget_promotions'] = cumulative_budget_promotions
+    return result
 
 
 def main():
@@ -113,6 +123,7 @@ def main():
     parser.add_argument('--rounds', type=int, default=10)
     parser.add_argument('--step-budget', default='1/1024')
     parser.add_argument('--scale', default='1/256')
+    parser.add_argument('--block-budget', help='maximum cumulative L1 storage error per information set')
     parser.add_argument('--mode', choices=('adaptive', 'f64'), default='adaptive')
     parser.add_argument('--measure', action='store_true', help='include process RSS and wall time')
     args = parser.parse_args()
@@ -121,7 +132,7 @@ def main():
         import sys
         import time
         start = time.perf_counter()
-    result = run(args.rounds, args.step_budget, args.scale, args.mode)
+    result = run(args.rounds, args.step_budget, args.scale, args.mode, args.block_budget)
     if args.measure:
         rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         result['harness_wall_seconds'] = time.perf_counter() - start

@@ -27,8 +27,15 @@ own-reach averaged policy. Counterfactual values are exact in this experiment.
 python3 -m research.pac_cfr.adaptive_kuhn --rounds 10 --mode adaptive --measure
 python3 -m research.pac_cfr.adaptive_kuhn --rounds 10 --mode f64 --measure
 python3 -m research.pac_cfr.adaptive_kuhn --rounds 3 --step-budget 1/1000000000000
+python3 -m research.pac_cfr.adaptive_kuhn --rounds 5 --block-budget 1/10000000
 python3 -m unittest research.pac_cfr.test_adaptive_kuhn
 ```
+
+The optional block budget limits the sum of L1 storage errors over all
+updates of each infoset. A tier must satisfy both the step budget and the
+remaining block budget. Promotion retains the accumulated error from earlier
+updates. If no tier can meet both limits, the run fails. The report counts
+promotions triggered by the cumulative budget.
 
 At the default budget the ten-round run committed 16 fixed16 and 104 f32
 blocks. Eleven blocks promoted and none needed f64. The final regret payload

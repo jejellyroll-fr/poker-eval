@@ -74,12 +74,30 @@ Historical reports without timing evidence cannot be ranked. If eligible
 measurements for a case have different iteration counts, none are ranked.
 The report is local evidence and is not tamper-proof.
 
+Each native report contains one timing per case, precision path and kernel.
+The ranking rejects all copies of a duplicated timing for that combination.
+Repeated measurements require distinct probe reports and a separate aggregation
+procedure before they can be compared as independent trials.
+
 The gate excludes failures of either the observed or conservative budget for
 dot, positive sum, normalization and all update modes. Thin mass without a
 verified normalization is excluded. Exact zero support is accepted as a
 refusal of normalization, with no policy to rank. Rankings are grouped by
 case and rejected measurements retain their reasons. The gate does not
 certify policy EV, exploitability or solver convergence.
+
+New v3 reports retain the native hexadecimal observations, including update
+outputs and timings. The ranking gate recomputes numerical results from those
+observations and rejects discrepancies. Audit all cases without a compiler
+with the following command
+
+```bash
+python3 -m research.pac_cfr.cpu_numeric_budget --audit /path/to/new.json
+```
+
+Historical v2 reports lack raw observations. Ranking rejects them by default.
+Use `--allow-legacy` with `cpu_ranking_gate` to inspect their recorded verdicts.
+Replay checks internal consistency and does not authenticate the native run.
 
 ```bash
 python3 -m research.pac_cfr.cpu_numeric_budget --iterations 20000 --output /path/to/new.json

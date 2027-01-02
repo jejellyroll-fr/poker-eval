@@ -6,9 +6,11 @@ must be emitted by the same native probe invocation as the numerical evidence.
 import argparse
 import json
 import math
+import re
+from collections import Counter
 from pathlib import Path
 
-from .cpu_numeric_budget import CASES, TIMING_WORKLOAD, input_digest
+from .cpu_numeric_budget import CASES, TIMING_WORKLOAD, input_digest, replay_case
 
 
 def _finite_tree(value):
@@ -24,12 +26,14 @@ def _finite_tree(value):
 def assess(report, case, kernel):
     """Return rejection reasons. An empty list means the probe passed."""
     reasons = []
-    if report.get("schema") != "pac-cpu-numeric-probe/v2" or not _finite_tree(report):
+    if report.get("schema") not in ("pac-cpu-numeric-probe/v2", "pac-cpu-numeric-probe/v3") or not _finite_tree(report):
         return ["invalid_report"]
     if case not in CASES:
         return ["unknown_case"]
     try:
         evidence = report["cases"][case]
+        if report["schema"] == "pac-cpu-numeric-probe/v3":
+            replay_case(case, evidence)
         arithmetic = evidence["arithmetic"]
         if (evidence["status"] != "evaluated" or
                 any(arithmetic[k] is not True for k in ("round_nearest", "gradual_f32", "gradual_f64"))
@@ -65,7 +69,7 @@ def assess(report, case, kernel):
         if any(u.get("observed_budget_pass") is not True or u.get("bound_budget_pass") is not True
                for u in updates):
             reasons.append("update_budget")
-    except (KeyError, TypeError, AttributeError):
+    except (KeyError, TypeError, AttributeError, ValueError, OverflowError):
         reasons.append("incomplete_evidence")
     return reasons
 
@@ -84,7 +88,7 @@ def measurements_from_report(report):
     return rows
 
 
-def rank(reports, measurements):
+def rank(reports, measurements, *, require_replay=True):
     """Rank only eligible timings within each case; retain precision paths and failures.
 
     Measurements must match the input, workload and timing in the native report.
@@ -101,6 +105,11 @@ def rank(reports, measurements):
                 reasons = ["missing_precision_path"]
             elif reports[path].get("precision_path") != path:
                 reasons = ["precision_path_mismatch"]
+            elif require_replay and reports[path].get("schema") != "pac-cpu-numeric-probe/v3":
+                reasons = ["raw_observation_required"]
+            elif require_replay and (not isinstance(reports[path].get("binary_sha256"), str) or
+                    not re.fullmatch(r"[0-9a-f]{64}", reports[path]["binary_sha256"])):
+                reasons = ["invalid_binary_identity"]
             elif (not reports[path].get("binary_sha256") or
                   measurement["binary_sha256"] != reports[path]["binary_sha256"]):
                 reasons = ["binary_mismatch"]
@@ -130,6 +139,18 @@ def rank(reports, measurements):
         else:
             accepted.setdefault(case, []).append(measurement)
     for case, rows in list(accepted.items()):
+        counts = Counter((row["precision_path"], row["kernel"]) for row in rows)
+        unique = []
+        for row in rows:
+            if counts[row["precision_path"], row["kernel"]] > 1:
+                rejected.append({"measurement": row, "reasons": ["duplicate_measurement"]})
+            else:
+                unique.append(row)
+        rows = unique
+        if not rows:
+            del accepted[case]
+            continue
+        accepted[case] = rows
         if len({row["iterations"] for row in rows}) != 1:
             rejected.extend({"measurement": row, "reasons": ["iteration_count_mismatch"]} for row in rows)
             del accepted[case]
@@ -141,9 +162,11 @@ def rank(reports, measurements):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path, help="native probe report with timings")
+    parser.add_argument("--allow-legacy", action="store_true", help="allow v2 reports without raw replay")
     args = parser.parse_args()
     report = json.loads(args.report.read_text())
-    result = rank({report["precision_path"]: report}, measurements_from_report(report))
+    result = rank({report["precision_path"]: report}, measurements_from_report(report),
+                  require_replay=not args.allow_legacy)
     print(json.dumps(result, indent=2, allow_nan=False))
 
 
