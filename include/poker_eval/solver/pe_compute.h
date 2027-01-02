@@ -181,16 +181,6 @@ const pe_compute_ops_t *pe_compute_cuda_ops(void);
 /** Optional CUDA update telemetry. Times are CUDA stream elapsed milliseconds.
  * Byte counts cover requested device allocations and copies, excluding runtime overhead.
  */
-typedef struct
-{
-    uint64_t updates;
-    uint64_t host_to_device_bytes;
-    uint64_t device_to_host_bytes;
-    uint64_t peak_device_bytes;
-    double host_to_device_ms;
-    double kernel_ms;
-    double device_to_host_ms;
-} pe_cuda_update_profile_t;
 
 /** Fixed dense-batch transfer experiment. Times are CUDA event milliseconds. */
 typedef struct

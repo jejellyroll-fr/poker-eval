@@ -167,6 +167,13 @@ typedef enum {
  * sampling metadata below applies; a low sampled value alone must never
  * be read as an equilibrium guarantee.
  */
+/* CUDA stream timings exclude host/runtime overhead. */
+typedef struct
+{
+    uint64_t updates, host_to_device_bytes, device_to_host_bytes, peak_device_bytes;
+    double host_to_device_ms, kernel_ms, device_to_host_ms;
+} pe_cuda_update_profile_t;
+
 struct pe_metrics_t {
     double exploitability_raw;
     double exploitability_mbb_per_game;
@@ -247,6 +254,8 @@ struct pe_metrics_t {
        non-vector execution, or if the counter would overflow. */
     uint64_t full_vector_update_passes;
     int full_vector_update_passes_available;
+    pe_cuda_update_profile_t cuda_update_profile;
+    int cuda_update_profile_available;
 };
 
 /** Snapshot of lifecycle progress; values are stable for one call. */

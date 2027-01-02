@@ -1492,6 +1492,14 @@ static int river_preflight(const pe_river_preflight_config_t *config,
         config->shared_bytes == UINT64_MAX) return 0;
     out->host_peak_bytes = out->plan.host_bytes;
     out->device_peak_bytes = out->plan.device_bytes;
+    /* CUDA/HIP allocate a slot index and two float deltas per update.
+       The reduced batch contains at most one update per planned slot. */
+    if (plan->stages.update == PE_COMPUTE_CUDA || plan->stages.update == PE_COMPUTE_HIP)
+    {
+        const uint64_t update_slot_bytes = sizeof(uint32_t) + 2u * sizeof(float);
+        if (out->plan.slots > UINT64_MAX / update_slot_bytes ||
+            preflight_add(&out->device_peak_bytes, out->plan.slots * update_slot_bytes)) return 0;
+    }
     out->checkpoint_bytes = config->checkpoint_bytes;
     out->thread_scratch_bytes = config->thread_scratch_bytes;
     out->locked_bytes = config->locked_bytes;
@@ -1566,7 +1574,7 @@ static int preflight_tree_valid(const pe_plo4_river_tree_t *tree)
 
 int pe_plo4_lane_river_preflight(const pe_plo4_river_tree_t *tree,
     const uint32_t combos[2], const pe_execution_plan_t *plan,
-    uint64_t host_budget_bytes, int cached_blockers, int frozen_profile,
+    uint64_t host_budget_bytes, int cached_blockers, int frozen_profile, int device_available,
     pe_river_preflight_report_t *out)
 {
     pe_river_preflight_config_t cfg = {0};
@@ -1585,6 +1593,7 @@ int pe_plo4_lane_river_preflight(const pe_plo4_river_tree_t *tree,
     cfg.combos[0] = combos[0]; cfg.combos[1] = combos[1];
     cfg.max_nodes = PE_PLO4_RIVER_TREE_MAX_NODES;
     cfg.host_budget_bytes = host_budget_bytes;
+    cfg.device_available = device_available;
     /* Builder limits bound the products and capacity growth below UINT64_MAX. */
     for (size_t i = 0u; i < tree->node_count; ++i)
         if (!tree->nodes[i].terminal) actions += tree->nodes[i].action_count;

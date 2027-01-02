@@ -283,19 +283,25 @@ int main(int argc, char **argv)
         pe_river_preflight_report_t plain, cached, frozen, bounded;
         const uint32_t widths[2]={32, 40};
         CHECK(pe_plo4_river_tree_build(&cfg.betting, &tree)==0);
-        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,0,0,&plain)==0 &&
+        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,0,0,0,&plain)==0 &&
               plain.verdict==PE_PREFLIGHT_FITS && plain.thread_scratch_bytes>0 &&
               plain.terminal_bytes>0);
-        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,1,0,&cached)==0 &&
+        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,1,0,0,&cached)==0 &&
               cached.terminal_bytes>plain.terminal_bytes && cached.locked_bytes==0);
-        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,1,1,&frozen)==0 &&
+        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,1,1,0,&frozen)==0 &&
               frozen.locked_bytes>0 && frozen.host_peak_bytes>cached.host_peak_bytes &&
               strcmp(frozen.estimate_hash,cached.estimate_hash)!=0);
-        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,frozen.budgeted_host_bytes,1,1,&bounded)==0 &&
+        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,frozen.budgeted_host_bytes,1,1,0,&bounded)==0 &&
               bounded.verdict==PE_PREFLIGHT_FITS);
-        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,frozen.budgeted_host_bytes-1,1,1,&bounded)==0 &&
+        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,frozen.budgeted_host_bytes-1,1,1,0,&bounded)==0 &&
               bounded.verdict==PE_PREFLIGHT_EXCEEDS);
         {
+            pe_execution_plan_t gpu_plan = plan;
+            gpu_plan.stages.update = PE_COMPUTE_CUDA;
+            CHECK(pe_plo4_lane_river_preflight(&tree,widths,&gpu_plan,0,1,1,0,&bounded)==0 &&
+                  bounded.verdict==PE_PREFLIGHT_INDETERMINATE);
+            CHECK(pe_plo4_lane_river_preflight(&tree,widths,&gpu_plan,0,1,1,1,&bounded)==0 &&
+                  bounded.verdict==PE_PREFLIGHT_FITS && bounded.device_peak_bytes>0);
             pe_river_preflight_config_t direct = cfg;
             direct.combos[0] = widths[0]; direct.combos[1] = widths[1];
             direct.max_nodes = PE_PLO4_RIVER_TREE_MAX_NODES;
@@ -304,9 +310,10 @@ int main(int argc, char **argv)
                   plain.nodes == bounded.nodes && plain.slots == bounded.slots);
             CHECK(tree.nodes && tree.nodes[0].action_count > 0);
             tree.nodes[0].actions[0].commitment += 1;
-            CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,0,0,&bounded) == -1);
+            CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,0,0,0,&bounded) == -1);
             tree.nodes[0].actions[0].commitment -= 1;
-            CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,0,0,&bounded) == 0);
+            CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,0,0,0,&bounded) == 0);
+
         }
         pe_plo4_river_tree_free(&tree);
     }
@@ -385,6 +392,15 @@ int main(int argc, char **argv)
     plan.traversal = PE_TRAVERSAL_EXTERNAL_SAMPLING;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_INDETERMINATE);
     plan.traversal = PE_TRAVERSAL_FULL_VECTOR;
+    plan.stages.update = PE_COMPUTE_CUDA;
+    cfg.device_available = 1;
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+          report.verdict == PE_PREFLIGHT_FITS &&
+          report.device_peak_bytes >= report.plan.slots * (2u * sizeof(float) + sizeof(uint32_t)));
+    cfg.device_budget_bytes = report.device_peak_bytes - 1u;
+    CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_EXCEEDS);
+    cfg.device_budget_bytes = 0;
+    cfg.device_available = 0;
     plan.stages.update = PE_COMPUTE_METAL;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_INDETERMINATE);
     cfg.device_available = 1;

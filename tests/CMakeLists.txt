@@ -2105,6 +2105,13 @@ add_poker_test(test_pe_storage_port)
 add_poker_test(test_pe_estimate)
 add_poker_test(test_river_preflight)
 set_tests_properties(test_river_preflight PROPERTIES LABELS "solver;memory")
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME bench_cuda_frozen_plo4_campaign
+        COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/test_bench_cuda_frozen_plo4.py)
+    set_tests_properties(bench_cuda_frozen_plo4_campaign PROPERTIES
+        LABELS "solver;cuda;benchmark" TIMEOUT 60)
+endif()
 if(TARGET pe-river-preflight)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)

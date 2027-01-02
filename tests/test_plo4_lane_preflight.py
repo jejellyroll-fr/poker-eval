@@ -74,6 +74,14 @@ class LanePreflightTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["schema"], "pe-plo4-lane-a/v6")
 
+    def test_update_backend_is_explicit(self):
+        result = self.run_lane("--iterations", "1", "--exploitability-interval", "1",
+                               "--update-backend", "cpu")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["update_backend"], "cpu_ref")
+        invalid = self.run_lane("--update-backend", "unknown")
+        self.assertNotEqual(invalid.returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -94,3 +94,44 @@ Each solver process has a configurable wall-time limit of 300 seconds by
 default. Timeouts, launch failures and invalid reports are retained as failed
 measurements, so the remaining checkpoints can still run. A failed campaign
 exits unsuccessfully.
+
+## Frozen-policy certification
+
+The lane also accepts `--update-backend cpu|cuda` for explicitly declared
+river trees. CUDA selection requires a validated runtime capability and
+fails if it is unavailable. The default remains CPU. The CUDA update adapter
+uses float32 device storage as described above.
+
+To compare matched solves and separately evaluate their exported average
+policies, build both `pe-plo4-lane-a` and `pe-plo4-certify`, then run on the
+same host with a new output directory.
+
+```sh
+python3 tools/bench_cuda_frozen_plo4.py \
+  --lane build/tools/pe-plo4-lane-a --certifier build/tools/pe-plo4-certify \
+  --range0 AsKsQd3c,AhAdKdKh --range1 9c8d5c6c,AcJdTd9d \
+  --iterations 20 --repeats 3 --output /tmp/plo4-frozen-cuda
+```
+
+Each run saves the tree, frozen policy, solve report and certificate. The
+summary compares maximum action-probability differences, per-player BR gaps
+and exploitability, with configurable tolerances. It records solve and
+separate certification process times, solve iterations per second and peak
+host RSS when available. CUDA reports float32 update precision separately
+from the configured storage precision. Its profile includes requested peak
+device buffer bytes, transfer bytes and CUDA stream times for transfers and
+kernel execution. Stream events add profiling overhead and exclude runtime
+allocation overhead. CPU runs have a null CUDA profile.
+
+Execution order alternates by repeat. Inputs supplied as `@PATH` are copied
+into the campaign directory before execution. The summary records input
+hashes and fails the campaign if native range hashes differ across runs or
+if either binary changes or disappears. The summary is retained on these
+integrity failures.
+Failed or timed-out backends remain visible and cause an unsuccessful exit.
+Use `--backends cpu` for a CPU-only smoke test. The separate certifier evaluates
+the frozen policy without solving again and shares native game and BR
+primitives with the solver. It provides an independent process check, not an
+independently implemented mathematical oracle. The example uses a bounded
+single-size river tree and small explicit ranges. NVIDIA execution and speedup
+must be established on a CUDA host.

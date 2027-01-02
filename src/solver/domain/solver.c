@@ -1052,6 +1052,17 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
         return PE_SOLVER_ERR_EXECUTION;
     }
 
+    solver->metrics.cuda_update_profile_available = 0;
+    if (solver->config.profile_cuda_updates && plan->stages.update == PE_COMPUTE_CUDA)
+    {
+        if (compute_ops != pe_compute_cuda_ops() ||
+            pe_compute_cuda_profile_enable(compute_self) != 0)
+        {
+            compute_ops->destroy(compute_self);
+            pe_traversal_ctx_destroy(&traversal);
+            return PE_SOLVER_ERR_EXECUTION;
+        }
+    }
     pe_solver_set_state(solver, PE_SOLVER_STATE_RUNNING);
     completed_iterations = pe_solver_iteration(solver);
     update_pass_count = pe_solver_uses_alternating_predictive_updates(plan)
@@ -1318,6 +1329,18 @@ static pe_solver_status_t pe_solver_run_vector(pe_solver_t *solver,
         compute_ops->destroy(compute_self);
         pe_solver_set_state(solver, PE_SOLVER_STATE_STOPPED);
         return PE_SOLVER_ERR_EXECUTION;
+    }
+    if (solver->config.profile_cuda_updates && plan->stages.update == PE_COMPUTE_CUDA)
+    {
+        if (pe_compute_cuda_profile_read(compute_self, &solver->metrics.cuda_update_profile) != 0)
+        {
+            pe_update_batch_destroy(&batch);
+            pe_traversal_ctx_destroy(&traversal);
+            compute_ops->destroy(compute_self);
+            pe_solver_set_state(solver, PE_SOLVER_STATE_STOPPED);
+            return PE_SOLVER_ERR_EXECUTION;
+        }
+        solver->metrics.cuda_update_profile_available = 1;
     }
     pe_update_batch_destroy(&batch);
     pe_traversal_ctx_destroy(&traversal);
