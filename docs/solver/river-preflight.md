@@ -17,7 +17,7 @@ produce an indeterminate result. Legal actions at later nodes follow the
 betting rules, stack limits and rounding configured for the tree.
 The tree hash identifies the betting tree and model. The separate
 `estimate_hash` identifies the versioned estimate inputs, including range
-widths, resolved execution axes, budgets and declared additional allocations.
+widths, declared big blind, resolved execution axes, budgets and declared additional allocations.
 It changes when these inputs change, even if the betting tree stays the same.
 It identifies the estimate, not the contents of the private ranges or a
 complete solve configuration. An invalid or incomplete tree has no estimate
@@ -31,7 +31,7 @@ thread scratch, locked strategy, terminal and device allocations are supplied
 by the caller in bytes. Use `UINT64_MAX` for an unknown allocation. Checkpoint
 disk bytes are reported separately and are not charged to RAM. Set
 `checkpoint_budget_bytes` to limit the declared checkpoint size. Zero means
-unlimited. The estimate hash includes this budget under the v2 identity.
+unlimited. The v4 estimate identity includes this budget and the declared big blind.
 An absent
 requested device or sampled traversal produces an indeterminate verdict.
 
