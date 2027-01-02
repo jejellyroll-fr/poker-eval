@@ -34,3 +34,24 @@ python3 benchmarks/solver/plo4_time_to_target.py \
   --methods cfr,cfr_plus,dcfr --combos 64 --iterations 100 --interval 10 \
   --fixed-horizon --seeds 11,23,37 --output /tmp/plo4-turn-paired.json
 ```
+
+## Extended horizon
+
+The [1,000-iteration campaign](pe_plo4_time_to_target_turn_1000_20270102.json)
+uses the same boards, methods, range seeds and 64-combo sample size. It records
+checkpoints every 50 iterations, including 100, 250, 500 and 1,000. The
+50-iteration spacing gives coarser crossing brackets than the short campaign.
+
+| Target, % of initial pot | CFR | CFR+ | DCFR |
+| --- | ---: | ---: | ---: |
+| 0.1% | 14/15 | 15/15 | 15/15 |
+| 0.05% | 7/15 | 15/15 | 9/15 |
+| 0.01% | 0/15 | 15/15 | 0/15 |
+
+Each count is a first observed hit across five boards and three seeds. The
+remaining runs are censored at 1,000 iterations. The report retains individual
+brackets and times. These results do not establish full-range convergence.
+
+To reproduce, use the same build command and replace `--iterations 100` with
+`--iterations 1000`, `--interval 10` with `--interval 50`, and the output path
+with a new file.
