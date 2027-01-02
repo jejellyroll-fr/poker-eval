@@ -32,7 +32,15 @@ def compare(folder, rows, tolerance, policy_tolerance):
 
 
 def first_target(points, backend, target):
-    if any(p["backends"][backend]["status"] != "certified" for p in points):
+    def valid(row):
+        return (row.get("status") == "certified"
+                and isinstance(row.get("exploitability_chips"), (int, float))
+                and math.isfinite(row["exploitability_chips"])
+                and isinstance(row.get("certified_process_seconds"), (int, float))
+                and math.isfinite(row["certified_process_seconds"])
+                and row["certified_process_seconds"] > 0)
+
+    if not points or any(not valid(p["backends"].get(backend, {})) for p in points):
         return {"status": "failed", "iterations": None, "certified_seconds": None}
     for point in sorted(points, key=lambda p: p["iterations"]):
         row = point["backends"][backend]
@@ -54,8 +62,12 @@ def summarize(runs, backends, target):
             speedups.append(speedup)
         observations.append({"repeat": run["repeat"], "targets": targets,
                              "parity_passed": parity, "cpu_over_cuda_speedup": speedup})
+    conditional = statistics.median(speedups) if speedups else None
+    all_pairs = bool(runs) and len(speedups) == len(runs)
     return {"observations": observations, "paired_speedup_count": len(speedups),
-            "median_paired_speedup": statistics.median(speedups) if speedups else None}
+            "repeat_count": len(runs), "all_repeats_paired": all_pairs,
+            "median_paired_speedup": conditional if all_pairs else None,
+            "conditional_median_paired_speedup": conditional}
 
 
 def campaign(args):
@@ -91,7 +103,7 @@ def campaign(args):
     complete = complete and not integrity_errors
     parity = (all(p["parity_passed"] is True for r in runs for p in r["points"])
               if len(args.backends) == 2 else None)
-    report = {"schema": "pe-plo4-certified-target/v2", "binary_sha256": identities,
+    report = {"schema": "pe-plo4-certified-target/v3", "binary_sha256": identities,
               "board": args.board, "ranges": original_ranges, "range_input_sha256": range_sha256,
               "integrity_errors": integrity_errors,
               "budgets": sorted(args.budgets), "target_chips": args.target_chips,
