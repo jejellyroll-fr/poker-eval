@@ -27,7 +27,13 @@ class PloAblationTests(unittest.TestCase):
         path = Path(__file__).with_name("results") / "plo_ablations_macos_arm64.json.gz"
         with gzip.open(path, "rt") as stream:
             report = json.load(stream)
-        self.assertEqual(report["summary"], ablations.summarize(report["spots"], report["parameters"]["repeats"]))
+        self.assertEqual(report["summary"], ablations.summarize_v1(report["spots"], report["parameters"]["repeats"]))
+        current = ablations.summarize(report["spots"], report["parameters"]["repeats"])
+        for key, summary in current.items():
+            for target, result in summary["targets"].items():
+                self.assertEqual(result["speed_gate_passed"], report["summary"][key]["targets"][target]["gate_passed"])
+                if result["quality_regressions"]:
+                    self.assertFalse(result["gate_passed"])
         fixtures = {s["id"]: s for s in json.loads(selective.river.SPOTS.read_text())["spots"]}
         self.assertEqual(set(fixtures), {s["spot"] for s in report["spots"]})
         for spot in report["spots"]:
@@ -62,6 +68,18 @@ class PloAblationTests(unittest.TestCase):
         spot = synthetic_spot()
         spot["runs"][0]["game_hash"] = 11
         with self.assertRaisesRegex(ValueError, "unmatched"):
+            ablations.summarize([spot], 2)
+
+    def test_speed_cannot_hide_a_paired_quality_regression(self):
+        spot = synthetic_spot()
+        row = next(r for r in spot["runs"] if r["variant"] == "selective" and r["repeat"] == 1)
+        row["run"]["best_nashconv"] = "10000000000000001/100000000000000000"
+        result = next(iter(ablations.summarize([spot], 2)["test/selective"]["targets"].values()))
+        self.assertTrue(result["speed_gate_passed"])
+        self.assertEqual(result["quality_regressions"], 1)
+        self.assertFalse(result["gate_passed"])
+        row["run"]["best_nashconv"] = "-1/10"
+        with self.assertRaisesRegex(ValueError, "negative"):
             ablations.summarize([spot], 2)
 
     @unittest.skipUnless(os.environ.get("PE_CD_CFR_LIBRARY"), "native scheduler not supplied")
