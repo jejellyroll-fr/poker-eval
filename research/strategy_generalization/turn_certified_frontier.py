@@ -214,6 +214,51 @@ def aggregate(targets, records):
     return {"schema": "pe-plo4-turn-certified-frontier-summary/v2", "groups": groups, "resources": resources}
 
 
+def paired_cost_summary(targets, records):
+    """Compare process and offline certification costs at each observed target."""
+    indexed = {}
+    for row in records:
+        key = (row["spot"], row["seed"], row["method"], row["horizon"])
+        if key in indexed:
+            raise ValueError("duplicate cost record")
+        indexed[key] = row
+        for field in ("process_seconds", "oracle_seconds"):
+            value = row.get(field)
+            if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+                raise ValueError("invalid cost measurement")
+    groups = []
+    for spot in SPOTS:
+        for fraction in TARGETS:
+            rows = [r for r in targets if r["spot"] == spot and r["pot_fraction"] == fraction]
+            methods = {}
+            for method in METHODS[1:]:
+                pairs = []
+                for row in rows:
+                    hits = [row["methods"][m] for m in ("cfr", method)]
+                    if any(h["status"] != "reached" for h in hits):
+                        continue
+                    try:
+                        ref, alt = [indexed[spot, row["seed"], m, h["first_observed_horizon"]]
+                                    for m, h in zip(("cfr", method), hits)]
+                    except KeyError as exc:
+                        raise ValueError("missing matched cost record") from exc
+                    pairs.append({"seed": row["seed"], "process_speedup": ref["process_seconds"] / alt["process_seconds"],
+                                  "process_plus_oracle_speedup": (ref["process_seconds"] + ref["oracle_seconds"]) /
+                                                                 (alt["process_seconds"] + alt["oracle_seconds"])})
+                def stats(field):
+                    values = [p[field] for p in pairs]
+                    return {"median": statistics.median(values) if values else None,
+                            "min": min(values) if values else None, "max": max(values) if values else None}
+                methods[method] = {"matched": len(pairs), "censored": len(rows) - len(pairs),
+                                   "process": stats("process_speedup"),
+                                   "process_plus_oracle": stats("process_plus_oracle_speedup"), "pairs": pairs}
+            groups.append({"spot": spot, "pot_fraction": fraction, "methods_vs_cfr": methods})
+    return {"schema": "pe-plo4-turn-paired-cost-summary/v1", "groups": groups,
+            "scope": "First observed target per method and seed. Process includes native work and export. "
+                     "Oracle times are offline and share caches, so process plus oracle is an observed "
+                     "cost, not a cold independent runtime estimate. Ratios above one favor the method."}
+
+
 def run(binary, output, source_commit=None, cpu_model=None):
     if output.exists():
         raise FileExistsError(f"output already exists: {output}")
@@ -279,18 +324,23 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--audit", action="store_true")
     parser.add_argument("--summary", action="store_true", help="print the aggregate of an existing campaign")
+    parser.add_argument("--cost-summary", action="store_true", help="print paired process and oracle cost ratios")
     parser.add_argument("--source-commit", help="operator-supplied full source revision used to build the binary")
     parser.add_argument("--cpu-model", help="operator-supplied CPU model")
     args = parser.parse_args()
     if args.source_commit and not re.fullmatch(r"[0-9a-f]{40}", args.source_commit):
         parser.error("--source-commit must be a full lowercase Git revision")
-    if args.audit or args.summary:
-        with gzip.open(args.output, "rt", encoding="utf-8") as f:
-            campaign = json.load(f)
+    if args.audit or args.summary or args.cost_summary:
+        raw = args.output.read_bytes()
+        campaign = json.loads(gzip.decompress(raw))
         if args.audit:
             audit(campaign)
         if args.summary:
             print(json.dumps(aggregate(campaign["targets"], campaign["records"]), indent=2, sort_keys=True))
+        if args.cost_summary:
+            costs = paired_cost_summary(campaign["targets"], campaign["records"])
+            costs["campaign_sha256"] = sha(raw)
+            print(json.dumps(costs, indent=2, sort_keys=True))
     elif args.binary:
         run(args.binary.resolve(), args.output, args.source_commit, args.cpu_model)
     else:

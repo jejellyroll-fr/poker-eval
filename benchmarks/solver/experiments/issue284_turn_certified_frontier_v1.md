@@ -1,5 +1,18 @@
 # Issue #284 bounded turn certified frontier
 
+The [paired cost summary](issue284_turn_paired_cost_summary_v1.json) compares
+native process time and process plus offline oracle time at each method's first
+observed target. Censored pairs are excluded from ratios and counted separately.
+Each pair uses a fresh solve at its reported horizon. Oracle timings share
+caches and therefore do not establish cold end-to-end certification speed.
+Reproduce the audited summary with
+
+```sh
+python3 research/strategy_generalization/turn_certified_frontier.py \
+  --audit --cost-summary \
+  --output benchmarks/solver/experiments/issue284_turn_certified_frontier_v1.json.gz
+```
+
 The [campaign](issue284_turn_certified_frontier_v1.json.gz) contains 81 fresh
 solves across three predeclared boards, three range seeds, CFR/CFR+/DCFR and
 100/500/1,000 iteration horizons. Each policy was independently evaluated

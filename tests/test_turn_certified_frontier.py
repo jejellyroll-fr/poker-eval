@@ -1,6 +1,7 @@
 import sys
 import copy
 import gzip
+import hashlib
 import json
 import tempfile
 import unittest
@@ -13,6 +14,32 @@ import turn_certified_frontier as frontier
 
 
 class CertifiedFrontierTest(unittest.TestCase):
+    def test_paired_costs_use_each_methods_first_hit_and_censor_missing(self):
+        spot, fraction = frontier.SPOTS[0], frontier.TARGETS[0]
+        target = {"spot": spot, "seed": 11, "pot_fraction": fraction,
+                  "methods": {"cfr": {"status": "reached", "first_observed_horizon": 500},
+                              "cfr+": {"status": "reached", "first_observed_horizon": 100},
+                              "dcfr": {"status": "censored", "first_observed_horizon": None}}}
+        records = [{"spot": spot, "seed": 11, "method": method, "horizon": horizon,
+                    "process_seconds": process, "oracle_seconds": oracle}
+                   for method, horizon, process, oracle in (("cfr", 500, 10, 4), ("cfr+", 100, 5, 2))]
+        result = frontier.paired_cost_summary([target], records)["groups"][0]["methods_vs_cfr"]
+        self.assertEqual(result["cfr+"]["process"]["median"], 2)
+        self.assertEqual(result["cfr+"]["process_plus_oracle"]["median"], 2)
+        self.assertEqual(result["dcfr"]["censored"], 1)
+        for invalid in (records[:-1], records + records[:1], [dict(records[0], oracle_seconds=0), records[1]]):
+            with self.assertRaises(ValueError):
+                frontier.paired_cost_summary([target], invalid)
+
+    def test_archived_paired_cost_summary(self):
+        archive = ROOT / "benchmarks/solver/experiments/issue284_turn_certified_frontier_v1.json.gz"
+        expected = json.loads(archive.with_name("issue284_turn_paired_cost_summary_v1.json").read_text())
+        raw = archive.read_bytes()
+        campaign = json.loads(gzip.decompress(raw))
+        result = frontier.paired_cost_summary(campaign["targets"], campaign["records"])
+        result["campaign_sha256"] = hashlib.sha256(raw).hexdigest()
+        self.assertEqual(result, expected)
+
     def records(self):
         return [
             {"spot": "test", "seed": seed, "method": method, "horizon": horizon,
