@@ -12,8 +12,15 @@ Run from the repository root with a new output path.
 ```sh
 python3 -m research.abstraction_eval.matched_turn_quality \
   --output /tmp/matched-turn-quality.json --checkpoints 10 100 500 --repeats 3
+python3 -m research.abstraction_eval.audit_matched_turn /tmp/matched-turn-quality.json
 python3 -m unittest research.abstraction_eval.test_matched_turn_quality
+python3 -m unittest research.abstraction_eval.test_audit_matched_turn
 ```
+
+The audit checks fixture hashes, run and checkpoint coverage, the sum of
+original-game deviation gains, cumulative timings and target crossings. It
+recomputes the matched comparisons from the repetitions. Consistency does not
+authenticate the report or independently certify the best-response evaluator.
 
 The target is the sum of unilateral gains in BB. A crossing is the first
 observed checkpoint and includes the preceding checkpoint as a lower bracket.

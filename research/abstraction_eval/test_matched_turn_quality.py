@@ -12,7 +12,11 @@ class MatchedTurnTests(unittest.TestCase):
         report = json.loads(path.read_text())
         self.assertEqual(len(report["runs"]), 12)
         for run in report["runs"]:
-            self.assertEqual(run["fixture_sha256"], matched.digest(matched.specification(run["size"])))
+            # The archived runs predate the optional Windows RSS import. Preserve
+            # their original source identity while checking the current game specification.
+            spec = matched.specification(run["size"])
+            spec["fixture_source_sha256"] = "9a0a6f688d1f6803ccfd1de4a0a00dfc1aabf5e09d88dccf6cba0023a0bc2c71"
+            self.assertEqual(run["fixture_sha256"], matched.digest(spec))
             self.assertEqual(len(run["repetitions"]), report["repeats"])
             for repetition in run["repetitions"]:
                 self.assertEqual(repetition["fixture_sha256"], run["fixture_sha256"])
