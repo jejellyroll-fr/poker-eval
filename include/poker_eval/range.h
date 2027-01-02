@@ -22,6 +22,13 @@
  * - Categories: `AAxx`, `AKds` (double-suited)
  * - PLO categories: `AADS`, `BROADWAYDS`, `RUNDOWN`
  *
+ * Pineapple range notation (three private cards):
+ * - Specific hands: `AsKhQd`
+ * - Rank patterns: `AKQ`, `AAx`, `xxx` (all three-card hands)
+ * - Suit shape: `AKQ[suits=2-1]`, `AAx[suits=1-1-1]`
+ * - Rank patterns match at least the named ranks. Percentage rankings are
+ *   not supported for these patterns.
+ *
  * PLO5/PLO6 range notation (unambiguous suit structure):
  * - Rank patterns: `AAxxx`, `AKQxx`, `AAKKxx`
  * - Suit shape: `AAxxx[suits=2-2-1]`, `AAKKxx[suits=2-2-2]`

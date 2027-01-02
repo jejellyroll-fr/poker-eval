@@ -276,9 +276,62 @@ static void test_view(void)
     pe_range_free(r);
 }
 
+static void test_pineapple_named_ranges(void)
+{
+    const struct { const char *name; size_t count; } cases[] = {
+        {"AKQ", 64u}, {"AAx", 292u}, {"xxx", 22100u},
+        {"AKQ[suits=3]", 4u}, {"AKQ[suits=2-1]", 36u},
+        {"AKQ[suits=1-1-1]", 24u}, {"AsKhQd", 1u}
+    };
+    for (size_t i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i)
+    {
+        pe_range_t *range = NULL;
+        pe_status_t status = pe_range_parse(game_pineapple, cases[i].name,
+                                           no_dead(), NULL, &range);
+        CHECK(status == PE_STATUS_OK && range != NULL, "Pineapple %s failed", cases[i].name);
+        if (range)
+        {
+            CHECK(range->count == cases[i].count, "%s has %zu combos, expected %zu",
+                  cases[i].name, range->count, cases[i].count);
+            pe_range_free(range);
+        }
+    }
+    StdDeck_CardMask dead = no_dead();
+    StdDeck_CardMask_SET(dead, StdDeck_MAKE_CARD(StdDeck_Rank_ACE, StdDeck_Suit_SPADES));
+    pe_range_t *weighted = NULL;
+    CHECK(pe_range_parse(game_pineapple8, "AKQ:0.5", dead, NULL, &weighted)
+          == PE_STATUS_OK && weighted != NULL, "weighted Pineapple parse failed");
+    if (weighted)
+    {
+        CHECK(weighted->count == 48u, "blocked Pineapple count %zu", weighted->count);
+        for (size_t i = 0u; i < weighted->count; ++i)
+        {
+            CHECK(weighted->combos[i].weight == 0.5, "Pineapple weight differs");
+            CHECK(!StdDeck_CardMask_ANY_SET(weighted->combos[i].hand, dead),
+                  "Pineapple returned a dead card");
+        }
+        pe_range_free(weighted);
+    }
+    weighted = NULL;
+    CHECK(pe_range_parse(game_pineapple, "AsKhQd", dead, NULL, &weighted)
+          == PE_STATUS_OK && weighted != NULL && weighted->count == 0u,
+          "blocked concrete Pineapple hand was not skipped");
+    pe_range_free(weighted);
+
+    const char *invalid[] = {"AKQ[suits=2-2]", "AKQ[suits=0-3]", "10%", "AsAsQd", "AKQs"};
+    for (size_t i = 0u; i < sizeof(invalid) / sizeof(invalid[0]); ++i)
+    {
+        pe_range_t *range = NULL;
+        CHECK(pe_range_parse(game_pineapple8, invalid[i], no_dead(), NULL, &range)
+              != PE_STATUS_OK, "invalid Pineapple token %s accepted", invalid[i]);
+        pe_range_free(range);
+    }
+}
+
 int main(void)
 {
     test_hand_counts();
+    test_pineapple_named_ranges();
     test_refusals();
     test_duplicates_are_folded();
     test_preparation_is_idempotent();
