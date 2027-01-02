@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from research.rlcd.calibration import fit, metrics, plo_board_group, predict, prepare, validate
 
@@ -144,6 +146,27 @@ class DataTests(unittest.TestCase):
             (root / "model.json").write_text(json.dumps(meta))
             with self.assertRaisesRegex(ValueError, "metadata"):
                 predict(root, synthetic()[0]["features"])
+
+    def test_invalid_model_probability_abstains(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "lightgbm.txt").write_text("test")
+            features = synthetic()[0]["features"]
+            from research.rlcd.calibration import FEATURES
+            meta = {"schema": "pe-cars-lightgbm/v1", "features": list(FEATURES),
+                    "model_sha256": hashlib.sha256(b"test").hexdigest(), "action": "cfr_plus",
+                    "calibration": {"kind": "sigmoid_logit", "coefficient": 1., "intercept": 0.},
+                    "feature_min": [1e-6] * len(FEATURES), "feature_max": [1e6] * len(FEATURES)}
+            (root / "model.json").write_text(json.dumps(meta))
+            for value in (float("nan"), float("inf"), -0.01, 1.01, 0., 1.):
+                booster = SimpleNamespace(predict=lambda *args, **kwargs: [value])
+                module = SimpleNamespace(Booster=lambda **kwargs: booster)
+                with self.subTest(value=value), patch.dict("sys.modules", {"lightgbm": module}):
+                    result = predict(root, features)
+                    if value in (0., 1.):
+                        self.assertTrue(result["applicable"])
+                    else:
+                        self.assertEqual(result, {"applicable": False, "reason": "invalid_model_probability"})
 
     @unittest.skipUnless(importlib.util.find_spec("lightgbm") and importlib.util.find_spec("sklearn"),
                          "optional ML dependencies unavailable")
