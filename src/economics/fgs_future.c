@@ -416,6 +416,10 @@ static int evaluate(const pe_future_config_t *c,uint64_t samples,uint64_t seed,
     future_state initial={0};
     if (!result || !valid(c,policy) || !max_nodes || samples==1 ||
         (mystery && !valid_mystery(c,mystery))) return -1;
+    /* Each sampled path visits the initial state and, for a positive
+       horizon, at least one successor. Reject impossible budgets before
+       traversing the separate mystery validation tree. */
+    if (samples && samples > max_nodes / (c->hands > 0 ? 2u : 1u)) return -1;
     initial.button=c->button;
     for (int p=0;p<c->players;++p) {
         initial.stack[p]=c->stacks[p]; initial.bounty[p]=c->bounty[p];

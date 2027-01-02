@@ -55,7 +55,8 @@ typedef int (*pe_future_policy_fn)(const pe_future_policy_view_t *view,
 
 /* Terminal value is static ICM plus cash bounties earned within the horizon.
    Remaining bounty balances have no terminal value. max_nodes bounds all
-   visited states in either mode. Exact mode uses samples=0; MC requires >=2.
+   visited evaluation states in either mode. Mystery validation has its own
+   limit of max_nodes. Exact mode uses samples=0; MC requires >=2.
    Returns -1 on invalid input or exhausted budget, leaving result unchanged. */
 int pe_future_evaluate(const pe_future_config_t *config, uint64_t samples,
                        uint64_t seed, uint64_t max_nodes, pe_future_result_t *result);
