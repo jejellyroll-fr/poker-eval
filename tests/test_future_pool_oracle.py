@@ -1,4 +1,6 @@
 """Independent physical-ticket and rational path oracle for future mystery pools."""
+from research.cd_cfr.native_library import load_library
+
 import ctypes as C
 from fractions import Fraction as F
 from itertools import permutations
@@ -94,7 +96,7 @@ def oracle(stacks, prizes, blinds, antes, button, weights, tickets):
 class FuturePoolOracleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.lib = C.CDLL(os.environ['PE_FUTURE_SOLVER_LIB'])
+        cls.lib = load_library(os.environ['PE_FUTURE_SOLVER_LIB'])
         cls.evaluate = cls.lib.pe_future_evaluate_mystery_pool_moments
         cls.evaluate.argtypes = [C.POINTER(Config), C.POINTER(C.c_double), C.c_size_t,
                                 C.c_uint64, C.c_uint64, C.c_uint64, C.POINTER(Moments)]

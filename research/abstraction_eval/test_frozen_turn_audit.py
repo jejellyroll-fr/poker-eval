@@ -2,6 +2,7 @@ import copy
 import gzip
 import json
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -12,6 +13,15 @@ from . import plo_turn_quality as game
 
 
 class FrozenTurnAuditTests(unittest.TestCase):
+    def test_source_digest_normalizes_checkout_line_endings(self):
+        with tempfile.TemporaryDirectory() as temp:
+            lf, crlf = Path(temp) / "lf.py", Path(temp) / "crlf.py"
+            lf.write_bytes(b"first\nsecond\n")
+            crlf.write_bytes(b"first\r\nsecond\r\n")
+            self.assertEqual(frozen.matched.source_digest(lf), frozen.matched.source_digest(crlf))
+            crlf.write_bytes(b"changed\r\n")
+            self.assertNotEqual(frozen.matched.source_digest(lf), frozen.matched.source_digest(crlf))
+
     def test_recorded_policies(self):
         path = Path(__file__).with_name("frozen_turn_policies_v1.json.gz")
         with gzip.open(path, "rt", encoding="utf-8") as source:
