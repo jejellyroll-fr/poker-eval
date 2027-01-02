@@ -1320,13 +1320,14 @@ static int preflight_identity(const pe_river_preflight_config_t *cfg,
 {
     tree_text_t text;
     memset(&text, 0, sizeof(text));
-    tree_text_append(&text, "pe-river-preflight/v3|");
+    tree_text_append(&text, "pe-river-preflight/v4|");
     tree_text_append(&text, tree_hash);
 #define ADD_INTEGER(value) do { tree_text_append(&text, "|"); \
     tree_text_append_u64(&text, (uint64_t)(value)); } while (0)
 #define ADD_DOUBLE(value) do { tree_text_append(&text, "|"); \
     tree_text_append_double(&text, (value)); } while (0)
     ADD_INTEGER(cfg->model);
+    ADD_DOUBLE(cfg->betting.big_blind);
     ADD_INTEGER(sizeof(pe_plo4_river_tree_node_t));
     ADD_INTEGER(cfg->combos[0]); ADD_INTEGER(cfg->combos[1]); ADD_INTEGER(cfg->max_nodes);
     ADD_INTEGER(cfg->host_budget_bytes); ADD_INTEGER(cfg->device_budget_bytes);

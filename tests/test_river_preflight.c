@@ -268,6 +268,14 @@ int main(int argc, char **argv)
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
           strcmp(estimate_hash, report.estimate_hash) == 0);
     {
+        double big_blind = cfg.betting.big_blind;
+        cfg.betting.big_blind = big_blind * 2;
+        CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+              report.verdict == PE_PREFLIGHT_FITS && strcmp(plo_hash, report.tree_hash) == 0 &&
+              strcmp(estimate_hash, report.estimate_hash) != 0);
+        cfg.betting.big_blind = big_blind;
+    }
+    {
         pe_plo4_river_tree_t tree={0};
         pe_river_preflight_report_t plain, cached, frozen, bounded;
         const uint32_t widths[2]={32, 40};
