@@ -9,7 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.bench_cuda_frozen_plo4 import measure, policy_distance, sha
+from tools.bench_cuda_frozen_plo4 import measure, policy_distance, sha, snapshot_ranges, binary_identity_errors
 
 
 def compare(folder, rows, tolerance, policy_tolerance):
@@ -61,6 +61,9 @@ def summarize(runs, backends, target):
 def campaign(args):
     identities = {"lane": sha(args.lane), "certifier": sha(args.certifier)}
     args.output.mkdir(parents=True, exist_ok=False)
+    original_ranges = [args.range0, args.range1]
+    range_arguments, range_sha256 = snapshot_ranges(original_ranges, args.output)
+    args.range0, args.range1 = range_arguments
     runs = []
     for repeat in range(args.repeats):
         points = []
@@ -74,14 +77,23 @@ def campaign(args):
             points.append({"iterations": budget, "backends": rows,
                            "parity_passed": parity, "comparison": details})
         runs.append({"repeat": repeat, "points": points})
-    if identities != {"lane": sha(args.lane), "certifier": sha(args.certifier)}:
-        raise ValueError("binary changed during campaign")
+    integrity_errors = binary_identity_errors({"lane": args.lane, "certifier": args.certifier}, identities)
+    hashes = {tuple(row["range_hashes"]) for run in runs for point in run["points"]
+              for row in point["backends"].values() if row["status"] == "certified"}
+    if len(hashes) > 1:
+        integrity_errors["ranges"] = "native range hashes differ across the campaign"
+    if integrity_errors:
+        for run in runs:
+            for point in run["points"]:
+                point["parity_passed"] = False
     complete = all(row["status"] == "certified" for run in runs for point in run["points"]
                    for row in point["backends"].values())
+    complete = complete and not integrity_errors
     parity = (all(p["parity_passed"] is True for r in runs for p in r["points"])
               if len(args.backends) == 2 else None)
     report = {"schema": "pe-plo4-certified-target/v1", "binary_sha256": identities,
-              "board": args.board, "ranges": [args.range0, args.range1],
+              "board": args.board, "ranges": original_ranges, "range_input_sha256": range_sha256,
+              "integrity_errors": integrity_errors,
               "budgets": sorted(args.budgets), "target_chips": args.target_chips,
               "tolerance_chips": args.tolerance, "policy_tolerance": args.policy_tolerance,
               "backends": args.backends, "complete": complete, "parity_passed": parity,

@@ -33,6 +33,22 @@ class FrozenTargetTests(unittest.TestCase):
         self.assertEqual(summary["observations"][0]["targets"]["cuda"]["status"], "failed")
         self.assertIsNone(summary["median_paired_speedup"])
 
+    def test_integrity_failure_retains_report(self):
+        with tempfile.TemporaryDirectory() as temp:
+            binary = Path(__file__)
+            args = SimpleNamespace(lane=binary, certifier=binary, output=Path(temp) / "out",
+                                   repeats=1, budgets=[5], backends=["cpu", "cuda"],
+                                   tolerance=1e-5, policy_tolerance=1e-4, target_chips=0.1,
+                                   board="board", range0="a", range1="b")
+            with patch.object(bench, "measure", return_value={"status": "failed"}), \
+                 patch.object(bench, "binary_identity_errors", return_value={"lane": "changed"}):
+                self.assertEqual(bench.campaign(args), 1)
+            import json
+            report = json.loads((args.output / "summary.json").read_text())
+            self.assertEqual(report["integrity_errors"], {"lane": "changed"})
+            self.assertFalse(report["complete"])
+            self.assertIsNone(report["summary"]["median_paired_speedup"])
+
     def test_campaign_alternates_and_retains_failures(self):
         calls = []
 
