@@ -1,8 +1,9 @@
 """Independent compatible-hand oracle for the historical hybrid experiment.
 
 This module intentionally does not import the production fixed-opponent
-traversal or the hybrid discovery implementation. It shares only the range
-parser, hand evaluator, and canonical JSON policy hash utilities.
+traversal or the hybrid discovery implementation. It shares the range parser,
+default ranker and policy hash utilities. Callers may supply an independent
+ranker for cross-checks.
 """
 
 from __future__ import annotations
@@ -55,13 +56,14 @@ def candidate(subset: str, reference: dict[str, Any], argmax: dict[str, Any],
     return result
 
 
-def traverse(manifest: dict[str, Any], profile: dict[str, Any], ranges: tuple[str, str]) -> tuple[float,float,dict[str,Any]]:
+def traverse(manifest: dict[str, Any], profile: dict[str, Any], ranges: tuple[str, str],
+             rank_hand=omaha_best_value) -> tuple[float,float,dict[str,Any]]:
     nodes = {int(row["id"]): row for row in manifest["nodes"]}
     policy = {int(row["node"]): row["probabilities"] for row in profile["decisions"]}
     hands = [parse_weighted_range(ranges[s], f"range{s}") for s in (0,1)]
     board_text = manifest["board"].replace(",", "")
     board = [board_text[i:i+2] for i in range(0,len(board_text),2)]
-    ranks = [[omaha_best_value(h["cards"], board) for h in hands[s]] for s in (0,1)]
+    ranks = [[rank_hand(h["cards"], board) for h in hands[s]] for s in (0,1)]
     pairs = [(i,j,float(a["weight"])*float(b["weight"]))
              for i,a in enumerate(hands[0]) for j,b in enumerate(hands[1])
              if not (a["mask"] & b["mask"])]
