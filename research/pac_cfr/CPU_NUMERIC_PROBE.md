@@ -110,3 +110,23 @@ numerical evidence and timings. On that run scalar and NEON were eligible for
 positive, zero-positive, near-tie and update-boundary inputs. Cancellation,
 mixed-tail and thin-mass inputs failed the dot, positive-sum and normalization
 budgets respectively. A single timing run does not establish a speedup.
+
+## Value after normalization
+
+The v3 ranking gate also checks the value of the observed normalized policy
+against the probe's second input vector, interpreted as fixed action values.
+The reference uses the positive binary32 regret inputs. Both projections use
+exact rational arithmetic. The interval propagates the normalization bound
+through the signed action values. It excludes errors in the action values and
+does not certify solver EV or exploitability. A zero-support action must have
+zero policy mass. Input support lost in binary32 conversion and denominators
+without a positive lower bound remain unverified.
+
+```bash
+python3 -m research.pac_cfr.policy_value_budget /path/to/new.json
+python3 -m unittest research.pac_cfr.test_policy_value_budget
+```
+
+The command replays the v3 report before calculating projections. Zero-mass
+cases have no policy value. Observed and conservative budget decisions are
+reported separately. Historical reports are unchanged.
