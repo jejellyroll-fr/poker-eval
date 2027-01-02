@@ -623,12 +623,14 @@ def analyze_set(runs, required=REQUIRED_CHECKS):
             else:
                 step_timing_complete = False
 
-    # Latest attempt of each required check.
-    checks = {}
-    for _, job in sorted(jobs, key=lambda x: (x[1].get("run_attempt") or 1,
-                                              x[1]["id"])):
+    # A check name shared by different jobs cannot establish which check
+    # satisfied branch protection. Never choose a successful one by ID order.
+    named_checks = collections.defaultdict(list)
+    for _, job in jobs:
         if job["name"] in required:
-            checks[job["name"]] = job
+            named_checks[job["name"]].append(job)
+    ambiguous = sorted(name for name, matches in named_checks.items() if len(matches) != 1)
+    checks = {name: matches[0] for name, matches in named_checks.items() if len(matches) == 1}
     required_ok = (len(checks) == len(required) and all(
         j.get("conclusion") == "success" for j in checks.values()))
     ttr = last = last_queue = last_exec = None
@@ -676,6 +678,7 @@ def analyze_set(runs, required=REQUIRED_CHECKS):
         "step_timing_complete": step_timing_complete,
         "duration_s": seconds(start, max(ends)) if ends and not rerun else None,
         "required_ok": required_ok,
+        "ambiguous_required_checks": ambiguous,
         "time_to_required_s": ttr,
         "last_required": last,
         "last_required_queue_s": last_queue,
@@ -705,6 +708,8 @@ def comparison_exclusions(runs, result):
         reasons.add("rerun")
     if not result["required_ok"]:
         reasons.add("required_checks_not_successful")
+    if result.get("ambiguous_required_checks"):
+        reasons.add("ambiguous_required_check_names")
     for run in runs:
         if run["event"] == "pull_request" and len(run.get("pull_request_numbers") or []) != 1:
             reasons.add("unknown_pull_request")
