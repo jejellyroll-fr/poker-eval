@@ -416,6 +416,18 @@ static void test_omaha_private_width(void)
         CHECK(pe_range_parse(four[g], "AsKsQhJc,KcKd9c9d", dead, NULL, &pe)
               == PE_STATUS_OK && pe && pe->count == 1, "blocked concrete");
         pe_range_free(pe);
+        const char *expressions[] = {"AsKsQhJc@50 + AcKcQdJh@50",
+                                     "AsKsQhJc@50 - AcKcQdJh@50"};
+        for (size_t i = 0; i < sizeof(expressions)/sizeof(expressions[0]); ++i) {
+            pe = NULL;
+            arp_range_t reference = {0};
+            int parsed = ARP_ParseOmahaRange(expressions[i], no_dead(), four[g], &reference);
+            int status = pe_range_parse(four[g], expressions[i], no_dead(), NULL, &pe);
+            CHECK(parsed && status == PE_STATUS_OK && pe && pe->count == reference.count,
+                  "weighted Omaha expression %s", expressions[i]);
+            if (parsed) ARP_FreeRange(&reference);
+            pe_range_free(pe);
+        }
     }
 
     for (size_t g = 0; g < sizeof(five)/sizeof(five[0]); ++g) {

@@ -677,6 +677,17 @@ static int is_concrete_omaha4_range(const char *range_str, size_t range_length)
         }
         if (cards_text_length != 8u)
             return 0;
+        if (p < end) {
+            char *weight_end = NULL;
+            const char *weight = ++p;
+            (void)strtod(weight, &weight_end);
+            if (weight_end == weight || weight_end > end)
+                return 0;
+            p = weight_end;
+            if (p < end && *p == '%') ++p;
+            while (p < end && isspace((unsigned char)*p)) ++p;
+            if (p != end) return 0;
+        }
         found = 1;
 
         if (!separator)
