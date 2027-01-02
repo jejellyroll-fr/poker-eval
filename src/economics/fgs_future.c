@@ -193,16 +193,15 @@ static int valid(const pe_future_config_t *c, const future_policy *policy)
     if (!pe_finite_double(c->cash_fraction) || c->cash_fraction<0 || c->cash_fraction>1 ||
         (c->bounty_mode==PE_BOUNTY_FIXED && c->cash_fraction<1) ||
         (c->bounty_mode==0 && c->cash_fraction>0)) return 0;
-    double total=0, weights=0;
+    double total=0;
     for (int p=0;p<c->players;++p) {
         if (!pe_finite_double(c->stacks[p]) || c->stacks[p]<=0 ||
             !pe_finite_double(c->bounty[p]) || c->bounty[p]<0 ||
             (!c->bounty_mode && c->bounty[p]>0) ||
             (!policy && (!pe_finite_double(c->winner_weight[p]) || c->winner_weight[p]<=0))) return 0;
         total+=c->stacks[p];
-        if (!policy) weights+=c->winner_weight[p];
     }
-    if (!pe_finite_double(total) || !pe_finite_double(weights)) return 0;
+    if (!pe_finite_double(total)) return 0;
     for (int p=0;p<c->payouts;++p)
         if (!pe_finite_double(c->prize[p]) || c->prize[p]<0 ||
             (p && c->prize[p]>c->prize[p-1])) return 0;
@@ -219,7 +218,7 @@ static int probabilities(const pe_future_config_t *c,const future_state *s,int h
                          double *prob,const future_policy *policy)
 {
     int p=s->button, count=active_count(s,c->players);
-    double total=0;
+    double total=0, largest=0;
     if (policy) {
         pe_future_policy_view_t view={0};
         view.hand=hand; view.players=c->players; view.button=s->button;
@@ -238,9 +237,16 @@ static int probabilities(const pe_future_config_t *c,const future_state *s,int h
     }
     for (p=0;p<c->players;++p) {
         if (!pe_finite_double(prob[p]) || prob[p]<0 || (s->stack[p]<=0 && prob[p]>0)) return -1;
+        if (prob[p]>largest) largest=prob[p];
+    }
+    if (largest<=0) return -1;
+    /* Weights are relative. Scale first so their sum cannot overflow. */
+    for (p=0;p<c->players;++p) {
+        double weight=prob[p];
+        prob[p]/=largest;
+        if (weight>0 && prob[p]<=0) return -1;
         total+=prob[p];
     }
-    if (!pe_finite_double(total) || total<=0) return -1;
     for (p=0;p<c->players;++p) {
         double weight=prob[p];
         prob[p]/=total;

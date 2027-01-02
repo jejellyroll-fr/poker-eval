@@ -1,5 +1,6 @@
 #include <poker_eval/economics/fgs_future.h>
 #include <math.h>
+#include <float.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -324,6 +325,35 @@ static int check_mystery_policy(void)
     return 0;
 }
 
+static int large_weight_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)user;
+    for (int p=0;p<view->players;++p)
+        weights[p]=(view->active_mask & (1u<<p)) ? DBL_MAX : 0.;
+    return 0;
+}
+
+static int check_weight_scaling(void)
+{
+    pe_future_config_t c={0};
+    pe_future_result_t reference={0}, scaled={0}, saved;
+    c.players=2; c.payouts=1; c.hands=1;
+    c.stacks[0]=10; c.stacks[1]=20; c.prize[0]=100;
+    c.big_blind[0]=10;
+    c.winner_weight[0]=c.winner_weight[1]=1;
+    CHECK(!pe_future_evaluate(&c,0,0,3,&reference));
+    /* A direct sum of these finite weights overflows. */
+    c.winner_weight[0]=c.winner_weight[1]=DBL_MAX;
+    CHECK(!pe_future_evaluate(&c,0,0,3,&scaled));
+    for (int p=0;p<2;++p) CHECK(NEAR(scaled.total_ev[p],reference.total_ev[p]));
+    CHECK(!pe_future_evaluate_policy(&c,large_weight_policy,NULL,0,0,3,&scaled));
+    for (int p=0;p<2;++p) CHECK(NEAR(scaled.total_ev[p],reference.total_ev[p]));
+    saved=scaled;
+    c.winner_weight[0]=DBL_MIN;
+    CHECK(pe_future_evaluate(&c,0,0,3,&scaled)!=0 && !memcmp(&saved,&scaled,sizeof(saved)));
+    return 0;
+}
+
 static int check_state_policy(void)
 {
     pe_future_config_t c={0};
@@ -447,6 +477,7 @@ int main(void)
     CHECK(!check_mystery_pool());
     CHECK(!check_sampled_mystery_coverage());
     CHECK(!check_joint_mystery());
+    CHECK(!check_weight_scaling());
     CHECK(!check_state_policy());
     CHECK(!check_mystery_policy());
     CHECK(!check_mystery());

@@ -48,6 +48,8 @@ typedef struct {
 
 /* Supply nonnegative winner weights in absolute seat order. Inactive seats
    must have weight zero and at least one active weight must be positive.
+   Weights are normalized after scaling by the largest weight. A positive
+   weight whose probability underflows to zero is rejected.
    Return zero on success. The callback must be deterministic and depend only
    on the view and immutable user data for reproducible exact and MC runs. */
 typedef int (*pe_future_policy_fn)(const pe_future_policy_view_t *view,
