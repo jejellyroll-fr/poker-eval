@@ -1,6 +1,6 @@
 import copy
 import json
-import subprocess
+import subprocess  # nosec B404: local probe
 import tempfile
 import unittest
 
@@ -41,7 +41,8 @@ class ControllerCostTest(unittest.TestCase):
                      ("tie", "controller", "129", "1"),
                      ("tie", "controller", "1", "0")):
             with self.subTest(args=args):
-                self.assertNotEqual(subprocess.run([str(self.executable), *args]).returncode, 0)
+                # nosemgrep: local probe argument list
+                self.assertNotEqual(subprocess.run([str(self.executable), *args]).returncode, 0)  # nosec B603
 
     def test_recorded_report_and_corruption(self):
         report = json.loads((ROOT / "research/pac_cfr/controller_cost_macos_arm64.json").read_text())

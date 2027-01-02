@@ -4,7 +4,7 @@ import hashlib
 import json
 import platform
 import statistics
-import subprocess
+import subprocess  # nosec B404: local compiler and probe
 import tempfile
 from pathlib import Path
 
@@ -17,14 +17,16 @@ FLAGS = ["-O2", "-std=c11", "-I", str(ROOT / "include")]
 
 def build(directory, compiler):
     executable = Path(directory) / "controller-cost"
+    # nosemgrep: explicit compiler argument list
     subprocess.run([compiler, *FLAGS, *(str(ROOT / p) for p in SOURCES[:2]),
-                    "-lm", "-o", str(executable)], check=True)
+                    "-lm", "-o", str(executable)], check=True)  # nosec B603
     return executable
 
 
 def measure(executable, scenario, mode, combos, iterations):
+    # nosemgrep: local probe argument list
     output = subprocess.check_output(
-        [str(executable), scenario, mode, str(combos), str(iterations)], text=True)
+        [str(executable), scenario, mode, str(combos), str(iterations)], text=True)  # nosec B603
     row = json.loads(output)
     counts = row["counts"]
     if row["elapsed_ns"] <= 0 or row["block_bytes"] <= 0 or len(counts) != 3:
@@ -92,8 +94,9 @@ def main():
         return
     if not 1 <= args.iterations <= 10000000 or not 1 <= args.repeats <= 100:
         parser.error("iterations or repeats out of range")
+    # nosemgrep: compiler version uses an explicit argument list
     report = {"schema": 1, "platform": platform.platform(),
-              "compiler": subprocess.check_output([args.cc, "--version"], text=True).splitlines()[0],
+              "compiler": subprocess.check_output([args.cc, "--version"], text=True).splitlines()[0],  # nosec B603
               "flags": ["-O2", "-std=c11", "-I", "include"], "iterations": args.iterations, "repeats": args.repeats,
               "sources_sha256": {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
                                  for p in SOURCES}, "cases": []}

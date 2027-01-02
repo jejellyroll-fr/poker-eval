@@ -15,7 +15,7 @@
     "src/solver/domain/adaptive_precision.c": "d09b3e4056aeded066ece62473f042d117388ef987106db2284796cc19afc52a",
     "include/poker_eval/solver/pe_adaptive_precision.h": "4842ed4477971971e26732c9455abcd89033225bb7da718bb04eed4a5577e32c",
     "include/poker_eval/solver/pe_solver_config.h": "973e564827348194aca9802bdda32aea28a4f6208a073163f79bba6c43f7a69a",
-    "research/pac_cfr/controller_cost.py": "fd35de6f03e0462371d7e2e17a935ced21fe6218d1f3a6a3c2724b1c4faff244"
+    "research/pac_cfr/controller_cost.py": "6e6627971eb8e78110754b7c5558b65fc28ca87bd38dddfd4bac7d6f895bfd9e"
   },
   "cases": [
     {
