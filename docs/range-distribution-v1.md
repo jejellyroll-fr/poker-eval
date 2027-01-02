@@ -86,3 +86,38 @@ card, missing no-Low mass and playing the board were each detected by the
 distribution tests. The results are recorded in
 `docs/evidence/range-distribution-1311-mutations.json`. The broader mutation
 suite remains tracked by issue #1312.
+
+## Production verification
+
+The installed wheel is tested on Linux, macOS and Windows by
+`.github/workflows/range-distribution.yml`. The independent test-only oracle
+enumerates five-card candidates from restricted decks, including exactly two
+private and three board cards for Omaha. The suite also checks twelve exchange
+and distribution cases, width regressions, and the 32 fixed historical
+histograms. The historical JSON fixture remains unchanged by the test runner.
+
+To archive the exhaustive matrix from an installed wheel, run
+
+```sh
+python tools/check_range_distribution_matrix.py --output artifacts/range-matrix.json
+```
+
+The report records the revision, build flags, fixture digest, profile, denominator,
+runtime and observed bins for each case. Update reference data in a separate
+review with independent evidence.
+
+The production mutation campaign requires a committed checkout, CMake, a C/C++
+toolchain, Python development headers and pytest. Run
+
+```sh
+python tools/check_range_distribution_mutations.py --output artifacts/range-mutations.json
+```
+
+The campaign creates and removes a detached worktree. It checks the baseline
+first, rebuilds native mutations, and records killed mutants, survivors,
+equivalent cases, build failures and harness errors separately. A failed build
+or test collection is never a kill. The current campaign declares no equivalent
+mutants. Review any survivor explicitly before accepting a change. M01–M25
+cover production equivalents of the historical themes, and M26–M29 cover suit
+translation, typed capabilities, stale native batches and High/Low field swaps.
+The CI artifacts retain the tested revision and results.
