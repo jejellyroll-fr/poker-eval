@@ -3,8 +3,9 @@
 A new push to a pull request must cancel the runs of the previous revision, and
 nothing else may ever be cancelled or dropped: not another pull request, not
 another workflow, not a re-run's neighbours, not a master, tag, scheduled,
-manual or publication run. The single exception is listed in
-`SUPERSEDING_PUSHES`.
+manual or publication run. Exceptions for superseding pushes are listed in
+`SUPERSEDING_PUSHES`. Read-only gate shadows can replace another shadow for
+the same pull request revision.
 
 The tests read the real workflow files, evaluate their `concurrency` expressions
 with a small evaluator and replay GitHub's queueing rules on simulated events:
@@ -632,13 +633,14 @@ def check_workflow_run_consumers(workflows):
                 if block.get("cancel-in-progress") is not True or "queue" in block:
                     problems.append(f"{filename}: shadow evaluations must supersede duplicates")
                 actions = Actions(workflows)
-                def shadow_event(run_id, pr=10, sha="abc", event="pull_request"):
-                    payload = workflow_run(run_id, watched, event=event)
+                def shadow_event(run_id, pr=10, sha="abc", event="pull_request", source=watched):
+                    payload = workflow_run(run_id, source, event=event)
                     payload["event"]["workflow_run"].update({
                         "head_sha": sha, "pull_requests": [{"number": pr}] if pr else [],
                     })
                     return payload
-                for event in (shadow_event(1), shadow_event(2), shadow_event(3, sha="def"),
+                other_source = next(name for name in config["workflows"] if name != watched)
+                for event in (shadow_event(1), shadow_event(2, source=other_source), shadow_event(3, sha="def"),
                               shadow_event(4, pr=11), shadow_event(5, pr=None),
                               shadow_event(6, event="push")):
                     actions.deliver(event, only=filename)
