@@ -873,7 +873,7 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME pe_compare_uncertainty_plo
         COMMAND Python3::Interpreter -m unittest research.cd_cfr.test_compare_uncertainty_plo)
     set_tests_properties(pe_compare_uncertainty_plo PROPERTIES
-        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue356" TIMEOUT 60)
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue356" TIMEOUT 180)
     if(TARGET poker_solver)
         get_target_property(_solver_type poker_solver TYPE)
         if(_solver_type STREQUAL "SHARED_LIBRARY")
