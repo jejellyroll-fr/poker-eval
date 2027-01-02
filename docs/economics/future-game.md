@@ -99,6 +99,19 @@ for depletion across hands as well as simultaneous eliminations. The reported
 moments are marginal per seat. Monte Carlo samples policy paths, with the same
 coverage and budget checks as the other mystery APIs.
 
+For portfolio or table-level uncertainty, use
+`pe_future_evaluate_mystery_pool_covariance` or its `_policy` variant with
+the same inputs. The result includes the marginal moments and three symmetric
+matrices for path, conditional reward and total utility covariance. Their
+diagonals agree with the corresponding marginal variances. Off-diagonal
+reward covariance accounts for competition for the same tickets. Given seat
+counts `k_i` and `k_j` in a pool of `N > 1` tickets, it is
+`-population_variance * k_i * k_j / (N - 1)` for distinct seats. A pool of
+one ticket has zero conditional covariance. Total covariance adds path and
+expected conditional reward covariance. In sampled mode, path covariance
+uses the unbiased sample estimator and conditional covariance is averaged
+over sampled paths. Rewards remain independent of future decisions.
+
 The `test_fgs_future` target includes a three-seat hand-computed joint fixture
 and a seeded Monte Carlo comparison. Run it with
 `ctest --test-dir build -R '^test_fgs_future$' --output-on-failure`.
