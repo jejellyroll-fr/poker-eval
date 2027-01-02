@@ -187,3 +187,20 @@ The [hosted snapshot](release-candidate-1.3.8-ff47647f-workflows.json)
 at 2027-01-01 21:51 UTC shows all four required workflows queued.
 The hosted gate remains unpassed. These local artifacts do not authorize
 publication, tagging or an FPDB dependency change.
+
+## Job-level refresh for ff47647f · 2027-01-02
+
+The [exact-SHA job snapshot](release-candidate-1.3.8-ff47647f-job-gates-20270102.json)
+was collected at 07:18 UTC. All five workflows are unpassed. CI Pipeline,
+CMake Build, Install Test and macOS arm64 completed with cancellation.
+The [sanitizer run](https://github.com/jejellyroll-fr/poker-eval/actions/runs/53171977737)
+completed with failure. Its full-suite step reported a LeakSanitizer leak in
+`test_cuda_cfr_bench_smoke` and timeouts in
+`test_plo4_weighted_raised_compare` and `test_plo4_river_raise_native`.
+The [benchmark fix](https://github.com/jejellyroll-fr/poker-eval/commit/42df5d2bd5b92ae15637c5c1b860e543f694a203)
+releases the update batch on every exit and is present in PR #1202. It is absent
+from the pinned candidate. The two PLO4 timeouts still need investigation.
+Select a new integrated candidate and rerun the gates and installed/native
+checks before making any release decision. Replaying the snapshot with
+`python3 ci/release_job_evidence.py --replay docs/release-candidate-1.3.8-ff47647f-job-gates-20270102.json`
+returns exit code 2 while the gate is unpassed.

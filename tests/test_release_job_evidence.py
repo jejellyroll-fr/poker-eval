@@ -71,6 +71,17 @@ class ReleaseJobEvidenceTest(unittest.TestCase):
         self.assertFalse(evidence["verification"]["passed"])
         self.assertEqual(evidence["revision"], "6fab91d77d10ce24851cacc0efa8d2af98551376")
 
+    def test_ff47647f_job_snapshot_replays_failure(self):
+        path = Path(__file__).resolve().parents[1] / "docs/release-candidate-1.3.8-ff47647f-job-gates-20270102.json"
+        evidence = json.loads(path.read_text())
+        result = verify(evidence)
+        self.assertEqual(result, evidence["verification"])
+        self.assertEqual(evidence["revision"], "ff47647fdffda482e301d91a86c670cac3022d90")
+        self.assertFalse(result["passed"])
+        sanitizer = evidence["workflows"]["infra-sanitizers.yml"]
+        self.assertEqual(sanitizer["runs"][-1]["conclusion"], "failure")
+        self.assertEqual(result["gates"]["infra-sanitizers.yml"]["jobs"]["ASan + UBSan (full suite)"], "not_passed")
+
 
 if __name__ == "__main__":
     unittest.main()
