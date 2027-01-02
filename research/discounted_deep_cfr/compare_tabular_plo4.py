@@ -72,7 +72,7 @@ def first_targets(points, targets):
 
 def run(args):
     started = time.perf_counter()
-    fixture = load_weighted_plo_fixture(args.fixture)
+    fixture = load_weighted_plo_fixture(args.fixture, max_hand_pairs=args.max_nodes)
     if fixture["hole_card_count"] != 4:
         raise ValueError("requires a PLO4 fixture")
     scenario = next((s for s in fixture["scenarios"] if s["street"] == "river"), None)
@@ -94,7 +94,10 @@ def run(args):
         if iteration not in checkpoints:
             continue
         tick = time.perf_counter()
-        exported = export_policy(states, solver.average_policy())
+        average = solver.average_policy()
+        average_seconds = time.perf_counter() - tick
+        tick = time.perf_counter()
+        exported = export_policy(states, average)
         raw = (json.dumps(exported, sort_keys=True, indent=2) + "\n").encode()
         (args.output / f"policy-{iteration}.json").write_bytes(raw)
         export_seconds = time.perf_counter() - tick
@@ -105,7 +108,8 @@ def run(args):
         points.append({"iteration": iteration, "exploitability": quality,
                        "pot_normalized_exploitability": quality / 2.0,
                        "training_seconds": training_seconds,
-                       "solve_seconds": setup_seconds + training_seconds,
+                       "solve_seconds": setup_seconds + training_seconds + average_seconds,
+                       "average_seconds": average_seconds,
                        "export_seconds": export_seconds,
                        "certification_seconds": certification_seconds,
                        "elapsed_seconds": time.perf_counter() - started,
@@ -121,7 +125,8 @@ def run(args):
                          "dcfr_parameters": {"alpha": 2, "beta": 0, "gamma": 2}
                          if args.solver == "dcfr" else None},
               "environment": {"platform": platform.platform(), "machine": platform.machine(),
-                              "python": platform.python_version(), "numpy": np.__version__},
+                              "python": platform.python_version(), "numpy": np.__version__,
+                              "precision": "float64"},
               "setup_seconds": setup_seconds, "checkpoints": points,
               "targets": first_targets(points, args.targets),
               "peak_rss_native": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,

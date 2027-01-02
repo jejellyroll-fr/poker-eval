@@ -30,14 +30,17 @@ def load_run(directory):
         check = point["independent_check"]
         lp, spiel = check["sequence_form_exploitability"], check["openspiel_exploitability"]
         quality = point["pot_normalized_exploitability"]
-        if (not all(math.isfinite(x) for x in (lp, spiel, quality))
+        if (not all(math.isfinite(x) and x >= 0 for x in (lp, spiel, quality))
                 or abs(lp - spiel) > 1e-6 or abs(quality - lp / 2) > 1e-9):
             raise ValueError("inconsistent certificate or pot normalization")
+        solve, elapsed = point["solve_seconds"], point["elapsed_seconds"]
+        if not all(math.isfinite(x) and x > 0 for x in (solve, elapsed)) or elapsed < solve:
+            raise ValueError("invalid solve or elapsed timing")
     return report, label
 
 
 def compare(directories, targets):
-    if not targets or any(not math.isfinite(t) or t <= 0 for t in targets):
+    if not targets or len(set(targets)) != len(targets) or any(not math.isfinite(t) or t <= 0 for t in targets):
         raise ValueError("targets must be finite and positive")
     loaded = [load_run(directory) for directory in directories]
     if not any(r["schema"].startswith("tabular-") for r, _ in loaded):
@@ -66,10 +69,13 @@ def compare(directories, targets):
                 "elapsed_seconds": hit["elapsed_seconds"] if hit else None,
             }
         runs.append({"label": label, "final_pot_fraction": points[-1]["pot_normalized_exploitability"],
+                     "precision": report.get("environment", {}).get("precision", "unrecorded"),
                      "peak_rss_native": report["peak_rss_native"],
                      "peak_rss_unit": report["peak_rss_unit"], "targets": hits})
     return {"schema": "plo4-baseline-comparison/v1", "fixture_id": identity[0],
             "fixture_sha256": identity[1], "checkpoints": identity[2], "runs": runs,
+            "precision_matched": len({r["precision"] for r in runs}) == 1
+                and all(r["precision"] != "unrecorded" for r in runs),
             "scope": "bounded synthetic river only; native #284 comparison remains open"}
 
 

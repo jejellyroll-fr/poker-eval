@@ -6,8 +6,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from research.discounted_deep_cfr.compare_plo4_baselines import compare, load_run
+from research.sequence_form.plo_reference import load_weighted_plo_fixture
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "research/sequence_form/fixtures/weighted_plo4_showdown_v1.json"
@@ -15,6 +17,24 @@ SCRIPT = ROOT / "research/discounted_deep_cfr/compare_tabular_plo4.py"
 
 
 class CompareBaselinesTest(unittest.TestCase):
+    def test_expansion_budget_precedes_showdown_enumeration(self):
+        with patch("research.sequence_form.plo_reference.enumerate_weighted_plo_showdowns") as expand:
+            with self.assertRaisesRegex(ValueError, "expansion budget"):
+                load_weighted_plo_fixture(FIXTURE, max_hand_pairs=1)
+            expand.assert_not_called()
+
+    def test_rejects_negative_quality_and_invalid_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "run"
+            original = self.make_run(directory, "tabular-plo4-time-to-target/v1", "dcfr")
+            for field, value in (("pot_normalized_exploitability", -0.1),
+                                 ("solve_seconds", float("nan")), ("elapsed_seconds", 0)):
+                altered = copy.deepcopy(original)
+                altered["checkpoints"][0][field] = value
+                (directory / "report.json").write_text(json.dumps(altered))
+                with self.assertRaises(ValueError):
+                    load_run(directory)
+
     def make_run(self, directory, schema, label):
         directory.mkdir()
         raw = b"[]\n"
