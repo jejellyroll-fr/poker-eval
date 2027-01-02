@@ -8,7 +8,6 @@ import json
 import math
 import pathlib
 import random
-import resource
 import sys
 import time
 
@@ -16,6 +15,14 @@ EXPECTED_REFERENCE_REVISION = "0e4de9b3015640b3abceb431a9ff45cb18bbcd75"
 EXPECTED_MODEL_SHA256 = "bf365b6f0be9d249b026f12778faab1f2114c9d6d6702e9c4bbf983f1636f93f"
 REFERENCE_HORIZON = 1000
 GAMES = ("KuhnPoker", "LeducPoker", "GoofSpiel3", "SmallMatrix")
+
+
+def peak_rss_kib():
+    try:
+        import resource
+    except ImportError:
+        return None
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
 
 
 def sha256_file(path):
@@ -204,7 +211,7 @@ def main():
             "policy_inference_calls": inference_calls,
             "model_load_seconds": model_load_seconds,
             "model_bytes": model_path.stat().st_size,
-            "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+            "peak_rss_kib": peak_rss_kib(),
             "python": sys.version.split()[0],
             "torch": torch.__version__,
             "torch_cuda_runtime": torch.version.cuda,
