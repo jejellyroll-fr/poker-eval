@@ -30,6 +30,11 @@ class FrozenTurnAuditTests(unittest.TestCase):
                 oracle.verify(rows, policy, mode, record)
                 with self.assertRaises(ValueError):
                     oracle.verify(rows, policy, mode, dict(record, original_nashconv_bb=999))
+                with self.assertRaises(ValueError):
+                    oracle.verify(rows, policy, mode, dict(record, abstract_nashconv_bb=999))
+                for player in (0, 1):
+                    self.assertAlmostEqual(oracle.evaluate(rows, policy, mode, player, abstract_response=True),
+                                           game.evaluate(rows, policy, mode, player, abstract_response=True))
             policy = copy.copy(policies[1])
             policy.pop(next(iter(policy)))
             with self.assertRaises(ValueError):

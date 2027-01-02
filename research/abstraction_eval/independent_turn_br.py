@@ -8,7 +8,7 @@ from collections import defaultdict
 import math
 
 
-def evaluate(rows, policy, mode="identity", responder=None):
+def evaluate(rows, policy, mode="identity", responder=None, *, abstract_response=False):
     if mode not in ("identity", "card", "action", "combined") or responder not in (None, 0, 1):
         raise ValueError("invalid mode or responder")
     if not rows or any(not math.isfinite(r[5]) or r[5] < 0 or r[4] not in (0., .5, 1.) for r in rows):
@@ -63,9 +63,12 @@ def evaluate(rows, policy, mode="identity", responder=None):
 
         legal = ("f", "c") if segment in ("b", "xb") else ("x", "b")
         if player == responder:
+            if abstract_response and mode in ("action", "combined") and street == 0 and not prefix and not segment:
+                return branch(legal[0], entries)
             private_groups = defaultdict(list)
             for i, weight in entries:
-                private_groups[rows[i][player]].append((i, weight))
+                hand = 0 if abstract_response and mode in ("card", "combined") else rows[i][player]
+                private_groups[hand].append((i, weight))
             choose = max if player == 0 else min
             return math.fsum(choose(branch(a, group) for a in legal)
                              for group in private_groups.values())
@@ -86,11 +89,18 @@ def verify(rows, policy, mode, checkpoint, tolerance=1e-8):
     """Check the frozen profile and both unrestricted deviation gains."""
     value = evaluate(rows, policy, mode)
     gains = (evaluate(rows, policy, mode, 0) - value, value - evaluate(rows, policy, mode, 1))
+    abstract_br0 = evaluate(rows, policy, mode, 0, abstract_response=True)
+    abstract_br1 = evaluate(rows, policy, mode, 1, abstract_response=True)
+    abstract_gains = [abstract_br0 - value, value - abstract_br1]
+    abstract_nashconv = max(0., abstract_br0 - abstract_br1)
     if (not math.isclose(value, checkpoint["value_bb"], rel_tol=0, abs_tol=tolerance)
             or any(not math.isclose(a, b, rel_tol=0, abs_tol=tolerance)
                    for a, b in zip(gains, checkpoint["original_deviation_gains_bb"]))
             or len(checkpoint["original_deviation_gains_bb"]) != 2
+            or not math.isclose(abstract_nashconv, checkpoint["abstract_nashconv_bb"],
+                                rel_tol=0, abs_tol=2*tolerance)
             or not math.isclose(math.fsum(gains), checkpoint["original_nashconv_bb"],
                                 rel_tol=0, abs_tol=2*tolerance)):
         raise ValueError("independent frozen-policy values differ")
-    return {"value_bb": value, "deviation_gains_bb": list(gains), "nashconv_bb": math.fsum(gains)}
+    return {"value_bb": value, "deviation_gains_bb": list(gains), "nashconv_bb": math.fsum(gains),
+            "abstract_nashconv_bb": abstract_nashconv, "abstract_deviation_gains_bb": abstract_gains}

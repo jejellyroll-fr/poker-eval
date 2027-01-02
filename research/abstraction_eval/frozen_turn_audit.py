@@ -96,6 +96,13 @@ def audit(report):
             if len(expected) != 4 or any(not math.isclose(a, b, rel_tol=0, abs_tol=1e-8)
                                          for a, b in zip(values, expected)):
                 raise ValueError("independent result differs")
+            if "abstract_nashconv_bb" in recorded or "abstract_deviation_gains_bb" in recorded:
+                gains = recorded.get("abstract_deviation_gains_bb", [])
+                if (len(gains) != 2 or not math.isclose(result["abstract_nashconv_bb"],
+                        recorded.get("abstract_nashconv_bb", math.nan), rel_tol=0, abs_tol=1e-8)
+                        or any(not math.isclose(a, b, rel_tol=0, abs_tol=1e-8)
+                               for a, b in zip(result["abstract_deviation_gains_bb"], gains))):
+                    raise ValueError("independent abstract result differs")
     return {"runs": len(runs), "verified_checkpoints": len(runs) * len(checkpoints)}
 
 

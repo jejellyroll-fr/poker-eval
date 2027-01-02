@@ -44,7 +44,9 @@ The [frozen policy archive](frozen_turn_policies_v1.json.gz) contains all
 36 checkpoints for the three hand widths and four abstraction modes. The
 independent evaluator enumerates the public betting tree and groups compatible
 deals by revealed cards and the responding player's private hand. It verifies
-the policy value and each unrestricted unilateral gain. An independent
+the policy value and each unrestricted unilateral gain. It also recomputes
+the internal NashConv using the declared card and action restrictions.
+New audit outputs include the two restricted deviation gains separately. An independent
 bit-mask ranker and rational chance enumeration also cross-check every
 showdown and deal weight against the training fixture.
 The audit checks complete policy coverage, hashes and checkpoint coverage.
