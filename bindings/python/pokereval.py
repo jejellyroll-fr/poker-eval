@@ -341,6 +341,9 @@ Examples:
                     "omaha58": 5, "omaha6": 6, "o6": 6, "omaha86": 6,
                     "o86": 6, "omaha68": 6}.get(
                         re.sub(r"[-_\s]", "", game))
+        pineapple = re.sub(r"[-_\s]", "", game) in (
+            "pineapple", "pineapple8", "pineapplecrazy", "pineapplelazy",
+            "pa", "pa8", "pacrazy", "palazy")
         stud = "stud" in game or game in ("soko", "sökö") or game == "razz"
         blocked = {c.lower() for c in board_card_strings + dead_card_strings}
         suits = "hdcs"
@@ -364,6 +367,10 @@ Examples:
                     if not re.fullmatch(rf"(?:[2-9TJQKA][hdcs]){{{extended}}}", expression, re.I):
                         raise ValueError(f"{game_name} requires an explicit {extended}-card pocket")
                     generated = [[expression[i:i+2] for i in range(0, 2 * extended, 2)]]
+                elif pineapple:
+                    if not re.fullmatch(r"(?:[2-9TJQKA][hdcs]){3}", expression, re.I):
+                        raise ValueError(f"{game_name} requires an explicit 3-card pocket")
+                    generated = [[expression[i:i+2] for i in range(0, 6, 2)]]
                 elif omaha:
                     generated = self.omaha_hands(expression, dead_cards=list(board_card_strings) + list(dead_card_strings))
                 elif stud:
@@ -671,6 +678,7 @@ of keyword arguments with the following meaning:
 game      : the variant: holdem, holdem8, omaha, omaha8, fusion, 7stud,
             7stud8, 7studnsq, razz, lowball, lowball27, and the draw games
             5draw, 5draw8, 5drawnsq, 5draw_std, 5draw8_std, 5drawnsq_std,
+            pineapple, pineapple8, pineapple_crazy, pineapple_lazy,
             27_triple_draw, a5_triple_draw, archie, badugi, badugi_hilo,
             drawmaha, drawmaha49, drawmaha_zero, drawmaha_dugi, soko.
             5draw, 5draw8 and 5drawnsq are the joker variants: they deal

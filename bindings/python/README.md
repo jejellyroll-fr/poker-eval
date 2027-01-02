@@ -33,6 +33,20 @@ cmake .. -DBUILD_BINDINGS=ON
 cmake --build .
 ```
 
+## Pineapple equity
+
+The Python binding supports `pineapple`, `pineapple8`,
+`pineapple_crazy` and `pineapple_lazy`, including their registered aliases.
+Use three-card pockets for direct evaluation. Range equity accepts explicit
+three-card pockets and optional weights.
+
+```python
+pe.calculate_range_equity(
+    "pineapple", [["AsAdKc{25%}", "3c5d6h{75%}"], ["QsQdJh"]],
+    board_card_strings=["2c", "4d", "7h", "9s", "Jc"],
+)
+```
+
 ## Reproducible Monte Carlo
 
 Sampling (`iterations=N`) draws from a thread-local PCG32 generator, not libc
