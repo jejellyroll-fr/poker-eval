@@ -72,7 +72,7 @@ def main():
     for path in paths:
         with gzip.open(path, "rt", encoding="utf-8") as source:
             archives.append(json.load(source))
-    report = paired_quality(*archives)
+    report = paired_quality(archives[0], archives[1])
     report["archive_sha256"] = [hashlib.sha256(path.read_bytes()).hexdigest() for path in paths]
     with args.output.open("x", encoding="utf-8") as output:
         json.dump(report, output, indent=2, allow_nan=False)
