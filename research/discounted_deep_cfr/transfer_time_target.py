@@ -213,7 +213,8 @@ def main():
                            "--variant", variant, "--baseline", baseline, "--seed", str(seed),
                            "--iterations", str(args.iterations), "--traversals", str(args.traversals),
                            "--checkpoints", *map(str, args.checkpoints), "--targets", *map(str, args.targets)]
-                subprocess.run(command, check=True)  # nosec B603
+                # The executable is the current Python interpreter and arguments are separate.
+                subprocess.run(command, check=True)  # nosec B603  # nosemgrep
                 with gzip.open(args.output / f"{variant}-{baseline}-{seed}.json.gz", "rt") as f:
                     reports.append(json.load(f))
     (args.output / "summary.json").write_text(json.dumps(summarize(reports), indent=2, sort_keys=True) + "\n")

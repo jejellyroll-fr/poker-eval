@@ -33,7 +33,7 @@ class TransferTargetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "run.json.gz"
             env = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
-            subprocess.run(  # nosec B603
+            subprocess.run(  # nosec B603  # nosemgrep
                 [sys.executable, str(SCRIPT), "--worker", "--fixture", str(FIXTURE),
                  "--output", str(path), "--iterations", "2", "--traversals", "4",
                  "--checkpoints", "1", "2"], check=True, env=env,
