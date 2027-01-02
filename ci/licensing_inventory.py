@@ -47,20 +47,37 @@ def load_manifest(path=MANIFEST):
     if data.get("schema_version") != 1 or not isinstance(data.get("records"), list):
         raise ValueError("unsupported or malformed provenance manifest")
     validate_dependency_exceptions(data.get("dependency_exceptions", []))
+    record_ids = set()
     for record in data["records"]:
         if not record.get("id") or not record.get("paths"):
             raise ValueError("each record needs an id and at least one path")
+        if record["id"] in record_ids:
+            raise ValueError(f"duplicate provenance record {record['id']}")
+        record_ids.add(record["id"])
         if record.get("review_status") == "reviewed" and not record.get("license_expression"):
             raise ValueError(f"reviewed record {record['id']} needs a license expression")
+        if record.get("review_status") == "reviewed" and (
+                not record.get("license_evidence") or not record.get("copyright_holders")):
+            raise ValueError(f"reviewed record {record['id']} needs license evidence and copyright holders")
+    paths_seen = set()
     for item in data.get("tracked_files", []):
         if not item.get("path") or not item.get("review_status"):
             raise ValueError("each tracked file needs a path and review_status")
+        if item["path"] in paths_seen:
+            raise ValueError(f"duplicate tracked path {item['path']}")
+        paths_seen.add(item["path"])
+        if item["review_status"] not in ("unreviewed", "reviewed"):
+            raise ValueError(f"invalid review status for {item['path']}")
         if item["review_status"] == "unreviewed" and (not item.get("owner") or not item.get("remediation")):
             raise ValueError(f"unreviewed file {item['path']} needs an owner and remediation path")
         if item["review_status"] == "unreviewed" and item.get("license_expression") is not None:
             raise ValueError(f"unreviewed file {item['path']} must not assert a license")
         if item["review_status"] == "reviewed" and not item.get("license_expression"):
             raise ValueError(f"reviewed file {item['path']} needs a license expression")
+        if item["review_status"] == "reviewed" and (
+                item["license_expression"] in ("NOASSERTION", "NONE") or
+                not item.get("evidence") or not item.get("copyright_holders")):
+            raise ValueError(f"reviewed file {item['path']} needs license evidence and copyright holders")
     validate_component_assessments(data)
     return data
 
@@ -361,6 +378,40 @@ def inventory_drift(current_paths, recorded_paths):
     return sorted(set(current_paths) - set(recorded_paths)), sorted(set(recorded_paths) - set(current_paths))
 
 
+def refresh_inventory(manifest, paths):
+    """Update scope without replacing existing reviews or inventing provenance."""
+    previous = {item["path"]: item for item in manifest.get("tracked_files", [])}
+    entries = []
+    for path in sorted(paths):
+        if path in previous:
+            entries.append(previous[path])
+            continue
+        entries.append({
+            "path": path, "component": component_for(path), "source_area": source_area_for(path),
+            "review_status": "unreviewed", "historical_path_status": "not_assessed",
+            "historical_path_evidence": "Origin and upstream lineage have not been assessed.",
+            "header_observations": header_observations(path), "license_expression": None,
+            "evidence": [], "copyright_holders": [], "owner": "maintainers",
+            "remediation": "Review file history, headers, origins, generated inputs, and distribution role.",
+        })
+    manifest["tracked_files"] = entries
+    for field, assessment_field, remediation in (
+        ("component", "component_assessments", "Review component paths, origins, rights and license evidence."),
+        ("source_area", "source_area_assessments", "Trace source paths to build targets and review their origins and rights."),
+    ):
+        old = {row[field]: row for row in manifest.get(assessment_field, [])}
+        counts = {}
+        for item in entries:
+            counts[item[field]] = counts.get(item[field], 0) + 1
+        manifest[assessment_field] = [
+            {**old.get(name, {field: name, "review_status": "unreviewed", "license_expression": None,
+                              "owner": "maintainers", "remediation": remediation}), "tracked_path_count": count}
+            for name, count in sorted(counts.items())
+        ]
+    validate_component_assessments(manifest)
+    return manifest
+
+
 def validate_notice_files(root=ROOT):
     required = ("LICENSE", "LICENCE", "THIRD_PARTY_NOTICES.md")
     missing = [name for name in required if not (Path(root) / name).is_file()]
@@ -440,6 +491,11 @@ def main():
         validate_dependency_exceptions(manifest.get("dependency_exceptions", []))
     validate_notice_files()
     paths = tracked_paths()
+    if "--refresh-inventory" in sys.argv:
+        refreshed = refresh_inventory(manifest, paths)
+        MANIFEST.write_text(json.dumps(refreshed, indent=2) + "\n", encoding="utf-8")
+        print(f"Refreshed {len(paths)} tracked paths; new entries remain unreviewed.")
+        return 0
     if "--write-sbom" in sys.argv:
         write_spdx()
         print("Wrote conservative SPDX 2.3 source inventory with unresolved license/copyright assertions.")
@@ -604,9 +660,13 @@ def source_area_for(path):
     return f"repository-{component_for(path)}"
 
 
-if __name__ == "__main__":
+def cli():
     try:
-        sys.exit(main())
+        return main()
     except (OSError, ValueError, json.JSONDecodeError, subprocess.CalledProcessError) as exc:
-        print(f"REPORT ONLY: inventory check could not complete: {exc}")
-        sys.exit(0)
+        print(f"Inventory check failed: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(cli())

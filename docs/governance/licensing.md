@@ -26,7 +26,7 @@ permissive grant; seek clarification from the maintainers and qualified counsel.
 
 ## Component inventory (initial, incomplete)
 
-The machine-readable register records all 1,942 Git-tracked paths and groups
+The machine-readable register records 5,616 Git-tracked paths and groups
 them into nine broad review families and directory-derived source areas (such
 as core evaluation, equity, solver/CFR, GPU, bindings, and research), each with
 path counts, owners, and remediation steps. CI checks that those counts and
@@ -39,7 +39,14 @@ repository). Its `LICENSE.txt` at that revision identifies the MIT License
 and names Mike Karlesky, Mark VanderVoord, and Greg Williams. This evidence
 applies to the Unity submodule only.
 
-The current first-80-line scan found copyright-like headers in 237 tracked
+The latest scope refresh preserved existing entries and added 3,670 unreviewed
+paths. Their headers were scanned, but their historical lineage remains
+unassessed. Run `python3 ci/licensing_inventory.py --refresh-inventory` to
+update scope while preserving existing reviews. Manifest validation errors fail
+CI. New or removed paths and unrecorded dependencies remain informational until
+the corresponding review process is approved.
+
+The earlier 1,947-path inventory's first-80-line scan found copyright-like headers in 237 tracked
 files and no SPDX identifier headers; five paths were non-text/unreadable.
 The rename-aware Git comparison to the identified upstream merge-base found
 89 candidate renames/copies, 9 same-path modifications, 1,836 additions, and

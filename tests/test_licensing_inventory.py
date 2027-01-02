@@ -1,4 +1,5 @@
 import tempfile
+from contextlib import redirect_stderr
 import unittest
 import json
 import io
@@ -15,11 +16,13 @@ from ci.release_artifact_inventory import fetch_releases, make_inventory
 from ci.research_image_license_leads import make_report as make_research_image_license_leads
 from ci.verify_release_asset_notices import verify_assets
 from ci.licensing_inventory import (
+    cli,
     container_image_references,
     configured_dependencies,
     inventory_drift,
     load_manifest,
     parse_git_history_evidence,
+    refresh_inventory,
     git_output,
     unrecorded_dependencies,
     validate_component_assessments,
@@ -29,6 +32,46 @@ from ci.licensing_inventory import (
 
 
 class LicensingInventoryTests(unittest.TestCase):
+    def test_refresh_preserves_reviews_and_marks_new_files_unreviewed(self):
+        reviewed = {"path": "src/a.c", "component": "native-library", "source_area": "core",
+                    "review_status": "reviewed", "license_expression": "MIT",
+                    "evidence": ["notice"], "copyright_holders": ["author"]}
+        manifest = {"tracked_files": [reviewed, {"path": "removed.c"}]}
+        with patch("ci.licensing_inventory.header_observations", return_value={"status": "fixture"}):
+            result = refresh_inventory(manifest, {"src/a.c", "src/b.c"})
+            self.assertEqual(result["tracked_files"][0], reviewed)
+            added = result["tracked_files"][1]
+            self.assertEqual(added["review_status"], "unreviewed")
+            self.assertIsNone(added["license_expression"])
+            self.assertEqual(added["historical_path_status"], "not_assessed")
+            self.assertEqual(result["component_assessments"][0]["tracked_path_count"], 2)
+            self.assertEqual(refresh_inventory(result, {"src/a.c", "src/b.c"}), result)
+
+    def test_invalid_review_metadata_and_duplicate_paths_are_rejected(self):
+        cases = [
+            ([{"path": "a.c", "review_status": "approved"}], "invalid review status"),
+            ([{"path": "a.c", "review_status": "reviewed", "license_expression": "BSD-3-Clause"}],
+             "needs license evidence and copyright holders"),
+            ([{"path": "a.c", "review_status": "reviewed", "license_expression": "NOASSERTION",
+               "evidence": ["notice"], "copyright_holders": ["holder"]}],
+             "needs license evidence and copyright holders"),
+            ([{"path": "a.c", "review_status": "unreviewed", "owner": "team", "remediation": "review"}] * 2,
+             "duplicate tracked path"),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            for files, error in cases:
+                path.write_text(json.dumps({"schema_version": 1, "records": [], "tracked_files": files}))
+                with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
+                    load_manifest(path)
+
+    def test_cli_fails_when_manifest_validation_fails(self):
+        with patch("ci.licensing_inventory.main", side_effect=ValueError("invalid manifest")):
+            output = io.StringIO()
+            with redirect_stderr(output):
+                self.assertEqual(cli(), 1)
+            self.assertIn("invalid manifest", output.getvalue())
+
     def test_release_asset_downloads_allow_only_github_https_hosts(self):
         good = "https://github.com/owner/repo/releases/download/v1/package.zip"
         self.assertEqual(validate_asset_url(good), good)
