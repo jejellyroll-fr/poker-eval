@@ -39,11 +39,19 @@ for _name in REQUIRED["install-test.yml"][:2]:
 
 
 def api(repo, path):
+    if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*/[A-Za-z0-9_-][A-Za-z0-9_.-]*", repo):
+        raise ValueError("invalid repository")
+    workflow = "|".join(re.escape(name) for name in REQUIRED)
+    allowed = (rf"actions/workflows/(?:{workflow})/runs\?head_sha=[0-9a-f]{{40}}"
+               r"|actions/runs/[0-9]+/attempts/[0-9]+/jobs\?unused=1")
+    if not re.fullmatch(rf"(?:{allowed})&per_page=100&page=[1-9][0-9]*", path):
+        raise ValueError("invalid release evidence endpoint")
     executable = shutil.which("gh")
     if not executable:
         raise RuntimeError("gh is required to collect release evidence")
-    proc = subprocess.run([str(Path(executable).resolve()), "api", f"repos/{repo}/{path}"],  # nosec B603
-                          capture_output=True, text=True, check=True)
+    # The executable is resolved locally and the endpoint is restricted above. No shell is used.
+    proc = subprocess.run(["gh", "api", f"repos/{repo}/{path}"],  # nosec B603  # nosemgrep
+                          executable=str(Path(executable).resolve()), capture_output=True, text=True, check=True)
     return json.loads(proc.stdout)
 
 

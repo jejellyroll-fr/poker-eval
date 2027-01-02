@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from ci.release_job_evidence import REQUIRED, STEPS, WORKFLOW_NAMES, verify
+from ci.release_job_evidence import REQUIRED, STEPS, WORKFLOW_NAMES, api, verify
 
 SHA = "a" * 40
 TIME = "2027-01-02T00:00:00Z"
@@ -23,6 +23,15 @@ def example():
 
 
 class ReleaseJobEvidenceTest(unittest.TestCase):
+    def test_api_rejects_unexpected_endpoints_before_invoking_gh(self):
+        path = f"actions/workflows/ci.yml/runs?head_sha={SHA}&per_page=100&page=1"
+        with self.assertRaises(ValueError):
+            api("owner/../repo", path)
+        with self.assertRaises(ValueError):
+            api("owner/repo", path + "&other=1")
+        with self.assertRaises(ValueError):
+            api("owner/repo", "../secrets")
+
     def test_requires_executed_steps_and_runner(self):
         evidence = example()
         self.assertTrue(verify(evidence)["passed"])
