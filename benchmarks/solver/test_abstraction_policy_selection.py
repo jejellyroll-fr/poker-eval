@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from .abstraction_policy_selection import select
+from benchmarks.solver.abstraction_policy_selection import select
 
 REPORT = Path(__file__).resolve().parents[1] / "baseline/pe_abstraction_multiboard_macos_arm64.json"
 
