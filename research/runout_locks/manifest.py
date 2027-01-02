@@ -97,6 +97,7 @@ def audit_manifest(resolution: dict, receipt: dict | None = None, *, policy_dige
         "mass": dict(resolution["mass"]),
         "mass_scope": resolution["mass_scope"],
         "excluded_reasons": dict(resolution["excluded_reasons"]),
+        "unmatched_combo_ids": list(resolution.get("unmatched_combo_ids", [])),
         "bucket_collisions": list(resolution["bucket_collisions"]),
         "bucket_collision_details": list(resolution["bucket_collision_details"]),
         "detached_native_preview": dict(resolution["detached_native_preview"]),

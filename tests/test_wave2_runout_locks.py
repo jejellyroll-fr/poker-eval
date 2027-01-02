@@ -77,6 +77,17 @@ def test_native_layout_and_idempotence(store):
     assert again["revision"] == result["revision"]
 
 
+def test_missing_explicit_combo_aborts_entire_batch(store):
+    _, selection = example()
+    first = replace(selection, mode="single", runouts=(("As", "Kh"),), combo_ids=("a",))
+    invalid = replace(selection, mode="single", runouts=(("Kh", "As"),), combo_ids=("b", "typo"))
+    valid = ComboPolicy("valid", {("first", "a"): {"fold": 1., "call": 0., "raise": 0.}})
+    with pytest.raises(UnsupportedPolicy, match="unmatched_combo_ids"):
+        store.apply_batch([(first, valid), (invalid, policy(("second",)))])
+    assert store.native_locks() == {}
+    assert store.apply(first, valid)["revision"] == 1
+
+
 def test_batch_matches_serial_and_replays_in_any_order(store):
     _, selection = example()
     one = replace(selection, mode="single", runouts=(("As", "Kh"),))

@@ -119,3 +119,9 @@ included in the tree identity. No mapping is inferred from board texture.
 
 CTest `test_runout_native_projection` obtains its manifest from the native
 tree builder and checks history, action order, sizes and identity mutations.
+
+When `Selection.combo_ids` is supplied, every requested ID must match at
+least one compatible decision in the selected runouts, history and actor.
+An unmatched ID makes the entire selection abstain, including when other IDs
+match. The dry run and audit list the unmatched IDs. Bucket expansion cannot
+hide a missing ID, and a batch containing such a request publishes nothing.
