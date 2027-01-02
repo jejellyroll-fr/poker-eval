@@ -31,6 +31,7 @@ class Evidence:
     ev: tuple | None = None
     lock: str = "none"  # none, enforced, excluded
     reason: str | None = None
+    sampled: bool | None = None  # None means coverage was not declared
 
     def __post_init__(self):
         if any(not isfinite(x) or not 0 <= x <= 1
@@ -38,6 +39,8 @@ class Evidence:
             raise ValueError("invalid probability")
         if self.lock not in ("none", "enforced", "excluded") or (self.lock == "excluded" and not self.reason):
             raise ValueError("invalid lock status")
+        if self.sampled is not None and type(self.sampled) is not bool:
+            raise ValueError("invalid policy coverage")
         if self.frequencies is not None and (
                 len(self.frequencies) != len(self.key.actions) or
                 any(not isfinite(x) or x < 0 for x in self.frequencies) or
@@ -122,9 +125,29 @@ def paired_report(baseline, scenario, selection, *, reference=None):
                  for status in ("none", "enforced", "excluded")}
         outside = [{"key": k, "reason": "outside_selection", "lock": index[k].lock}
                    for k in sorted(index.keys() - selected) if index[k].lock != "none"]
+        coverage = {
+            "exhaustive": fsum(r.exposure for r in known if r.sampled is False),
+            "sampled": fsum(r.exposure for r in known if r.sampled is True),
+            "unknown": fsum(r.exposure for r in known if r.sampled is None),
+            "missing_policy": fsum(r.exposure for r in rows if r.frequencies is None),
+        }
+        warnings = []
+        if any(r.frequencies is None and r.exposure > 0 for r in rows):
+            warnings.append("missing_policy")
+        if any(r.sampled is True and r.exposure > 0 for r in known):
+            warnings.append("sampled_policy_coverage")
+        if any(r.sampled is None and r.exposure > 0 for r in known):
+            warnings.append("unknown_policy_coverage")
+        if observed and ev is None:
+            warnings.append("missing_ev")
+        if not observed:
+            warnings.append("zero_policy_exposure")
+        if len(rows) != len(selected):
+            warnings.append("missing_decisions")
         return {"tree": study.tree, "generation": study.generation,
                 "root_ev": study.root_ev, "root_ev_source": study.root_ev_source,
                 "exposure": mass, "policy_exposure": observed,
+                "policy_coverage_exposure": coverage, "warnings": warnings,
                 "frequencies": frequencies, "conditional_action_ev": ev,
                 "attempted_lock_exposure": locks["enforced"] + locks["excluded"],
                 "enforced_lock_exposure": locks["enforced"],
@@ -186,7 +209,7 @@ def from_document(document, *, reference=None):
                                  item["bet_probability"],
                                  tuple(item["frequencies"]) if item.get("frequencies") is not None else None,
                                  tuple(item["ev"]) if item.get("ev") is not None else None,
-                                 item.get("lock", "none"), item.get("reason")))
+                                 item.get("lock", "none"), item.get("reason"), item.get("sampled")))
         return Study(raw["tree"], raw["generation"], raw["game"], raw["utility"],
                      raw["averaging"], tuple(rows), raw.get("root_ev"), raw.get("root_ev_source"))
 

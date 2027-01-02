@@ -157,6 +157,13 @@ frequency. Conditional action EVs remain unavailable when required evidence is
 missing. Optional root EVs require an independent source and are never derived
 from conditional EVs. The example is synthetic and the report is descriptive.
 The interface consumes explicit evidence and does not infer solver lock status.
+Each paired input row may declare `sampled` as `true` for sampled coverage or
+`false` for exhaustive coverage. Omission or `null` leaves coverage unknown.
+Each study reports exposure by coverage class and warnings for sampled or
+unknown coverage, missing policies or EVs, and missing decisions. Pooled
+frequencies describe only observed policy exposure. Zero-exposure rows do not
+trigger missing-EV or coverage warnings. These declarations do not certify a
+policy or a solve.
 
 Pass `--reference baseline` or `--reference scenario` to additionally pool
 both policies under the same study's exposure. The ordinary summaries retain
