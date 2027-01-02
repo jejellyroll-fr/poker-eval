@@ -1347,6 +1347,13 @@ pe_status_t pe_range_top_percent(
     if (!out_range) return PE_STATUS_INVALID_ARG;
     *out_range = NULL;
 
+    /* Top-percent tables rank four-card Omaha hands only. PLO5/PLO6 have no
+     * ranking here; refuse instead of returning four-card masks. */
+    if (variant == game_omaha5 || variant == game_omaha6 ||
+        variant == game_omaha85 || variant == game_omaha86 ||
+        variant == game_doubleboard_omaha85)
+        return PE_STATUS_NOT_IMPLEMENTED;
+
     pe_range_t *range = NULL;
     pe_status_t status = pe_range_create(variant, &range);
     if (status != PE_STATUS_OK) return status;

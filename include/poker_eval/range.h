@@ -432,7 +432,9 @@ pe_status_t pe_range_filter_dead(
  * @param[in] dead_cards Cards to exclude
  * @param[out] out_range Pointer to receive the range
  *
- * @return PE_STATUS_OK on success
+ * @return PE_STATUS_OK on success; PE_STATUS_NOT_IMPLEMENTED for PLO5/PLO6
+ *         variants (omaha5, omaha6, omaha85, omaha86, doubleboard_omaha85),
+ *         which have no top-percent ranking; *out_range stays NULL.
  *
  * @code{.c}
  * pe_range_t *top10 = NULL;
