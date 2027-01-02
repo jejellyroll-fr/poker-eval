@@ -7,7 +7,7 @@ import argparse
 import json
 import os
 from pathlib import Path
-import subprocess
+import subprocess  # nosec B404
 import sys
 import tempfile
 import time
@@ -53,7 +53,7 @@ MUTATIONS = [
 
 
 def run(args, cwd, env=None):
-    return subprocess.run(args, cwd=cwd, env=env, text=True, stdout=subprocess.PIPE,
+    return subprocess.run(args, cwd=cwd, env=env, text=True, stdout=subprocess.PIPE,  # nosec B603 # nosemgrep
                           stderr=subprocess.STDOUT)
 
 
@@ -119,6 +119,10 @@ def main():
                                 entry.update(outcome="harness_error", output=result.stdout[-2000:])
                 finally:
                     path.write_text(original)
+                    if file == C:
+                        restored = run(build_command, tree)
+                        if restored.returncode:
+                            raise RuntimeError("Failed to restore native extension: " + restored.stdout[-2000:])
                 entry["seconds"] = time.perf_counter() - start
                 report["mutants"].append(entry)
                 print(ident, entry["outcome"], flush=True)

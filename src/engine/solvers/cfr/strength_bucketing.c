@@ -276,10 +276,11 @@ int pe_strength_table_train_memory_estimate(size_t hand_count,
     n = (uint64_t)hand_count;
     k = (uint64_t)o.n_buckets < n ? (uint64_t)o.n_buckets : n;
     resident = sizeof(pe_strength_table_t) + k * (4u * sizeof(double) + sizeof(uint32_t));
-    /* Feature vectors and assignments coexist with the final remapping
-       arrays: six doubles, two counts and one ordering index per bucket. */
+    /* Bound the feature vectors, seeding distances and assignments, plus
+       the final remapping arrays. Seeding distances and assignments have
+       separate lifetimes, so summing them is conservative. */
     *resident_bytes = resident;
-    *peak_bytes = resident + n * (2u * sizeof(double) + sizeof(int)) +
+    *peak_bytes = resident + n * (3u * sizeof(double) + sizeof(int)) +
         k * (6u * sizeof(double) + 2u * sizeof(uint32_t) + sizeof(int));
     return 0;
 }

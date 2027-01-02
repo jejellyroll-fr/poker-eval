@@ -1,7 +1,7 @@
 """Run isolated mutations of the exchange validator. Requires pytest."""
 import os
 from pathlib import Path
-import subprocess
+import subprocess  # nosec B404
 import sys
 import tempfile
 
@@ -26,7 +26,7 @@ def main():
                    str(ROOT / "tests/test_python_range_exchange.py")]
 
         def run():
-            return subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True)
+            return subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True)  # nosec B603 # nosemgrep
 
         module.write_text(source)
         baseline = run()
