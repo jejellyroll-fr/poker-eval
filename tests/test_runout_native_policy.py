@@ -63,6 +63,30 @@ class NativePolicyTests(unittest.TestCase):
         self.assertEqual(decision.reach, 0)
         self.assertIsNone(decision.frequencies)
 
+    def test_dead_cards_reject_blocked_native_hands(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "policy.jsonl"
+            path.write_text("\n".join(json.dumps(r) for r in [self.header, *self.rows]))
+            args = (path, self.identity, self.header["decision_context_hash"], self.identity.actions, 8)
+            _, binding = load_policy_decision(*args, dead_cards=(20,))
+            self.assertEqual(binding["dead_cards"], [20])
+            for dead in ((5,), (20, 20), (52,), (True,)):
+                with self.assertRaises(ValueError):
+                    load_policy_decision(*args, dead_cards=dead)
+            manifest = {"schema": "pe-reach-input/v1", "mode": "next_card", "board": [0, 1, 2, 3],
+                        "dead": [5], "template": dict(asdict(self.identity), board=[0, 1, 2, 3]),
+                        "rows": [{"id": 4, "identity": dict(asdict(self.identity), board=[0, 1, 2, 3, 4]),
+                                  "native_policy": {"path": path.name,
+                                      "context_hash": self.header["decision_context_hash"],
+                                      "action_ids": list(self.identity.actions), "total_weight": 8}}]}
+            manifest_path = Path(temp) / "input.json"
+            manifest_path.write_text(json.dumps(manifest))
+            result = subprocess.run([sys.executable, "-m", "research.runout_strategy_reports", str(manifest_path)],
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("blocked private hand", result.stderr)
+            self.assertEqual(result.stdout, "")
+
     def test_export_digest_pin_rejects_replaced_file(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "policy.jsonl"

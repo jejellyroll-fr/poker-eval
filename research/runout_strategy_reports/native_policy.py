@@ -9,7 +9,7 @@ from .report import Decision, _valid
 
 
 def load_policy_decision(path, identity, context_hash, action_ids, total_weight, policy="source", *,
-                         hand_card_count=4, export_sha256=None):
+                         hand_card_count=4, export_sha256=None, dead_cards=()):
     """Use an explicit board/action binding and denominator for native row weights.
 
     Native row weights alone do not establish the probability of reaching a
@@ -22,6 +22,11 @@ def load_policy_decision(path, identity, context_hash, action_ids, total_weight,
         raise ValueError("invalid policy or reach denominator")
     if tuple(action_ids) != identity.actions:
         raise ValueError("native action order differs from decision identity")
+    dead_cards = tuple(dead_cards)
+    if (any(type(card) is not int or not 0 <= card < 52 for card in dead_cards) or
+            len(set(dead_cards)) != len(dead_cards)):
+        raise ValueError("invalid dead cards")
+    blocked_mask = sum(1 << card for card in set(identity.board) | set(dead_cards))
     data = Path(path).read_bytes()
     actual_sha256 = hashlib.sha256(data).hexdigest()
     if export_sha256 is not None and (not isinstance(export_sha256, str) or
@@ -50,7 +55,7 @@ def load_policy_decision(path, identity, context_hash, action_ids, total_weight,
         seen.add(row["ordinal"])
         hand = int(row["hand_id"], 16)
         if (hand in hands or hand >= 1 << 52 or hand.bit_count() != hand_card_count or
-                any(hand & (1 << c) for c in identity.board)):
+                hand & blocked_mask):
             raise ValueError("invalid or blocked private hand")
         hands.add(hand)
         weight = row["reach_weight"]
@@ -79,5 +84,6 @@ def load_policy_decision(path, identity, context_hash, action_ids, total_weight,
     return decision, {"schema": "pe-native-policy-binding/v1", "export_sha256": actual_sha256,
                       "export_pinned": export_sha256 is not None,
                       "context_hash": context_hash, "policy": policy, "hand_card_count": hand_card_count,
+                      "dead_cards": list(dead_cards),
                       "weight_denominator": total_weight,
                       "weight_definition": "native reach weight / declared board-conditional total"}

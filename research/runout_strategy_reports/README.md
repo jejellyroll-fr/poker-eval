@@ -111,6 +111,9 @@ of the same JSONL schema. The current `pe-strategy-rules` producer supports
 four to six cards. The declared count must match the export manifest and every
 hand mask. Bind the game and action semantics independently when creating the
 input manifest. The binding records the count used.
+For card reports, native hands must also exclude the manifest's `dead` cards.
+The adapter rejects blocked rows and records the declared dead cards in the
+binding. The caller must supply a denominator consistent with those blockers.
 
 For `flop_jobs`, `campaign` may replace `targets`. Its `path` names a #536
 campaign manifest and `board_bindings` maps every derived job ID to `board`
