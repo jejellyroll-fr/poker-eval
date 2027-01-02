@@ -34,6 +34,17 @@ is restricted to identity policies with the same deck and hole-card count.
 The descriptor's street mask lists supported streets, while the model
 metadata's street mask identifies its trained street.
 
+## Inspect a mapping before lifting a strategy
+
+`pe_abstraction_crosswalk` summarizes the validated `lift_hands` correspondence
+as sorted source/target bucket pairs with hand counts and total reach weight.
+Pass NULL and zero capacity to obtain the required entry count, then allocate
+that many entries and call again. Repeated hands and zero-weight hands remain
+in the counts. Weights must be finite and nonnegative. Invalid input, overflow
+or insufficient capacity leaves the output and required count unchanged.
+The summary can expose bucket splits and merges for the supplied range. It
+does not establish coverage of unprovided hands or equivalence of payoffs.
+
 Strategy lifting computes a running reach-weighted mean. This preserves
 representable probabilities when individual reach-times-probability products
 would underflow. An overflowing total reach still rejects the operation

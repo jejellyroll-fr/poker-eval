@@ -247,6 +247,26 @@ int pe_abstraction_lift_hands(const pe_abstraction_model_t *source,
                               uint32_t *out_target_buckets,
                               size_t out_target_capacity);
 
+typedef struct {
+    uint32_t source_bucket;
+    uint32_t target_bucket;
+    uint32_t hand_count;
+    double weight;
+} pe_abstraction_crosswalk_entry_t;
+
+/* Summarize the same hand correspondence as lift_hands, by bucket pair.
+   Entries are sorted by source then target bucket. Duplicate hands count
+   separately, including zero-weight hands. Weights must be finite and nonnegative.
+   Pass NULL/0 to query the required entry count. On insufficient capacity or
+   invalid input, no output is changed. The caller owns the output buffer. */
+int pe_abstraction_crosswalk(const pe_abstraction_model_t *source,
+                            const pe_abstraction_model_t *target,
+                            const EvalContext *ctx, const mask_t *hands,
+                            const double *weights, size_t hand_count,
+                            int source_street, int target_street,
+                            pe_abstraction_crosswalk_entry_t *out,
+                            size_t capacity, size_t *out_required);
+
 /**
  * Lift a dense source-bucket strategy onto target buckets using per-hand
  * reach weights. Strategies are row-major with one row per source bucket and

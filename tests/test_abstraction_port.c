@@ -318,6 +318,16 @@ static int test_reach_weighted_strategy_lift(void)
         from[0] == from[1] || to[0] != to[1] || from[0] >= 3u ||
         from[1] >= 3u || to[0] >= 2u)
         goto cleanup;
+    {
+        pe_abstraction_crosswalk_entry_t rows[2];
+        size_t count = 0u;
+        if (pe_abstraction_crosswalk(source, target, ctx, hands, weights, 2u,
+                CFR_STREET_FLOP, CFR_STREET_TURN, rows, 2u, &count) || count != 2u ||
+            rows[0].source_bucket >= rows[1].source_bucket ||
+            rows[0].target_bucket != to[0] || rows[1].target_bucket != to[0] ||
+            rows[0].hand_count != 1u || rows[1].hand_count != 1u ||
+            rows[0].weight + rows[1].weight != 4.) goto cleanup;
+    }
     strategy[2u * from[0]] = .2; strategy[2u * from[0] + 1u] = .8;
     strategy[2u * from[1]] = .8; strategy[2u * from[1] + 1u] = .2;
     if (pe_abstraction_lift_strategy(source, target, ctx, hands, weights, 2u,
@@ -439,6 +449,35 @@ static int test_cross_rule_identity_lift(void)
     if (pe_abstraction_lift_hands(flop, turn, high, hands, 2u,
             CFR_STREET_FLOP, CFR_STREET_TURN, source, 2u, target, 2u))
         goto cleanup;
+    {
+        const mask_t repeated[] = {hands[1], hands[0], hands[1]};
+        const mask_t reordered[] = {hands[1], hands[1], hands[0]};
+        const double weights[] = {2., 0., 3.};
+        const double reordered_weights[] = {3., 2., 0.};
+        const double invalid[] = {2., -1., 3.};
+        pe_abstraction_crosswalk_entry_t rows[3], again[3];
+        size_t required = 99u, count = 0u;
+        if (pe_abstraction_crosswalk(flop, turn, high, repeated, weights, 3u,
+                CFR_STREET_FLOP, CFR_STREET_TURN, NULL, 0u, &required) || required != 2u ||
+            pe_abstraction_crosswalk(flop, turn, high, repeated, weights, 3u,
+                CFR_STREET_FLOP, CFR_STREET_TURN, rows, 3u, &count) || count != required ||
+            pe_abstraction_crosswalk(flop, turn, high, reordered, reordered_weights, 3u,
+                CFR_STREET_FLOP, CFR_STREET_TURN, again, 3u, &count)) goto cleanup;
+        for (size_t i = 0u; i < count; ++i)
+            if (rows[i].source_bucket != again[i].source_bucket ||
+                rows[i].target_bucket != again[i].target_bucket ||
+                rows[i].hand_count != again[i].hand_count || rows[i].weight != again[i].weight ||
+                (i && rows[i-1].source_bucket >= rows[i].source_bucket)) goto cleanup;
+        if (rows[0].hand_count + rows[1].hand_count != 3u ||
+            rows[0].weight + rows[1].weight != 5.) goto cleanup;
+        rows[0].weight = -1.;
+        count = 99u;
+        if (!pe_abstraction_crosswalk(flop, turn, high, repeated, weights, 3u,
+                CFR_STREET_FLOP, CFR_STREET_TURN, rows, 1u, &count) ||
+            !pe_abstraction_crosswalk(flop, turn, high, repeated, invalid, 3u,
+                CFR_STREET_FLOP, CFR_STREET_TURN, rows, 3u, &count) ||
+            rows[0].weight != -1. || count != 99u) goto cleanup;
+    }
     {
         const uint64_t actions[] = {1u, 2u};
         const double weights[] = {1., 1.};
