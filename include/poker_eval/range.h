@@ -21,6 +21,13 @@
  * - Specific hands: `AhKsQdJc`
  * - Categories: `AAxx`, `AKds` (double-suited)
  * - PLO categories: `AADS`, `BROADWAYDS`, `RUNDOWN`
+ * - In PLO4, `AAxx` contains exactly two aces. For at least two, use
+ *   `AAxx + AAAx + AsAhAdAc`. In the PLO5/6 fixed-width grammar, wildcards
+ *   may also be aces, so `AAxxx` includes at least two aces.
+ * - A bare `AA` is a Hold'em pair and is rejected for Omaha. Concrete
+ *   hands may carry `:0.5` or `@50%` weights.
+ * - Blocked hands contribute no combinations. PLO5/6 use the fixed-width
+ *   `pe_range_parse` grammar; ARP's pattern dialect supports PLO4 only.
  *
  * Pineapple range notation (three private cards):
  * - Specific hands: `AsKhQd`

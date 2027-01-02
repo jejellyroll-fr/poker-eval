@@ -77,7 +77,9 @@ if(Python3_FOUND)
     if(BUILD_TESTS)
         add_test(NAME test_python_range_exchange
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_range_exchange.py)
-        set_tests_properties(test_python_range_exchange PROPERTIES
+        add_test(NAME test_python_omaha_width
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_omaha_width.py)
+        set_tests_properties(test_python_range_exchange test_python_omaha_width PROPERTIES
             ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>" TIMEOUT 180)
         add_test(NAME test_python_bounded_omaha
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_bounded_omaha.py)
