@@ -60,6 +60,31 @@ def active_at(envelopes, t):
     return active
 
 
+def prior_ev_envelope(matrix, left, right):
+    """Exact nominal EV range over every model prior along a frozen segment."""
+    models = sorted(next(iter(matrix.values())))
+    lines = {}
+    for model in models:
+        a = sum(F(left.get(c, 0)) * F(matrix[c][model]) for c in matrix)
+        b = sum(F(right.get(c, 0)) * F(matrix[c][model]) for c in matrix)
+        lines[model] = (a, b - a)
+    lower = {m: (-a, -b) for m, (a, b) in lines.items()}
+    segments = envelope_segments([lines, lower])
+    cuts = sorted({t for lo, hi, _ in segments for t in (lo, hi)})
+    knots = {}
+    for t in cuts:
+        values = {m: a + b * t for m, (a, b) in lines.items()}
+        knots[str(t)] = {"minimum": str(min(values.values())), "maximum": str(max(values.values())),
+                         "minimizing_models": sorted(m for m, v in values.items() if v == min(values.values())),
+                         "maximizing_models": sorted(m for m, v in values.items() if v == max(values.values()))}
+    return {"model_ev_lines": {m: {"intercept": str(a), "slope": str(b)} for m, (a, b) in lines.items()},
+            "uniform_ev_line": {"intercept": str(sum(a for a, _ in lines.values()) / len(models)),
+                                "slope": str(sum(b for _, b in lines.values()) / len(models))},
+            "segments": [{"from": str(lo), "to": str(hi), "maximizing_models": active[0],
+                          "minimizing_models": active[1]} for lo, hi, active in segments],
+            "knots": knots}
+
+
 def build_report(raw):
     raw = raw.replace(b"\r\n", b"\n")
     if hashlib.sha256(raw).hexdigest() != SOURCE_SHA256:
@@ -109,9 +134,11 @@ def build_report(raw):
             "heldout_at_generators": [
                 {"weights": g["weights"], "scores": score(heldout, g["weights"], held_models)}
                 for g in surface["generators"]]}
-    return {"schema": "pe-safety-frontier-transfer/v2", "source_sha256": SOURCE_SHA256,
+    return {"schema": "pe-safety-frontier-transfer/v3", "source_sha256": SOURCE_SHA256,
             "training_frontier": front, "knots": knots,
             "prior_sensitivity": sensitivity,
+            "all_prior_nominal_ev": {"training": prior_ev_envelope(training, left, right),
+                                     "heldout": prior_ev_envelope(heldout, left, right)},
             "segments": [{"from": str(lo), "to": str(hi), "active": active}
                          for lo, hi, active in segments],
             "active_order": ["training_regret", "training_downside", "heldout_regret", "heldout_downside"],

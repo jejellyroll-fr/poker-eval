@@ -1,6 +1,6 @@
 # Transfer of the frozen safety frontier
 
-The [report](results/safety-frontier-transfer-v2.json) constructs the training
+The [report](results/safety-frontier-transfer-v3.json) constructs the training
 frontier from the pinned semantic holdout evidence. Its two generators span
 the reported segment. The script scores every mixture on that segment in the
 second context without refitting. It finds changes in the active affine
@@ -15,6 +15,11 @@ The report lists all active constraints at each knot, including ties. It also
 reconstructs the training frontier for the uniform prior and each point-mass
 prior, then scores their generators on held-out data. These are sensitivity
 cases and do not cover every possible prior.
+
+For the frozen uniform-prior frontier segment, V3 additionally gives the exact
+minimum and maximum nominal EV over all model priors at every mixture weight.
+The model EV lines and envelope breakpoints identify which models attain
+those bounds. These bounds do not reoptimize the frontier for each prior.
 
 The archived segment has one active-constraint interval. Across it, held-out
 nominal EV is approximately -0.4861 chips, worst regret 0.1559 chips and

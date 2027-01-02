@@ -28,9 +28,18 @@ class FrontierTransferTest(unittest.TestCase):
         self.assertEqual(regret, {"x": (0, 4), "y": (4, -4)})
         self.assertEqual(downside["x"], (0, 4))
 
+    def test_all_prior_envelope_tracks_switch_and_ties(self):
+        matrix = {"a": {"x": 4, "y": 0}, "b": {"x": 0, "y": 4}}
+        result = transfer.prior_ev_envelope(matrix, {"a": 1}, {"b": 1})
+        self.assertEqual(result["uniform_ev_line"], {"intercept": "2", "slope": "0"})
+        self.assertEqual(result["knots"]["1/2"], {"minimum": "2", "maximum": "2",
+                         "minimizing_models": ["x", "y"], "maximizing_models": ["x", "y"]})
+        self.assertEqual(result["segments"][0]["maximizing_models"], ["x"])
+        self.assertEqual(result["segments"][1]["minimizing_models"], ["x"])
+
     def test_pinned_report(self):
         raw = (MODULE / "results/safety-semantic-holdout-v1/report.json").read_bytes()
-        expected = json.loads((MODULE / "results/safety-frontier-transfer-v2.json").read_text())
+        expected = json.loads((MODULE / "results/safety-frontier-transfer-v3.json").read_text())
         self.assertEqual(transfer.build_report(raw), expected)
         self.assertEqual(transfer.build_report(raw.replace(b"\n", b"\r\n")), expected)
         self.assertEqual(len(expected["prior_sensitivity"]), 9)
