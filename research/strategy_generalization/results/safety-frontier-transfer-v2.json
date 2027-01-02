@@ -1,0 +1,734 @@
+{
+  "active_order": [
+    "training_regret",
+    "training_downside",
+    "heldout_regret",
+    "heldout_downside"
+  ],
+  "knots": {
+    "0": {
+      "active": [
+        [
+          "certified_transfer_seat0",
+          "check_call_passive_seat0",
+          "target_category_argmax_seat0"
+        ],
+        [
+          "zero"
+        ],
+        [
+          "certified_transfer"
+        ],
+        [
+          "certified_transfer",
+          "target_solver",
+          "zero"
+        ]
+      ],
+      "heldout": {
+        "max_downside_chips": "0",
+        "max_regret_chips": "44933679823379969/288230376151711744",
+        "nominal_ev_chips": "-17515191304224511/36028797018963968"
+      },
+      "training": {
+        "max_downside_chips": "0",
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "227249943249937598876933242488319/14009053430274126275839166251008"
+      },
+      "weights": {
+        "r0": "0",
+        "r1": "2887892926093793/3110634734298873",
+        "r2": "222741808205080/3110634734298873",
+        "r3": "0",
+        "r4": "0"
+      }
+    },
+    "1": {
+      "active": [
+        [
+          "check_call_passive_seat0"
+        ],
+        [
+          "zero"
+        ],
+        [
+          "certified_transfer"
+        ],
+        [
+          "certified_transfer",
+          "target_solver",
+          "zero"
+        ]
+      ],
+      "heldout": {
+        "max_downside_chips": "0",
+        "max_regret_chips": "44933679823379969/288230376151711744",
+        "nominal_ev_chips": "-17515191304224511/36028797018963968"
+      },
+      "training": {
+        "max_downside_chips": "0",
+        "max_regret_chips": "139213630128175/140737488355328",
+        "nominal_ev_chips": "75058852628608283/4503599627370496"
+      },
+      "weights": {
+        "r0": "0",
+        "r1": "1",
+        "r2": "0",
+        "r3": "0",
+        "r4": "0"
+      }
+    }
+  },
+  "prior_sensitivity": {
+    "point:certified_transfer_seat0": {
+      "heldout_at_generators": [
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873"
+          }
+        },
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "1"
+          }
+        }
+      ],
+      "prior": {
+        "certified_transfer_seat0": "1",
+        "check_call_passive_seat0": "0",
+        "overfold_stress_seat0": "0",
+        "same_aggregate_different_combo_seat0": "0",
+        "target_category_argmax_seat0": "0",
+        "target_mixed_fit_seat0": "0",
+        "target_solver_seat0": "0",
+        "underfold_stress_seat0": "0"
+      },
+      "training_frontier": {
+        "adverse_models": [
+          "overfold_stress_seat0",
+          "underfold_stress_seat0"
+        ],
+        "distinct_vertices_before_dominance_filter": 4,
+        "enumerated_systems": 275,
+        "generators": [
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+            "nominal_ev_chips": "15719384305583115420851607174437/875565839392132892239947890688",
+            "weights": {
+              "r1": "2887892926093793/3110634734298873",
+              "r2": "222741808205080/3110634734298873"
+            }
+          },
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "139213630128175/140737488355328",
+            "nominal_ev_chips": "5311923074321819/281474976710656",
+            "weights": {
+              "r1": "1"
+            }
+          }
+        ],
+        "reference": "r0",
+        "semantics": "convex_hull_plus_positive_risk_and_negative_ev_rays"
+      }
+    },
+    "point:check_call_passive_seat0": {
+      "heldout_at_generators": [
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873"
+          }
+        },
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "672515692532957/7399090356755155",
+            "r2": "6726574664222198/7399090356755155"
+          }
+        },
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r2": "1"
+          }
+        }
+      ],
+      "prior": {
+        "certified_transfer_seat0": "0",
+        "check_call_passive_seat0": "1",
+        "overfold_stress_seat0": "0",
+        "same_aggregate_different_combo_seat0": "0",
+        "target_category_argmax_seat0": "0",
+        "target_mixed_fit_seat0": "0",
+        "target_solver_seat0": "0",
+        "underfold_stress_seat0": "0"
+      },
+      "training_frontier": {
+        "adverse_models": [
+          "overfold_stress_seat0",
+          "underfold_stress_seat0"
+        ],
+        "distinct_vertices_before_dominance_filter": 4,
+        "enumerated_systems": 275,
+        "generators": [
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+            "nominal_ev_chips": "9710963380340498430811908449647/437782919696066446119973945344",
+            "weights": {
+              "r1": "2887892926093793/3110634734298873",
+              "r2": "222741808205080/3110634734298873"
+            }
+          },
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "9712813694824508256926370308507/833063514339078659228588572672",
+            "nominal_ev_chips": "4792317976288914491881126772139/208265878584769664807147143168",
+            "weights": {
+              "r1": "672515692532957/7399090356755155",
+              "r2": "6726574664222198/7399090356755155"
+            }
+          },
+          {
+            "max_downside_chips": "672515692532957/1125899906842624",
+            "max_regret_chips": "14439464630468965/1125899906842624",
+            "nominal_ev_chips": "1625552066029207/70368744177664",
+            "weights": {
+              "r2": "1"
+            }
+          }
+        ],
+        "reference": "r0",
+        "semantics": "convex_hull_plus_positive_risk_and_negative_ev_rays"
+      }
+    },
+    "point:overfold_stress_seat0": {
+      "heldout_at_generators": [
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873"
+          }
+        },
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "1"
+          }
+        }
+      ],
+      "prior": {
+        "certified_transfer_seat0": "0",
+        "check_call_passive_seat0": "0",
+        "overfold_stress_seat0": "1",
+        "same_aggregate_different_combo_seat0": "0",
+        "target_category_argmax_seat0": "0",
+        "target_mixed_fit_seat0": "0",
+        "target_solver_seat0": "0",
+        "underfold_stress_seat0": "0"
+      },
+      "training_frontier": {
+        "adverse_models": [
+          "overfold_stress_seat0",
+          "underfold_stress_seat0"
+        ],
+        "distinct_vertices_before_dominance_filter": 4,
+        "enumerated_systems": 275,
+        "generators": [
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+            "nominal_ev_chips": "12281150132667935561514415596833/875565839392132892239947890688",
+            "weights": {
+              "r1": "2887892926093793/3110634734298873",
+              "r2": "222741808205080/3110634734298873"
+            }
+          },
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "139213630128175/140737488355328",
+            "nominal_ev_chips": "4080572908156971/281474976710656",
+            "weights": {
+              "r1": "1"
+            }
+          }
+        ],
+        "reference": "r0",
+        "semantics": "convex_hull_plus_positive_risk_and_negative_ev_rays"
+      }
+    },
+    "point:same_aggregate_different_combo_seat0": {
+      "heldout_at_generators": [
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873"
+          }
+        },
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "1"
+          }
+        }
+      ],
+      "prior": {
+        "certified_transfer_seat0": "0",
+        "check_call_passive_seat0": "0",
+        "overfold_stress_seat0": "0",
+        "same_aggregate_different_combo_seat0": "1",
+        "target_category_argmax_seat0": "0",
+        "target_mixed_fit_seat0": "0",
+        "target_solver_seat0": "0",
+        "underfold_stress_seat0": "0"
+      },
+      "training_frontier": {
+        "adverse_models": [
+          "overfold_stress_seat0",
+          "underfold_stress_seat0"
+        ],
+        "distinct_vertices_before_dominance_filter": 4,
+        "enumerated_systems": 275,
+        "generators": [
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+            "nominal_ev_chips": "4098407083202054540149952509685/291855279797377630746649296896",
+            "weights": {
+              "r1": "2887892926093793/3110634734298873",
+              "r2": "222741808205080/3110634734298873"
+            }
+          },
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "139213630128175/140737488355328",
+            "nominal_ev_chips": "4063003111341695/281474976710656",
+            "weights": {
+              "r1": "1"
+            }
+          }
+        ],
+        "reference": "r0",
+        "semantics": "convex_hull_plus_positive_risk_and_negative_ev_rays"
+      }
+    },
+    "point:target_category_argmax_seat0": {
+      "heldout_at_generators": [
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873"
+          }
+        },
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "1"
+          }
+        }
+      ],
+      "prior": {
+        "certified_transfer_seat0": "0",
+        "check_call_passive_seat0": "0",
+        "overfold_stress_seat0": "0",
+        "same_aggregate_different_combo_seat0": "0",
+        "target_category_argmax_seat0": "1",
+        "target_mixed_fit_seat0": "0",
+        "target_solver_seat0": "0",
+        "underfold_stress_seat0": "0"
+      },
+      "training_frontier": {
+        "adverse_models": [
+          "overfold_stress_seat0",
+          "underfold_stress_seat0"
+        ],
+        "distinct_vertices_before_dominance_filter": 4,
+        "enumerated_systems": 275,
+        "generators": [
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+            "nominal_ev_chips": "15719384305583115420851607174437/875565839392132892239947890688",
+            "weights": {
+              "r1": "2887892926093793/3110634734298873",
+              "r2": "222741808205080/3110634734298873"
+            }
+          },
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "139213630128175/140737488355328",
+            "nominal_ev_chips": "5311923074321819/281474976710656",
+            "weights": {
+              "r1": "1"
+            }
+          }
+        ],
+        "reference": "r0",
+        "semantics": "convex_hull_plus_positive_risk_and_negative_ev_rays"
+      }
+    },
+    "point:target_mixed_fit_seat0": {
+      "heldout_at_generators": [
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873"
+          }
+        },
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "1"
+          }
+        }
+      ],
+      "prior": {
+        "certified_transfer_seat0": "0",
+        "check_call_passive_seat0": "0",
+        "overfold_stress_seat0": "0",
+        "same_aggregate_different_combo_seat0": "0",
+        "target_category_argmax_seat0": "0",
+        "target_mixed_fit_seat0": "1",
+        "target_solver_seat0": "0",
+        "underfold_stress_seat0": "0"
+      },
+      "training_frontier": {
+        "adverse_models": [
+          "overfold_stress_seat0",
+          "underfold_stress_seat0"
+        ],
+        "distinct_vertices_before_dominance_filter": 4,
+        "enumerated_systems": 275,
+        "generators": [
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+            "nominal_ev_chips": "12883432215480551673422977921537/875565839392132892239947890688",
+            "weights": {
+              "r1": "2887892926093793/3110634734298873",
+              "r2": "222741808205080/3110634734298873"
+            }
+          },
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "139213630128175/140737488355328",
+            "nominal_ev_chips": "4239125797680989/281474976710656",
+            "weights": {
+              "r1": "1"
+            }
+          }
+        ],
+        "reference": "r0",
+        "semantics": "convex_hull_plus_positive_risk_and_negative_ev_rays"
+      }
+    },
+    "point:target_solver_seat0": {
+      "heldout_at_generators": [
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873"
+          }
+        },
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "1"
+          }
+        }
+      ],
+      "prior": {
+        "certified_transfer_seat0": "0",
+        "check_call_passive_seat0": "0",
+        "overfold_stress_seat0": "0",
+        "same_aggregate_different_combo_seat0": "0",
+        "target_category_argmax_seat0": "0",
+        "target_mixed_fit_seat0": "0",
+        "target_solver_seat0": "1",
+        "underfold_stress_seat0": "0"
+      },
+      "training_frontier": {
+        "adverse_models": [
+          "overfold_stress_seat0",
+          "underfold_stress_seat0"
+        ],
+        "distinct_vertices_before_dominance_filter": 4,
+        "enumerated_systems": 275,
+        "generators": [
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+            "nominal_ev_chips": "256750737602681625232170793169/18240954987336101921665581056",
+            "weights": {
+              "r1": "2887892926093793/3110634734298873",
+              "r2": "222741808205080/3110634734298873"
+            }
+          },
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "139213630128175/140737488355328",
+            "nominal_ev_chips": "508871282157783/35184372088832",
+            "weights": {
+              "r1": "1"
+            }
+          }
+        ],
+        "reference": "r0",
+        "semantics": "convex_hull_plus_positive_risk_and_negative_ev_rays"
+      }
+    },
+    "point:underfold_stress_seat0": {
+      "heldout_at_generators": [
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873"
+          }
+        },
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "1"
+          }
+        }
+      ],
+      "prior": {
+        "certified_transfer_seat0": "0",
+        "check_call_passive_seat0": "0",
+        "overfold_stress_seat0": "0",
+        "same_aggregate_different_combo_seat0": "0",
+        "target_category_argmax_seat0": "0",
+        "target_mixed_fit_seat0": "0",
+        "target_solver_seat0": "0",
+        "underfold_stress_seat0": "1"
+      },
+      "training_frontier": {
+        "adverse_models": [
+          "overfold_stress_seat0",
+          "underfold_stress_seat0"
+        ],
+        "distinct_vertices_before_dominance_filter": 4,
+        "enumerated_systems": 275,
+        "generators": [
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+            "nominal_ev_chips": "25960874500876405737216281752909/1751131678784265784479895781376",
+            "weights": {
+              "r1": "2887892926093793/3110634734298873",
+              "r2": "222741808205080/3110634734298873"
+            }
+          },
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "139213630128175/140737488355328",
+            "nominal_ev_chips": "8456254174716213/562949953421312",
+            "weights": {
+              "r1": "1"
+            }
+          }
+        ],
+        "reference": "r0",
+        "semantics": "convex_hull_plus_positive_risk_and_negative_ev_rays"
+      }
+    },
+    "uniform": {
+      "heldout_at_generators": [
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "2887892926093793/3110634734298873",
+            "r2": "222741808205080/3110634734298873"
+          }
+        },
+        {
+          "scores": {
+            "max_downside_chips": "0",
+            "max_regret_chips": "44933679823379969/288230376151711744",
+            "nominal_ev_chips": "-17515191304224511/36028797018963968"
+          },
+          "weights": {
+            "r1": "1"
+          }
+        }
+      ],
+      "prior": {
+        "certified_transfer_seat0": "1/8",
+        "check_call_passive_seat0": "1/8",
+        "overfold_stress_seat0": "1/8",
+        "same_aggregate_different_combo_seat0": "1/8",
+        "target_category_argmax_seat0": "1/8",
+        "target_mixed_fit_seat0": "1/8",
+        "target_solver_seat0": "1/8",
+        "underfold_stress_seat0": "1/8"
+      },
+      "training_frontier": {
+        "adverse_models": [
+          "overfold_stress_seat0",
+          "underfold_stress_seat0"
+        ],
+        "distinct_vertices_before_dominance_filter": 4,
+        "enumerated_systems": 275,
+        "generators": [
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+            "nominal_ev_chips": "227249943249937598876933242488319/14009053430274126275839166251008",
+            "weights": {
+              "r1": "2887892926093793/3110634734298873",
+              "r2": "222741808205080/3110634734298873"
+            }
+          },
+          {
+            "max_downside_chips": "0",
+            "max_regret_chips": "139213630128175/140737488355328",
+            "nominal_ev_chips": "75058852628608283/4503599627370496",
+            "weights": {
+              "r1": "1"
+            }
+          }
+        ],
+        "reference": "r0",
+        "semantics": "convex_hull_plus_positive_risk_and_negative_ev_rays"
+      }
+    }
+  },
+  "schema": "pe-safety-frontier-transfer/v2",
+  "scope": "Frozen training frontier segment, scored without held-out refitting. Training downside uses named stress models; held-out downside uses all available held-out models relative to r0. Each split uses a uniform model-ID prior for nominal EV. This is retrospective.",
+  "segments": [
+    {
+      "active": [
+        [
+          "check_call_passive_seat0"
+        ],
+        [
+          "zero"
+        ],
+        [
+          "certified_transfer"
+        ],
+        [
+          "certified_transfer",
+          "target_solver",
+          "zero"
+        ]
+      ],
+      "from": "0",
+      "to": "1"
+    }
+  ],
+  "source_sha256": "1ee359a532ca09a3baf8fa79a44c6b7afc8ded4f2e3acf50522021c11eb40fa2",
+  "training_frontier": {
+    "adverse_models": [
+      "overfold_stress_seat0",
+      "underfold_stress_seat0"
+    ],
+    "distinct_vertices_before_dominance_filter": 4,
+    "enumerated_systems": 275,
+    "generators": [
+      {
+        "max_downside_chips": "0",
+        "max_regret_chips": "402034057662994319800661917775/437782919696066446119973945344",
+        "nominal_ev_chips": "227249943249937598876933242488319/14009053430274126275839166251008",
+        "weights": {
+          "r1": "2887892926093793/3110634734298873",
+          "r2": "222741808205080/3110634734298873"
+        }
+      },
+      {
+        "max_downside_chips": "0",
+        "max_regret_chips": "139213630128175/140737488355328",
+        "nominal_ev_chips": "75058852628608283/4503599627370496",
+        "weights": {
+          "r1": "1"
+        }
+      }
+    ],
+    "reference": "r0",
+    "semantics": "convex_hull_plus_positive_risk_and_negative_ev_rays"
+  }
+}
