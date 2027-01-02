@@ -1606,7 +1606,7 @@ int pe_abstraction_lift_strategy(const pe_abstraction_model_t *source,
             target_hand_count[target_bucket] == UINT32_MAX)
             goto done;
         ++target_hand_count[target_bucket];
-        if (weight == 0.0)
+        if (weight <= 0.0)
             continue;
         if (source_row_present != NULL &&
             source_row_present[source_bucket] == 0u)
