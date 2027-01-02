@@ -69,14 +69,12 @@ def _validate_matrix(candidate_evs: Mapping[str, Mapping[str, float]],
         row: list[float] = []
         for model in model_ids:
             value = values[model]
-            if isinstance(value, bool) or not isinstance(value, (int, float)):
+            if isinstance(value, bool) or not isinstance(value, (int, float, Fraction)):
                 raise TypeError("all candidate/model EVs must be finite real numbers")
             try:
-                converted = float(value)
-            except OverflowError as error:
+                converted = Fraction(value)
+            except (OverflowError, ValueError) as error:
                 raise ValueError("all candidate/model EVs must be finite real numbers") from error
-            if not math.isfinite(converted):
-                raise ValueError("all candidate/model EVs must be finite real numbers")
             row.append(converted)
         rows.append(row)
     return candidates, model_ids, rows
@@ -211,5 +209,6 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
         result["exact_certificate"] = {
             "dual_model_weights": {name: str(value) for name, value in zip(model_ids, model_weights)},
             "regret_chips": str(primal_value),
+            "gap_chips": str(primal_value - dual_value),
         }
     return result

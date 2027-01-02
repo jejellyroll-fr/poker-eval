@@ -16,6 +16,13 @@ models relative to the unchanged policy. Those stress models have no direct
 held-out counterparts, so the report gives downside against the unchanged
 policy on each available held-out opponent.
 
+The supplemental [audit](results/safety-semantic-audit-v1/report.json) checks
+the three baselines, evaluates uniform and point-mass priors, and includes
+generators for the uniform-prior EV, downside and regret frontier. Its
+illustrative target-solver EV floor is the unchanged policy's training EV
+minus 0.5 chips. The floor is enforced in the supplemental constrained fits.
+No selection is designated for production.
+
 The 0.1- and 0.6-chip regret caps are infeasible on the training matrix.
 The 1.5-chip cap and the corresponding joint scenario are feasible. Their
 selected rule changes no held-out cells, although other candidate rules do.
@@ -28,6 +35,10 @@ primal/dual checks. Both Python traversals evaluate every held-out candidate.
 Native certificates are bound by policy hash, including the additional
 policies under the result directory and the unchanged policies in
 `hybrid-semantic-transfer-v1`. Training values remain Python evaluations.
+Each attached native certificate is checked against the current joint policy
+and seat-one EV, including exactness and convergence. Reproduction checks
+policy identities exactly and permits up to 1e-8 chips absolute or 1e-12
+relative EV drift. Frozen solutions are checked using the frozen matrix.
 
 ## Reproduce
 
@@ -35,6 +46,8 @@ policies under the result directory and the unchanged policies in
 python3 research/strategy_generalization/safety_semantic_holdout.py \
   --output /tmp/safety-semantic-report.json
 python3 -m unittest discover -s tests/game_theory -p test_safety_semantic_holdout.py
+python3 research/strategy_generalization/safety_semantic_audit.py \
+  --output /tmp/safety-semantic-audit.json
 ```
 
 The output path must be new. To export additional joint policies needing native
