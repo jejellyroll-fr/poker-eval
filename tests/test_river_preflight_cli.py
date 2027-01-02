@@ -33,6 +33,53 @@ class RiverPreflightCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(report["verdict"], "exceeds")
 
+    def test_lane_a_matches_studio_allocation_model_and_budget(self):
+        args = ("--model", "plo4", "--lane-a", 1, "--combos", 100,
+                "--cached-blockers", 1, "--frozen-profile", 0)
+        result, cached = self.run_cli(*args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(cached["allocation_model"], "plo4-lane-a")
+        self.assertEqual(cached["cached_blockers"], 1)
+        self.assertGreater(cached["thread_bytes"], 0)
+        result, plain = self.run_cli(*args, "--cached-blockers", 0)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(cached["tree_hash"], plain["tree_hash"])
+        self.assertGreater(cached["terminal_bytes"], plain["terminal_bytes"])
+        result, frozen = self.run_cli(*args, "--frozen-profile", 1)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertGreater(frozen["locked_bytes"], 0)
+        self.assertNotEqual(cached["estimate_hash"], frozen["estimate_hash"])
+        peak = cached["budgeted_host_bytes"]
+        self.assertEqual(self.run_cli(*args, "--host-bytes", peak)[0].returncode, 0)
+        result, refused = self.run_cli(*args, "--host-bytes", peak - 1)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(refused["verdict"], "exceeds")
+
+    def test_explicitly_disabled_lane_a_uses_rectangular_model(self):
+        default_result, default = self.run_cli("--model", "plo4")
+        disabled_result, disabled = self.run_cli("--model", "plo4", "--lane-a", 0)
+        self.assertEqual(default_result.returncode, 0, default_result.stderr)
+        self.assertEqual(disabled_result.returncode, 0, disabled_result.stderr)
+        self.assertEqual(default, disabled)
+        result, report = self.run_cli("--model", "plo4", "--lane-a", 0,
+                                      "--cached-blockers", 1)
+        self.assertEqual(result.returncode, 1)
+        self.assertIsNone(report)
+
+    def test_lane_a_rejects_unrepresentable_options(self):
+        for args in (("--lane-a", 1), ("--cached-blockers", 1),
+                     ("--model", "plo4", "--lane-a", 1, "--max-nodes", 1),
+                     ("--model", "plo4", "--lane-a", 1, "--locked-bytes", 0),
+                     ("--model", "plo4", "--lane-a", 2)):
+            with self.subTest(args=args):
+                result, report = self.run_cli(*args)
+                self.assertEqual(result.returncode, 1)
+                self.assertIsNone(report)
+        result, report = self.run_cli("--model", "plo4", "--lane-a", 1,
+                                      "--traversal", "sampled")
+        self.assertEqual(result.returncode, 3)
+        self.assertEqual(report["verdict"], "indeterminate")
+
     def test_estimate_identity_tracks_inputs(self):
         _, base = self.run_cli("--combos", 8)
         _, repeat = self.run_cli("--combos", 8)
