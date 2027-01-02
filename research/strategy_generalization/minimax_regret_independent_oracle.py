@@ -111,7 +111,8 @@ def _active_set_vertex(constraints: Sequence[Sequence[int]], size: int,
 
 
 def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
-                               models: Sequence[str] | None = None, *, exact_certificate=False) -> dict[str, Any]:
+                               models: Sequence[str] | None = None, *,
+                               exact_certificate: bool = False) -> dict[str, Any]:
     """Solve finite pure-candidate minimax regret and its distribution dual.
 
     Primal: minimize R over candidate mixture q, with
@@ -206,7 +207,8 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
     }
     if exact_certificate:
         result["exact_certificate"] = {
-            "regret_chips": str(primal_value),
             "dual_model_weights": {name: str(value) for name, value in zip(model_ids, model_weights)},
-            "gap_chips": str(primal_value - dual_value)}
+            "regret_chips": str(primal_value),
+            "gap_chips": str(primal_value - dual_value),
+        }
     return result
