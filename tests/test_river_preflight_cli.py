@@ -221,6 +221,10 @@ class RiverPreflightCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 3)
         self.assertEqual(collapsed["verdict"], "indeterminate")
         self.assertEqual(collapsed["estimate_hash"], "")
+        self.assertEqual(collapsed["count_basis"]["public_tree"], "exact bounded tree")
+        self.assertEqual(collapsed["count_basis"]["infosets_and_slots"], "unavailable")
+        for field in ("actions", "slots", "seat_decisions", "seat_infosets", "seat_slots"):
+            self.assertIsNone(collapsed[field], field)
 
     def test_adaptive_gpu_rejected_by_plan_validation(self):
         result, report = self.run_cli("--precision", "adaptive", "--device", "metal",
