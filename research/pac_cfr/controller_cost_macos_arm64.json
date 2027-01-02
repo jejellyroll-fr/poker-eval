@@ -1,0 +1,958 @@
+{
+  "schema": 1,
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "flags": [
+    "-O2",
+    "-std=c11",
+    "-I",
+    "include"
+  ],
+  "iterations": 30000,
+  "repeats": 5,
+  "sources_sha256": {
+    "research/pac_cfr/controller_cost_probe.c": "9630c6138d87726ede9d23d1b1347dccc251588023f4228abeed7bc2d5941c60",
+    "src/solver/domain/adaptive_precision.c": "d09b3e4056aeded066ece62473f042d117388ef987106db2284796cc19afc52a",
+    "include/poker_eval/solver/pe_adaptive_precision.h": "4842ed4477971971e26732c9455abcd89033225bb7da718bb04eed4a5577e32c",
+    "include/poker_eval/solver/pe_solver_config.h": "973e564827348194aca9802bdda32aea28a4f6208a073163f79bba6c43f7a69a",
+    "research/pac_cfr/controller_cost.py": "fd35de6f03e0462371d7e2e17a935ced21fe6218d1f3a6a3c2724b1c4faff244"
+  },
+  "cases": [
+    {
+      "scenario": "reduced",
+      "combos": 1,
+      "samples": {
+        "validate": [
+          {
+            "elapsed_ns": 283000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 115000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 28000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 677000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 71000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "controller": [
+          {
+            "elapsed_ns": 2549000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 1918000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 3161000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 2114000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 2616000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "median_ns_per_update": {
+        "validate": 3.8333333333333335,
+        "controller": 84.96666666666667
+      }
+    },
+    {
+      "scenario": "reduced",
+      "combos": 16,
+      "samples": {
+        "validate": [
+          {
+            "elapsed_ns": 593000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 636000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 553000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 514000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 388000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "controller": [
+          {
+            "elapsed_ns": 16972000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 16050000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 15328000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 15460000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 25233000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "median_ns_per_update": {
+        "validate": 18.433333333333334,
+        "controller": 535.0
+      }
+    },
+    {
+      "scenario": "reduced",
+      "combos": 128,
+      "samples": {
+        "validate": [
+          {
+            "elapsed_ns": 5476000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 5759000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 5512000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 5793000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 5538000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "controller": [
+          {
+            "elapsed_ns": 224348000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 203766000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 249535000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 195655000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 188468000,
+            "block_bytes": 48,
+            "counts": [
+              30000,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "median_ns_per_update": {
+        "validate": 184.6,
+        "controller": 6792.2
+      }
+    },
+    {
+      "scenario": "float",
+      "combos": 1,
+      "samples": {
+        "validate": [
+          {
+            "elapsed_ns": 30000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 62000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 71000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 43000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 86000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "controller": [
+          {
+            "elapsed_ns": 2207000,
+            "block_bytes": 48,
+            "counts": [
+              3750,
+              26250,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 1831000,
+            "block_bytes": 48,
+            "counts": [
+              3750,
+              26250,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 2063000,
+            "block_bytes": 48,
+            "counts": [
+              3750,
+              26250,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 2865000,
+            "block_bytes": 48,
+            "counts": [
+              3750,
+              26250,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 2709000,
+            "block_bytes": 48,
+            "counts": [
+              3750,
+              26250,
+              0
+            ]
+          }
+        ]
+      },
+      "median_ns_per_update": {
+        "validate": 2.066666666666667,
+        "controller": 73.56666666666666
+      }
+    },
+    {
+      "scenario": "float",
+      "combos": 16,
+      "samples": {
+        "validate": [
+          {
+            "elapsed_ns": 700000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 641000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 682000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 396000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 405000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "controller": [
+          {
+            "elapsed_ns": 24850000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              30000,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 25102000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              30000,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 26612000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              30000,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 21368000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              30000,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 21381000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              30000,
+              0
+            ]
+          }
+        ]
+      },
+      "median_ns_per_update": {
+        "validate": 21.366666666666667,
+        "controller": 828.3333333333334
+      }
+    },
+    {
+      "scenario": "float",
+      "combos": 128,
+      "samples": {
+        "validate": [
+          {
+            "elapsed_ns": 5603000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 4150000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 4141000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 3868000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 4798000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "controller": [
+          {
+            "elapsed_ns": 178975000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              30000,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 166632000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              30000,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 150007000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              30000,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 148130000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              30000,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 178626000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              30000,
+              0
+            ]
+          }
+        ]
+      },
+      "median_ns_per_update": {
+        "validate": 138.33333333333334,
+        "controller": 5554.4
+      }
+    },
+    {
+      "scenario": "tie",
+      "combos": 1,
+      "samples": {
+        "validate": [
+          {
+            "elapsed_ns": 35000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 31000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 78000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 30000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 30000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "controller": [
+          {
+            "elapsed_ns": 2425000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          },
+          {
+            "elapsed_ns": 1871000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          },
+          {
+            "elapsed_ns": 3235000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          },
+          {
+            "elapsed_ns": 3049000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          },
+          {
+            "elapsed_ns": 1389000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          }
+        ]
+      },
+      "median_ns_per_update": {
+        "validate": 1.0333333333333334,
+        "controller": 80.83333333333333
+      }
+    },
+    {
+      "scenario": "tie",
+      "combos": 16,
+      "samples": {
+        "validate": [
+          {
+            "elapsed_ns": 629000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 651000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 570000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 506000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 704000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "controller": [
+          {
+            "elapsed_ns": 25183000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          },
+          {
+            "elapsed_ns": 34415000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          },
+          {
+            "elapsed_ns": 22307000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          },
+          {
+            "elapsed_ns": 24108000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          },
+          {
+            "elapsed_ns": 22136000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          }
+        ]
+      },
+      "median_ns_per_update": {
+        "validate": 20.966666666666665,
+        "controller": 803.6
+      }
+    },
+    {
+      "scenario": "tie",
+      "combos": 128,
+      "samples": {
+        "validate": [
+          {
+            "elapsed_ns": 5478000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 3802000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 3799000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 5051000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "elapsed_ns": 5454000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "controller": [
+          {
+            "elapsed_ns": 149878000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          },
+          {
+            "elapsed_ns": 169555000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          },
+          {
+            "elapsed_ns": 170138000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          },
+          {
+            "elapsed_ns": 183470000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          },
+          {
+            "elapsed_ns": 116515000,
+            "block_bytes": 48,
+            "counts": [
+              0,
+              0,
+              30000
+            ]
+          }
+        ]
+      },
+      "median_ns_per_update": {
+        "validate": 168.36666666666667,
+        "controller": 5651.833333333333
+      }
+    }
+  ]
+}
