@@ -14,8 +14,10 @@ membership, correct card/suit projections and reach weights. A projection does
 not certify the completeness of a production tree.
 
 The native store writes to independently owned v3 storage using the existing
-locked-value and infoset-flag contracts. It validates complete infosets and
-publishes a staged copy atomically. A fixed per-combo policy or an explicit
+locked-value and infoset-flag contracts. It validates selected combo columns and
+publishes a staged copy atomically. Unselected columns use the native `-1`
+sentinel with `PE_INFOSET_PARTIAL_LOCKED`; complete infosets use
+`PE_INFOSET_LOCKED`. A fixed per-combo policy or an explicit
 node policy with uniform residual can be compiled. Aggregate constraints and
 observations cannot be compiled into a policy. Unbound snapshots require the
 explicit `allow_synthetic=True` testing option. Detached storage is not
@@ -47,9 +49,9 @@ The existing `whole_buckets=True` accepts all colliding buckets. Neither
 option permits blocked cards. Unknown bucket IDs are rejected.
 
 The dry run reports additional rows, blocked rows and supplied mass per
-colliding bucket. Its `detached_native_preview` identifies shared infosets
-and missing combo slots that the native flag cannot isolate. A successful
-selection can therefore still be ineligible for native compilation.
+colliding bucket. Its `detached_native_preview` lists free combo columns and
+identifies shared slots occurring at unselected public decisions. A shared
+slot can still make a selection ineligible for native compilation.
 
 The compact audit retains the mass scope, per-bucket collision details and
 detached-native preview. An ineligible preview cannot be paired with a receipt

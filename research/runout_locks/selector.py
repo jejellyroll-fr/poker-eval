@@ -664,8 +664,8 @@ def resolve(snapshot: Snapshot, selection: Selection,
             "additional_mass": (math.fsum(all_rows[i][1].weight for i in additional)
                                 if weight_known else None),
         })
-    # The detached v3 backend locks an entire infoset. Preview any shared
-    # slots that would also affect unselected combos or public occurrences.
+    # Partial native locks leave unselected combo columns free. A shared
+    # combo slot must still be selected at every public occurrence.
     pairs = {(r["infoset"], r["combo"]) for r in rows}
     names = {name for name, _ in pairs}
     selected_occurrences = {(r["turn"], r["river"], r["actor"], canonical_digest(r["history"]),
@@ -687,7 +687,7 @@ def resolve(snapshot: Snapshot, selection: Selection,
                   "unselected_occurrences": sorted(slot["unselected_occurrences"],
                                                    key=canonical_digest)}
                  for name, slot in sorted(slots.items())
-                 if slot["missing_combos"] or slot["unselected_occurrences"]]
+                 if slot["unselected_occurrences"]]
     return {
         "schema": SCHEMA, "selector_version": VERSION, "mode": "dry_run",
         "request_digest": request_hash, "resolved_digest": resolution_hash,
@@ -713,7 +713,10 @@ def resolve(snapshot: Snapshot, selection: Selection,
         "excluded_reasons": reasons, "bucket_collisions": collisions,
         "bucket_collision_details": collision_details,
         "detached_native_preview": {"eligible": bool(rows) and not conflicts and not refused,
-                                    "slot_conflicts": conflicts},
+                                    "slot_conflicts": conflicts,
+                                    "free_combos": {name: sorted(slot["missing_combos"])
+                                                    for name, slot in sorted(slots.items())
+                                                    if slot["missing_combos"]}},
         "abstention_reasons": (["blocked_abstract_bucket"] if refused and blocked_bucket_rows else
                                ["partial_abstract_bucket"] if refused else
                                ["no_matching_decisions"] if not selected else []),
