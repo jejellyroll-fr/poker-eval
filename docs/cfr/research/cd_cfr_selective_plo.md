@@ -11,7 +11,15 @@ updates. Pair visits count these loop iterations.
 The scheduler receives a conservative local interval from the payoff range.
 Its priority is the last observed local gain divided by a compatible-deal
 cost proxy. This priority is heuristic and may be stale. The native
-scheduler enforces initial coverage and an eight-epoch maximum wait.
+scheduler prioritizes initial coverage and promotes items after eight epochs.
+The threshold is not a hard service deadline when several items compete for
+the same batch. Current runs report the first full-coverage epoch, minimum
+visits and a conservative service-wait bound. For fixed capacity and current
+local certificates, the bound is the initial coverage allowance
+`ceil(items * minimum_visits / batch)` plus the overdue threshold and
+`ceil(items / batch)` rounds. Overdue items are ordered oldest first.
+Runs reject a wait exceeding this bound. A short run can end before full
+coverage, in which case the first full-coverage epoch is null.
 Average policies are accumulated every round with own reach. Independent
 rational best responses certify the frozen average at each checkpoint.
 The best snapshot is replayed at termination, including on a time limit.
@@ -73,3 +81,61 @@ python3 -m unittest research.cd_cfr.test_replay_selective_plo
 Both reports contain 30 saved policies. Historical checkpoint policies are
 unavailable for replay, and elapsed times and scheduler decisions are not
 independently verified by this command.
+
+## Comparison with the existing priority scheduler
+
+The [historical 64-hand comparison](../../../benchmarks/baseline/pe_cd_cfr_uncertainty_plo_64_macos_arm64.json.gz)
+adds the native #258 scheduler alongside uniform and CD-CFR. The historical
+report uses the last observed absolute action-value gap. The current runner
+measures all gaps under the current policy before ordering and charges that
+traversal to the gap-priority method. It uses the scheduler's assumed standard
+error of 1. No sampling variance is estimated. Its coverage floor is one visit
+and its aging interval is eight rounds. Aging promotes buckets and does not
+guarantee a maximum wait.
+All three methods use the same game, update and averaging rules, checkpoints,
+and independent rational best-response certificate. The selective methods
+update 32 of 256 information sets per round. Method order rotates by repeat.
+
+On macOS ARM64, five spots and three repeats, the 5% pot target was reached
+in 15/15 uniform runs, 3/15 CD-CFR runs and 0/15 gap-priority runs. No paired
+gap-priority/CD-CFR speed ratio is available. At 2%, uniform reached 6/15 and
+both selective methods reached 0/15. At 1%, none reached the target. The
+provisional speed gate remains unpassed. These are bounded synthetic games and
+the gap fallback does not test a variance-estimating sampler.
+
+Current summaries also require no regression in the independently measured
+final best NashConv against the paired baseline. Historical timings and
+priorities describe the original runner and cannot establish the new gate.
+The [v2 comparison](../../../benchmarks/baseline/pe_cd_cfr_uncertainty_plo_64_current_v2.json.gz)
+reruns all three methods with current-policy gaps. At the 5% target, CD-CFR's
+final best gap was worse than uniform in 15/15 pairs. No gate passed.
+
+To reproduce, build the shared solver and run the following commands. The
+output path must be new.
+
+```sh
+export PE_CD_CFR_LIBRARY=/path/to/libpoker_solver.dylib
+python3 -m unittest research.cd_cfr.test_compare_uncertainty_plo
+python3 -m research.cd_cfr.compare_uncertainty_plo \
+  --library "$PE_CD_CFR_LIBRARY" --output /tmp/compare-uncertainty-64.json.gz
+```
+
+The archived run used a small shared library built from `work_priority.c`,
+`cd_cfr_scheduler.c` and `online_stats.c` with the repository include directory.
+The report pins the binary and source hashes. Timings include scheduling,
+traversal, averaging and certification. Shared fixture generation is excluded.
+
+Replay the v2 comparison without a native library or retraining.
+
+```sh
+python3 -m research.cd_cfr.replay_uncertainty_plo \
+  benchmarks/baseline/pe_cd_cfr_uncertainty_plo_64_current_v2.json.gz
+python3 -m unittest research.cd_cfr.test_replay_uncertainty_plo
+```
+
+The replay verifies all 45 saved policies against the rational response
+oracle, checks update and pair counts, and recomputes paired target ratios
+and quality gates. It reports source hash changes. The recorded `kuhn_campaign.py`
+hash predates the native-library loading change. Use `--strict-source` to
+reject any source drift. Historical checkpoint policies and elapsed times
+cannot be independently reconstructed from this archive.

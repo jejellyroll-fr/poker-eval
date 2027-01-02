@@ -870,6 +870,22 @@ if(Python3_Interpreter_FOUND)
         COMMAND Python3::Interpreter -m unittest research.cd_cfr.test_replay_selective_plo)
     set_tests_properties(pe_selective_plo_replay PROPERTIES
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue356" TIMEOUT 60)
+    add_test(NAME pe_uncertainty_plo_replay
+        COMMAND Python3::Interpreter -m unittest research.cd_cfr.test_replay_uncertainty_plo)
+    set_tests_properties(pe_uncertainty_plo_replay PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue356" TIMEOUT 180)
+    add_test(NAME pe_compare_uncertainty_plo
+        COMMAND Python3::Interpreter -m unittest research.cd_cfr.test_compare_uncertainty_plo)
+    set_tests_properties(pe_compare_uncertainty_plo PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue356" TIMEOUT 180)
+    if(TARGET poker_solver)
+        get_target_property(_solver_type poker_solver TYPE)
+        if(_solver_type STREQUAL "SHARED_LIBRARY")
+            get_filename_component(_uncertainty_compiler_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
+            set_tests_properties(pe_compare_uncertainty_plo PROPERTIES
+                ENVIRONMENT "PE_CD_CFR_LIBRARY=$<TARGET_FILE:poker_solver>;POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}/src;POKER_EVAL_COMPILER_BIN=${_uncertainty_compiler_bin}")
+        endif()
+    endif()
 
     add_test(NAME pe_multiboard_reference
         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/multiboard/test_settlement.py)
