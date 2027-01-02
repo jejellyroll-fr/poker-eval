@@ -1,9 +1,10 @@
 import copy
+import gzip
 import json
 from pathlib import Path
 import unittest
 
-from .audit_matched_turn import audit
+from .audit_matched_turn import audit, legal_deal_count, reconcile_frozen
 
 
 class AuditMatchedTurnTests(unittest.TestCase):
@@ -14,8 +15,37 @@ class AuditMatchedTurnTests(unittest.TestCase):
     def test_recorded_report(self):
         self.assertEqual(audit(self.report)["repetitions"], 36)
 
+    def test_invalid_card_and_weight_specifications(self):
+        original = self.report["runs"][0]["specification"]
+        for field in ("flop", "turns", "rivers", "hands", "weights"):
+            spec = copy.deepcopy(original)
+            if field == "flop":
+                spec[field][0] = spec[field][1]
+            elif field in ("turns", "rivers"):
+                spec[field][0] = spec[field][1]
+            elif field == "hands":
+                spec[field][0][1] = list(reversed(spec[field][0][0]))
+            else:
+                spec[field][0].pop()
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                legal_deal_count(spec)
+
+    def test_reconcile_all_timed_checkpoints(self):
+        path = Path(__file__).with_name("frozen_turn_policies_v1.json.gz")
+        with gzip.open(path, "rt", encoding="utf-8") as source:
+            frozen = json.load(source)
+        self.assertEqual(reconcile_frozen(self.report, frozen)["compared_checkpoints"], 108)
+        for field in ("value_bb", "original_nashconv_bb", "abstract_nashconv_bb", "policy_rows"):
+            report = copy.deepcopy(self.report)
+            report["runs"][0]["repetitions"][0]["checkpoints"][0][field] += 1
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "checkpoint differs"):
+                reconcile_frozen(report, frozen)
+        frozen["runs"].pop()
+        with self.assertRaisesRegex(ValueError, "coverage"):
+            reconcile_frozen(self.report, frozen)
+
     def test_reject_stale_or_incomplete_evidence(self):
-        for change in ("specification", "repetition", "gain", "coverage", "timing", "target", "comparison"):
+        for change in ("specification", "repetition", "deals", "gain", "coverage", "timing", "target", "comparison"):
             report = copy.deepcopy(self.report)
             run = report["runs"][0]
             rep = run["repetitions"][0]
@@ -23,6 +53,8 @@ class AuditMatchedTurnTests(unittest.TestCase):
                 run["specification"]["pot_bb"] += 1
             elif change == "repetition":
                 run["repetitions"].pop()
+            elif change == "deals":
+                rep["legal_deals"] += 1
             elif change == "gain":
                 rep["checkpoints"][0]["original_nashconv_bb"] = 0
             elif change == "coverage":

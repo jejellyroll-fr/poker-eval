@@ -869,6 +869,10 @@ if(Python3_Interpreter_FOUND)
         COMMAND Python3::Interpreter -m unittest research.abstraction_eval.test_plo_local_gaps)
     set_tests_properties(pe_plo_original_local_gaps PROPERTIES
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue346" TIMEOUT 60)
+    add_test(NAME pe_frozen_turn_policy_audit
+        COMMAND Python3::Interpreter -m unittest research.abstraction_eval.test_frozen_turn_audit)
+    set_tests_properties(pe_frozen_turn_policy_audit PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue346" TIMEOUT 120)
 
     add_test(NAME pe_selective_plo_replay
         COMMAND Python3::Interpreter -m unittest research.cd_cfr.test_replay_selective_plo)
