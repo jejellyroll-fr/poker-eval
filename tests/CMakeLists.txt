@@ -1,3 +1,5 @@
+get_filename_component(_native_test_compiler_bin "${CMAKE_C_COMPILER}" DIRECTORY)
+
 # Ensure OpenMP flag is honored for test gating
 add_executable(test_cuda_residency_probe_mock test_cuda_residency_probe_mock.cpp)
 target_include_directories(test_cuda_residency_probe_mock PRIVATE ${PROJECT_SOURCE_DIR}/include)
@@ -750,6 +752,8 @@ if(TARGET pe-fgs-future)
             add_test(NAME future_pool_oracle
                 COMMAND ${CMAKE_COMMAND} -E env
                     "PE_FUTURE_SOLVER_LIB=$<TARGET_FILE:poker_economics>"
+                    "POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}"
+            "POKER_EVAL_COMPILER_BIN=${_native_test_compiler_bin}"
                     "${Python3_EXECUTABLE}" -m unittest tests.test_future_pool_oracle)
             set_tests_properties(future_pool_oracle PROPERTIES
                 WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
@@ -1064,12 +1068,18 @@ if(BUILD_SHARED_LIBS AND Python3_Interpreter_FOUND)
     add_test(NAME test_multiboard_native_betting_parity
         COMMAND ${CMAKE_COMMAND} -E env
             "PE_MULTIBOARD_SOLVER_LIB=$<TARGET_FILE:poker_solver>"
+            "POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}"
+            "POKER_EVAL_COMPILER_BIN=${_native_test_compiler_bin}"
+            "PYTHONPATH=${PROJECT_SOURCE_DIR}"
             "${Python3_EXECUTABLE}" ${PROJECT_SOURCE_DIR}/research/multiboard/test_native_betting_parity.py)
     set_tests_properties(test_multiboard_native_betting_parity PROPERTIES
         LABELS "solver;multiboard;issue532" TIMEOUT 60)
     add_test(NAME test_multiboard_weighted_python_oracle
         COMMAND ${CMAKE_COMMAND} -E env
             "PE_MULTIBOARD_SOLVER_LIB=$<TARGET_FILE:poker_solver>"
+            "POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}"
+            "POKER_EVAL_COMPILER_BIN=${_native_test_compiler_bin}"
+            "PYTHONPATH=${PROJECT_SOURCE_DIR}"
             "${Python3_EXECUTABLE}" -m unittest research.multiboard.test_native_weighted_settlement)
     set_tests_properties(test_multiboard_weighted_python_oracle PROPERTIES
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
