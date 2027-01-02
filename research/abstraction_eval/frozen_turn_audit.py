@@ -11,9 +11,7 @@ from . import matched_turn_quality as matched
 
 
 def encode_policy(policy):
-    return [{"player": p, "public": list(public), "history": history, "hand": hand,
-             "probability": probability}
-            for (p, public, history, hand), probability in sorted(policy.items())]
+    return matched.encode_policy(policy)
 
 
 def decode_policy(records):

@@ -13,10 +13,7 @@ class MatchedTurnTests(unittest.TestCase):
         report = json.loads(path.read_text())
         self.assertEqual(len(report["runs"]), 12)
         for run in report["runs"]:
-            # The archived runs predate the optional Windows RSS import. Preserve
-            # their original source identity while checking the current game specification.
             spec = matched.specification(run["size"])
-            spec["fixture_source_sha256"] = "9a0a6f688d1f6803ccfd1de4a0a00dfc1aabf5e09d88dccf6cba0023a0bc2c71"
             self.assertEqual(run["fixture_sha256"], matched.digest(spec))
             self.assertEqual(len(run["repetitions"]), report["repeats"])
             for repetition in run["repetitions"]:
@@ -55,7 +52,14 @@ class MatchedTurnTests(unittest.TestCase):
     @unittest.skipIf(matched.resource is None, "peak RSS requires resource")
     def test_real_worker_and_invalid_configuration(self):
         result = matched.isolated(4, "identity", (1, 2))
+        from research.abstraction_eval import frozen_turn_audit as frozen
+        deals = matched.multi.make_deals(matched.specification(4)["hands"])
+        expected = {}
+        def observe(iteration, policy):
+            expected[iteration] = matched.digest(frozen.encode_policy(policy))
+        matched.game.train(deals, "identity", (1, 2), policy_observer=observe)
         for row in result["checkpoints"]:
+            self.assertEqual(row["policy_sha256"], expected[row["iteration"]])
             self.assertGreaterEqual(row["solve_seconds"], 0)
             self.assertGreaterEqual(row["verification_seconds"], 0)
             self.assertAlmostEqual(row["abstract_nashconv_bb"], row["original_nashconv_bb"])

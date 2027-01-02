@@ -32,6 +32,12 @@ checkpoint's value, per-player gains, NashConv, internal NashConv and policy
 row count against the archive. The timed runs did not record policy hashes,
 so agreement of measurements does not establish identical policy bytes.
 
+New runs use `pe-matched-turn-quality/v2` and record a SHA-256 digest of
+the canonical, sorted policy rows at each timed checkpoint. Hashing is included
+in verification time. With `--frozen`, the audit checks these digests against
+the actual archived policy rows as well as comparing the measurements. The
+historical v1 report remains readable and has no timed policy identity.
+
 The target is the sum of unilateral gains in BB. A crossing is the first
 observed checkpoint and includes the preceding checkpoint as a lower bracket.
 An unreached target is censored. Speed ratios require both the candidate and

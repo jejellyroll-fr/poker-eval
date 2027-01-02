@@ -3,6 +3,7 @@ import argparse
 import gzip
 import json
 import math
+import re
 from pathlib import Path
 
 from . import matched_turn_quality as matched
@@ -50,7 +51,8 @@ def legal_deal_count(spec):
 
 
 def audit(report):
-    if report.get("schema") != "pe-matched-turn-quality/v1":
+    schema = report.get("schema")
+    if schema not in ("pe-matched-turn-quality/v1", "pe-matched-turn-quality/v2"):
         raise ValueError("unsupported report schema")
     checkpoints, repeats, runs = report["checkpoints"], report["repeats"], report["runs"]
     if (not checkpoints or any(type(n) is not int or n < 1 for n in checkpoints)
@@ -80,6 +82,9 @@ def audit(report):
                 raise ValueError("incomplete checkpoints")
             previous_solve = previous_verify = 0
             for row in rows:
+                if schema.endswith("/v2") and not re.fullmatch(r"[0-9a-f]{64}",
+                        row.get("policy_sha256", "") if isinstance(row.get("policy_sha256"), str) else ""):
+                    raise ValueError("missing or invalid timed policy digest")
                 gains = row["original_deviation_gains_bb"]
                 if (len(gains) != 2 or not all(finite_number(g) for g in gains)
                         or not finite_number(row["original_nashconv_bb"])
@@ -105,8 +110,8 @@ def reconcile_frozen(report, frozen):
     """Match every timed checkpoint to an independently audited frozen policy.
 
     Callers must also run the frozen policy audit to establish the oracle results.
-    This comparison establishes agreement of measurements, not identity of the
-    policies used in the timed processes, which did not record policy hashes.
+    V2 reports also bind the timed policies to the frozen policy digests.
+    V1 reports establish measurement agreement only.
     """
     if report["checkpoints"] != frozen["checkpoints"]:
         raise ValueError("frozen checkpoint schedule differs")
@@ -128,6 +133,10 @@ def reconcile_frozen(report, frozen):
                 raise ValueError("frozen legal deal count differs")
             for checkpoint in repetition["checkpoints"]:
                 ref = rows[checkpoint["iteration"]]
+                if report["schema"] == "pe-matched-turn-quality/v2":
+                    if (matched.digest(ref["policy"]) != ref["policy_sha256"] or
+                            checkpoint.get("policy_sha256") != ref["policy_sha256"]):
+                        raise ValueError("timed policy digest differs from frozen policy")
                 independent = ref["independent"]
                 pairs = [(checkpoint["value_bb"], independent["value_bb"]),
                          (checkpoint["original_nashconv_bb"], independent["nashconv_bb"]),
@@ -141,7 +150,8 @@ def reconcile_frozen(report, frozen):
                     raise ValueError("timed checkpoint differs from frozen independent result")
                 compared += 1
     return {"compared_checkpoints": compared, "status": "measurements_agree",
-            "timed_policy_identity": "not_recorded"}
+            "timed_policy_identity": ("matches_frozen" if report["schema"] == "pe-matched-turn-quality/v2"
+                                      else "not_recorded")}
 
 
 def main():
