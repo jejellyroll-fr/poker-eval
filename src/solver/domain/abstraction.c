@@ -915,7 +915,11 @@ static int abstraction_save(const pe_abstraction_model_t *model,
         fclose(source);
         source = NULL;
     }
+#if defined(_WIN32)
+    if (!MoveFileExA(temp_path, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+#else
     if (rename(temp_path, path) != 0)
+#endif
         goto done;
     status = 0;
 
