@@ -1,5 +1,8 @@
 # Hybrid semantic transfer experiment
 
+Policy EV cross-checks use a separate five-card Omaha ranker in the second
+traversal. The range parser and tree manifest are shared inputs.
+
 This retrospective experiment extends the bounded PLO4 hybrid analysis with
 one category and action-transition rule. The reference is the frozen solver
 policy and the donor is its certified-transfer policy. The candidate rules
