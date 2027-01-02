@@ -86,6 +86,10 @@ Any board or seed exceeding the quality limit excludes the configuration.
 Eligible configurations are ordered by peak bytes, then worst quality loss.
 Byte counts must be nonnegative integers and the total must equal the model
 and policy table counts. Invalid evidence is rejected before selection.
+The sweep also requires identical hole-card, sample and iteration settings
+across strength policies and boards. Each row's texture filter must match its
+declared policy. This prevents a group of results from combining different
+training procedures under one policy name.
 The output includes individual observations and rejection reasons. No policy
 is selected if none meets the limits. The example limits are illustrative.
 These fixed synthetic projections do not measure trained solver quality or

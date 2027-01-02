@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 
-from .abstraction_multiboard import BOARDS, validate_board
+from .abstraction_multiboard import BOARDS, strength_signature, validate_board
 
 
 def select(report, max_loss_pp, max_bytes=None, *, require_lossless_projection=False):
@@ -22,6 +22,8 @@ def select(report, max_loss_pp, max_bytes=None, *, require_lossless_projection=F
         raise ValueError("board masks must differ")
     if len({validate_board(b["header"], b["rows"]) for b in boards}) != 1:
         raise ValueError("private range mass differs across boards")
+    if len({strength_signature(b["rows"]) for b in boards}) != 1:
+        raise ValueError("strength training settings differ across boards")
     for field in ("game", "fixture", "quality", "projection", "texture_scope"):
         if len({b["header"][field] for b in boards}) != 1:
             raise ValueError(f"inconsistent {field}")

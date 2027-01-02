@@ -16,6 +16,30 @@ POLICY_METADATA = {"none_identity": (1, False), "lossless_suit": (3, False),
                    "strength_ehs_ehs2": (2, True), "strength_texture_medium": (0, True)}
 # The v4 native fixture sets spec.pot to 100 chips.
 REFERENCE_POT_CHIPS = 100.0
+STRENGTH_FIELDS = ("hole_cards", "max_samples", "opp_samples", "max_iterations")
+
+
+def strength_signature(rows):
+    """Return the common training settings for the swept strength policies."""
+    signatures = set()
+    for row in rows:
+        if row["policy"] not in POLICY_METADATA:
+            raise ValueError("unsupported policy")
+        options = row["strength_options"]
+        if set(options) != {"buckets", *STRENGTH_FIELDS}:
+            raise ValueError("unsupported strength options")
+        if any(type(value) is not int or value < 0 for value in options.values()):
+            raise ValueError("invalid strength options")
+        signature = tuple(options[field] for field in STRENGTH_FIELDS)
+        if row["policy"].startswith("strength_"):
+            if not all(signature) or options["hole_cards"] != 4:
+                raise ValueError("invalid PLO4 strength settings")
+            signatures.add(signature)
+        elif any(options.values()) or type(row["seed"]) is not int or row["seed"] != 0:
+            raise ValueError("unexpected strength settings for reference policy")
+    if len(signatures) != 1:
+        raise ValueError("inconsistent strength training settings")
+    return next(iter(signatures))
 
 
 def validate_board(header, rows):
@@ -29,11 +53,16 @@ def validate_board(header, rows):
     actual = {(r["policy"], r["strength_options"]["buckets"], r["seed"]) for r in rows[2:]}
     if actual != expected:
         raise ValueError("incomplete strength sweep")
+    strength_signature(rows)
     mass = rows[0]["joint_mass"]
     for row in rows:
-        if (row["policy"] not in POLICY_METADATA or
+        if (type(row["policy_id"]) is not int or type(row["lossy"]) is not bool or
+                row["policy"] not in POLICY_METADATA or
                 (row["policy_id"], row["lossy"]) != POLICY_METADATA[row["policy"]]):
             raise ValueError("inconsistent policy metadata")
+        if (type(row["texture_filter"]) is not int or
+                row["texture_filter"] != (2 if row["policy"] == "strength_texture_medium" else 0)):
+            raise ValueError("inconsistent texture filter")
         fingerprint = row["fingerprint_fnv1a64"]
         if (not isinstance(fingerprint, str) or len(fingerprint) != 16 or
                 any(c not in "0123456789abcdef" for c in fingerprint)):
@@ -95,6 +124,8 @@ def campaign(binary):
         raise ValueError("board fixtures must differ")
     if len({b["rows"][0]["joint_mass"] for b in boards}) != 1:
         raise ValueError("private range compatibility differs across boards")
+    if len({strength_signature(b["rows"]) for b in boards}) != 1:
+        raise ValueError("strength training settings differ across boards")
     digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
     return {"schema": "pe-abstraction-multiboard/v1", "platform": platform.platform(),
             "binary_sha256": digest(binary),

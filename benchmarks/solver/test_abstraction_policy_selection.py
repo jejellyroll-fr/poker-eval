@@ -67,6 +67,22 @@ class AbstractionPolicySelectionTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 select(report, 1)
 
+    def test_reject_different_training_settings_and_texture_filters(self):
+        for value in (True, -1, 0, 1.5, float("nan"), 128):
+            report = copy.deepcopy(self.report)
+            report["boards"][0]["rows"][2]["strength_options"]["max_samples"] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                select(report, 1)
+        report = copy.deepcopy(self.report)
+        for row in report["boards"][0]["rows"][2:]:
+            row["strength_options"]["max_samples"] = 128
+        with self.assertRaisesRegex(ValueError, "across boards"):
+            select(report, 1)
+        report = copy.deepcopy(self.report)
+        report["boards"][0]["rows"][2]["texture_filter"] = 2
+        with self.assertRaisesRegex(ValueError, "texture filter"):
+            select(report, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
