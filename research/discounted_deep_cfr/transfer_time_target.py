@@ -39,22 +39,54 @@ def target_summary(points, thresholds):
     }
 
 
-def audit_run(report, manifest, fixture_hash):
+def audit_run(report, manifest, fixture_hash, expected_checkpoints=None, expected_targets=None):
     """Recompute every archived policy certificate and target crossing."""
-    if report["schema"] != "plo4-transfer-time-target/v1" or report["fixture_sha256"] != fixture_hash:
+    if report["schema"] not in ("plo4-transfer-time-target/v1", "plo4-transfer-time-target/v2") or report["fixture_sha256"] != fixture_hash:
         raise ValueError("unexpected report or fixture identity")
     if report["training_split"] != manifest["training"]:
         raise ValueError("training split differs")
     points = report["checkpoints"]
     expected = report["config"]["checkpoint_iterations"]
+    if expected_checkpoints is not None and expected != sorted(set(expected_checkpoints)):
+        raise ValueError("requested checkpoint schedule differs")
+    if expected_targets is not None and report["thresholds"] != list(expected_targets):
+        raise ValueError("requested targets differ")
+    if not expected or expected != sorted(set(expected)) or expected[-1] != report["config"]["iterations"]:
+        raise ValueError("invalid checkpoint schedule")
     if not points or [p["iteration"] for p in points] != expected:
         raise ValueError("checkpoint coverage differs")
     names = {s["name"] for s in manifest["evaluation"]}
     games = {s["name"]: make_game(manifest, s) for s in manifest["evaluation"]}
     for point in points:
+        def duration(value):
+            if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                raise ValueError("invalid timing component")
+            return value
+
+        solve = duration(point["solve_seconds"])
+        minimum = duration(point["training_seconds"]) + duration(point["average_fit_seconds"])
+        if solve + 1e-8 < minimum:
+            raise ValueError("solve timing components differ")
+        if report["schema"].endswith("/v2"):
+            total = minimum + duration(point["setup_seconds"]) + duration(point["run_setup_seconds"]) + duration(point["source_export_seconds"])
+            if not math.isclose(solve, total, rel_tol=0, abs_tol=1e-8):
+                raise ValueError("solve timing components differ")
+            profile = point["training_profile"]
+            for key in ("model_parameter_count", "model_parameter_bytes", "strategy_samples_seen",
+                        "strategy_samples_retained", "value_samples_retained",
+                        "strategy_replay_estimated_bytes", "value_replay_estimated_bytes"):
+                if type(profile[key]) is not int or profile[key] < 0:
+                    raise ValueError("invalid resource measurement")
+            if (profile["strategy_samples_retained"] > profile["strategy_samples_seen"] or
+                    max(profile["strategy_samples_retained"], profile["value_samples_retained"]) > report["config"]["capacity"]):
+                raise ValueError("invalid replay occupancy")
         if set(point["splits"]) != names:
             raise ValueError("split coverage differs")
         for name, row in point["splits"].items():
+            total = solve + sum(duration(row[k]) for k in
+                                ("game_setup_seconds", "inference_seconds", "verification_seconds"))
+            if not math.isclose(duration(row["certified_seconds"]), total, rel_tol=0, abs_tol=1e-8):
+                raise ValueError("certified timing components differ")
             if digest(row["policy"]) != row["policy_sha256"]:
                 raise ValueError("policy hash differs")
             certificate = verify(games[name], row["policy"])
@@ -68,7 +100,7 @@ def audit_run(report, manifest, fixture_hash):
         raise ValueError("target summary differs")
 
 
-def summarize(reports):
+def summarize(reports, legacy=False):
     """Summarize observed crossings without treating censored runs as hits."""
     groups = {}
     for report in reports:
@@ -87,10 +119,32 @@ def summarize(reports):
                     "reached": len(hits), "censored": len(group) - len(hits),
                     "median_certified_seconds_on_hits": statistics.median(
                         h["certified_seconds"] for h in hits) if hits else None,
+                    "certified_seconds_on_hits": spread([h["certified_seconds"] for h in hits]),
+                    "per_seed_certified_seconds": {str(r["config"]["seed"]):
+                        r["targets"][name][threshold]["certified_seconds"] for r in group},
                 }
+        resources = [{"seed": r["config"]["seed"], "solve_seconds": r["checkpoints"][-1]["solve_seconds"],
+                      "peak_rss_bytes": r["peak_rss_native"] * (1 if r["rss_unit"] == "bytes" else 1024),
+                      "training_profile": r["checkpoints"][-1]["training_profile"]} for r in group]
         result.append({"variant": variant, "baseline": baseline,
-                       "seeds": sorted(r["config"]["seed"] for r in group), "splits": splits})
-    return {"schema": "plo4-transfer-target-summary/v1", "groups": result}
+                       "seeds": sorted(r["config"]["seed"] for r in group), "splits": splits,
+                       "resources_per_seed": resources,
+                       "solve_seconds": spread([r["solve_seconds"] for r in resources]),
+                       "peak_rss_bytes": spread([r["peak_rss_bytes"] for r in resources])})
+    if legacy:
+        for group in result:
+            for key in ("resources_per_seed", "solve_seconds", "peak_rss_bytes"):
+                del group[key]
+            for split in group["splits"].values():
+                for target in split.values():
+                    del target["certified_seconds_on_hits"], target["per_seed_certified_seconds"]
+    return {"schema": "plo4-transfer-target-summary/v1" if legacy else "plo4-transfer-target-summary/v2",
+            "groups": result}
+
+
+def spread(values):
+    return {"n": len(values), "median": statistics.median(values) if values else None,
+            "min": min(values) if values else None, "max": max(values) if values else None}
 
 
 def worker(args):
@@ -121,7 +175,7 @@ def worker(args):
                                        np.random.default_rng(np.random.SeedSequence([args.seed, iteration, 284])),
                                        iteration)
             frozen_hash = network_digest(nets)
-            solve = setup + run_setup + training + timing["average_training_seconds"]
+            solve = setup + run_setup + training + timing["average_training_seconds"] + timing["policy_export_seconds"]
             splits = {}
             for spec in manifest["evaluation"]:
                 tick = time.perf_counter()
@@ -145,18 +199,20 @@ def worker(args):
                 raise ValueError("evaluation mutated frozen networks")
             points.append({"iteration": iteration, "network_sha256": frozen_hash,
                            "training_seconds": training, "solve_seconds": solve,
+                           "setup_seconds": setup, "run_setup_seconds": run_setup,
+                           "source_export_seconds": timing["policy_export_seconds"],
                            "average_fit_seconds": timing["average_training_seconds"],
                            "training_profile": profile, "splits": splits})
 
     training, _, _ = run(source, config, checkpoint)
-    result = {"schema": "plo4-transfer-time-target/v1", "fixture_sha256": fixture_hash,
+    result = {"schema": "plo4-transfer-time-target/v2", "fixture_sha256": fixture_hash,
               "training_split": manifest["training"], "config": vars(config),
               "thresholds": args.targets, "checkpoints": points,
               "targets": target_summary(points, args.targets), "training": training,
               "peak_rss_native": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
               "rss_unit": "bytes" if sys.platform == "darwin" else "KiB",
               "torch": str(torch.__version__), "device": "cpu",
-              "timing_scope": "solve includes training and checkpoint average fit; certified adds split setup, inference and independent verification; excludes earlier checkpoint overhead"}
+              "timing_scope": "solve includes setup, training, checkpoint average fit and source export; certified adds split setup, inference and independent verification; excludes earlier checkpoint overhead"}
     with gzip.open(args.output, "xt", encoding="utf-8") as f:
         json.dump(result, f, sort_keys=True, allow_nan=False)
 
@@ -197,9 +253,15 @@ def main():
                     cfg = report["config"]
                     if (cfg["variant"], cfg["baseline"], cfg["seed"]) != (variant, baseline, seed):
                         raise ValueError("run identity differs")
-                    audit_run(report, manifest, fixture_hash)
+                    audit_run(report, manifest, fixture_hash,
+                              args.checkpoints + [args.iterations], args.targets)
+                    if cfg["traversals"] != args.traversals or cfg["iterations"] != args.iterations:
+                        raise ValueError("requested workload differs")
                     reports.append(report)
-        if json.loads((args.output / "summary.json").read_text()) != summarize(reports):
+        legacy = all(r["schema"].endswith("/v1") for r in reports)
+        if not legacy and any(r["schema"].endswith("/v1") for r in reports):
+            raise ValueError("mixed report versions")
+        if json.loads((args.output / "summary.json").read_text()) != summarize(reports, legacy=legacy):
             raise ValueError("campaign summary differs")
         return
     args.output.mkdir(parents=True, exist_ok=False)

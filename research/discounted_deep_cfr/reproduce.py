@@ -191,6 +191,9 @@ def run(game, args, checkpoint_callback=None, *, weighted=False):
     profile = {"sampling_seconds": 0.0, "replay_write_seconds": 0.0,
                "value_samples_seen": 0}
     if checkpoint_callback is not None:
+        profile["model_parameter_count"] = sum(
+            p.numel() for model in [*cumulative, *instant, *average, value]
+            for p in model.parameters())
         profile["model_parameter_bytes"] = sum(
             p.numel() * p.element_size()
             for model in [*cumulative, *instant, *average, value] for p in model.parameters())
@@ -289,6 +292,9 @@ def run(game, args, checkpoint_callback=None, *, weighted=False):
         if checkpoint_callback is not None and iteration in args.checkpoint_iterations:
             checkpoint_started = time.perf_counter()
             checkpoint_profile = dict(profile)
+            checkpoint_profile["strategy_samples_seen"] = strategy_buffer.seen
+            checkpoint_profile["strategy_samples_retained"] = len(strategy_buffer.samples)
+            checkpoint_profile["value_samples_retained"] = len(value_buffer)
             checkpoint_profile["strategy_replay_estimated_bytes"] = estimated_container_bytes(strategy_buffer.samples)
             checkpoint_profile["value_replay_estimated_bytes"] = estimated_container_bytes(value_buffer)
             checkpoint_callback(iteration, checkpoint_started - started - checkpoint_seconds,

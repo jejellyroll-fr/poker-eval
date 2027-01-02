@@ -43,6 +43,17 @@ class TransferTargetTests(unittest.TestCase):
             manifest, identity = load_manifest(FIXTURE)
             audit_run(report, manifest, identity)
             self.assertEqual(len(report["checkpoints"]), 2)
+            self.assertGreater(report["checkpoints"][0]["training_profile"]["model_parameter_count"], 0)
+            with self.assertRaisesRegex(ValueError, "requested checkpoint schedule"):
+                audit_run(report, manifest, identity, [1, 3])
+            altered = copy.deepcopy(report)
+            altered["checkpoints"][0]["source_export_seconds"] += 1
+            with self.assertRaisesRegex(ValueError, "solve timing"):
+                audit_run(altered, manifest, identity)
+            altered = copy.deepcopy(report)
+            next(iter(altered["checkpoints"][0]["splits"].values()))["certified_seconds"] += 1
+            with self.assertRaisesRegex(ValueError, "certified timing"):
+                audit_run(altered, manifest, identity)
             altered = copy.deepcopy(report)
             split = next(iter(altered["checkpoints"][0]["splits"].values()))
             split["policy_sha256"] = "invalid"
