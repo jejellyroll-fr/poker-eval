@@ -100,6 +100,27 @@ def brute_response(first, spec, profile):
 
 
 class OracleTests(unittest.TestCase):
+    def test_explicit_pot_scales_payoffs_and_checks_contract(self):
+        tree, profile, _ = fixture(1)
+        baseline = evaluate(BOARD, RANGES, tree, profile)
+        scaled = copy.deepcopy(tree)
+        scaled.update(pot=63, stacks=[68.5, 68.5])
+        for node in scaled["nodes"]:
+            for action in node.get("actions", []):
+                if action["kind"] in ("bet", "call"):
+                    action.update(amount=63, to=63)
+        result = evaluate(BOARD, RANGES, scaled, profile, {"pot": 63, "stack": 68.5})
+        for actual, expected in zip(result["br_gap_chips"], baseline["br_gap_chips"]):
+            self.assertAlmostEqual(actual, expected * 63 / 2, places=11)
+        self.assertAlmostEqual(result["exploitability_chips"], baseline["exploitability_chips"] * 63 / 2)
+        for change in ({"raise_fractions": [1]}, {"rounding_chip": 1}, {"all_in_action": True},
+                       {"stacks": [63, 63]}, {"rake": {"fraction": .05, "cap": 0}}):
+            invalid = dict(scaled, **change)
+            with self.assertRaises(ValueError):
+                evaluate(BOARD, RANGES, invalid, profile, {"pot": 63, "stack": 68.5})
+        with self.assertRaises(ValueError):
+            evaluate(BOARD, RANGES, scaled, profile)
+
     def test_best_response_matches_complete_pure_strategy_enumeration(self):
         for first in (0, 1):
             with self.subTest(first=first):

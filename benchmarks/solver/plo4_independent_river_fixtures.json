@@ -1,0 +1,23 @@
+[
+  {
+    "spot": "k9_certified",
+    "ranges": [
+      "AsAhKdQd:2,AsKhQcJc:0.5,QcQdJcJd:1,KcKd7h6h:1.5",
+      "AhAcQdJd:1,KhQhJhTh:2,AcAd7c6c:1,9s9h8s7s:1"
+    ]
+  },
+  {
+    "spot": "qj_wet",
+    "ranges": [
+      "AsAcKdQd:2,AdKhQcJc:0.5,KcKsJsJd:1,6c6d5h5s:1.5",
+      "AhAsQdJd:1,KhQsJsTs:2,AcAd7c6c:1,9s9h8s7s:1"
+    ]
+  },
+  {
+    "spot": "77_paired",
+    "ranges": [
+      "AsAhKcQd:2,AsKhQcJc:0.5,QcQdJcJd:1,KcKh7c6h:1.5",
+      "AhAcQdJd:1,KhQhJhTh:2,AcAd7c6c:1,9s9h8s7s:1"
+    ]
+  }
+]
