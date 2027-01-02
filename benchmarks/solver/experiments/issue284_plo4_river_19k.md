@@ -110,3 +110,15 @@ This is the simple-tree scaling follow-up. Weighted multi-size trees and
 independent certification under #629 and #632 require separate measurements.
 The PLO5/PLO6 campaign and external comparisons remain open. No external
 solver equivalence is inferred from board names or this campaign.
+
+## Paired report quality checks
+
+The paired-target report checks each checkpoint's two best-response gaps
+against NashConv and verifies the conversion to milli-big-blinds per game.
+When present, the percentage of pot must agree with the same conversion.
+Missing or inconsistent evidence makes the run unverified, including when
+an earlier checkpoint appeared to reach a target. Speed ratios require all
+declared seed pairs to be comparable and to reach the target.
+
+These checks validate report arithmetic. They do not independently reproduce
+the best-response computation or establish full-range quality.
