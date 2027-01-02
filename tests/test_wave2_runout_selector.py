@@ -132,6 +132,9 @@ def test_abstract_bucket_refusal_and_explicit_expansion():
     assert len(accepted["rows"]) == 2
     assert accepted["counts"]["extra_bucket_rows"] == 1
     assert accepted["bucket_collisions"] == ["b"]
+    missing = resolve(snapshot, replace(one, whole_buckets=True, combo_ids=("combo1", "typo")))
+    assert missing["rows"] == []
+    assert missing["abstention_reasons"] == ["unmatched_combo_ids"]
 
 
 def test_weight_and_combo_filters():
@@ -142,7 +145,13 @@ def test_weight_and_combo_filters():
     absent = resolve(snapshot, replace(selection, combo_ids=("not-present",)))
     assert absent["counts"]["structural"] == 2
     assert absent["rows"] == []
-    assert absent["abstention_reasons"] == ["no_matching_decisions"]
+    assert absent["abstention_reasons"] == ["unmatched_combo_ids"]
+    assert absent["unmatched_combo_ids"] == ["not-present"]
+    partial = resolve(snapshot, replace(selection, combo_ids=("combo1", "missing")))
+    assert partial["rows"] == []
+    assert partial["unmatched_combo_ids"] == ["missing"]
+    assert not partial["detached_native_preview"]["eligible"]
+    assert resolve(snapshot, replace(selection, combo_ids=("combo1",)))["rows"] == result["rows"]
     unknown = resolve(replace(snapshot, weight_definition=None), selection)
     assert unknown["mass"]["selected"] is None
     zero = replace(snapshot, decisions=tuple(replace(d, combos=(replace(HAND, weight=0),))

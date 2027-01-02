@@ -496,6 +496,8 @@ def _validate(snapshot: Snapshot, selection: Selection) -> set[str]:
         raise ValueError("texture mode requires texture IDs and only texture mode accepts them")
     if any(type(t) is not int or t < 0 for t in selection.textures):
         raise ValueError("invalid texture ID")
+    if any(not isinstance(combo, str) or not combo for combo in selection.combo_ids):
+        raise ValueError("invalid combo ID")
     if len(set(selection.runouts)) != len(selection.runouts) or len(set(selection.combo_ids)) != len(selection.combo_ids):
         raise ValueError("duplicate runout or combo ID")
     if (any(not isinstance(b, str) or not b for b in selection.accepted_buckets)
@@ -605,6 +607,9 @@ def resolve(snapshot: Snapshot, selection: Selection,
                 reasons["combo"] += 1
             else:
                 selected.add(i)
+    # An explicit list must never silently apply only its recognized subset.
+    # Match before bucket expansion so acceptance cannot hide a missing ID.
+    unmatched_combo_ids = sorted(set(selection.combo_ids) - {all_rows[i][1].id for i in selected})
     structural_count = len(structural)
     buckets = {all_rows[i][0].bucket for i in selected} - {None}
     extra = {i for i, (d, _) in enumerate(all_rows) if d.bucket in buckets} - selected
@@ -620,7 +625,8 @@ def resolve(snapshot: Snapshot, selection: Selection,
     if set(selection.accepted_buckets) - bucket_actions.keys():
         raise ValueError("accepted bucket is absent from snapshot")
     accepted = buckets if selection.whole_buckets else set(selection.accepted_buckets)
-    refused = bool(extra and (collisions and set(collisions) - accepted or blocked_bucket_rows))
+    refused = bool(unmatched_combo_ids or
+                   extra and (collisions and set(collisions) - accepted or blocked_bucket_rows))
     if refused:
         selected = set()
     elif extra:
@@ -710,14 +716,16 @@ def resolve(snapshot: Snapshot, selection: Selection,
                      "unrepresented_runouts": len(unrepresented),
                      "unrepresented_digest": canonical_digest(sorted(unrepresented)),
                      "tree_completeness": "unverified"},
-        "excluded_reasons": reasons, "bucket_collisions": collisions,
+        "excluded_reasons": reasons, "unmatched_combo_ids": unmatched_combo_ids,
+        "bucket_collisions": collisions,
         "bucket_collision_details": collision_details,
         "detached_native_preview": {"eligible": bool(rows) and not conflicts and not refused,
                                     "slot_conflicts": conflicts,
                                     "free_combos": {name: sorted(slot["missing_combos"])
                                                     for name, slot in sorted(slots.items())
                                                     if slot["missing_combos"]}},
-        "abstention_reasons": (["blocked_abstract_bucket"] if refused and blocked_bucket_rows else
+        "abstention_reasons": (["unmatched_combo_ids"] if unmatched_combo_ids else
+                               ["blocked_abstract_bucket"] if refused and blocked_bucket_rows else
                                ["partial_abstract_bucket"] if refused else
                                ["no_matching_decisions"] if not selected else []),
         "rows": rows,

@@ -42,3 +42,11 @@ class AuditPreviewTests(unittest.TestCase):
         self.assertEqual(manifest["bucket_collision_details"], resolution["bucket_collision_details"])
         self.assertEqual(manifest["bucket_collision_details"][0]["additional_rows"], len(second.combos))
         self.assertFalse(manifest["bucket_collision_details"][0]["accepted"])
+
+    def test_missing_explicit_combo_is_preserved_in_audit(self):
+        selection = replace(self.selection, combo_ids=("missing",))
+        resolution = resolve(self.snapshot, selection)
+        manifest = audit_manifest(resolution)
+        self.assertEqual(manifest["unmatched_combo_ids"], ["missing"])
+        self.assertEqual(manifest["abstention_reasons"], ["unmatched_combo_ids"])
+        self.assertTrue(verify_manifest(manifest))
