@@ -27,7 +27,10 @@
 
 #if defined(_MSC_VER)
 #  define UINT64_TYPE unsigned __int64
-#  define inline __inline
+/* C++ already has inline, and the MSVC STL rejects keyword macros. */
+#  ifndef __cplusplus
+#    define inline __inline
+#  endif
 #  define thread __declspec( thread )
 #  ifndef __attribute__
 #    define __attribute__(x)
