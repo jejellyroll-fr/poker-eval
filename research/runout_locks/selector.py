@@ -694,6 +694,41 @@ def resolve(snapshot: Snapshot, selection: Selection,
                                                    key=canonical_digest)}
                  for name, slot in sorted(slots.items())
                  if slot["unselected_occurrences"]]
+    # Condition on the requested facing decision, not on all supplied rows.
+    # Bucket expansion may also select rows outside this scope.
+    scoped = {i for i, (d, c) in enumerate(all_rows)
+              if (d.turn, d.river) in wanted and d.actor == selection.actor
+              and d.history == selection.history and private_compatible(c.cards)}
+    by_runout = {}
+    for i in scoped:
+        d, c = all_rows[i]
+        by_runout.setdefault((d.turn, d.river), []).append((i, c))
+    missing_runouts = wanted - by_runout.keys()
+    has_weights = bool(snapshot.weight_definition) and all(all_rows[i][1].weight is not None for i in scoped)
+    def scoped_mass(indices):
+        return math.fsum(all_rows[i][1].weight for i in indices) if has_weights else None
+    observed_mass = scoped_mass(scoped)
+    selected_mass_in_scope = scoped_mass(scoped & selected)
+    uncovered_mass = scoped_mass(scoped - selected)
+    exposure = {
+        "scope": "requested runouts, matching actor and history, compatible supplied combos",
+        "weight_definition": snapshot.weight_definition,
+        "observed_rows": len(scoped), "selected_rows": len(scoped & selected),
+        "positive_weight_rows": (sum(all_rows[i][1].weight > 0 for i in scoped) if has_weights else None),
+        "selected_outside_scope_rows": len(selected - scoped),
+        "observed_mass": observed_mass, "selected_mass": selected_mass_in_scope,
+        "uncovered_observed_mass": uncovered_mass,
+        "unrepresented_runouts": len(missing_runouts),
+        "unrepresented_digest": canonical_digest(sorted(missing_runouts)),
+        "conditional_selected_fraction": (selected_mass_in_scope / observed_mass
+            if has_weights and observed_mass and not missing_runouts else None),
+        "coverage": "supplied rows only; missing runout mass unknown",
+        "runouts": [{"turn": turn, "river": river, "rows": len(entries),
+                     "selected_rows": sum(i in selected for i, _ in entries),
+                     "mass": scoped_mass(i for i, _ in entries),
+                     "selected_mass": scoped_mass(i for i, _ in entries if i in selected)}
+                    for (turn, river), entries in sorted(by_runout.items())],
+    }
     return {
         "schema": SCHEMA, "selector_version": VERSION, "mode": "dry_run",
         "request_digest": request_hash, "resolved_digest": resolution_hash,
@@ -712,6 +747,7 @@ def resolve(snapshot: Snapshot, selection: Selection,
         "mass": {"selected": selected_mass, "excluded": excluded_mass,
                  "inaccessible": None, "unknown": None if not weight_known or unrepresented else 0},
         "mass_scope": "supplied projection weights only; unrepresented reach is unknown",
+        "conditional_exposure": exposure,
         "coverage": {"requested_runouts": len(wanted), "projected_runouts": len(projected),
                      "unrepresented_runouts": len(unrepresented),
                      "unrepresented_digest": canonical_digest(sorted(unrepresented)),
