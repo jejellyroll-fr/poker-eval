@@ -211,13 +211,20 @@ def make_sbom(artifact, package_name=None, created=None, require_notices=False, 
     if notice_root is not None:
         # Compare actual regular-file bytes with the declared reference set.
         # Presence alone cannot detect empty, stale, or substituted notices.
+        notice_directory = None
         for required in ("LICENSE", "LICENCE", "THIRD_PARTY_NOTICES.md"):
             matches = [(name, content, kind) for name, content, kind, _ in entries
                        if PurePosixPath(name).name == required and
                        (notice_prefix is None or
-                        PurePosixPath(name).parts[-len(prefix.parts)-1:-1] == prefix.parts)]
+                        (PurePosixPath(name).parent == prefix if wheel_files is not None else
+                         PurePosixPath(name).parts[-len(prefix.parts)-1:-1] == prefix.parts))]
             if len(matches) != 1 or matches[0][2] is not None:
                 raise ValueError(f"artifact must contain exactly one regular notice: {required}")
+            if notice_prefix is not None:
+                directory = PurePosixPath(matches[0][0]).parent
+                if notice_directory is not None and directory != notice_directory:
+                    raise ValueError("artifact project notices must share one directory")
+                notice_directory = directory
             reference = (Path(notice_root) / required).read_bytes()
             observed = matches[0][1]
             if normalize_notice_newlines:
