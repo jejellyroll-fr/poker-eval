@@ -107,6 +107,9 @@ measured projection error separately from the policy's card-lossiness label.
 The v4 fixture uses a 100-chip pot. Validation checks the reported percentage
 against the chip exploitability and checks the lossless flag against the
 reported maximum projection error before selecting a policy.
+Use `--max-projection-error 0.05` to limit the measured absolute action
+probability error to 0.05 on every board and seed. The frontier also respects
+this limit. It is independent of the exploitability and byte limits.
 
 ## Checked model loading
 

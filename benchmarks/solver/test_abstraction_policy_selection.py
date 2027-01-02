@@ -61,6 +61,18 @@ class AbstractionPolicySelectionTests(unittest.TestCase):
         self.assertGreater(suit["max_projection_error"], 0)
         self.assertIsNone(select(self.report, 100, max_bytes=1, require_lossless_projection=True)["selected"])
 
+    def test_projection_error_limit_applies_to_every_observation_and_frontier(self):
+        result = select(self.report, 100, max_projection_error=0)
+        for candidate in result["candidates"]:
+            self.assertEqual("projection_error_limit" in candidate["rejections"],
+                             candidate["max_projection_error"] > 0)
+        self.assertTrue(all(c["max_projection_error"] == 0
+                            for c in result["quality_memory_frontier"]))
+        self.assertIsNotNone(select(self.report, 100, max_projection_error=1)["selected"])
+        for invalid in (-1, 1.01, True, float("nan"), float("inf")):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                select(self.report, 100, max_projection_error=invalid)
+
     def test_reject_inconsistent_quality_units_and_projection(self):
         for field, value in (("original_exploitability_pct_pot", 1),
                              ("projection_lossless", True), ("bucket_count", 999)):

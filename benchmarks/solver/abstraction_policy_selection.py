@@ -23,12 +23,16 @@ def quality_memory_frontier(candidates):
                   key=lambda c: (c["peak_bytes"], c["worst_loss_pp"], c["policy"], c["requested_buckets"]))
 
 
-def select(report, max_loss_pp, max_bytes=None, *, require_lossless_projection=False):
+def select(report, max_loss_pp, max_bytes=None, *, require_lossless_projection=False,
+           max_projection_error=None):
     """Compare each board and seed to that board's identity reference."""
     if (type(max_loss_pp) not in (int, float) or not math.isfinite(max_loss_pp)
             or max_loss_pp < 0 or type(require_lossless_projection) is not bool or (max_bytes is not None and
             (type(max_bytes) is not int or max_bytes <= 0))):
         raise ValueError("limits must be finite and nonnegative, with positive bytes")
+    if max_projection_error is not None and (type(max_projection_error) not in (int, float)
+            or not math.isfinite(max_projection_error) or not 0 <= max_projection_error <= 1):
+        raise ValueError("maximum projection error must be between zero and one")
     if report.get("schema") != "pe-abstraction-multiboard/v1":
         raise ValueError("unsupported report")
     boards = report["boards"]
@@ -76,6 +80,9 @@ def select(report, max_loss_pp, max_bytes=None, *, require_lossless_projection=F
             reasons.append("memory_limit")
         if require_lossless_projection and not all(row["projection_lossless"] for row in observations):
             reasons.append("projection_loss")
+        if max_projection_error is not None and any(
+                row["projection_max_error"] > max_projection_error for row in observations):
+            reasons.append("projection_error_limit")
         candidates.append({"policy": policy, "requested_buckets": buckets,
                            "peak_bytes": peak, "worst_loss_pp": loss,
                            "worst_loss_observations": [
@@ -89,11 +96,14 @@ def select(report, max_loss_pp, max_bytes=None, *, require_lossless_projection=F
                                      c["policy"], c["requested_buckets"]))
     # A lossless-projection requirement can remove a dominating policy, so
     # compute the frontier within that scope before applying numeric limits.
-    comparable = [c for c in candidates if not require_lossless_projection or c["projection_lossless"]]
+    comparable = [c for c in candidates
+                  if (not require_lossless_projection or c["projection_lossless"])
+                  and (max_projection_error is None or c["max_projection_error"] <= max_projection_error)]
     return {"selected": eligible[0] if eligible else None, "candidates": candidates,
             "quality_memory_frontier": quality_memory_frontier(comparable),
             "max_loss_pp": max_loss_pp, "max_bytes": max_bytes,
             "require_lossless_projection": require_lossless_projection,
+            "max_projection_error": max_projection_error,
             "scope": "Fixed synthetic projections on separate boards; no solver convergence claim."}
 
 
@@ -105,9 +115,12 @@ def main():
     parser.add_argument("--max-bytes", type=int)
     parser.add_argument("--require-lossless-projection", action="store_true",
                         help="require preservation of the reference policy on every board and seed")
+    parser.add_argument("--max-projection-error", type=float,
+                        help="maximum measured action probability error on every board and seed (0 to 1)")
     args = parser.parse_args()
     result = select(json.loads(args.report.read_text()), args.max_loss_pp, args.max_bytes,
-                    require_lossless_projection=args.require_lossless_projection)
+                    require_lossless_projection=args.require_lossless_projection,
+                    max_projection_error=args.max_projection_error)
     print(json.dumps(result, indent=2, allow_nan=False))
 
 
