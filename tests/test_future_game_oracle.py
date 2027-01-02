@@ -81,6 +81,13 @@ class FutureOracleTests(unittest.TestCase):
                                  capture_output=True, check=False)
         self.assertNotEqual(invalid.returncode, 0)
         self.assertFalse(invalid.stdout)
+        for fraction in ('0.5', '-0.5', 'nan'):
+            invalid = subprocess.run([self.binary, '--qualification-seats', '2',
+                                      '--cash-fraction', fraction], capture_output=True, check=False)
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertFalse(invalid.stdout)
+        subprocess.run([self.binary, '--qualification-seats', '2', '--cash-fraction', '0'],
+                       capture_output=True, check=True)
 
     def test_finite_pool_covariance_cli(self):
         args = [self.binary, '--stacks', '10,10,10', '--payouts', '60,30,10',
