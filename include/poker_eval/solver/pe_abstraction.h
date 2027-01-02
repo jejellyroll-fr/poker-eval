@@ -191,6 +191,15 @@ int pe_abstraction_model_matches(const pe_abstraction_model_t *model,
     const EvalContext *ctx, mask_t board, uint32_t hole_cards,
     const pe_abstraction_policy_plan_t *plan, const uint64_t *fingerprint);
 
+/**
+ * Match the training hand multiset for identity or suit-orbit models.
+ * Suit models compare canonical orbit multiplicities. Strength models do not
+ * retain the training hands and cannot pass this check. Input order is ignored.
+ * The caller should also check the plan with pe_abstraction_model_matches.
+ */
+int pe_abstraction_model_matches_hands(const pe_abstraction_model_t *model,
+    const EvalContext *ctx, const mask_t *hands, size_t hand_count);
+
 /* Load through the existing port and publish only a matching model.
    *out must be NULL. On failure it remains NULL. */
 int pe_abstraction_load_checked(pe_abstraction_model_t **out, const char *path,

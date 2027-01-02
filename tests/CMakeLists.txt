@@ -928,6 +928,11 @@ if(Python3_Interpreter_FOUND)
             -s ${PROJECT_SOURCE_DIR}/tests/game_theory -p test_hybrid_attribution_certificate.py)
     set_tests_properties(pe_hybrid_attribution_certificate PROPERTIES
         LABELS "solver;hybrid;issue724" TIMEOUT 60)
+    add_test(NAME pe_safety_frontier_certificate
+        COMMAND Python3::Interpreter -m unittest discover
+            -s ${PROJECT_SOURCE_DIR}/tests/game_theory -p test_safety_frontier_certificate.py)
+    set_tests_properties(pe_safety_frontier_certificate PROPERTIES
+        LABELS "solver;safety;issue721" TIMEOUT 60)
     add_test(NAME pe_stud_draw_street_gates_fixture
         COMMAND Python3::Interpreter
             ${CMAKE_SOURCE_DIR}/scripts/research/generate_stud_draw_street_gates.py

@@ -35,9 +35,17 @@ python3 -m unittest scripts/ci/tests/test_change_impact.py
 python3 scripts/ci/change_impact.py --base origin/master --head HEAD
 ```
 
+The shadow workflow checks out the planner, rules and workflow definitions from
+the pull request's base SHA into a temporary worktree. The planner reads the
+base and head Git objects to classify the proposed changes. A change to CI
+infrastructure still requests full validation. Local commands use the current
+checkout unless you run them from a separate base worktree.
+
 ## Before the plan may skip anything
 
-1. Run the planner and its rules from the base commit, not the pull request's.
+1. Run the planner and its rules from the base commit. The shadow workflow now
+   does this. Any future gating must also protect the bootstrap from changes
+   in the pull request and fail closed if the base policy cannot be loaded.
 2. Leave required jobs unconditioned; condition only non-required jobs, at step
    level or through a gate job that always reports.
 3. Collect plans on real pull requests and explain every failure of a job the

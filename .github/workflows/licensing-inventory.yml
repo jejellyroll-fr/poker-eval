@@ -109,10 +109,17 @@ jobs:
             '+refs/heads/*:refs/remotes/origin/*' \
             "+refs/pull/${PR_NUMBER}/head:refs/remotes/pull/head" \
             || echo "::warning::history fetch failed; the plan will be a full one"
+          # Read the planner, rules and workflow definitions from the trusted
+          # base. The planner still inspects both commits through Git objects.
+          policy=$(mktemp -d "$RUNNER_TEMP/ci-policy.XXXXXX")
+          trap 'git worktree remove --force "$policy" || rm -rf "$policy"' EXIT
+          git worktree add --quiet --detach --no-checkout "$policy" "$BASE_SHA"
+          git -C "$policy" checkout --quiet "$BASE_SHA" -- \
+            scripts/ci/change_impact.py .github/ci/change-impact.yml .github/workflows
           labels=()
           IFS=',' read -r -a names <<< "$PR_LABELS"
           for name in "${names[@]}"; do labels+=("--label=$name"); done
-          python3 scripts/ci/change_impact.py --root . \
+          python3 "$policy/scripts/ci/change_impact.py" --root "$policy" \
             --base "$BASE_SHA" --head "$HEAD_SHA" --base-ref "$BASE_REF" \
             --head-repo "$HEAD_REPO" --base-repo "$BASE_REPO" "${labels[@]}" \
             --output "$RUNNER_TEMP/change-impact.json" \
