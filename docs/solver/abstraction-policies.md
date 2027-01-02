@@ -92,6 +92,11 @@ declared policy. This prevents a group of results from combining different
 training procedures under one policy name.
 The output includes individual observations and rejection reasons. No policy
 is selected if none meets the limits. The example limits are illustrative.
+It also reports the non-dominated policies by peak bytes and worst observed
+quality loss, including the boards and seeds responsible for that loss.
+Equal measurements retain their separate policy identities. The frontier
+respects the optional projection-lossless requirement and is calculated before
+the numeric limits, so alternative budgets can be inspected.
 These fixed synthetic projections do not measure trained solver quality or
 cross-board texture merging. Validate those separately before deployment.
 

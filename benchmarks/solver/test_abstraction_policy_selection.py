@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from benchmarks.solver.abstraction_policy_selection import select
+from benchmarks.solver.abstraction_policy_selection import quality_memory_frontier, select
 
 REPORT = Path(__file__).resolve().parents[1] / "baseline/pe_abstraction_multiboard_macos_arm64.json"
 
@@ -22,6 +22,25 @@ class AbstractionPolicySelectionTests(unittest.TestCase):
         self.assertEqual(len(selected["observations"]),
                          3 if selected["requested_buckets"] == 0 else 9)
         self.assertIsNone(select(self.report, 0.5, max_bytes=1)["selected"])
+
+    def test_frontier_preserves_ties_and_excludes_strictly_dominated_policies(self):
+        candidates = [{"policy": name, "requested_buckets": 0, "peak_bytes": size,
+                       "worst_loss_pp": loss} for name, size, loss in
+                      (("a", 10, 2), ("b", 10, 2), ("c", 20, 1), ("d", 20, 3))]
+        expected = ["a", "b", "c"]
+        for rows in (candidates, list(reversed(candidates))):
+            self.assertEqual([c["policy"] for c in quality_memory_frontier(rows)], expected)
+
+    def test_frontier_respects_projection_scope_and_reports_worst_observations(self):
+        result = select(self.report, 0.5, require_lossless_projection=True)
+        self.assertTrue(result["quality_memory_frontier"])
+        for candidate in result["quality_memory_frontier"]:
+            self.assertTrue(candidate["projection_lossless"])
+            self.assertTrue(candidate["worst_loss_observations"])
+            self.assertEqual(candidate["worst_loss_observations"],
+                             [{"board": row["board"], "seed": row["seed"]}
+                              for row in candidate["observations"]
+                              if row["loss_pp"] == candidate["worst_loss_pp"]])
 
     def test_one_seed_on_one_board_can_disqualify_a_policy(self):
         report = copy.deepcopy(self.report)

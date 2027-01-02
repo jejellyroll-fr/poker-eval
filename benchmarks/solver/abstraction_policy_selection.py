@@ -7,6 +7,22 @@ from pathlib import Path
 from .abstraction_multiboard import BOARDS, strength_signature, validate_board
 
 
+def quality_memory_frontier(candidates):
+    """Return all policies not dominated in peak bytes and worst observed loss.
+
+    Equal measurements retain both policy identities. Projection requirements
+    remain separate because card losslessness and policy preservation differ.
+    """
+    def dominates(left, right):
+        return (left["peak_bytes"] <= right["peak_bytes"] and
+                left["worst_loss_pp"] <= right["worst_loss_pp"] and
+                (left["peak_bytes"] < right["peak_bytes"] or
+                 left["worst_loss_pp"] < right["worst_loss_pp"]))
+
+    return sorted((c for c in candidates if not any(dominates(other, c) for other in candidates)),
+                  key=lambda c: (c["peak_bytes"], c["worst_loss_pp"], c["policy"], c["requested_buckets"]))
+
+
 def select(report, max_loss_pp, max_bytes=None, *, require_lossless_projection=False):
     """Compare each board and seed to that board's identity reference."""
     if (type(max_loss_pp) not in (int, float) or not math.isfinite(max_loss_pp)
@@ -62,13 +78,20 @@ def select(report, max_loss_pp, max_bytes=None, *, require_lossless_projection=F
             reasons.append("projection_loss")
         candidates.append({"policy": policy, "requested_buckets": buckets,
                            "peak_bytes": peak, "worst_loss_pp": loss,
+                           "worst_loss_observations": [
+                               {"board": row["board"], "seed": row["seed"]}
+                               for row in observations if row["loss_pp"] == loss],
                            "projection_lossless": all(row["projection_lossless"] for row in observations),
                            "max_projection_error": max(row["projection_max_error"] for row in observations),
                            "rejections": reasons, "observations": observations})
     eligible = sorted((c for c in candidates if not c["rejections"]),
                       key=lambda c: (c["peak_bytes"], c["worst_loss_pp"],
                                      c["policy"], c["requested_buckets"]))
+    # A lossless-projection requirement can remove a dominating policy, so
+    # compute the frontier within that scope before applying numeric limits.
+    comparable = [c for c in candidates if not require_lossless_projection or c["projection_lossless"]]
     return {"selected": eligible[0] if eligible else None, "candidates": candidates,
+            "quality_memory_frontier": quality_memory_frontier(comparable),
             "max_loss_pp": max_loss_pp, "max_bytes": max_bytes,
             "require_lossless_projection": require_lossless_projection,
             "scope": "Fixed synthetic projections on separate boards; no solver convergence claim."}
