@@ -70,6 +70,11 @@ explicit evidence and does not infer a policy or certify a solve.
 
 Both adapters are available through the existing CLI. Add `joint_deals` to a
 `next_card` or `ordered_runout` manifest and leave each decision's `reach` null.
+All deals must use the same private-card width (2, 4, 5 or 6). Set
+`joint_hand_card_count` to bind that width explicitly. The report records it.
+Native policy rows may supply their own projected reach. The CLI checks its
+width and compares its reach with the joint-derived value before using the
+joint value once. A disagreement rejects the report.
 Each deal contains `pockets`, an unnormalized `weight`, and a `reach` list.
 For `next_card`, entries are `[card, reach]`. For `ordered_runout`, entries
 are `[turn, river, reach]`. Supply exactly one entry for every legal outcome

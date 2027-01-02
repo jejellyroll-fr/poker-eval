@@ -145,10 +145,10 @@ class LockReconciliationTests(unittest.TestCase):
             self.report(receipt={"schema": "wrong"})
         resolution = resolve(self.baseline_snapshot, self.selection)
         receipt = {
-            "schema": "pe-runout-lock-transaction/v1", "backend": "detached-test",
+            "schema": "pe-runout-lock-transaction/v1", "backend": "pe-storage-f64-detached/v1",
             "request_digest": resolution["request_digest"],
             "resolved_digest": resolution["resolved_digest"],
-            "policy_digest": "synthetic-policy", "policy_identity": "test",
+            "policy_digest": "sha256:" + "a" * 64, "policy_identity": "test",
             "revision": 1, "applied_infosets": resolution["counts"]["infosets"],
             "applied_combos": resolution["counts"]["combos"], "live_cfr": False,
         }
