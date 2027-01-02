@@ -99,6 +99,10 @@ checks row identities, blockers, completeness and weights, and records the
 export digest. The denominator must describe all hands before the decision in
 the same units as native reach weights. A missing denominator cannot be
 replaced by the sum of observed rows. Zero reach leaves the policy unavailable.
+An optional `export_sha256` pins the exact JSONL bytes to a previously recorded
+digest. A mismatch fails the report. Bindings record whether the digest was
+pinned. Known zero reach retains its target mass without contributing a policy
+or EV to the aggregate.
 
 Native bindings default to four private cards. For Hold'em set
 `hand_card_count` to `2` in `native_policy`; for other supported Omaha widths

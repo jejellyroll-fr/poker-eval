@@ -9,7 +9,7 @@ from .report import Decision, _valid
 
 
 def load_policy_decision(path, identity, context_hash, action_ids, total_weight, policy="source", *,
-                         hand_card_count=4):
+                         hand_card_count=4, export_sha256=None):
     """Use an explicit board/action binding and denominator for native row weights.
 
     Native row weights alone do not establish the probability of reaching a
@@ -23,6 +23,10 @@ def load_policy_decision(path, identity, context_hash, action_ids, total_weight,
     if tuple(action_ids) != identity.actions:
         raise ValueError("native action order differs from decision identity")
     data = Path(path).read_bytes()
+    actual_sha256 = hashlib.sha256(data).hexdigest()
+    if export_sha256 is not None and (not isinstance(export_sha256, str) or
+            not re.fullmatch(r"[0-9a-f]{64}", export_sha256) or export_sha256 != actual_sha256):
+        raise ValueError("native policy export digest differs from binding")
     records = [json.loads(line) for line in data.splitlines() if line.strip()]
     if not records:
         raise ValueError("empty native policy export")
@@ -72,7 +76,8 @@ def load_policy_decision(path, identity, context_hash, action_ids, total_weight,
     decision = Decision(identity, probs, min(1., mass / total_weight), ev)
     if _valid(decision) not in (None, "missing_policy"):
         raise ValueError("invalid bound decision identity")
-    return decision, {"schema": "pe-native-policy-binding/v1", "export_sha256": hashlib.sha256(data).hexdigest(),
+    return decision, {"schema": "pe-native-policy-binding/v1", "export_sha256": actual_sha256,
+                      "export_pinned": export_sha256 is not None,
                       "context_hash": context_hash, "policy": policy, "hand_card_count": hand_card_count,
                       "weight_denominator": total_weight,
                       "weight_definition": "native reach weight / declared board-conditional total"}

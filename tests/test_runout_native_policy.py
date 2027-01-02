@@ -1,5 +1,6 @@
 from dataclasses import asdict, replace
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -60,6 +61,20 @@ class NativePolicyTests(unittest.TestCase):
         decision, _ = self.load(rows)
         self.assertIsNone(decision.frequencies)
         self.assertEqual(decision.reach, 0)
+        self.assertIsNone(decision.frequencies)
+
+    def test_export_digest_pin_rejects_replaced_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "policy.jsonl"
+            data = "\n".join(json.dumps(r) for r in [self.header, *self.rows]).encode()
+            path.write_bytes(data)
+            digest = hashlib.sha256(data).hexdigest()
+            args = (path, self.identity, self.header["decision_context_hash"], self.identity.actions, 8)
+            _, binding = load_policy_decision(*args, export_sha256=digest)
+            self.assertTrue(binding["export_pinned"])
+            path.write_bytes(data + b"\n")
+            with self.assertRaisesRegex(ValueError, "digest"):
+                load_policy_decision(*args, export_sha256=digest)
 
     def test_explicit_holdem_binding_and_card_counts(self):
         self.identity = replace(self.identity, game="nlhe-high-hu")
