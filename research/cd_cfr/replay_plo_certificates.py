@@ -88,7 +88,7 @@ def verify_run(game, run):
 
 
 def verify(report, spots_bytes):
-    if report["schema"] != "pe-cd-cfr-plo-river/v1":
+    if report["schema"] not in ("pe-cd-cfr-plo-river/v1", "pe-cd-cfr-plo-river/v2"):
         raise ValueError("unsupported campaign schema")
     if hashlib.sha256(spots_bytes).hexdigest() != report["source_spots_sha256"]:
         raise ValueError("source spot hash mismatch")

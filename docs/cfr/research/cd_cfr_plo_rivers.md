@@ -124,3 +124,30 @@ backward induction against exhaustive pure strategies on a two-hand game.
 This verifies saved best policies in the synthetic fixture. Historical
 checkpoint policies and a general Omaha solver certificate remain outside its
 scope.
+
+
+## Selected update traversal
+
+The v2 campaign indexes compatible deals by information set and computes
+counterfactual update values only for scheduled rows. The uniform baseline
+continues to traverse all rows. Both paths average policies every iteration.
+The local certificate used to rank candidates still traverses all compatible
+deals with rational arithmetic. Its cost is included in scheduling time.
+The report counts update and local-certificate pair terms separately and
+charges the incidence index to preprocessing.
+
+The [v2 report](../../../research/cd_cfr/results/plo_selected_traversal_v2.json.gz)
+contains two repetitions on five boards, 80 iterations and batches of eight.
+Scheduled updates used 33,198 pair terms versus 131,840 for uniform updates.
+The scheduled local certificates still used 131,840 pair terms. At the 5% pot
+target the median paired speed ratio was about 0.128x. Neither method reached
+the 2% or 1% targets in the recorded pairs. The time gate remains unpassed.
+This experiment does not establish a convergence guarantee or a benefit over
+Lazy-CFR or pruning.
+
+```sh
+python3 -m research.cd_cfr.plo_river_campaign --library /path/to/libpoker_solver.dylib \
+  --hands 8 --rounds 80 --batch 8 --interval 20 --repeats 2 --output /tmp/selected.json
+python3 -m research.cd_cfr.replay_plo_certificates \
+  research/cd_cfr/results/plo_selected_traversal_v2.json.gz
+```

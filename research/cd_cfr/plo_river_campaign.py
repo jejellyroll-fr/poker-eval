@@ -79,6 +79,43 @@ def traversal(game, policy, exact=False):
     return delta
 
 
+def pair_incidence(game):
+    """Index compatible deals by the four information sets they visit."""
+    n = game["hands"]
+    rows = [[] for _ in range(4 * n)]
+    for pair in game["pairs"]:
+        i, j, _, _ = pair
+        for k in (i, n + j, 2 * n + i, 3 * n + j):
+            rows[k].append(pair)
+    return rows
+
+
+def selected_traversal(game, policy, chosen, incidence):
+    """Compute only the selected counterfactual regret differences."""
+    n = game["hands"]
+    if len(set(chosen)) != len(chosen) or any(type(k) is not int or not 0 <= k < 4*n for k in chosen):
+        raise ValueError("invalid selected information sets")
+    half, bet = float(game["half"]), float(game["bet"])
+    result = {}
+    for k in chosen:
+        value = 0.
+        for i, j, weight, sign in incidence[k]:
+            q = weight / game["mass"]
+            x, y, z, w = policy[i], policy[n+j], policy[2*n+i], policy[3*n+j]
+            show, called = sign * half, sign * (half + bet)
+            if k < n:
+                action = (1-w)*half + w*called - ((1-y)*show + y*((1-z)*-half + z*called))
+            elif k < 2*n:
+                action = (1-x) * (show - ((1-z)*-half + z*called))
+            elif k < 3*n:
+                action = y * (called + half)
+            else:
+                action = x * (half - called)
+            value += q * action
+        result[k] = value
+    return result
+
+
 def exact_gap(game, policy):
     """Independent rational best responses, maximizing at each information set."""
     n = game["hands"]
@@ -140,6 +177,7 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, time_budget=None):
     count = 4 * n
     if not 1 <= batch <= count:
         raise ValueError("invalid batch")
+    started = time.perf_counter()
     regrets = [[0., 0.] for _ in range(count)]
     averages = [[0., 0.] for _ in range(count)]
     visits, last = [0] * count, [0] * count
@@ -151,14 +189,16 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, time_budget=None):
         costs[3 * n + j] += 1
     if mode == "unit_cost":
         costs = [1.] * count
+    incidence = pair_incidence(game) if mode != "uniform" else None
     config = Config(1e-12, 1, 2**63 if mode == "long_wait" else 8)
     best = Best()
     best_policy = best_gap = best_id = None
     previous = None
     checkpoints = []
-    times = dict(traversal=0., scheduling=0., certification=0.)
+    times = dict(preprocessing=time.perf_counter() - started, traversal=0., averaging=0.,
+                 scheduling=0., certification=0.)
     updates = recertifications = 0
-    started = time.perf_counter()
+    update_pair_terms = local_certificate_pair_terms = 0
     timed_out = False
     for iteration in range(1, rounds + 1):
         policy = []
@@ -167,18 +207,18 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, time_budget=None):
             policy.append(b / (a + b) if a + b else 0.5)
         sid = snapshot(game, policy, iteration)
         tick = time.perf_counter()
-        delta = traversal(game, policy)
         # Average every iteration with own reach, including unscheduled infosets.
         for k, p in enumerate(policy):
             reach = 1 - policy[k - 2 * n] if 2 * n <= k < 3 * n else 1.
             averages[k][0] += reach * (1 - p)
             averages[k][1] += reach * p
-        times["traversal"] += time.perf_counter() - tick
+        times["averaging"] += time.perf_counter() - tick
         chosen = list(range(count))
         if mode != "uniform":
             tick = time.perf_counter()
             rational_policy = list(map(F, policy))
             exact_delta = traversal(game, rational_policy, exact=True)
+            local_certificate_pair_terms += 4 * len(game["pairs"])
             gains = [max(F(0), (1 - p) * d, -p * d)
                      for p, d in zip(rational_policy, exact_delta)]
             local = list(map(float, gains))
@@ -207,6 +247,14 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, time_budget=None):
             chosen = [item.candidate_index for item in work[:batch]]
             previous = fresh
             times["scheduling"] += time.perf_counter() - tick
+        tick = time.perf_counter()
+        if mode == "uniform":
+            delta = traversal(game, policy)
+            update_pair_terms += 4 * len(game["pairs"])
+        else:
+            delta = selected_traversal(game, policy, chosen, incidence)
+            update_pair_terms += sum(len(incidence[k]) for k in chosen)
+        times["traversal"] += time.perf_counter() - tick
         for k in chosen:
             p, d = policy[k], delta[k]
             regrets[k][0] -= p * d
@@ -242,6 +290,8 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, time_budget=None):
                     if F(point["nashconv"]) <= F(str(fraction)) * pot), None)
         targets[str(fraction)] = dict(first_checkpoint=hit, censored=hit is None)
     return dict(mode=mode, iterations=iteration, updates=updates, visits=visits,
+                update_pair_terms=update_pair_terms,
+                local_certificate_pair_terms=local_certificate_pair_terms,
                 recertifications=recertifications, seconds=times,
                 total_seconds=time.perf_counter() - started,
                 termination="time_budget" if timed_out else "iteration_budget",
@@ -311,12 +361,14 @@ def main():
         rss *= 1 if sys.platform == "darwin" else 1024
     except ImportError:
         rss = None
-    report = dict(schema="pe-cd-cfr-plo-river/v1", parameters={
+    report = dict(schema="pe-cd-cfr-plo-river/v2", parameters={
         k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()
         if k not in ("output", "library")}, platform=platform.platform(),
         python=platform.python_version(), peak_process_rss_bytes=rss,
         library_sha256=hashlib.sha256(args.library.read_bytes()).hexdigest(),
+        runner_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         source_spots_sha256=hashlib.sha256(SPOTS.read_bytes()).hexdigest(),
+        traversal_scope="selected update rows; local certificate computation still traverses all pairs",
         provisional_minimum_time_improvement=MINIMUM_TIME_IMPROVEMENT,
         target_summary=summarize(results), spots=results)
     args.output.write_text(json.dumps(report, indent=2) + "\n")
