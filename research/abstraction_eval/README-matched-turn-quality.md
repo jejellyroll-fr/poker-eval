@@ -37,3 +37,21 @@ At 500 iterations, identity reaches approximately 0.236, 0.240 and 0.121 BB
 original NashConv for PLO4/5/6. Card-only reaches 0.194, 0.195 and 0.251 BB.
 Action-only and combined remain above 8 BB. These small fixtures do not
 establish full-deck quality or production speed.
+
+## Independent frozen-policy audit
+
+The [frozen policy archive](frozen_turn_policies_v1.json.gz) contains all
+36 checkpoints for the three hand widths and four abstraction modes. The
+independent evaluator enumerates the public betting tree and groups compatible
+deals by revealed cards and the responding player's private hand. It verifies
+the policy value and each unrestricted unilateral gain. Showdown shares and
+chance weights come from the declared finite fixture and its pinned ranker.
+The audit checks complete policy coverage, hashes and checkpoint coverage.
+It does not certify full-deck play or independently validate the hand ranker.
+
+```sh
+python3 -m research.abstraction_eval.frozen_turn_audit \
+  --output research/abstraction_eval/frozen_turn_policies_v1.json.gz --audit
+python3 -m research.abstraction_eval.frozen_turn_audit --output /tmp/new-frozen.json.gz
+python3 -m unittest research.abstraction_eval.test_frozen_turn_audit
+```
