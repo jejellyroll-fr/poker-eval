@@ -29,13 +29,46 @@ def native_index(root):
     return index
 
 
+def validate_training_opponents(manifest, training, ranges):
+    opponents = training["opponent_model_policy_documents"]
+    provenance = training["model_provenance"]
+    if set(opponents) != set(provenance):
+        raise ValueError("training opponent provenance coverage differs")
+    for name, opponent in opponents.items():
+        validate_evaluation_context(manifest, opponent, ranges)
+        if (canonical_profile_hash(opponent) != opponent["strategy_hash"] or
+                opponent["strategy_hash"] != provenance[name]["policy_hash"]):
+            raise ValueError("training opponent provenance hash differs")
+
+
+def validate_native_certificate(cert, saved, joint, tree):
+    scope = cert.get("exactness_scope", {})
+    board = cert.get("board")
+    compact = board.replace(",", "") if isinstance(board, str) else ""
+    cards = [compact[i:i + 2] for i in range(0, len(compact), 2)]
+    if (cert.get("schema") != "pe-plo4-tree-certification/v1" or
+            len(compact) != 10 or sorted(cards) != sorted(tree["board"].split(",")) or
+            cert.get("mode") != "exact" or cert.get("guarantee") != "nash" or
+            scope.get("br_mode") != "exact_best_response" or scope.get("all_legal_deviations") is not True or
+            canonical_profile_hash(saved) != joint["strategy_hash"] or
+            saved["strategy_hash"] != joint["strategy_hash"] or
+            cert.get("strategy_hash") != joint["strategy_hash"] or cert.get("tree_hash") != tree["tree_hash"] or
+            cert.get("range_hashes") != joint["range_hashes"] or cert.get("verdict") != "certified"):
+        raise ValueError("native certificate identity or scope differs")
+
+
 def audit(root, report):
     if report.get("schema") != "pe-safety-semantic-holdout/v1":
         raise ValueError("unexpected report schema")
     manifest, reference, _, donor, training = load_inputs(root)
+    validate_training_opponents(manifest, training, RANGES)
     rules = [None, *semantic_rules(reference, donor, manifest["board"].split(","))]
     if report["rules"] != {f"r{i}": rule for i, rule in enumerate(rules)}:
         raise ValueError("training rule identity differs")
+    candidates = {f"r{i}" for i in range(len(rules))}
+    for key in ("training_policy_hashes", "training_ev", "heldout_ev", "heldout_policies"):
+        if set(report[key]) != candidates:
+            raise ValueError("candidate coverage differs")
     held_manifest, held_reference, held_donor = load_heldout(root)
     if (report["training_tree"] != manifest["tree_hash"]
             or report["heldout_tree"] != held_manifest["tree_hash"]
@@ -48,6 +81,8 @@ def audit(root, report):
     max_error = 0.0
     for i, rule in enumerate(rules):
         candidate = f"r{i}"
+        if set(report["heldout_policies"][candidate]["native_certificate_sha256"]) != {"target_solver", "certified_transfer"}:
+            raise ValueError("native certificate coverage differs")
         for split, tree, ref, source, ranges, opponents in (
             ("training", manifest, reference, donor, RANGES, training["opponent_model_policy_documents"]),
             ("heldout", held_manifest, held_reference, held_donor, HELD_RANGES,
@@ -87,14 +122,7 @@ def audit(root, report):
                     if digest not in certificates:
                         raise ValueError("referenced native certificate missing")
                     cert, saved = certificates[digest]
-                    if (canonical_profile_hash(saved) != joint["strategy_hash"]
-                            or saved["strategy_hash"] != joint["strategy_hash"]
-                            or cert["strategy_hash"] != joint["strategy_hash"]
-                            or cert["tree_hash"] != tree["tree_hash"]
-                            or cert["range_hashes"] != joint["range_hashes"]
-                            or cert["verdict"] != "certified"
-                            or not cert["exactness_scope"]["all_legal_deviations"]):
-                        raise ValueError("native certificate identity or scope differs")
+                    validate_native_certificate(cert, saved, joint, tree)
                     native = cert["policy_value"]["chips"][1]
                     if not math.isfinite(native) or abs(native - actual) > 1e-8:
                         raise ValueError("native root EV differs")
