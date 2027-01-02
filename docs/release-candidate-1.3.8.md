@@ -25,7 +25,8 @@ SHA-256 is `8124bf94c4b7a910e1db5a0639068c23749bf1a8de01be9b48b4c67537ae9917`.
 This does not establish support for older macOS releases.
 
 The [hosted snapshot](release-candidate-1.3.8-6fab91d7-workflows.json) queried
-all pages for this exact SHA. All four required workflows were missing at the
+all pages for this exact SHA after a single manual dispatch of each required
+workflow on `codex/796-candidate-6fab91d7`. All four runs were queued at the
 recorded observation time. The hosted gate remains unpassed. This evidence
 does not authorize a tag, release or FPDB dependency change.
 
