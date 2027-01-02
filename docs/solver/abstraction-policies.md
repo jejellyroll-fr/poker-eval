@@ -93,6 +93,12 @@ The sweep also requires identical hole-card, sample and iteration settings
 across strength policies and boards. Each row's texture filter must match its
 declared policy. This prevents a group of results from combining different
 training procedures under one policy name.
+The validator checks each board mask against the named fixture, and verifies
+the game, range width, projection weighting and policy-table dimensions.
+The identity reference must preserve its policy and original-game quality.
+These checks establish internal consistency with the fixture contract.
+They do not authenticate the binary or independently recompute the reported
+best responses.
 The output includes individual observations and rejection reasons. No policy
 is selected if none meets the limits. The example limits are illustrative.
 It also reports the non-dominated policies by peak bytes and worst observed

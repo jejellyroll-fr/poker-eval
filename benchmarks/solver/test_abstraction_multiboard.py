@@ -29,6 +29,40 @@ class MultiboardAbstractionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_board(board["header"], board["rows"][:-1])
 
+    def test_self_consistent_but_wrong_fixture_is_rejected(self):
+        board = json.loads(REPORT.read_text())["boards"][0]
+        header, rows = copy.deepcopy((board["header"], board["rows"]))
+        header["board_mask"] = "000000000000001f"
+        for row in rows:
+            row["board_mask"] = header["board_mask"]
+        with self.assertRaisesRegex(ValueError, "board identity"):
+            validate_board(header, rows)
+        for field in ("game", "fixture", "quality", "projection", "texture_scope"):
+            header = copy.deepcopy(board["header"])
+            header[field] = "different fixture"
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "fixture contract"):
+                validate_board(header, board["rows"])
+        for field, value in (("deck", 1), ("rules", 1), ("street_mask", 2),
+                             ("range_combos_per_player", 64),
+                             ("projection_weighting", "uniform_rows")):
+            rows = copy.deepcopy(board["rows"])
+            for row in rows:
+                row[field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_board(board["header"], rows)
+
+    def test_policy_storage_must_match_declared_dimensions(self):
+        board = json.loads(REPORT.read_text())["boards"][0]
+        rows = copy.deepcopy(board["rows"])
+        rows[0]["policy_table_bytes"] -= 64
+        rows[0]["total_abstraction_bytes"] -= 64
+        with self.assertRaisesRegex(ValueError, "table dimensions"):
+            validate_board(board["header"], rows)
+        rows = copy.deepcopy(board["rows"])
+        rows[0]["abstract_exploitability_chips_per_hand"] += 1
+        with self.assertRaisesRegex(ValueError, "identity reference"):
+            validate_board(board["header"], rows)
+
     def test_invalid_metadata_and_measurements_are_rejected(self):
         board = json.loads(REPORT.read_text())["boards"][0]
         mutations = {"policy_id": 99, "lossy": True, "fingerprint_fnv1a64": "bad",
