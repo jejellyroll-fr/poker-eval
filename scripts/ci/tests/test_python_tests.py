@@ -51,6 +51,8 @@ class Discovery(Repository):
         self.write("tests/CMakeLists.txt", """
 add_test(NAME discovered COMMAND Python3::Interpreter -m unittest discover
     -s ${PROJECT_SOURCE_DIR}/tests -p test_*.py)
+add_test(NAME literal_pattern COMMAND Python3::Interpreter -m unittest discover
+    -s ${PROJECT_SOURCE_DIR}/tests -p test_missing.py)
 add_test(NAME flag COMMAND tool -DOUTPUT=tests/helper.py)
 """)
         registered = python_tests.cmake_registrations(self.root)
@@ -58,6 +60,7 @@ add_test(NAME flag COMMAND tool -DOUTPUT=tests/helper.py)
         self.assertNotIn("tests/test_b.py", registered)
         self.assertNotIn("tests/helper.py", registered)
         self.assertNotIn("test_*.py", registered)
+        self.assertNotIn("test_missing.py", registered)
         self.assertNotIn("discover.py", registered)
 
     def test_an_unlisted_new_file_is_run_without_being_registered(self):
