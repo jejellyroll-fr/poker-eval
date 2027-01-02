@@ -86,6 +86,19 @@ refusal of normalization, with no policy to rank. Rankings are grouped by
 case and rejected measurements retain their reasons. The gate does not
 certify policy EV, exploitability or solver convergence.
 
+New v3 reports retain the native hexadecimal observations, including update
+outputs and timings. The ranking gate recomputes numerical results from those
+observations and rejects discrepancies. Audit all cases without a compiler
+with the following command
+
+```bash
+python3 -m research.pac_cfr.cpu_numeric_budget --audit /path/to/new.json
+```
+
+Historical v2 reports lack raw observations. Ranking rejects them by default.
+Use `--allow-legacy` with `cpu_ranking_gate` to inspect their recorded verdicts.
+Replay checks internal consistency and does not authenticate the native run.
+
 ```bash
 python3 -m research.pac_cfr.cpu_numeric_budget --iterations 20000 --output /path/to/new.json
 python3 -m research.pac_cfr.cpu_ranking_gate /path/to/new.json

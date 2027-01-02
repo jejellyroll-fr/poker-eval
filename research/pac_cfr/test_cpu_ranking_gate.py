@@ -6,9 +6,14 @@ from pathlib import Path
 import shutil
 import unittest
 
-from .cpu_ranking_gate import assess, measurements_from_report, rank
-from .cpu_numeric_budget import CASES, PRECISION_PATH, TIMING_WORKLOAD, build_and_run, input_digest
+from .cpu_ranking_gate import assess, measurements_from_report, rank as strict_rank
+from .cpu_numeric_budget import CASES, PRECISION_PATH, TIMING_WORKLOAD, audit_report, build_and_run, input_digest
 from .numerical_budget import Interval, within_tolerance
+
+
+def rank(reports, measurements):
+    # Historical fixtures below deliberately exercise the explicit legacy path.
+    return strict_rank(reports, measurements, require_replay=False)
 
 
 class CpuRankingGateTests(unittest.TestCase):
@@ -103,6 +108,17 @@ class CpuRankingGateTests(unittest.TestCase):
         result = rank({PRECISION_PATH: report}, [scalar, scalar])
         self.assertFalse(result["rankings"])
 
+    def test_legacy_report_requires_explicit_opt_in(self):
+        report = copy.deepcopy(self.report)
+        report["precision_path"] = PRECISION_PATH
+        report["timing_workload"] = TIMING_WORKLOAD
+        case = report["cases"]["positive"]
+        case["input_sha256"] = input_digest(*CASES["positive"])
+        case["kernels"][0]["timing"] = {"iterations": 10, "elapsed_ns": 20}
+        result = strict_rank({PRECISION_PATH: report}, measurements_from_report(report))
+        self.assertFalse(result["rankings"])
+        self.assertTrue(all(r["reasons"] == ["raw_observation_required"] for r in result["rejected"]))
+
     def test_declared_budgets_at_both_sides_of_boundary(self):
         for absolute, relative in (("1e-12", "1e-12"), ("1e-6", "1e-5")):
             reference = Fraction(3, 2)
@@ -118,11 +134,30 @@ class CpuRankingGateTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "posix" and shutil.which("cc"), "POSIX C compiler required")
     def test_native_report_identifies_path(self):
         report = build_and_run(iterations=100)
+        self.assertEqual(report["schema"], "pac-cpu-numeric-probe/v3")
+        self.assertEqual(set(audit_report(json.loads(json.dumps(report))).values()), {"evaluated"})
+        incomplete = copy.deepcopy(report)
+        incomplete["cases"].pop("positive")
+        with self.assertRaises(ValueError):
+            audit_report(incomplete)
         self.assertEqual(report["precision_path"], PRECISION_PATH)
         self.assertEqual(assess(report, "positive", "scalar"), [])
         result = rank({PRECISION_PATH: report}, measurements_from_report(report))
         self.assertTrue(result["rankings"]["positive"])
         self.assertTrue(any(r["measurement"]["case"] == "cancellation" for r in result["rejected"]))
+        for mutation in ("derived", "raw", "timing", "input"):
+            broken = copy.deepcopy(report)
+            case = broken["cases"]["positive"]
+            if mutation == "derived":
+                case["kernels"][0]["dot_observed_budget_pass"] = False
+            elif mutation == "raw":
+                case["raw_observation"]["kernels"][0]["dot"] = "0x1p+100"
+            elif mutation == "timing":
+                case["kernels"][0]["timing"]["elapsed_ns"] += 1
+            else:
+                case["input_sha256"] = "0" * 64
+            with self.subTest(mutation=mutation):
+                self.assertIn("incomplete_evidence", assess(broken, "positive", "scalar"))
 
 
 if __name__ == "__main__":

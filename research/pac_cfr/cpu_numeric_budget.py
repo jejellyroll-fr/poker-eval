@@ -196,6 +196,33 @@ def evaluate(left, right, observed):
     return {"status": "evaluated", "operation_bound": operations, "kernels": rows}
 
 
+def replay_case(case, evidence):
+    """Recompute derived numerical results from the native hexadecimal observations."""
+    if case not in CASES or evidence.get("input_sha256") != input_digest(*CASES[case]):
+        raise ValueError("input identity mismatch")
+    observed = evidence["raw_observation"]
+    left, right = CASES[case]
+    result = evaluate(left, right, observed)
+    if result["status"] == "evaluated":
+        for raw, row in zip(observed["kernels"], result["kernels"], strict=True):
+            row["updates"] = evaluate_updates(left, right, raw["updates"])
+            if "timing" in raw:
+                row["timing"] = raw["timing"]
+    expected = {k: v for k, v in evidence.items()
+                if k not in ("input_sha256", "arithmetic", "raw_observation")}
+    arithmetic = {k: v for k, v in observed.items() if k != "kernels"}
+    if evidence["arithmetic"] != arithmetic or expected != result:
+        raise ValueError("derived numerical evidence differs from raw observation")
+    return result
+
+
+def audit_report(report):
+    """Replay every declared case without compiling or executing native code."""
+    if report.get("schema") != "pac-cpu-numeric-probe/v3" or set(report["cases"]) != set(CASES):
+        raise ValueError("a complete v3 report is required for raw replay")
+    return {case: replay_case(case, report["cases"][case])["status"] for case in CASES}
+
+
 def build_and_run(compiler="cc", iterations=0):
     if type(iterations) is not int or not 0 <= iterations <= 10000000:
         raise ValueError("iterations must be between 0 and 10000000")
@@ -222,14 +249,15 @@ def build_and_run(compiler="cc", iterations=0):
                 for kernel, row in zip(observed["kernels"], result["kernels"], strict=True):
                     row["updates"] = evaluate_updates(left, right, kernel["updates"])
                     if iterations:
-                        row["timing"] = kernel["timing"]
+                        row["timing"] = dict(kernel["timing"])
             cases[name] = {"input_sha256": input_digest(left, right),
                            "arithmetic": {k: v for k, v in observed.items() if k != "kernels"},
+                           "raw_observation": observed,
                            **result}
         # Query the explicitly selected local compiler without a shell.
         # nosemgrep
         version = subprocess.check_output([compiler, "--version"], text=True).splitlines()[0]  # nosec B603  # nosemgrep
-        return {"schema": "pac-cpu-numeric-probe/v2", "precision_path": PRECISION_PATH,
+        return {"schema": "pac-cpu-numeric-probe/v3", "precision_path": PRECISION_PATH,
                 "platform": platform.platform(),
                 "compiler": version, "flags": flags, "binary_sha256": digest(binary),
                 "probe_sha256": digest(SOURCE), "kernel_sha256": digest(KERNEL),
@@ -244,9 +272,14 @@ def build_and_run(compiler="cc", iterations=0):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler", default="cc")
-    parser.add_argument("--output", type=Path, required=True)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--output", type=Path)
+    action.add_argument("--audit", type=Path, help="replay an existing v3 report")
     parser.add_argument("--iterations", type=int, default=0, help="time the verified workload per kernel")
     args = parser.parse_args()
+    if args.audit:
+        print(json.dumps(audit_report(json.loads(args.audit.read_text())), indent=2))
+        return
     report = build_and_run(args.compiler, args.iterations)
     with args.output.open("x") as stream:
         json.dump(report, stream, indent=2, allow_nan=False)
