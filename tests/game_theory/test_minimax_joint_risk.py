@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MODULE = ROOT / "research/strategy_generalization"
 sys.path.insert(0, str(MODULE))
 import minimax_joint_risk as risk
+import minimax_tail_certificate as tail_certificate
 
 RESULTS = MODULE / "results"
 
@@ -88,6 +89,19 @@ class JointRiskTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             risk.worst_prior_tail(matrix, weights, 0)
 
+    def test_independent_tail_certificate_rejects_tampering(self):
+        matrix = {"a": {"x": -2, "y": -10}, "b": {"x": -2, "y": 0},
+                  "reference": {"x": 0, "y": 0}}
+        weights = {"a": "1/10", "b": "9/10"}
+        certificate = risk.worst_prior_tail(matrix, weights, "1/2")
+        self.assertTrue(tail_certificate.verify(matrix, weights, "1/2", certificate)["verified"])
+        for field, value in (("tail_mean", "3"), ("attaining_prior", {"x": "1", "y": "0"}),
+                             ("threshold_dual", {"0": "1"}), ("threshold_dual", {"0": "2"}),
+                             ("attaining_prior", {"x": "-1", "y": "2"})):
+            broken = dict(certificate, **{field: value})
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                tail_certificate.verify(matrix, weights, "1/2", broken)
+
     def test_frozen_report(self):
         source = (RESULTS / "safety-semantic-holdout-v1/report.json").read_bytes()
         selection = (RESULTS / "minimax-semantic-holdout-v1/report.json").read_bytes()
@@ -95,8 +109,12 @@ class JointRiskTest(unittest.TestCase):
         self.assertEqual(risk.build_report(source, selection, 1, "1/5"), expected)
         self.assertTrue(expected["best_training_pure_candidates"])
         self.assertIn("uniform", expected["splits"]["heldout"]["scenarios"])
+        audited = tail_certificate.audit_report(source, selection, json.dumps(expected).encode())
+        self.assertTrue(all(result["verified"] for result in audited.values()))
         with self.assertRaisesRegex(ValueError, "identity"):
             risk.build_report(source + b" ", selection, 1, "1/5")
+        with self.assertRaisesRegex(ValueError, "identity"):
+            tail_certificate.audit_report(source + b" ", selection, json.dumps(expected).encode())
 
 
 if __name__ == "__main__":

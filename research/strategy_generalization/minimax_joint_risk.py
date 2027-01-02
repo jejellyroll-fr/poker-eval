@@ -9,6 +9,7 @@ from pathlib import Path
 
 from minimax_draw_risk import report as verify_draw_report, tail_mean
 from minimax_regret_independent_oracle import _solve_square
+from minimax_tail_certificate import verify as verify_tail_certificate
 
 
 def distribution_risk(atoms, threshold, tail_mass):
@@ -103,10 +104,12 @@ def worst_prior_tail(matrix, policy_weights, tail_mass):
                 achieved = joint_risk(matrix, weights, model_prior, 0, alpha)["joint"]["tail_mean"]
                 if Fraction(achieved) != value:
                     raise ValueError("tail certificate does not match joint distribution")
-                return {"tail_mean": str(value),
-                        "attaining_prior": {m: str(model_prior[m]) for m in models},
-                        "threshold_dual": {str(thresholds[c]): str(dual[i])
-                                           for i, c in enumerate(columns) if dual[i]}}
+                certificate = {"tail_mean": str(value),
+                               "attaining_prior": {m: str(model_prior[m]) for m in models},
+                               "threshold_dual": {str(thresholds[c]): str(dual[i])
+                                                  for i, c in enumerate(columns) if dual[i]}}
+                verify_tail_certificate(matrix, weights, alpha, certificate)
+                return certificate
     raise ValueError("no exact tail-risk certificate found")
 
 

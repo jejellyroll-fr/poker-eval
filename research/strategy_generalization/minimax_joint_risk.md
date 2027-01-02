@@ -43,3 +43,26 @@ python3 -m unittest discover -s tests/game_theory -p test_minimax_joint_risk.py
 
 The source and selection identities and frozen minimax certificates are checked
 before the joint calculation. Variance is in chips squared.
+
+## Independent certificate verification
+
+The verifier checks the attaining prior by sorting the joint regret atoms and
+integrating the worst declared tail mass. It checks the upper bound by mixing
+the threshold bounds and taking the maximum over models. For any prior, the
+tail mean is the minimum over thresholds of `t + E[(regret - t)+] / alpha`.
+It is therefore bounded above by the threshold mixture, whose maximum over
+priors occurs at a point prior. Equality of the two bounds proves optimality
+for the supplied finite matrix. The verifier uses rational arithmetic and
+does not call the tail optimizer.
+
+```sh
+R=research/strategy_generalization/results
+python3 research/strategy_generalization/minimax_tail_certificate.py \
+  --source "$R/safety-semantic-holdout-v1/report.json" \
+  --selection "$R/minimax-semantic-holdout-v1/report.json" \
+  --report "$R/minimax-joint-risk-v3.json"
+```
+
+The audit binds the report to the source and frozen selection hashes and checks
+both training and held-out certificates. It does not validate the underlying
+opponent models as population estimates.
