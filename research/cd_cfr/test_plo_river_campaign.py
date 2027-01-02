@@ -3,7 +3,9 @@ import os
 import unittest
 from fractions import Fraction as F
 
-from research.cd_cfr.plo_river_campaign import exact_gap, traversal, run
+from research.cd_cfr.plo_river_campaign import (
+    exact_gap, traversal, run, pair_incidence, selected_traversal,
+)
 from research.cd_cfr.kuhn_campaign import load_scheduler
 
 
@@ -42,6 +44,20 @@ def exhaustive_gap(game, policy):
 
 
 class RiverCertificateTests(unittest.TestCase):
+    def test_selected_traversal_matches_full_without_unselected_rows(self):
+        game = small_game()
+        incidence = pair_incidence(game)
+        policy = [i / 9 for i in range(8)]
+        full = traversal(game, policy)
+        for selected in ([], [7, 0, 4], list(range(8))):
+            result = selected_traversal(game, policy, selected, incidence)
+            self.assertEqual(set(result), set(selected))
+            for k in selected:
+                self.assertAlmostEqual(result[k], full[k], places=12)
+        for selected in ([0, 0], [-1], [8]):
+            with self.assertRaises(ValueError):
+                selected_traversal(game, policy, selected, incidence)
+
     def test_exact_best_response_matches_exhaustive_pure_policies(self):
         game = small_game()
         for policy in ([F(1, 2)] * 8, [F(i % 4, 3) for i in range(8)],
@@ -76,6 +92,12 @@ class RiverCertificateTests(unittest.TestCase):
         self.assertGreater(stale["recertifications"], 0)
         self.assertTrue(all(v > 0 for v in stale["visits"]))
         self.assertEqual(exact_gap(game, stale["best_policy"]), F(stale["best_nashconv"]))
+        uniform = run(lib, game, "uniform", rounds=10, batch=8, interval=5)
+        scheduled = run(lib, game, "scheduled", rounds=10, batch=8, interval=5)
+        self.assertEqual(uniform["best_policy"], scheduled["best_policy"])
+        self.assertEqual(uniform["update_pair_terms"], scheduled["update_pair_terms"])
+        self.assertGreater(scheduled["local_certificate_pair_terms"], 0)
+        self.assertEqual(uniform["local_certificate_pair_terms"], 0)
 
 
 if __name__ == "__main__":
