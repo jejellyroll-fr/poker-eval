@@ -2,7 +2,8 @@
 import argparse
 import json
 import re
-import subprocess
+import shutil
+import subprocess  # nosec B404
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -38,8 +39,11 @@ for _name in REQUIRED["install-test.yml"][:2]:
 
 
 def api(repo, path):
-    proc = subprocess.run(["gh", "api", f"repos/{repo}/{path}"], capture_output=True,
-                          text=True, check=True)  # nosec B603
+    executable = shutil.which("gh")
+    if not executable:
+        raise RuntimeError("gh is required to collect release evidence")
+    proc = subprocess.run([str(Path(executable).resolve()), "api", f"repos/{repo}/{path}"],  # nosec B603
+                          capture_output=True, text=True, check=True)
     return json.loads(proc.stdout)
 
 
