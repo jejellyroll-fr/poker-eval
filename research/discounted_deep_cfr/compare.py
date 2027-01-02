@@ -24,12 +24,19 @@ def open_spiel_identity():
     return {"version": version, "module_sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}
 
 
+def variant_alpha(variant, shared, predictive):
+    """Keep shared-alpha ablations available alongside the paper settings."""
+    return predictive if variant == "predictive" and predictive is not None else shared
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--iterations", type=int, default=10)
     parser.add_argument("--traversals", type=int, default=20)
     parser.add_argument("--alpha", type=float, default=2.0, help="shared discount exponent for both variants")
+    parser.add_argument("--predictive-alpha", type=float,
+                        help="override predictive exponent (paper Table 2 uses 2.3)")
     parser.add_argument("--epsilon", type=float, default=0.2)
     parser.add_argument("--regret-fallback", choices=("uniform", "argmax"), default="uniform")
     parser.add_argument("--reset-instant", action="store_true")
@@ -47,7 +54,9 @@ def main():
     if min(args.iterations, args.traversals, args.hidden_layers, args.train_steps, args.value_steps,
            args.average_steps, args.batch_size, args.hidden_size, args.capacity) <= 0:
         parser.error("budgets must be positive")
-    if not (math.isfinite(args.alpha) and args.alpha > 0 and 0 < args.epsilon <= 1):
+    if not (math.isfinite(args.alpha) and args.alpha > 0 and 0 < args.epsilon <= 1
+            and (args.predictive_alpha is None or
+                 math.isfinite(args.predictive_alpha) and args.predictive_alpha > 0)):
         parser.error("invalid discount or exploration")
     if len(set(args.seeds)) != len(args.seeds) or len(set(args.variants)) != len(args.variants):
         parser.error("seeds and variants must be unique")
@@ -68,7 +77,8 @@ def main():
                     folder = args.output / f"game-{game_index}-{variant}-{baseline}-{seed}"
                     command = [sys.executable, str(runner), "--game", game, "--variant", variant,
                                "--baseline", baseline, "--iterations", str(args.iterations),
-                               "--traversals", str(args.traversals), "--alpha", str(args.alpha),
+                               "--traversals", str(args.traversals), "--alpha",
+                               str(variant_alpha(variant, args.alpha, args.predictive_alpha)),
                                "--epsilon", str(args.epsilon), "--regret-fallback", args.regret_fallback,
                                "--hidden-layers", str(args.hidden_layers),
                                "--train-steps", str(args.train_steps), "--value-steps", str(args.value_steps),
@@ -90,6 +100,8 @@ def main():
                     (args.output / "summary.json").write_text(json.dumps({
                         "iterations": args.iterations, "traversals": args.traversals,
                         "seeds": args.seeds, "alpha": args.alpha, "epsilon": args.epsilon,
+                        "alpha_by_variant": {v: variant_alpha(v, args.alpha, args.predictive_alpha)
+                                             for v in args.variants},
                         "regret_fallback": args.regret_fallback, "reset_instant": args.reset_instant,
                         "hidden_layers": args.hidden_layers, "variants": args.variants,
                         "train_steps": args.train_steps, "value_steps": args.value_steps,

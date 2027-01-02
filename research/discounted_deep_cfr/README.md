@@ -10,6 +10,9 @@ Run the numerical tests with `python -m unittest research.discounted_deep_cfr.te
 
 ## Bounded neural experiment
 
+The [paper-alpha comparison](paper_alpha_comparison.md) records separate
+discount exponents for the two variants and an independently audited archive.
+
 The runner adds outcome sampling, a training-only history-value network, per-player cumulative and optional instantaneous advantage networks, and an average-policy network. It uses a circular history-value buffer, per-iteration advantage samples and a reservoir for strategy samples. Utilities are divided by the largest absolute game utility bound during training. Exact exploitability is reported in both original and normalized units.
 
 ```sh
