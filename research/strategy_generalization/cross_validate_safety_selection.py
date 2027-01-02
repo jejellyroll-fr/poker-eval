@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cross_validate_minimax_regret import behavior_folds
 from expanded_minimax_analysis import load_matrix
-from minimax_json import decode_json_object
+from minimax_json import decode_json_object, publish_new_json
 from safety_constrained_selection import prepare, solve, verify_certificate
 
 
@@ -106,7 +106,10 @@ def main():
     args = parser.parse_args()
     report = build_report(args.matrix)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    try:
+        publish_new_json(args.output, report)
+    except (OSError, ValueError) as error:
+        parser.error(f"cannot publish report to a fresh path: {error}")
 
 
 if __name__ == "__main__":
