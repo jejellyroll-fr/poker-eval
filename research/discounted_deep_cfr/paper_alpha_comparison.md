@@ -79,3 +79,25 @@ python -m research.discounted_deep_cfr.paper_matched_summary \
   --discounted "$R/results/paper-alpha-bounded-v1.json.gz" \
   --predictive /tmp/paper-control.json.gz --output /tmp/paper-matched-summary.json
 ```
+
+### Paired quality by seed
+
+The [paired quality report](results/paper-alpha-paired-quality-v1.json)
+compares the same three seeds at alpha 2. Each difference is the candidate's
+normalized exploitability minus the reference's. The report retains individual
+seed values, the median and range of differences, and the number of seeds
+favoring the candidate. A negative difference favors the candidate.
+
+For learned baselines, predictive improved on discounted in 0/3 Kuhn,
+2/3 Leduc and 1/3 Liar's Dice seeds. These observations describe the bounded
+runs and do not establish statistical significance. Matching seed numbers
+does not guarantee identical sampled trajectories.
+
+```sh
+R=research/discounted_deep_cfr
+python -m research.discounted_deep_cfr.paired_quality \
+  --discounted "$R/results/paper-alpha-bounded-v1.json.gz" \
+  --predictive "$R/results/paper-alpha-matched-predictive-v2.json.gz" \
+  --output /tmp/paper-alpha-paired-quality.json
+python -m unittest research.discounted_deep_cfr.test_paired_quality
+```
