@@ -78,6 +78,14 @@ static int test_training_memory_estimate(void)
             small.peak_requested_bytes_upper>=large.peak_requested_bytes_upper)
             goto done;
         options.strength.n_buckets=2;
+        {
+            pe_abstraction_training_memory_t many;
+            if (pe_abstraction_estimate_training(PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2,
+                                                 1000,&options,&many) ||
+                many.peak_requested_bytes_upper < many.resident_requested_bytes_upper +
+                    1000u * (3u * sizeof(double) + sizeof(int)))
+                goto done;
+        }
         options.texture_filter=PE_TEXTURE_FILTER_MEDIUM;
         if (!pe_abstraction_estimate_training(PE_ABSTRACTION_POLICY_NONE,4,&options,&estimate) ||
             !pe_abstraction_estimate_training(PE_ABSTRACTION_POLICY_STRENGTH_EHS_EHS2,
