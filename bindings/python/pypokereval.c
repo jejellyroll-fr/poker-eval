@@ -4150,9 +4150,12 @@ done:
 
 #include "ranking_api.h"
 #include "shortdeck_python_api.h"
+#include "range_distribution_api.h"
 #include "split_python_api.h"
 
 static PyMethodDef base_methods[] = {
+    {"range_distribution_version", py_range_distribution_version, METH_NOARGS, "Return the native distribution contract version."},
+    {"range_distribution_chunk", py_range_distribution_chunk, METH_VARARGS, "Classify a bounded chunk of physical hands."},
     {"split_rank_native", py_split_rank, METH_VARARGS, "Rank both split draw components."},
     {"split_equity_native", py_split_equity, METH_VARARGS, "Evaluate split draw equity."},
 
