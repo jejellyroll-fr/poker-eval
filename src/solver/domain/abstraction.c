@@ -1511,7 +1511,8 @@ int pe_abstraction_crosswalk(const pe_abstraction_model_t *source,
     if (out && capacity < n)
         goto done;
     if (out)
-        memcpy(out, rows, n * sizeof(*rows));
+        for (i = 0u; i < n; ++i)
+            out[i] = rows[i];
     *out_required = n;
     status = 0;
 done:
