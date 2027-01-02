@@ -28,3 +28,24 @@ python3 scripts/ci/analyze_actions.py analyze --data /tmp/poker-741-telemetry --
 The accompanying [aggregate snapshot](counter-audit-20261231.json) preserves the selected sets and metrics. GitHub run conclusions and retained history can change, so a later fetch may differ. The first collection's `runs.jsonl` SHA-256 was `b77d8cd6f2c23075f0277ceb5b3e9585a82ad35e2c7e50d2ae458eaa95d5806f`; its `selection.json` SHA-256 was `9c456497fb88024e98ed01643ed2d06889e06c490db71a1b57578bc9c3cb6274`.
 
 Repeat the audit after the migrated workflows have completed. Compare successful PR and push sets separately, record workflow revisions and change scope, and compare test counts by platform before changing branch protection.
+
+## Queue observation, 2 January 2027
+
+The [read-only snapshot](queue-snapshot-20270102.json) recorded 829 queued
+workflow runs and one in progress at collection time. All 23 jobs in the four
+selected release-candidate runs were queued, with no assigned runner or steps.
+The API supplied `started_at` values for these jobs. Those values alone do not
+prove execution. The snapshot does not identify why runners were unavailable.
+It also cannot establish a change in runner-minutes or certify the release.
+
+Reproduce the collection with an authenticated `gh` installation and a new path
+
+```sh
+python3 scripts/ci/inspect_actions_queue.py --repo jejellyroll-fr/poker-eval \
+  --limit 100 --run 53231539328 --run 53231542273 --run 53231545201 \
+  --run 53231547831 --output /tmp/actions-queue-snapshot.json
+python3 -m unittest scripts/ci/tests/test_inspect_actions_queue.py
+```
+
+The workflow breakdown covers the latest bounded sample. Run age measures
+time since creation, and the counts can change while the API is queried.

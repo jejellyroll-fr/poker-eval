@@ -1,0 +1,304 @@
+{
+  "in_progress_run_total": 1,
+  "observed_at": "2027-01-02T02:44:20.294445+00:00",
+  "queued_run_total": 829,
+  "queued_sample_by_workflow": {
+    "Bounded Omaha sampling": 5,
+    "CI Pipeline": 5,
+    "CMake Build": 5,
+    "CUDA Build": 5,
+    "GPU Build": 5,
+    "GUI Build (SDL2)": 4,
+    "Independent multiway equity oracle": 3,
+    "Install Test (Matrix)": 6,
+    "Install Test (Static)": 6,
+    "Licensing inventory (report only)": 5,
+    "Omaha turn terminal regression": 4,
+    "Release Build Check": 5,
+    "Required gate shadow": 21,
+    "Sanitizers, Valgrind & Static Analysis": 6,
+    "Solver Oracle Mutations": 5,
+    "Solver benchmark smoke": 4,
+    "macOS arm64": 6
+  },
+  "queued_sample_size": 100,
+  "repository": "jejellyroll-fr/poker-eval",
+  "schema": "pe-actions-queue-snapshot/v1",
+  "scope": "Run ages are time since creation, not measured runner wait. API counts may change during collection.",
+  "selected_runs": [
+    {
+      "age_since_created_seconds": 3438.294445,
+      "conclusion": null,
+      "created_at": "2027-01-02T01:47:02Z",
+      "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+      "id": 53231539328,
+      "jobs": [
+        {
+          "age_since_created_seconds": 3437.294445,
+          "conclusion": null,
+          "id": 164845554578,
+          "name": "OpenCL Solver Parity (PoCL)",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3437.294445,
+          "conclusion": null,
+          "id": 164845554783,
+          "name": "Performance Benchmarks",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3437.294445,
+          "conclusion": null,
+          "id": 164845554806,
+          "name": "Debug + Sanitizers (Quarantined Tests)",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3437.294445,
+          "conclusion": null,
+          "id": 164845554811,
+          "name": "Native Tests (ubuntu-24.04-arm)",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3437.294445,
+          "conclusion": null,
+          "id": 164845554836,
+          "name": "Cross-Module Test Targets",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3437.294445,
+          "conclusion": null,
+          "id": 164845554848,
+          "name": "Portable Build & SIMD Dispatch",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3437.294445,
+          "conclusion": null,
+          "id": 164845554889,
+          "name": "Experimental API Build & Tests",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3437.294445,
+          "conclusion": null,
+          "id": 164845554894,
+          "name": "Backend Parity Matrix",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3437.294445,
+          "conclusion": null,
+          "id": 164845554946,
+          "name": "Native Tests (macos-26-intel)",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3437.294445,
+          "conclusion": null,
+          "id": 164845554962,
+          "name": "Debug + Sanitizers (Weekly)",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:03Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3436.294445,
+          "conclusion": null,
+          "id": 164845555182,
+          "name": "Release Build & Tests",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:04Z",
+          "status": "queued",
+          "step_count": 0
+        }
+      ],
+      "name": "CI Pipeline",
+      "status": "queued"
+    },
+    {
+      "age_since_created_seconds": 3436.294445,
+      "conclusion": null,
+      "created_at": "2027-01-02T01:47:04Z",
+      "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+      "id": 53231542273,
+      "jobs": [
+        {
+          "age_since_created_seconds": 3435.294445,
+          "conclusion": null,
+          "id": 164845563141,
+          "name": "Linux GCC",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:05Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3435.294445,
+          "conclusion": null,
+          "id": 164845563381,
+          "name": "macOS Clang (Intel)",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:05Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3435.294445,
+          "conclusion": null,
+          "id": 164845563382,
+          "name": "Windows MSVC",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:05Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3435.294445,
+          "conclusion": null,
+          "id": 164845563383,
+          "name": "Windows MinGW",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:05Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3435.294445,
+          "conclusion": null,
+          "id": 164845563405,
+          "name": "Linux Clang",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:05Z",
+          "status": "queued",
+          "step_count": 0
+        }
+      ],
+      "name": "CMake Build",
+      "status": "queued"
+    },
+    {
+      "age_since_created_seconds": 3435.294445,
+      "conclusion": null,
+      "created_at": "2027-01-02T01:47:05Z",
+      "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+      "id": 53231545201,
+      "jobs": [
+        {
+          "age_since_created_seconds": 3434.294445,
+          "conclusion": null,
+          "id": 164845571108,
+          "name": "install-test-openmp",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:06Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3434.294445,
+          "conclusion": null,
+          "id": 164845571397,
+          "name": "install-test (macos-26-intel)",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:06Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3434.294445,
+          "conclusion": null,
+          "id": 164845571418,
+          "name": "install-test (ubuntu-latest)",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:06Z",
+          "status": "queued",
+          "step_count": 0
+        }
+      ],
+      "name": "Install Test (Matrix)",
+      "status": "queued"
+    },
+    {
+      "age_since_created_seconds": 3434.294445,
+      "conclusion": null,
+      "created_at": "2027-01-02T01:47:06Z",
+      "head_sha": "6fab91d77d10ce24851cacc0efa8d2af98551376",
+      "id": 53231547831,
+      "jobs": [
+        {
+          "age_since_created_seconds": 3432.294445,
+          "conclusion": null,
+          "id": 164845579590,
+          "name": "Native Tests (arm64)",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:08Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3432.294445,
+          "conclusion": null,
+          "id": 164845579824,
+          "name": "Wheel (arm64)",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:08Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3432.294445,
+          "conclusion": null,
+          "id": 164845579861,
+          "name": "Metal parity (arm64)",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:08Z",
+          "status": "queued",
+          "step_count": 0
+        },
+        {
+          "age_since_created_seconds": 3432.294445,
+          "conclusion": null,
+          "id": 164845579866,
+          "name": "CMake Release (arm64)",
+          "runner_assigned": false,
+          "started_at": "2027-01-02T01:47:08Z",
+          "status": "queued",
+          "step_count": 0
+        }
+      ],
+      "name": "macOS arm64",
+      "status": "queued"
+    }
+  ]
+}
