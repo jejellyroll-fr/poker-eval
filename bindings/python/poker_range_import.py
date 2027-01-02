@@ -48,17 +48,23 @@ def _canonical(cards):
 
 
 def _number(raw, line, col, *, percent=False, integer=False, signed=False):
-    pattern = r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)" if signed else r"(?:\d+(?:\.\d+)?|\.\d+)"
+    pattern = r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)" if signed else r"(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)"
     if integer:
-        pattern = r"\d+"
+        pattern = r"[0-9]+"
     if not re.fullmatch(pattern, raw):
         raise RangeImportError("weight", line, col, "invalid number")
     try:
         value = float(raw)
     except (ValueError, OverflowError):
         value = math.inf
-    if not math.isfinite(value) or (integer and int(raw) > 2**53) or (percent and value > 100):
+    significant = raw.lstrip("0") if integer else ""
+    if (not math.isfinite(value) or
+            (integer and (len(significant) > 16 or int(significant or "0") > 2**53)) or
+            (percent and value > 100)):
         raise RangeImportError("weight", line, col, "number out of range")
+    if ((value == 0 and any(c in "123456789" for c in raw)) or
+            (percent and value > 0 and value / 100 == 0)):
+        raise RangeImportError("weight", line, col, "number underflow")
     return value / 100 if percent else value
 
 

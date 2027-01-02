@@ -50,6 +50,9 @@ def test_locations_and_invalid_suffixes_are_not_dropped():
     error("weight", "AKs@50%junk", "holdem")
     error("weight", "AKs@101%", "holdem")
     error("weight", "AKs@-1", "holdem")
+    error("weight", "AsKd@0." + "0" * 324 + "1", "holdem")
+    error("weight", "AsKd@0." + "0" * 323 + "5%", "holdem")
+    assert i.preview("AsKd@0%", "holdem").zero_count == 1
     error("duplicate_card", "AsAs@1", "holdem")
     error("entry", "AKs@1,", "holdem")
     error("entry", "", "holdem")
