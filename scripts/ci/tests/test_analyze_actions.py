@@ -159,6 +159,38 @@ class AnalyzeFixtureTest(unittest.TestCase):
         self.assertEqual(self.sets["a"]["comparison_exclusions"], [])
         self.assertIn("run_not_successful", self.sets["b"]["comparison_exclusions"])
 
+    def test_revision_bound_inventory_cohort(self):
+        row = {"head_sha": "a" * 40, "event": "pull_request", "head_branch": "topic/a",
+               "pull_request_number": 1, "rules_revision": "c" * 40,
+               "workflows": ["ci.yml", "cmake.yml", "infra-sanitizers.yml"]}
+        manifest = {"schema": "actions-workflow-inventory/v1", "sets": [row]}
+        report = aa.analyze(FIXTURES, manifest)
+        self.assertEqual(report["groups"]["pull_request/inventory_matched_first_attempt"]["n_sets"], 1)
+        self.assertEqual(report["sets"][0]["workflow_inventory"]["status"], "matched")
+        self.assertEqual(report["sets"][1]["workflow_inventory"]["status"], "unverified")
+        row["workflows"].append("missing.yml")
+        report = aa.analyze(FIXTURES, manifest)
+        self.assertEqual(report["groups"]["pull_request/inventory_matched_first_attempt"]["n_sets"], 0)
+        self.assertEqual(report["sets"][0]["workflow_inventory"]["missing"], ["missing.yml"])
+        row["head_sha"] = "d" * 40
+        report = aa.analyze(FIXTURES, manifest)
+        self.assertEqual(report["workflow_inventory_unobserved"][0]["head_sha"], "d" * 40)
+
+    def test_inventory_rejects_ambiguous_or_invalid_evidence(self):
+        expected = ("c" * 40, {"ci.yml"})
+        runs = [{"path": ".github/workflows/ci.yml"}, {"path": ".github/workflows/ci.yml"},
+                {"path": "elsewhere/ci.yml"}]
+        result = aa.reconcile_workflows(runs, expected)
+        self.assertEqual(result["duplicate_workflows"], ["ci.yml"])
+        self.assertEqual(result["unexpected"], ["?"])
+        self.assertEqual(result["status"], "mismatch")
+        row = {"head_sha": "a" * 40, "rules_revision": "c" * 40, "event": "push",
+               "head_branch": "master", "workflows": ["ci.yml"]}
+        for rows in ([row, row], [dict(row, rules_revision="master")],
+                     [dict(row, workflows=["ci.yml", "ci.yml"])], [None]):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                aa.workflow_inventory_index({"schema": "actions-workflow-inventory/v1", "sets": rows})
+
     def test_step_categories_and_unclassified_total(self):
         steps = self.sets["a"]["step_s"]
         self.assertEqual(steps["build"], (3 + 10) * 60)
