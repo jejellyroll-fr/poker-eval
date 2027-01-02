@@ -21,3 +21,4 @@
 
 #define PE_GPU_CUDA_PROFILE 1
 #include "common/pe_regret_kernels.inc"
+#include "common/pe_cuda_residency_probe.inc"

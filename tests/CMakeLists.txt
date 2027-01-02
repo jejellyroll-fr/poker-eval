@@ -1,4 +1,8 @@
 # Ensure OpenMP flag is honored for test gating
+add_executable(test_cuda_residency_probe_mock test_cuda_residency_probe_mock.cpp)
+target_include_directories(test_cuda_residency_probe_mock PRIVATE ${PROJECT_SOURCE_DIR}/include)
+add_test(NAME test_cuda_residency_probe_mock COMMAND test_cuda_residency_probe_mock)
+
 if(NOT ENABLE_OPENMP)
     set(OpenMP_FOUND FALSE)
 endif()

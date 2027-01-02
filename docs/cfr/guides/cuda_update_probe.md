@@ -31,13 +31,20 @@ float32 device storage. The CPU reference updates in float64. The support
 check rejects modes outside vanilla, CFR+ and DCFR with regret matching and
 the supported averaging modes.
 
-The fixed-batch benchmark includes a `residency_byte_model` for each case.
-It assumes the regret and average arrays are uploaded once, deltas and slot
-indices are uploaded on every update, and the arrays are read back once after
-the final update. The current adapter copies the full arrays each time.
-The model excludes host coherence, allocation and synchronization costs.
-It provides transfer counts only. Resident execution and its speedup have not
-been measured or implemented by this benchmark.
+The fixed-batch benchmark reports `residency_probe` when CUDA is available.
+It runs the production update kernel in two modes on identical dense batches.
+The per-call mode transfers the regret and average arrays on every update.
+The resident mode uploads them once and reads them back after the last update.
+Both modes upload slots and deltas for every update. The report includes
+transfer bytes, CUDA event transfer and kernel times, peak requested device
+bytes, and error against a float32 CPU reference. A measurement failure or
+reference mismatch makes the benchmark fail.
+
+Both modes allocate device buffers once to isolate transfer behavior. Event
+timings include synchronization and may be affected by pageable host memory.
+The production adapter still performs per-call transfers. The experiment
+does not measure end-to-end solver speedup. On hosts without CUDA the probe
+is null. The `residency_byte_model` remains available as a count cross-check.
 
 ## Matched PLO4 solves
 
