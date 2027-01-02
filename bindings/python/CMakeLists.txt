@@ -71,6 +71,10 @@ if(Python3_FOUND)
 
     # Add test for Python binding
     if(BUILD_TESTS)
+        add_test(NAME test_python_omaha_width
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_omaha_width.py)
+        set_tests_properties(test_python_omaha_width PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>" TIMEOUT 180)
         add_test(NAME test_python_bounded_omaha
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_bounded_omaha.py)
         add_test(NAME test_python_multiway_oracle

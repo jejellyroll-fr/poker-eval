@@ -522,13 +522,16 @@ static int parse_fixed_card_token(pe_range_t *range, char *token,
     if (!range || !token || expected_cards < 3u || expected_cards > 6u)
         return 0;
 
-    weight_text = strchr(token, ':');
+    weight_text = strpbrk(token, ":@");
     if (weight_text) {
         char *end = NULL;
         if (!allow_weights)
             return FIXED_INVALID;
         *weight_text++ = '\0';
         weight = strtod(weight_text, &end);
+        if (end == weight_text) return FIXED_INVALID;
+        if (*end == '%') { weight /= 100.0; ++end; }
+        while (isspace((unsigned char)*end)) ++end;
         if (end == weight_text || *end != '\0' ||
             !(weight >= 0.0) || weight > DBL_MAX)
             return 0;
@@ -582,11 +585,7 @@ static int parse_fixed_card_token(pe_range_t *range, char *token,
         if (StdDeck_CardMask_CARD_IS_SET(hand, card))
             return 0;
         if (StdDeck_CardMask_CARD_IS_SET(dead_cards, card))
-        {
-            if (expected_cards != 3u)
-                return 0;
             blocked = 1;
-        }
         StdDeck_CardMask_SET(hand, card);
         ++cards;
     }
@@ -615,8 +614,9 @@ static pe_status_t parse_fixed_omaha_range(enum_game_t variant,
 {
     char *copy;
     char *token;
-    size_t expected_cards = variant == game_omaha ? 4u :
-                            variant == game_omaha5 ? 5u : 6u;
+    size_t expected_cards = variant == game_omaha5 || variant == game_omaha85 ||
+                            variant == game_doubleboard_omaha85 ? 5u :
+                            variant == game_omaha6 || variant == game_omaha86 ? 6u : 4u;
     double default_weight = opts ? opts->default_weight : 1.0;
 
     if (!(default_weight >= 0.0) || default_weight > DBL_MAX)
@@ -625,9 +625,11 @@ static pe_status_t parse_fixed_omaha_range(enum_game_t variant,
     copy = strdup(range_str);
     if (!copy)
         return PE_STATUS_OUT_OF_MEMORY;
-    token = strtok(copy, ",");
+    token = copy;
     while (token) {
+        char *next = strchr(token, ',');
         int result;
+        if (next) *next++ = '\0';
         while (isspace((unsigned char)*token))
             ++token;
         result = *token ? parse_fixed_card_token(range, token, dead_cards,
@@ -636,7 +638,7 @@ static pe_status_t parse_fixed_omaha_range(enum_game_t variant,
             free(copy);
             return result == FIXED_OOM ? PE_STATUS_OUT_OF_MEMORY : PE_STATUS_PARSE_ERROR;
         }
-        token = strtok(NULL, ",");
+        token = next;
     }
     free(copy);
     return range->count > 0u ? PE_STATUS_OK : PE_STATUS_PARSE_ERROR;
@@ -669,7 +671,7 @@ static int is_concrete_omaha4_range(const char *range_str, size_t range_length)
         if (p == end)
             return 0;
 
-        for (; p < end && *p != ':'; ++p) {
+        for (; p < end && *p != ':' && *p != '@'; ++p) {
             if (!isspace((unsigned char)*p))
                 ++cards_text_length;
         }
@@ -981,7 +983,9 @@ pe_status_t pe_range_parse(
     const pe_parse_opts_t *opts,
     pe_range_t **out_range
 ) {
-    if (!range_str || !out_range) return PE_STATUS_INVALID_ARG;
+    if (!out_range) return PE_STATUS_INVALID_ARG;
+    *out_range = NULL;
+    if (!range_str) return PE_STATUS_INVALID_ARG;
     size_t range_length = strnlen(range_str, PE_RANGE_MAX_INPUT_BYTES + 1u);
     if (range_length > PE_RANGE_MAX_INPUT_BYTES)
         return PE_STATUS_PARSE_ERROR;
@@ -1068,7 +1072,9 @@ pe_status_t pe_range_parse(
      * patterns and percentages, silently solving the wrong game.  So this is
      * the only path for 5- and 6-card Omaha, and anything it cannot honour
      * exactly is a parse error rather than a hand of the wrong width. */
-    if (variant == game_omaha5 || variant == game_omaha6) {
+    if (variant == game_omaha5 || variant == game_omaha6 ||
+        variant == game_omaha85 || variant == game_omaha86 ||
+        variant == game_doubleboard_omaha85) {
         pe_status_t fixed_status = parse_fixed_omaha_range(
             variant, range_str, dead_cards, opts, range);
         if (fixed_status != PE_STATUS_OK) {
@@ -1080,10 +1086,9 @@ pe_status_t pe_range_parse(
         return PE_STATUS_OK;
     }
 
-    /* ARP treats a concrete PLO4 spelling as a rank/suit pattern and expands
-     * suit permutations.  Preserve exact card identity for comma-separated
-     * concrete ranges while leaving all historical pattern syntax on ARP. */
-    if (variant == game_omaha &&
+    /* Preserve exact card identity for comma-separated concrete ranges.
+     * Pattern expressions remain on ARP. */
+    if ((variant == game_omaha || variant == game_omaha8) &&
         is_concrete_omaha4_range(range_str, range_length)) {
         pe_status_t fixed_status = parse_fixed_omaha_range(
             variant, range_str, dead_cards, opts, range);

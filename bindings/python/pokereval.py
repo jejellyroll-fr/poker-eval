@@ -336,7 +336,8 @@ Examples:
         Blocked hands are removed. Invalid expressions are rejected.
         """
         game = game_name.lower()
-        omaha = "omaha" in game
+        compact_game = re.sub(r"[-_\s]", "", game)
+        omaha = "omaha" in compact_game or compact_game in ("o", "o8")
         extended = {"omaha5": 5, "o5": 5, "omaha85": 5, "o85": 5,
                     "omaha58": 5, "omaha6": 6, "o6": 6, "omaha86": 6,
                     "o86": 6, "omaha68": 6}.get(
@@ -372,7 +373,12 @@ Examples:
                         raise ValueError(f"{game_name} requires an explicit 3-card pocket")
                     generated = [[expression[i:i+2] for i in range(0, 6, 2)]]
                 elif omaha:
-                    generated = self.omaha_hands(expression, dead_cards=list(board_card_strings) + list(dead_card_strings))
+                    if re.fullmatch(r"(?:[2-9TJQKA][hdcs]){4}", expression, re.I):
+                        generated = [[expression[i:i+2] for i in range(0, 8, 2)]]
+                    elif re.fullmatch(r"[2-9TJQKAx]{4}(?:ds|ss|r)?", expression, re.I):
+                        generated = self.omaha_hands(expression, dead_cards=list(board_card_strings) + list(dead_card_strings))
+                    else:
+                        raise ValueError(f"{game_name} requires a four-card pocket or PLO4 rank pattern")
                 elif stud:
                     if re.fullmatch(r"(?:[2-9TJQKA][hdcs]){5}", expression, re.I) and game in ("soko", "sökö"):
                         generated = [[expression[i:i+2] for i in range(0, 10, 2)]]
@@ -401,6 +407,8 @@ Examples:
                                      if (a != b or suits.index(s) < suits.index(t))
                                      and (not mode or (s == t if mode == "s" else s != t))]
                 for cards in generated:
+                    if omaha and len(cards) != (extended or 4):
+                        raise ValueError(f"Incorrect private-card width for {game_name}")
                     normalized = [c[0].upper() + c[1].lower() for c in cards]
                     lowered = {c.lower() for c in normalized}
                     if len(lowered) != len(normalized):
