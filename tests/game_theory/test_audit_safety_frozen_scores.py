@@ -37,6 +37,23 @@ class FrozenSafetyAuditTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duality gap"):
             audit.audit(self.report)
 
+    def test_rejects_forged_baselines_even_with_matching_heldout_scores(self):
+        for name in ("nominal_pure", "pure_minimax", "mixed_minimax"):
+            with self.subTest(name=name):
+                broken = copy.deepcopy(self.report)
+                solution = broken["training_baselines"][name]
+                solution["weights"] = {c: str(int(c == "r0")) for c in broken["training_ev"]}
+                broken["heldout_baseline_scores"][name] = audit.score_independently(
+                    broken["heldout_ev"], solution, broken["training_nominal_pure"], None)
+                with self.assertRaisesRegex(ValueError, "baseline"):
+                    audit.audit(broken)
+
+    def test_rejects_missing_baseline(self):
+        del self.report["training_baselines"]["mixed_minimax"]
+        del self.report["heldout_baseline_scores"]["mixed_minimax"]
+        with self.assertRaisesRegex(ValueError, "baseline identity"):
+            audit.audit(self.report)
+
 
 if __name__ == "__main__":
     unittest.main()

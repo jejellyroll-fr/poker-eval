@@ -46,7 +46,9 @@ The certificate filename is the policy's SHA-256 without the `sha256:` prefix.
 
 The following command checks the training matrix digest, exact constrained
 primal/dual certificates, infeasible scenarios and the held-out score arithmetic
-for all selections. It uses the frozen matrices and weights. It does not
+for all selections. It also checks the pure baseline choices and independently
+certifies the mixed minimax objective and its nominal-EV tie-break. It uses the
+frozen matrices and weights. It does not
 re-evaluate the source policies or native certificates.
 
 ```sh

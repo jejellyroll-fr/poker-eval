@@ -6,6 +6,7 @@ import json
 from fractions import Fraction
 from pathlib import Path
 
+from minimax_regret_independent_oracle import independent_minimax_regret
 from safety_constrained_selection import solve, verify_certificate
 
 
@@ -27,6 +28,41 @@ def score_independently(matrix, solution, nominal, cap):
                          "delta_vs_training_nominal_pure_chips": str(value - values[nominal]),
                          "downside_vs_reference_chips": str(max(Fraction(0), values["r0"] - value))}
     return result
+
+
+def audit_baselines(training, baselines, nominal, prior):
+    if set(baselines) != {"nominal_pure", "pure_minimax", "mixed_minimax"}:
+        raise ValueError("baseline identity mismatch")
+    models = sorted(next(iter(training.values())))
+    values = {c: {m: Fraction(training[c][m]) for m in models} for c in training}
+    best = {m: max(values[c][m] for c in values) for m in models}
+    pure_minimax = min(values, key=lambda c: (max(best[m] - values[c][m] for m in models), c))
+    weights = {}
+    for name, solution in baselines.items():
+        if solution.get("status") != "optimal" or set(solution.get("weights", {})) != set(values):
+            raise ValueError("invalid baseline weights")
+        q = {c: Fraction(w) for c, w in solution["weights"].items()}
+        if min(q.values()) < 0 or sum(q.values()) != 1:
+            raise ValueError("invalid baseline weights")
+        weights[name] = q
+    for name, chosen in (("nominal_pure", nominal), ("pure_minimax", pure_minimax)):
+        if any(weights[name][c] != int(c == chosen) for c in values):
+            raise ValueError("pure baseline selection mismatch")
+    certificate = independent_minimax_regret(training, exact_certificate=True)["exact_certificate"]
+    dual = {m: Fraction(w) for m, w in certificate["dual_model_weights"].items()}
+    if set(dual) != set(models) or min(dual.values()) < 0 or sum(dual.values()) != 1:
+        raise ValueError("invalid independent minimax dual")
+    lower_bound = sum(dual[m] * best[m] for m in models) - max(
+        sum(dual[m] * values[c][m] for m in models) for c in values)
+    q = weights["mixed_minimax"]
+    risk = max(best[m] - sum(q[c] * values[c][m] for c in values) for m in models)
+    if risk != lower_bound or risk != Fraction(certificate["regret_chips"]):
+        raise ValueError("mixed baseline is not minimax")
+    # The producer breaks minimax ties by nominal EV. Verify that objective too.
+    optimum = solve(training, prior, [{"type": "max_regret", "value": risk}])
+    nominal_value = sum(prior[m] * sum(q[c] * values[c][m] for c in values) for m in models)
+    if optimum["status"] != "optimal" or nominal_value != Fraction(optimum["nominal_ev_chips"]):
+        raise ValueError("mixed baseline nominal tie-break mismatch")
 
 
 def audit(report):
@@ -71,6 +107,7 @@ def audit(report):
             raise ValueError("held-out constrained score mismatch")
     if set(report["training_baselines"]) != set(report["heldout_baseline_scores"]):
         raise ValueError("baseline identity mismatch")
+    audit_baselines(training, report["training_baselines"], nominal, prior)
     for name, solution in report["training_baselines"].items():
         if score_independently(held, solution, nominal, None) != report["heldout_baseline_scores"][name]:
             raise ValueError("held-out baseline score mismatch")

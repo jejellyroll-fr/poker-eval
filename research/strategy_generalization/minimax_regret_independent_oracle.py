@@ -113,7 +113,8 @@ def _active_set_vertex(constraints: Sequence[Sequence[int]], size: int,
 
 
 def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
-                               models: Sequence[str] | None = None) -> dict[str, Any]:
+                               models: Sequence[str] | None = None, *,
+                               exact_certificate: bool = False) -> dict[str, Any]:
     """Solve finite pure-candidate minimax regret and its distribution dual.
 
     Primal: minimize R over candidate mixture q, with
@@ -186,7 +187,7 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
     primal_value = max(expected_regret)
     if primal_value != dual_value:
         raise ValueError("strong duality failed: primal and dual optima differ")
-    return {
+    result = {
         "candidates": candidates,
         "models": model_ids,
         "candidate_weights": {name: float(value) for name, value in zip(candidates, weights)},
@@ -206,3 +207,9 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
         "simplex_residual": {"candidate": float(sum(weights) - 1),
                              "model": float(sum(model_weights) - 1)},
     }
+    if exact_certificate:
+        result["exact_certificate"] = {
+            "dual_model_weights": {name: str(value) for name, value in zip(model_ids, model_weights)},
+            "regret_chips": str(primal_value),
+        }
+    return result
