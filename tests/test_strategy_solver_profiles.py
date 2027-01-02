@@ -78,6 +78,16 @@ class SolverProfileValidationTests(unittest.TestCase):
             self.assertGreaterEqual(len(profile["bet_fractions"]), 2)
             self.assertGreaterEqual(len(profile["raise_fractions"]), 1)
 
+    def test_training_priors_are_explicit_and_validated(self) -> None:
+        fresh = copy.deepcopy(self.fixture)
+        fresh.pop("training_priors", None)
+        self.assertEqual(validate_fixture(fresh)["training_priors"], "weighted")
+        fresh["training_priors"] = "legacy-unweighted"
+        self.assertEqual(validate_fixture(fresh)["profiles"][0]["training_priors"], "legacy-unweighted")
+        fresh["training_priors"] = "unknown"
+        with self.assertRaisesRegex(SolverProfileError, "training_priors"):
+            validate_fixture(fresh)
+
     def test_fixture_rejects_legacy_tree_family(self) -> None:
         malformed = copy.deepcopy(self.fixture)
         malformed["tree_family"] = LEGACY_TREE_FAMILY

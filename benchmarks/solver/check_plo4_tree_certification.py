@@ -277,6 +277,7 @@ def main() -> int:
                 "--exploitability-interval", "64",
                 "--range0", RANGES_PUBLISHED[0],
                 "--range1", RANGES_PUBLISHED[1],
+                "--training-priors", "legacy-unweighted",
                 "--frozen-strategy", str(fresh_profile),
             ],
             repo,
