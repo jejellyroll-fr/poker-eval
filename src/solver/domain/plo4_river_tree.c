@@ -1516,7 +1516,9 @@ static int river_preflight(const pe_river_preflight_config_t *config,
         preflight_add(&out->host_peak_bytes, config->terminal_bytes) ||
         preflight_add(&out->device_peak_bytes, config->device_extra_bytes) ||
         (!config->unified_memory && out->shared_bytes != 0u) ||
-        out->shared_bytes > out->host_peak_bytes ||
+        /* The tree is allocated by the host builder and cannot be shared
+           with a device. Subtracting it would understate the solve peak. */
+        out->shared_bytes > out->host_peak_bytes - tree_bytes ||
         out->shared_bytes > out->device_peak_bytes) return 0;
     /* The solve starts after the tree is built. Keep its host allocation
        separate from the construction peak when computing the unified union. */
