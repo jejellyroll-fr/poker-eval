@@ -115,10 +115,14 @@ class CertificateOracleTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from research.cd_cfr.native_library import load_library
     parser = argparse.ArgumentParser()
     parser.add_argument("library")
     args = parser.parse_args()
-    LIB = C.CDLL(args.library)
+    LIB = load_library(args.library)
     LIB.pe_cd_cfr_best_snapshot_observe.argtypes = [C.POINTER(Best), C.POINTER(Snapshot), C.POINTER(Certificate)]
     LIB.pe_cd_cfr_certificate_meets_target.argtypes = [C.POINTER(Certificate), C.POINTER(Snapshot), C.c_double]
     LIB.pe_cd_cfr_schedule.argtypes = [C.POINTER(Candidate), C.c_size_t, C.POINTER(Snapshot), C.c_uint64,
