@@ -621,12 +621,12 @@ def analyze_set(runs, required=REQUIRED_CHECKS):
     required_ok = (len(checks) == len(required) and all(
         j.get("conclusion") == "success" for j in checks.values()))
     ttr = last = last_queue = last_exec = None
-    if required_ok and not rerun:
+    if required_ok and not rerun and all(j.get("completed_at") for j in checks.values()):
         last_job = max(checks.values(), key=lambda j: j["completed_at"])
         ttr = seconds(start, last_job["completed_at"])
         last = last_job["name"]
-        last_queue = seconds(last_job["created_at"], last_job["started_at"])
-        last_exec = seconds(last_job["started_at"], last_job["completed_at"])
+        last_queue = seconds(last_job.get("created_at"), last_job.get("started_at"))
+        last_exec = seconds(last_job.get("started_at"), last_job.get("completed_at"))
 
     conclusions = [r.get("conclusion") for r in runs]
     if any(c is None for c in conclusions):
@@ -677,6 +677,35 @@ def group_sets(runs):
         # Two pull requests can share a head commit; their branches differ.
         sets[(run["head_sha"], run["event"], run.get("head_branch") or "")].append(run)
     return sets
+
+
+def comparison_exclusions(runs, result):
+    """Reasons an observed set cannot support a first-attempt comparison.
+
+    This checks the runs present in the collection. It cannot establish that
+    GitHub has already created every path-filtered workflow for the commit.
+    """
+    reasons = set()
+    if result["rerun"]:
+        reasons.add("rerun")
+    if not result["required_ok"]:
+        reasons.add("required_checks_not_successful")
+    for run in runs:
+        if run.get("status") != "completed" or run.get("conclusion") != "success":
+            reasons.add("run_not_successful")
+        if not run.get("jobs"):
+            reasons.add("missing_jobs")
+        for job in unique_jobs(run):
+            if job.get("conclusion") == "skipped":
+                continue
+            if (job.get("status") != "completed" or
+                    job.get("conclusion") != "success" or job_state(job) != "ran"):
+                reasons.add("job_not_successfully_run")
+            start = job.get("started_at")
+            end = job.get("completed_at")
+            if not start or not end or parse_time(end) < parse_time(start):
+                reasons.add("invalid_execution_timing")
+    return sorted(reasons)
 
 
 def aggregate(sets):
@@ -894,6 +923,7 @@ def analyze(data_dir):
     for (sha, event, _), members in group_sets(runs).items():
         result = analyze_set(members)
         result["stratum"] = sample.get(f"{sha}:{event}", "unsampled")
+        result["comparison_exclusions"] = comparison_exclusions(members, result)
         sets.append(result)
     sets.sort(key=lambda s: (s["created_at"], s["head_sha"], s["event"]))
 
@@ -916,6 +946,8 @@ def analyze(data_dir):
     groups["pull_request/required_ok_green_candidates"] = aggregate(
         [s for s in pr
          if s["required_ok"] and s["stratum"] == "green-candidate"])
+    groups["pull_request/observed_complete_first_attempt"] = aggregate(
+        [s for s in pr if not s["comparison_exclusions"]])
     return {
         "required_checks": list(REQUIRED_CHECKS),
         "n_runs": len(runs),
@@ -947,7 +979,10 @@ def stat_cells(entry):
 def to_markdown(report):
     lines = ["# GitHub Actions telemetry", "",
              (f"{report['n_runs']} runs, {report['n_sets']} sets. Times are in "
-             "minutes. p95 is given only when n >= 20."), ""]
+             "minutes. p95 is given only when n >= 20."), "",
+             ("For first-attempt comparisons, use the observed-complete cohort. "
+              "It excludes failed, pending, rerun and unmeasured jobs. It cannot "
+              "prove that every expected workflow was collected."), ""]
     for name, group in report["groups"].items():
         if not group["n_sets"]:
             continue

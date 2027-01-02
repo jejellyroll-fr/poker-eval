@@ -149,6 +149,12 @@ class AnalyzeFixtureTest(unittest.TestCase):
         self.assertFalse(self.sets["b"]["required_ok"])
         self.assertIsNone(self.sets["b"]["time_to_required_s"])
 
+    def test_comparison_cohort_excludes_incomplete_sets(self):
+        cohort = self.report["groups"]["pull_request/observed_complete_first_attempt"]
+        self.assertEqual(cohort["n_sets"], 1)
+        self.assertEqual(self.sets["a"]["comparison_exclusions"], [])
+        self.assertIn("run_not_successful", self.sets["b"]["comparison_exclusions"])
+
     def test_step_categories_and_unclassified_total(self):
         steps = self.sets["a"]["step_s"]
         self.assertEqual(steps["build"], (3 + 10) * 60)
@@ -193,6 +199,36 @@ class AnalyzeFixtureTest(unittest.TestCase):
 
 
 class HelperTest(unittest.TestCase):
+    def test_comparison_requires_measured_successful_first_attempt(self):
+        start, end = "2026-01-05T10:00:00Z", "2026-01-05T10:05:00Z"
+        jobs = [{"id": i, "name": name, "status": "completed",
+                 "conclusion": "success", "runner_id": i + 1,
+                 "started_at": start, "completed_at": end}
+                for i, name in enumerate(aa.REQUIRED_CHECKS)]
+        run = {"id": 1, "head_sha": "a", "event": "pull_request",
+               "created_at": start, "status": "completed", "conclusion": "success",
+               "run_attempt": 1, "jobs": jobs}
+
+        def exclusions():
+            return aa.comparison_exclusions([run], aa.analyze_set([run]))
+
+        self.assertEqual(exclusions(), [])
+        jobs.append({"id": 99, "name": "optional", "status": "completed",
+                     "conclusion": "skipped"})
+        self.assertEqual(exclusions(), [])
+        jobs[-1].update(conclusion="cancelled", runner_id=0)
+        self.assertIn("job_not_successfully_run", exclusions())
+        self.assertIn("invalid_execution_timing", exclusions())
+        jobs[-1].update(conclusion="success", runner_id=1, started_at=end,
+                        completed_at=start)
+        self.assertIn("invalid_execution_timing", exclusions())
+        jobs.pop()
+        run["run_attempt"] = 2
+        self.assertIn("rerun", exclusions())
+        run["run_attempt"] = 1
+        jobs[0]["completed_at"] = None
+        self.assertIn("invalid_execution_timing", exclusions())
+
     def test_partial_rerun_copies_are_counted_once(self):
         job = {"id": 1, "name": "j", "conclusion": "success", "runner_id": 3,
                "runner_name": "r", "run_attempt": 1,

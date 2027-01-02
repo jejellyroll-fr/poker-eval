@@ -49,3 +49,17 @@ python3 -m unittest scripts/ci/tests/test_inspect_actions_queue.py
 
 The workflow breakdown covers the latest bounded sample. Run age measures
 time since creation, and the counts can change while the API is queried.
+
+## Comparison cohort
+
+The analyzer also reports `pull_request/observed_complete_first_attempt`.
+It requires the seven successful checks, successful completed runs, and
+successful jobs with runner and execution timing evidence. Skipped jobs do not
+cost execution time. Reruns, cancellations, pending jobs and missing or reversed
+timestamps exclude the set. Each set lists its `comparison_exclusions` in the
+JSON report. The broader groups remain available for operational diagnosis.
+
+This cohort only validates the workflows actually collected. Before claiming a
+gain, verify the expected workflow inventory for each change and record the
+workflow revision and scope. A workflow not yet created by GitHub is invisible
+to the analyzer. The current queue snapshot does not establish a gain.
