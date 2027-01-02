@@ -241,7 +241,11 @@ class ExchangeTests(unittest.TestCase):
                ("rake", {"fraction": 1, "cap": None}, "decision"),
                ("rake", {"fraction": -0.1, "cap": None}, "decision"),
                ("rake", {"fraction": 0.05}, "fields"),
-               ("rake", {"fraction": 0.05, "cap": {"amount": -1, "unit": "big_blinds"}}, "decision")]
+               ("rake", {"fraction": 0.05, "cap": {"amount": -1, "unit": "big_blinds"}}, "decision"),
+               ("effective_stack", {"amount": 10**400, "unit": "big_blinds"}, "decision"),
+               ("effective_stack", {"amount": True, "unit": "big_blinds"}, "decision"),
+               ("rake", {"fraction": 10**400, "cap": None}, "decision"),
+               ("rake", {"fraction": 0.05, "cap": {"amount": 10**400, "unit": "big_blinds"}}, "decision")]
         for key, value, code in bad:
             with self.subTest(key=key, value=value):
                 h = header()

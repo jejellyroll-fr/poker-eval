@@ -126,13 +126,26 @@ def parse_line(line, path):
         fail("json", path, str(exc))
 
 
+def finite(value, path):
+    """Return a finite float for an int or float, or fail with code decision."""
+    if type(value) not in (int, float):
+        fail("decision", path, "expected a finite number")
+    try:
+        n = float(value)
+    except OverflowError:
+        fail("decision", path, "number out of range")
+    if not math.isfinite(n):
+        fail("decision", path, "expected a finite number")
+    return n
+
+
 def amount(value, path, positive):
     if not isinstance(value, dict) or set(value) != {"amount", "unit"}:
         fail("fields", path, "expected fields amount unit")
     if value["unit"] not in STACK_UNITS:
         fail("decision", path + ".unit", "unsupported unit")
-    n = value["amount"]
-    if type(n) not in (int, float) or not math.isfinite(n) or n < 0 or (positive and n == 0):
+    n = finite(value["amount"], path + ".amount")
+    if n < 0 or (positive and n == 0):
         fail("decision", path + ".amount", "expected a finite nonnegative amount")
 
 
@@ -163,8 +176,8 @@ def validate_decision(d):
     if rake is not None:
         if not isinstance(rake, dict) or set(rake) != {"fraction", "cap"}:
             fail("fields", "decision.rake", "expected fields fraction cap")
-        f = rake["fraction"]
-        if type(f) not in (int, float) or not math.isfinite(f) or not 0 <= f < 1:
+        f = finite(rake["fraction"], "decision.rake.fraction")
+        if not 0 <= f < 1:
             fail("decision", "decision.rake.fraction", "expected a fraction in [0, 1)")
         if rake["cap"] is not None:
             amount(rake["cap"], "decision.rake.cap", positive=False)
