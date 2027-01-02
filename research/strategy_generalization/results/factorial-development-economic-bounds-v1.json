@@ -1,0 +1,1856 @@
+{
+  "fixture_sha256": "840720cba3f617bfacd508570b6451ebedabf6c1193ef7c234d0f1879347cdd2",
+  "pairs": {
+    "development-bluff_and_bluff_catcher-family-1": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "15228/665",
+            "minimum": "-15228/665"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "11421/665",
+            "minimum": "-11421/665"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "3807/266",
+            "minimum": "-3807/266"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "3807/190",
+            "minimum": "-3807/190"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "3807/250",
+            "minimum": "-3807/250"
+          }
+        }
+      },
+      "high": "development-bluff_and_bluff_catcher-family-1-high_blocker",
+      "low": "development-bluff_and_bluff_catcher-family-1-low_blocker",
+      "pot": "54"
+    },
+    "development-bluff_and_bluff_catcher-family-2": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "-64/129",
+            "minimum": "-64/129"
+          },
+          "1": {
+            "maximum": "128/129",
+            "minimum": "128/129"
+          },
+          "1/2": {
+            "maximum": "7520/387",
+            "minimum": "-7328/387"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "-64/129",
+            "minimum": "-64/129"
+          },
+          "1": {
+            "maximum": "64/129",
+            "minimum": "64/129"
+          },
+          "1/2": {
+            "maximum": "536/43",
+            "minimum": "-536/43"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "-64/129",
+            "minimum": "-64/129"
+          },
+          "1": {
+            "maximum": "32/129",
+            "minimum": "32/129"
+          },
+          "1/2": {
+            "maximum": "3476/387",
+            "minimum": "-3572/387"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "-64/129",
+            "minimum": "-64/129"
+          },
+          "1": {
+            "maximum": "32/43",
+            "minimum": "32/43"
+          },
+          "1/2": {
+            "maximum": "6172/387",
+            "minimum": "-6076/387"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "-64/129",
+            "minimum": "-64/129"
+          },
+          "1": {
+            "maximum": "352/1075",
+            "minimum": "352/1075"
+          },
+          "1/2": {
+            "maximum": "97684/9675",
+            "minimum": "-99316/9675"
+          }
+        }
+      },
+      "high": "development-bluff_and_bluff_catcher-family-2-high_blocker",
+      "low": "development-bluff_and_bluff_catcher-family-2-low_blocker",
+      "pot": "64"
+    },
+    "development-medium_showdown-family-1": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "413/66",
+            "minimum": "413/66"
+          },
+          "1": {
+            "maximum": "-413/33",
+            "minimum": "-413/33"
+          },
+          "1/2": {
+            "maximum": "59/3",
+            "minimum": "-1711/66"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "413/66",
+            "minimum": "413/66"
+          },
+          "1": {
+            "maximum": "-413/66",
+            "minimum": "-413/66"
+          },
+          "1/2": {
+            "maximum": "177/11",
+            "minimum": "-177/11"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "413/66",
+            "minimum": "413/66"
+          },
+          "1": {
+            "maximum": "-413/132",
+            "minimum": "-413/132"
+          },
+          "1/2": {
+            "maximum": "472/33",
+            "minimum": "-1475/132"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "413/66",
+            "minimum": "413/66"
+          },
+          "1": {
+            "maximum": "-413/44",
+            "minimum": "-413/44"
+          },
+          "1/2": {
+            "maximum": "590/33",
+            "minimum": "-2773/132"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "413/66",
+            "minimum": "413/66"
+          },
+          "1": {
+            "maximum": "-413/100",
+            "minimum": "-413/100"
+          },
+          "1/2": {
+            "maximum": "12272/825",
+            "minimum": "-42067/3300"
+          }
+        }
+      },
+      "high": "development-medium_showdown-family-1-high_blocker",
+      "low": "development-medium_showdown-family-1-low_blocker",
+      "pot": "59"
+    },
+    "development-medium_showdown-family-2": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "115/18",
+            "minimum": "115/18"
+          },
+          "1": {
+            "maximum": "-115/9",
+            "minimum": "-115/9"
+          },
+          "1/2": {
+            "maximum": "69/2",
+            "minimum": "-368/9"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "115/18",
+            "minimum": "115/18"
+          },
+          "1": {
+            "maximum": "-115/18",
+            "minimum": "-115/18"
+          },
+          "1/2": {
+            "maximum": "20539/792",
+            "minimum": "-20539/792"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "115/18",
+            "minimum": "115/18"
+          },
+          "1": {
+            "maximum": "-115/36",
+            "minimum": "-115/36"
+          },
+          "1/2": {
+            "maximum": "11431/528",
+            "minimum": "-29233/1584"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "115/18",
+            "minimum": "115/18"
+          },
+          "1": {
+            "maximum": "-115/12",
+            "minimum": "-115/12"
+          },
+          "1/2": {
+            "maximum": "47863/1584",
+            "minimum": "-17641/528"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "115/18",
+            "minimum": "115/18"
+          },
+          "1": {
+            "maximum": "-253/60",
+            "minimum": "-253/60"
+          },
+          "1/2": {
+            "maximum": "182321/7920",
+            "minimum": "-55039/2640"
+          }
+        }
+      },
+      "high": "development-medium_showdown-family-2-high_blocker",
+      "low": "development-medium_showdown-family-2-low_blocker",
+      "pot": "69"
+    },
+    "development-non_nut_flush-family-1": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "39/2",
+            "minimum": "-39/2"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "39/4",
+            "minimum": "-39/4"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "39/8",
+            "minimum": "-39/8"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "117/8",
+            "minimum": "-117/8"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "1287/200",
+            "minimum": "-1287/200"
+          }
+        }
+      },
+      "high": "development-non_nut_flush-family-1-high_blocker",
+      "low": "development-non_nut_flush-family-1-low_blocker",
+      "pot": "63"
+    },
+    "development-non_nut_flush-family-2": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "-2/3",
+            "minimum": "-2/3"
+          },
+          "1": {
+            "maximum": "4/3",
+            "minimum": "4/3"
+          },
+          "1/2": {
+            "maximum": "68/3",
+            "minimum": "-22"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "-2/3",
+            "minimum": "-2/3"
+          },
+          "1": {
+            "maximum": "2/3",
+            "minimum": "2/3"
+          },
+          "1/2": {
+            "maximum": "13",
+            "minimum": "-13"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "-2/3",
+            "minimum": "-2/3"
+          },
+          "1": {
+            "maximum": "1/3",
+            "minimum": "1/3"
+          },
+          "1/2": {
+            "maximum": "49/6",
+            "minimum": "-17/2"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "-2/3",
+            "minimum": "-2/3"
+          },
+          "1": {
+            "maximum": "1",
+            "minimum": "1"
+          },
+          "1/2": {
+            "maximum": "107/6",
+            "minimum": "-35/2"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "-2/3",
+            "minimum": "-2/3"
+          },
+          "1": {
+            "maximum": "11/25",
+            "minimum": "11/25"
+          },
+          "1/2": {
+            "maximum": "1457/150",
+            "minimum": "-497/50"
+          }
+        }
+      },
+      "high": "development-non_nut_flush-family-2-high_blocker",
+      "low": "development-non_nut_flush-family-2-low_blocker",
+      "pot": "52"
+    },
+    "development-non_nut_full_house-family-1": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "169/120",
+            "minimum": "169/120"
+          },
+          "1": {
+            "maximum": "-169/60",
+            "minimum": "-169/60"
+          },
+          "1/2": {
+            "maximum": "507/40",
+            "minimum": "-169/12"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "169/120",
+            "minimum": "169/120"
+          },
+          "1": {
+            "maximum": "-169/120",
+            "minimum": "-169/120"
+          },
+          "1/2": {
+            "maximum": "169/24",
+            "minimum": "-169/24"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "169/120",
+            "minimum": "169/120"
+          },
+          "1": {
+            "maximum": "-169/240",
+            "minimum": "-169/240"
+          },
+          "1/2": {
+            "maximum": "169/40",
+            "minimum": "-169/48"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "169/120",
+            "minimum": "169/120"
+          },
+          "1": {
+            "maximum": "-169/80",
+            "minimum": "-169/80"
+          },
+          "1/2": {
+            "maximum": "1183/120",
+            "minimum": "-169/16"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "169/120",
+            "minimum": "169/120"
+          },
+          "1": {
+            "maximum": "-1859/2000",
+            "minimum": "-1859/2000"
+          },
+          "1/2": {
+            "maximum": "15379/3000",
+            "minimum": "-1859/400"
+          }
+        }
+      },
+      "high": "development-non_nut_full_house-family-1-high_blocker",
+      "low": "development-non_nut_full_house-family-1-low_blocker",
+      "pot": "52"
+    },
+    "development-non_nut_full_house-family-2": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "217/368",
+            "minimum": "217/368"
+          },
+          "1": {
+            "maximum": "-217/184",
+            "minimum": "-217/184"
+          },
+          "1/2": {
+            "maximum": "5425/368",
+            "minimum": "-2821/184"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "217/368",
+            "minimum": "217/368"
+          },
+          "1": {
+            "maximum": "-217/368",
+            "minimum": "-217/368"
+          },
+          "1/2": {
+            "maximum": "2821/368",
+            "minimum": "-2821/368"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "217/368",
+            "minimum": "217/368"
+          },
+          "1": {
+            "maximum": "-217/736",
+            "minimum": "-217/736"
+          },
+          "1/2": {
+            "maximum": "1519/368",
+            "minimum": "-2821/736"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "217/368",
+            "minimum": "217/368"
+          },
+          "1": {
+            "maximum": "-651/736",
+            "minimum": "-651/736"
+          },
+          "1/2": {
+            "maximum": "4123/368",
+            "minimum": "-8463/736"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "217/368",
+            "minimum": "217/368"
+          },
+          "1": {
+            "maximum": "-7161/18400",
+            "minimum": "-7161/18400"
+          },
+          "1/2": {
+            "maximum": "48391/9200",
+            "minimum": "-93093/18400"
+          }
+        }
+      },
+      "high": "development-non_nut_full_house-family-2-high_blocker",
+      "low": "development-non_nut_full_house-family-2-low_blocker",
+      "pot": "62"
+    },
+    "development-non_nut_straight-family-1": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "1643/1978",
+            "minimum": "1643/1978"
+          },
+          "1": {
+            "maximum": "-1643/989",
+            "minimum": "-1643/989"
+          },
+          "1/2": {
+            "maximum": "21730/989",
+            "minimum": "-1961/86"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "1643/1978",
+            "minimum": "1643/1978"
+          },
+          "1": {
+            "maximum": "-1643/1978",
+            "minimum": "-1643/1978"
+          },
+          "1/2": {
+            "maximum": "530/43",
+            "minimum": "-530/43"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "1643/1978",
+            "minimum": "1643/1978"
+          },
+          "1": {
+            "maximum": "-1643/3956",
+            "minimum": "-1643/3956"
+          },
+          "1/2": {
+            "maximum": "7420/989",
+            "minimum": "-1219/172"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "1643/1978",
+            "minimum": "1643/1978"
+          },
+          "1": {
+            "maximum": "-4929/3956",
+            "minimum": "-4929/3956"
+          },
+          "1/2": {
+            "maximum": "16960/989",
+            "minimum": "-3021/172"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "1643/1978",
+            "minimum": "1643/1978"
+          },
+          "1": {
+            "maximum": "-54219/98900",
+            "minimum": "-54219/98900"
+          },
+          "1/2": {
+            "maximum": "44732/4945",
+            "minimum": "-37683/4300"
+          }
+        }
+      },
+      "high": "development-non_nut_straight-family-1-high_blocker",
+      "low": "development-non_nut_straight-family-1-low_blocker",
+      "pot": "53"
+    },
+    "development-non_nut_straight-family-2": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "-441/40",
+            "minimum": "-441/40"
+          },
+          "1": {
+            "maximum": "441/20",
+            "minimum": "441/20"
+          },
+          "1/2": {
+            "maximum": "8883/520",
+            "minimum": "-315/52"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "-441/40",
+            "minimum": "-441/40"
+          },
+          "1": {
+            "maximum": "441/40",
+            "minimum": "441/40"
+          },
+          "1/2": {
+            "maximum": "1071/130",
+            "minimum": "-1071/130"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "-441/40",
+            "minimum": "-441/40"
+          },
+          "1": {
+            "maximum": "441/80",
+            "minimum": "441/80"
+          },
+          "1/2": {
+            "maximum": "1071/260",
+            "minimum": "-10017/1040"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "-441/40",
+            "minimum": "-441/40"
+          },
+          "1": {
+            "maximum": "1323/80",
+            "minimum": "1323/80"
+          },
+          "1/2": {
+            "maximum": "3213/260",
+            "minimum": "-7119/1040"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "-441/40",
+            "minimum": "-441/40"
+          },
+          "1": {
+            "maximum": "14553/2000",
+            "minimum": "14553/2000"
+          },
+          "1/2": {
+            "maximum": "35343/6500",
+            "minimum": "-238833/26000"
+          }
+        }
+      },
+      "high": "development-non_nut_straight-family-2-high_blocker",
+      "low": "development-non_nut_straight-family-2-low_blocker",
+      "pot": "63"
+    },
+    "development-nut_flush-family-1": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "1224/41",
+            "minimum": "-1224/41"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "612/41",
+            "minimum": "-612/41"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "306/41",
+            "minimum": "-306/41"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "918/41",
+            "minimum": "-918/41"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "10098/1025",
+            "minimum": "-10098/1025"
+          }
+        }
+      },
+      "high": "development-nut_flush-family-1-high_blocker",
+      "low": "development-nut_flush-family-1-low_blocker",
+      "pot": "68"
+    },
+    "development-nut_flush-family-2": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "1083/35",
+            "minimum": "-1083/35"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "1083/70",
+            "minimum": "-1083/70"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "1083/140",
+            "minimum": "-1083/140"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "3249/140",
+            "minimum": "-3249/140"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "35739/3500",
+            "minimum": "-35739/3500"
+          }
+        }
+      },
+      "high": "development-nut_flush-family-2-high_blocker",
+      "low": "development-nut_flush-family-2-low_blocker",
+      "pot": "57"
+    },
+    "development-nut_full_house-family-1": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "76/15",
+            "minimum": "-76/15"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "38/15",
+            "minimum": "-38/15"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "19/15",
+            "minimum": "-19/15"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "19/5",
+            "minimum": "-19/5"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "209/125",
+            "minimum": "-209/125"
+          }
+        }
+      },
+      "high": "development-nut_full_house-family-1-high_blocker",
+      "low": "development-nut_full_house-family-1-low_blocker",
+      "pot": "57"
+    },
+    "development-nut_full_house-family-2": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "67/78",
+            "minimum": "67/78"
+          },
+          "1": {
+            "maximum": "-67/39",
+            "minimum": "-67/39"
+          },
+          "1/2": {
+            "maximum": "1675/78",
+            "minimum": "-67/3"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "67/78",
+            "minimum": "67/78"
+          },
+          "1": {
+            "maximum": "-67/78",
+            "minimum": "-67/78"
+          },
+          "1/2": {
+            "maximum": "67/6",
+            "minimum": "-67/6"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "67/78",
+            "minimum": "67/78"
+          },
+          "1": {
+            "maximum": "-67/156",
+            "minimum": "-67/156"
+          },
+          "1/2": {
+            "maximum": "469/78",
+            "minimum": "-67/12"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "67/78",
+            "minimum": "67/78"
+          },
+          "1": {
+            "maximum": "-67/52",
+            "minimum": "-67/52"
+          },
+          "1/2": {
+            "maximum": "1273/78",
+            "minimum": "-67/4"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "67/78",
+            "minimum": "67/78"
+          },
+          "1": {
+            "maximum": "-737/1300",
+            "minimum": "-737/1300"
+          },
+          "1/2": {
+            "maximum": "14941/1950",
+            "minimum": "-737/100"
+          }
+        }
+      },
+      "high": "development-nut_full_house-family-2-high_blocker",
+      "low": "development-nut_full_house-family-2-low_blocker",
+      "pot": "67"
+    },
+    "development-nut_straight-family-1": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "-87/41",
+            "minimum": "-87/41"
+          },
+          "1": {
+            "maximum": "174/41",
+            "minimum": "174/41"
+          },
+          "1/2": {
+            "maximum": "9309/533",
+            "minimum": "-8178/533"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "-87/41",
+            "minimum": "-87/41"
+          },
+          "1": {
+            "maximum": "87/41",
+            "minimum": "87/41"
+          },
+          "1/2": {
+            "maximum": "9135/1066",
+            "minimum": "-9135/1066"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "-87/41",
+            "minimum": "-87/41"
+          },
+          "1": {
+            "maximum": "87/82",
+            "minimum": "87/82"
+          },
+          "1/2": {
+            "maximum": "9135/2132",
+            "minimum": "-11397/2132"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "-87/41",
+            "minimum": "-87/41"
+          },
+          "1": {
+            "maximum": "261/82",
+            "minimum": "261/82"
+          },
+          "1/2": {
+            "maximum": "27405/2132",
+            "minimum": "-25143/2132"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "-87/41",
+            "minimum": "-87/41"
+          },
+          "1": {
+            "maximum": "2871/2050",
+            "minimum": "2871/2050"
+          },
+          "1/2": {
+            "maximum": "60291/10660",
+            "minimum": "-339909/53300"
+          }
+        }
+      },
+      "high": "development-nut_straight-family-1-high_blocker",
+      "low": "development-nut_straight-family-1-low_blocker",
+      "pot": "58"
+    },
+    "development-nut_straight-family-2": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "4624/175",
+            "minimum": "-4624/175"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "2312/175",
+            "minimum": "-2312/175"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "1156/175",
+            "minimum": "-1156/175"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "3468/175",
+            "minimum": "-3468/175"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "38148/4375",
+            "minimum": "-38148/4375"
+          }
+        }
+      },
+      "high": "development-nut_straight-family-2-high_blocker",
+      "low": "development-nut_straight-family-2-low_blocker",
+      "pot": "68"
+    },
+    "development-quads_high_call_removal-family-1": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "402/17",
+            "minimum": "-402/17"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "201/17",
+            "minimum": "-201/17"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "201/34",
+            "minimum": "-201/34"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "603/34",
+            "minimum": "-603/34"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "6633/850",
+            "minimum": "-6633/850"
+          }
+        }
+      },
+      "high": "development-quads_high_call_removal-family-1-high_blocker",
+      "low": "development-quads_high_call_removal-family-1-low_blocker",
+      "pot": "67"
+    },
+    "development-quads_high_call_removal-family-2": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "160/9",
+            "minimum": "-160/9"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "80/9",
+            "minimum": "-80/9"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "40/9",
+            "minimum": "-40/9"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "40/3",
+            "minimum": "-40/3"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "88/15",
+            "minimum": "-88/15"
+          }
+        }
+      },
+      "high": "development-quads_high_call_removal-family-2-high_blocker",
+      "low": "development-quads_high_call_removal-family-2-low_blocker",
+      "pot": "56"
+    },
+    "development-quads_low_call_removal-family-1": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "27404/1305",
+            "minimum": "-27404/1305"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "13702/1305",
+            "minimum": "-13702/1305"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "6851/1305",
+            "minimum": "-6851/1305"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "6851/435",
+            "minimum": "-6851/435"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "75361/10875",
+            "minimum": "-75361/10875"
+          }
+        }
+      },
+      "high": "development-quads_low_call_removal-family-1-high_blocker",
+      "low": "development-quads_low_call_removal-family-1-low_blocker",
+      "pot": "62"
+    },
+    "development-quads_low_call_removal-family-2": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "6120/287",
+            "minimum": "-6120/287"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "3060/287",
+            "minimum": "-3060/287"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "1530/287",
+            "minimum": "-1530/287"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "4590/287",
+            "minimum": "-4590/287"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "10098/1435",
+            "minimum": "-10098/1435"
+          }
+        }
+      },
+      "high": "development-quads_low_call_removal-family-2-high_blocker",
+      "low": "development-quads_low_call_removal-family-2-low_blocker",
+      "pot": "72"
+    },
+    "development-straight_flush-family-1": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "552/19",
+            "minimum": "-552/19"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "276/19",
+            "minimum": "-276/19"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "138/19",
+            "minimum": "-138/19"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "414/19",
+            "minimum": "-414/19"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "4554/475",
+            "minimum": "-4554/475"
+          }
+        }
+      },
+      "high": "development-straight_flush-family-1-high_blocker",
+      "low": "development-straight_flush-family-1-low_blocker",
+      "pot": "69"
+    },
+    "development-straight_flush-family-2": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "9048/475",
+            "minimum": "-9048/475"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "4524/475",
+            "minimum": "-4524/475"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "2262/475",
+            "minimum": "-2262/475"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "6786/475",
+            "minimum": "-6786/475"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "74646/11875",
+            "minimum": "-74646/11875"
+          }
+        }
+      },
+      "high": "development-straight_flush-family-2-high_blocker",
+      "low": "development-straight_flush-family-2-low_blocker",
+      "pot": "58"
+    },
+    "development-strong_non_nut-family-1": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "136/5",
+            "minimum": "-136/5"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "68/5",
+            "minimum": "-68/5"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "34/5",
+            "minimum": "-34/5"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "102/5",
+            "minimum": "-102/5"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1": {
+            "maximum": "0",
+            "minimum": "0"
+          },
+          "1/2": {
+            "maximum": "1122/125",
+            "minimum": "-1122/125"
+          }
+        }
+      },
+      "high": "development-strong_non_nut-family-1-high_blocker",
+      "low": "development-strong_non_nut-family-1-low_blocker",
+      "pot": "64"
+    },
+    "development-strong_non_nut-family-2": {
+      "bounds": {
+        "1": {
+          "0": {
+            "maximum": "-371/814",
+            "minimum": "-371/814"
+          },
+          "1": {
+            "maximum": "371/407",
+            "minimum": "371/407"
+          },
+          "1/2": {
+            "maximum": "36199/2442",
+            "minimum": "-17543/1221"
+          }
+        },
+        "1/2": {
+          "0": {
+            "maximum": "-371/814",
+            "minimum": "-371/814"
+          },
+          "1": {
+            "maximum": "371/814",
+            "minimum": "371/814"
+          },
+          "1/2": {
+            "maximum": "21041/2442",
+            "minimum": "-21041/2442"
+          }
+        },
+        "1/4": {
+          "0": {
+            "maximum": "-371/814",
+            "minimum": "-371/814"
+          },
+          "1": {
+            "maximum": "371/1628",
+            "minimum": "371/1628"
+          },
+          "1/2": {
+            "maximum": "6731/1221",
+            "minimum": "-28037/4884"
+          }
+        },
+        "3/4": {
+          "0": {
+            "maximum": "-371/814",
+            "minimum": "-371/814"
+          },
+          "1": {
+            "maximum": "1113/1628",
+            "minimum": "1113/1628"
+          },
+          "1/2": {
+            "maximum": "4770/407",
+            "minimum": "-18709/1628"
+          }
+        },
+        "33/100": {
+          "0": {
+            "maximum": "-371/814",
+            "minimum": "-371/814"
+          },
+          "1": {
+            "maximum": "1113/3700",
+            "minimum": "1113/3700"
+          },
+          "1/2": {
+            "maximum": "66197/10175",
+            "minimum": "-4929/740"
+          }
+        }
+      },
+      "high": "development-strong_non_nut-family-2-high_blocker",
+      "low": "development-strong_non_nut-family-2-low_blocker",
+      "pot": "53"
+    }
+  },
+  "schema": "pe-factorial-development-economic-bounds/v1",
+  "scope": "Hypothetical high-minus-low bet-versus-check advantage in chips. Shared per-hand call probabilities, fold or call only, no further betting. Rates refer to the unconditioned opponent range. Bounds are attainable independently for each size and rate; no native policy or EV was evaluated.",
+  "split": "development"
+}
