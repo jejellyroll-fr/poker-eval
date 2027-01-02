@@ -1,5 +1,34 @@
 # 1.3.8 candidate
 
+## Local candidate at 6fab91d7
+
+The [installed evidence](release-candidate-1.3.8-6fab91d7.json) pins
+`6fab91d77d10ce24851cacc0efa8d2af98551376` on macOS ARM64, CPython
+3.13.13. The wheel was built from this checkout, repaired with delocate 0.13.0
+and installed in a fresh environment outside the checkout. Its SHA-256 is
+`8f5e56670519dfe3998040d019ee98ce11b36bcafc861d1b5638f11cafd352e0`.
+The loaded extension SHA-256 is
+`743ce5f7d7e27ec57cfeeb50b74a3dd626c45d10b8ed527700b12a6f9c5c5a8a`.
+
+The seven installed modules ran 55 cases and 1,716 subtests with zero failures
+or errors and one optional oracle skip. Compared with the pinned 1.3.6
+baseline, 29 failed cases and five crashes passed, 20 passed cases stayed
+passed, and the skip remained. The independent probe and isolated FPDB trial
+passed at FPDB revision `f994fa512a4af6fda0c33a08413096a0b6d0c197`.
+
+The [native rehearsal](release-candidate-1.3.8-6fab91d7-native.json) used a
+Release shared build with OpenMP, SDL2 and NAppGUI revision
+`e6e7df24d7fb37125eadffda6d6cdf8df4aa37b9`, targeting macOS 27.2.
+The archive passed strict portability, runtime provenance, extracted `pokenum`,
+license notice verification and the injected copy-failure control. Its
+SHA-256 is `8124bf94c4b7a910e1db5a0639068c23749bf1a8de01be9b48b4c67537ae9917`.
+This does not establish support for older macOS releases.
+
+The [hosted snapshot](release-candidate-1.3.8-6fab91d7-workflows.json) queried
+all pages for this exact SHA. All four required workflows were missing at the
+recorded observation time. The hosted gate remains unpassed. This evidence
+does not authorize a tag, release or FPDB dependency change.
+
 ## Candidate ac1f69df
 
 The candidate `ac1f69df548c19b8ea80b645d97ca2f7e9046dee` includes the
