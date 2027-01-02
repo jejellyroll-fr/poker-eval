@@ -15,6 +15,9 @@ Report auditing remains available on platforms without it.
 python3 -m research.abstraction_eval.matched_turn_quality \
   --output /tmp/matched-turn-quality.json --checkpoints 10 100 500 --repeats 3
 python3 -m research.abstraction_eval.audit_matched_turn /tmp/matched-turn-quality.json
+python3 -m research.abstraction_eval.audit_matched_turn \
+  research/abstraction_eval/matched_turn_quality_results.json \
+  --frozen research/abstraction_eval/frozen_turn_policies_v1.json.gz
 python3 -m unittest research.abstraction_eval.test_matched_turn_quality
 python3 -m unittest research.abstraction_eval.test_audit_matched_turn
 ```
@@ -24,6 +27,10 @@ runouts from the declared cards, and checks run and checkpoint coverage, the sum
 original-game deviation gains, cumulative timings and target crossings. It
 recomputes the matched comparisons from the repetitions. Consistency does not
 authenticate the report or independently certify the best-response evaluator.
+With `--frozen`, it also audits the archived policies and reconciles every timed
+checkpoint's value, per-player gains, NashConv, internal NashConv and policy
+row count against the archive. The timed runs did not record policy hashes,
+so agreement of measurements does not establish identical policy bytes.
 
 The target is the sum of unilateral gains in BB. A crossing is the first
 observed checkpoint and includes the preceding checkpoint as a lower bracket.

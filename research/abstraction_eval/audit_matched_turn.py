@@ -1,5 +1,6 @@
 """Audit the internal consistency of a matched turn-quality report."""
 import argparse
+import gzip
 import json
 import math
 from pathlib import Path
@@ -85,11 +86,64 @@ def audit(report):
             "checkpoints_per_repetition": len(checkpoints), "status": "consistent"}
 
 
+def reconcile_frozen(report, frozen):
+    """Match every timed checkpoint to an independently audited frozen policy.
+
+    Callers must also run the frozen policy audit to establish the oracle results.
+    This comparison establishes agreement of measurements, not identity of the
+    policies used in the timed processes, which did not record policy hashes.
+    """
+    if report["checkpoints"] != frozen["checkpoints"]:
+        raise ValueError("frozen checkpoint schedule differs")
+    indexed = {(r["size"], r["mode"]): r for r in frozen["runs"]}
+    keys = [(r["size"], r["mode"]) for r in report["runs"]]
+    if len(indexed) != len(frozen["runs"]) or len(set(keys)) != len(keys) or set(keys) != set(indexed):
+        raise ValueError("frozen run coverage differs")
+    compared = 0
+    for run in report["runs"]:
+        reference = indexed[run["size"], run["mode"]]
+        if (run["fixture_sha256"] != reference["fixture_sha256"] or
+                matched.digest(run["specification"]) != matched.digest(reference["specification"])):
+            raise ValueError("frozen fixture differs")
+        rows = {r["checkpoint"]["iteration"]: r for r in reference["checkpoints"]}
+        if len(rows) != len(reference["checkpoints"]) or set(rows) != set(report["checkpoints"]):
+            raise ValueError("frozen checkpoint coverage differs")
+        for repetition in run["repetitions"]:
+            if repetition["legal_deals"] != reference["legal_deals"]:
+                raise ValueError("frozen legal deal count differs")
+            for checkpoint in repetition["checkpoints"]:
+                ref = rows[checkpoint["iteration"]]
+                independent = ref["independent"]
+                pairs = [(checkpoint["value_bb"], independent["value_bb"]),
+                         (checkpoint["original_nashconv_bb"], independent["nashconv_bb"]),
+                         (checkpoint["abstract_nashconv_bb"], ref["checkpoint"]["abstract_nashconv_bb"])]
+                gains = checkpoint["original_deviation_gains_bb"]
+                if len(gains) != 2 or len(independent["deviation_gains_bb"]) != 2:
+                    raise ValueError("frozen deviation coverage differs")
+                pairs.extend(zip(gains, independent["deviation_gains_bb"]))
+                if (checkpoint["policy_rows"] != len(ref["policy"]) or
+                        any(not math.isclose(a, b, rel_tol=0, abs_tol=1e-8) for a, b in pairs)):
+                    raise ValueError("timed checkpoint differs from frozen independent result")
+                compared += 1
+    return {"compared_checkpoints": compared, "status": "measurements_agree",
+            "timed_policy_identity": "not_recorded"}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
+    parser.add_argument("--frozen", type=Path, help="also independently audit and reconcile frozen policies")
     args = parser.parse_args()
-    print(json.dumps(audit(json.loads(args.report.read_text())), indent=2))
+    report = json.loads(args.report.read_text())
+    result = audit(report)
+    if args.frozen:
+        from . import frozen_turn_audit
+        opener = gzip.open if args.frozen.suffix == ".gz" else open
+        with opener(args.frozen, "rt", encoding="utf-8") as source:
+            frozen = json.load(source)
+        result["frozen_audit"] = frozen_turn_audit.audit(frozen)
+        result["reconciliation"] = reconcile_frozen(report, frozen)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

@@ -1,9 +1,10 @@
 import copy
+import gzip
 import json
 from pathlib import Path
 import unittest
 
-from .audit_matched_turn import audit
+from .audit_matched_turn import audit, reconcile_frozen
 
 
 class AuditMatchedTurnTests(unittest.TestCase):
@@ -13,6 +14,20 @@ class AuditMatchedTurnTests(unittest.TestCase):
 
     def test_recorded_report(self):
         self.assertEqual(audit(self.report)["repetitions"], 36)
+
+    def test_reconcile_all_timed_checkpoints(self):
+        path = Path(__file__).with_name("frozen_turn_policies_v1.json.gz")
+        with gzip.open(path, "rt", encoding="utf-8") as source:
+            frozen = json.load(source)
+        self.assertEqual(reconcile_frozen(self.report, frozen)["compared_checkpoints"], 108)
+        for field in ("value_bb", "original_nashconv_bb", "abstract_nashconv_bb", "policy_rows"):
+            report = copy.deepcopy(self.report)
+            report["runs"][0]["repetitions"][0]["checkpoints"][0][field] += 1
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "checkpoint differs"):
+                reconcile_frozen(report, frozen)
+        frozen["runs"].pop()
+        with self.assertRaisesRegex(ValueError, "coverage"):
+            reconcile_frozen(self.report, frozen)
 
     def test_reject_stale_or_incomplete_evidence(self):
         for change in ("specification", "repetition", "deals", "gain", "coverage", "timing", "target", "comparison"):
