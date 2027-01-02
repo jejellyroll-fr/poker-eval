@@ -50,3 +50,45 @@ class AuditPreviewTests(unittest.TestCase):
         self.assertEqual(manifest["unmatched_combo_ids"], ["missing"])
         self.assertEqual(manifest["abstention_reasons"], ["unmatched_combo_ids"])
         self.assertTrue(verify_manifest(manifest))
+
+    def test_conditional_exposure_uses_matching_decision_only(self):
+        first, second = self.snapshot.decisions
+        alternative = replace(first.combos[0], id="b", cards=("7c", "8c", "Tc", "Jc"))
+        first = replace(first, combos=(replace(first.combos[0], weight=3), replace(alternative, weight=1)))
+        second = replace(second, combos=(replace(second.combos[0], weight=5), replace(alternative, weight=1)))
+        other = replace(first, history=first.history[:-1], infoset="other")
+        snapshot = replace(self.snapshot, decisions=(first, second, other))
+        selection = replace(self.selection, mode="list", runouts=((first.turn, first.river),
+                             (second.turn, second.river)), combo_ids=(first.combos[0].id,))
+        result = resolve(snapshot, selection)
+        exposure = result["conditional_exposure"]
+        self.assertEqual(exposure["observed_mass"], 10)
+        self.assertEqual(exposure["selected_mass"], 8)
+        self.assertEqual(exposure["uncovered_observed_mass"], 2)
+        self.assertAlmostEqual(exposure["conditional_selected_fraction"], .8)
+        self.assertEqual(exposure["positive_weight_rows"], 4)
+        self.assertEqual(audit_manifest(result)["conditional_exposure"], exposure)
+
+    def test_conditional_exposure_unknown_and_zero_reach(self):
+        first, second = self.snapshot.decisions
+        snapshot = replace(self.snapshot, decisions=(replace(first, combos=tuple(
+            replace(c, weight=0) for c in first.combos)),))
+        selection = replace(self.selection, mode="list", runouts=((first.turn, first.river),
+                            (second.turn, second.river)))
+        exposure = resolve(snapshot, selection)["conditional_exposure"]
+        self.assertEqual(exposure["unrepresented_runouts"], 1)
+        self.assertEqual(exposure["positive_weight_rows"], 0)
+        self.assertIsNone(exposure["conditional_selected_fraction"])
+        snapshot = replace(snapshot, weight_definition=None)
+        exposure = resolve(snapshot, selection)["conditional_exposure"]
+        self.assertIsNone(exposure["observed_mass"])
+        self.assertIsNone(exposure["positive_weight_rows"])
+
+    def test_bucket_expansion_is_outside_conditional_scope(self):
+        first, second = self.snapshot.decisions
+        snapshot = replace(self.snapshot, complete_buckets=True, decisions=(
+            replace(first, bucket="shared"), replace(second, bucket="shared")))
+        selection = replace(self.selection, whole_buckets=True)
+        exposure = resolve(snapshot, selection)["conditional_exposure"]
+        self.assertEqual(exposure["selected_outside_scope_rows"], len(second.combos))
+        self.assertEqual(exposure["conditional_selected_fraction"], 1)

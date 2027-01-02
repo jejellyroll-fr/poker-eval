@@ -125,3 +125,12 @@ least one compatible decision in the selected runouts, history and actor.
 An unmatched ID makes the entire selection abstain, including when other IDs
 match. The dry run and audit list the unmatched IDs. Bucket expansion cannot
 hide a missing ID, and a batch containing such a request publishes nothing.
+
+`conditional_exposure` in the preview and audit conditions supplied weights on
+the requested runouts, actor and exact history, after private blockers. It
+reports selected and uncovered observed mass, positive-weight row counts and
+per-runout values. Accepted bucket expansion outside that scope is counted
+separately. A missing runout has unknown mass, so the conditional fraction is
+unavailable until every requested runout has supplied compatible rows and
+the observed mass is positive. Even then the fraction describes the supplied
+projection only and does not establish full tree coverage.
