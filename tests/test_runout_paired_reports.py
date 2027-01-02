@@ -68,6 +68,34 @@ class PairedReportTests(unittest.TestCase):
         self.assertEqual(paired_report(self.base, self.scenario, [self.a, self.b]),
                          paired_report(self.base, shuffled, [self.b, self.a]))
 
+    def test_policy_coverage_and_missing_ev_are_not_certified(self):
+        rows = (replace(self.x, sampled=False), replace(self.y, sampled=True, ev=None))
+        scenario = replace(self.scenario, rows=rows)
+        report = paired_report(self.base, scenario, [self.a, self.b])
+        summary = report["scenario"]
+        self.assertFalse(report["certified"])
+        self.assertAlmostEqual(summary["policy_coverage_exposure"]["exhaustive"], .1)
+        self.assertAlmostEqual(summary["policy_coverage_exposure"]["sampled"], .4)
+        self.assertIn("sampled_policy_coverage", summary["warnings"])
+        self.assertIn("missing_ev", summary["warnings"])
+        self.assertIsNone(summary["conditional_action_ev"])
+        missing = replace(self.y, frequencies=None, ev=None)
+        summary = paired_report(self.base, replace(scenario, rows=(rows[0], missing)),
+                                [self.a, self.b])["scenario"]
+        self.assertAlmostEqual(summary["policy_coverage_exposure"]["missing_policy"], .4)
+        self.assertIn("missing_policy", summary["warnings"])
+        self.assertAlmostEqual(summary["frequencies"][0], .4)
+        with self.assertRaisesRegex(ValueError, "coverage"):
+            replace(self.x, sampled=1)
+
+    def test_zero_exposure_does_not_warn_about_missing_ev(self):
+        rows = (replace(self.x, sampled=False), replace(self.y, reach=0, ev=None, sampled=True))
+        summary = paired_report(self.base, replace(self.scenario, rows=rows),
+                                [self.a, self.b])["scenario"]
+        self.assertNotIn("missing_ev", summary["warnings"])
+        self.assertNotIn("sampled_policy_coverage", summary["warnings"])
+        self.assertIsNotNone(summary["conditional_action_ev"])
+
     def test_common_reference_separates_policy_from_composition(self):
         scenario = replace(self.scenario, rows=(replace(self.x, reach=1),
                                                 replace(self.y, reach=.25)))
