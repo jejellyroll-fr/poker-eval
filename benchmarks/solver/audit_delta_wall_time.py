@@ -11,6 +11,10 @@ def positive(value):
     return type(value) in (float, int) and math.isfinite(value) and value > 0
 
 
+def nonnegative(value):
+    return type(value) in (float, int) and math.isfinite(value) and value >= 0
+
+
 def summary(values):
     if not values:
         return None
@@ -21,7 +25,9 @@ def audit(report):
     if report.get("schema") != "pe-plo4-delta-time-target/v3":
         raise ValueError("a certified v3 campaign is required")
     repeats, checkpoints = report["repeats"], report["checkpoints"]
-    if type(repeats) is not int or repeats < 1 or not checkpoints or sorted(set(checkpoints)) != checkpoints:
+    if (type(repeats) is not int or repeats < 1 or not isinstance(checkpoints, list)
+            or not checkpoints or any(type(n) is not int or n < 1 for n in checkpoints)
+            or sorted(set(checkpoints)) != checkpoints):
         raise ValueError("invalid campaign schedule")
     rows = []
     for case in report["cases"]:
@@ -34,15 +40,17 @@ def audit(report):
                 if [r["iterations"] for r in runs] != checkpoints:
                     raise ValueError("checkpoint schedule differs")
                 for run in runs:
-                    if (not all(positive(run[k]) for k in ("solve_seconds", "best_response_seconds", "process_seconds"))
-                            or not positive(run["exploitability_mbb_per_game"])
-                            or not math.isfinite(run["solver_exploitability_mbb_per_game"])
+                    if (not positive(run["solve_seconds"]) or not positive(run["process_seconds"])
+                            or not nonnegative(run["best_response_seconds"])
+                            or run["solve_seconds"] + run["best_response_seconds"] > run["process_seconds"] + 0.001
+                            or not nonnegative(run["exploitability_mbb_per_game"])
+                            or not nonnegative(run["solver_exploitability_mbb_per_game"])
                             or abs(run["exploitability_mbb_per_game"] - run["solver_exploitability_mbb_per_game"]) >
                             max(1e-6, run["exploitability_mbb_per_game"] * 1e-8)):
                         raise ValueError("invalid timing or inconsistent quality")
         for target in case["targets"]:
             threshold = target["target_mbb_per_game"]
-            if not positive(threshold) or not target["certified"] or target["evaluator"] != "frozen_profile_plo4_certifier":
+            if not positive(threshold) or target["certified"] is not True or target["evaluator"] != "frozen_profile_plo4_certifier":
                 raise ValueError("uncertified target")
             hits = {}
             for lane in ("exact", "delta"):
@@ -80,6 +88,7 @@ def main():
     raw = args.campaign.read_bytes()
     result = audit(json.loads(raw))
     result["campaign_sha256"] = hashlib.sha256(raw).hexdigest()
+    args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as output:
         json.dump(result, output, indent=2, allow_nan=False)
         output.write("\n")

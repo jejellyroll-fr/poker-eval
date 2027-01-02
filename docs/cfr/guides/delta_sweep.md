@@ -342,25 +342,26 @@ measurements. The certificate covers the declared finite river game and
 uses the shared showdown implementation. It does not certify full-range
 play or establish a delta throughput improvement.
 
-The [v3 campaign](../../../benchmarks/baseline/pe_plo4_delta_time_to_target_certified_v1.json)
-measured 180 frozen profiles across three presets, two range widths, five
-checkpoints and three repetitions on macOS ARM64. The largest absolute
-difference from the solver's BR was 4.55e-13 mbb/game. Solve-only median
-speed ratios ranged from 0.959x to 1.101x. All measured targets were reached
-in both lanes. The provisional 1.5x target remains unmet, so the result
-does not support changing the default terminal path.
+The v3 schema records frozen profiles across presets, range widths,
+checkpoints and repetitions. The current campaign and its timing audit are
+described below. The default terminal path remains unchanged.
 
 ## Paired wall-time audit
 
-The [wall-time audit](../../../benchmarks/baseline/pe_plo4_delta_wall_time_audit_v1.json)
+The [wall-time audit](../../../benchmarks/baseline/pe_plo4_delta_wall_time_audit_v2.json)
 recomputes the first certified target hit for each repetition from the v3
 checkpoint records. It verifies the cached hits and checks agreement with the
 solver's BR. Ratios divide exact time by delta time within each pair before
 taking the median. Missing hits are censored and cannot pass the gate.
 
-Across the 18 preset, width and target combinations on the K9 river, paired
-median ratios ranged from 0.959x to 1.108x for solve time, 0.971x to 1.047x
-for solve plus independent frozen-policy BR, and 0.961x to 1.069x for process
+The [v1 campaign](../../../benchmarks/baseline/pe_plo4_delta_time_to_target_certified_v1.json)
+contains two impossible solve durations exceeding their process wall times.
+It remains available for provenance and is excluded from wall-time analysis.
+The v2 campaign was rerun with a process-time consistency check.
+
+Across the 18 preset, width and target combinations on the K9 river, v2 paired
+median ratios ranged from 0.938x to 1.059x for solve time, 0.952x to 1.064x
+for solve plus independent frozen-policy BR, and 0.954x to 1.036x for process
 wall time. Process time also includes construction, export and the solver's
 internal BR. All pairs reached their targets, and none passed the 1.5x
 process-time threshold. This single-board campaign provides no evidence of
@@ -368,7 +369,7 @@ a general convergence improvement. The default remains unchanged.
 
 ```sh
 python3 benchmarks/solver/audit_delta_wall_time.py \
-  benchmarks/baseline/pe_plo4_delta_time_to_target_certified_v1.json \
+  benchmarks/baseline/pe_plo4_delta_time_to_target_certified_v2.json \
   --output build/delta-wall-time-audit.json
 python3 -m unittest discover -s tests -p test_delta_wall_time_audit.py
 ```

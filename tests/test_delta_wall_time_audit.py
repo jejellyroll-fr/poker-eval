@@ -14,13 +14,13 @@ from audit_delta_wall_time import audit
 class WallTimeAuditTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.raw = (ROOT / "benchmarks/baseline/pe_plo4_delta_time_to_target_certified_v1.json").read_bytes()
+        cls.raw = (ROOT / "benchmarks/baseline/pe_plo4_delta_time_to_target_certified_v2.json").read_bytes()
         cls.campaign = json.loads(cls.raw)
 
     def test_archived_report_is_reproducible(self):
         result = audit(self.campaign)
         result["campaign_sha256"] = hashlib.sha256(self.raw).hexdigest()
-        stored = json.loads((ROOT / "benchmarks/baseline/pe_plo4_delta_wall_time_audit_v1.json").read_text())
+        stored = json.loads((ROOT / "benchmarks/baseline/pe_plo4_delta_wall_time_audit_v2.json").read_text())
         self.assertEqual(result, stored)
         self.assertEqual(len(result["targets"]), 18)
         self.assertFalse(any(row["process_gate_passed"] for row in result["targets"]))
@@ -52,3 +52,27 @@ class WallTimeAuditTests(unittest.TestCase):
         self.assertEqual(row["censored_pairs"], campaign["repeats"])
         self.assertIsNone(row["paired_speedups"]["process"])
         self.assertFalse(row["process_gate_passed"])
+
+    def test_invalid_timing_schedule_and_flags_are_rejected(self):
+        for change in ("timing", "iteration", "flag"):
+            campaign = copy.deepcopy(self.campaign)
+            if change == "timing":
+                campaign["cases"][0]["samples"][0]["exact"][0]["solve_seconds"] = 1e6
+            elif change == "iteration":
+                campaign["checkpoints"][0] = 0
+            else:
+                campaign["cases"][0]["targets"][0]["certified"] = "false"
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                audit(campaign)
+
+    def test_zero_quality_and_br_time_are_valid(self):
+        campaign = copy.deepcopy(self.campaign)
+        case = campaign["cases"][0]
+        for lane in ("exact", "delta"):
+            run = case["samples"][0][lane][0]
+            run["exploitability_mbb_per_game"] = 0
+            run["solver_exploitability_mbb_per_game"] = 0
+            run["best_response_seconds"] = 0
+            for target in case["targets"]:
+                target[lane]["hits"][0] = run
+        self.assertEqual(len(audit(campaign)["targets"]), 18)

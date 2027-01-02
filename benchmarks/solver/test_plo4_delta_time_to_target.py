@@ -10,7 +10,7 @@ from plo4_delta_time_to_target import campaign
 
 
 def fake_runner(solver, preset, combos, iterations, delta):
-    return {"elapsed_seconds": iterations * (0.008 if delta else 0.01),
+    return {"elapsed_seconds": iterations * (0.008 if delta else 0.01) + 0.1,
             "report": {"iterations": iterations, "complete": True, "board": "Ks9d4c2hTs",
                        "exploitability_measurement": "exact_post_solve_best_response",
                        "solve_seconds": iterations * (0.008 if delta else 0.01),
@@ -96,6 +96,14 @@ class DeltaTargetTest(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             campaign(None, ["cfr+"], [512], [1], [1], 1, invalid)
+
+        def impossible_timing(*args):
+            result = fake_runner(*args)
+            result["report"]["solve_seconds"] = result["elapsed_seconds"] + 1
+            return result
+
+        with self.assertRaises(ValueError):
+            campaign(None, ["cfr+"], [512], [1], [1], 1, impossible_timing)
 
     def test_independent_certificate_required_and_used(self):
         def certified(*args):
