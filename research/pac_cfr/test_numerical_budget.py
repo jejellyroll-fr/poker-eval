@@ -4,7 +4,8 @@ import struct
 import unittest
 
 from .numerical_budget import (
-    F16, F32, F64, Interval, choose_dot_precision, dot_budget, fixture_report, normalized_mass,
+    F16, F32, F64, Interval, choose_dot_precision, convert_format, dot_budget, fixture_report,
+    mixed_dot_budget, mixed_fixture_report, normalized_mass,
     power_of_two, regret_matching_bounds, regret_update_budget, sum_budget, within_tolerance,
 )
 
@@ -14,6 +15,48 @@ def f32(value):
 
 
 class NumericalBudgetTests(unittest.TestCase):
+    def test_exact_format_conversion_boundaries(self):
+        for value, expected in ((1 + power_of_two(-11), 1),
+                                (1 + 3 * power_of_two(-11), 1 + power_of_two(-9)),
+                                (power_of_two(-25), 0), (3 * power_of_two(-25), power_of_two(-23)),
+                                (-3 * power_of_two(-25), -power_of_two(-23)), (65519, 65504)):
+            with self.subTest(value=value):
+                self.assertEqual(convert_format(Interval.point(value), F16), Interval.point(expected))
+        with self.assertRaisesRegex(ValueError, "finite"):
+            convert_format(Interval.point(65520), F16)
+
+    def test_mixed_storage_and_accumulation(self):
+        paths = mixed_fixture_report()["paths"]
+        self.assertEqual([p["budget_pass"] for p in paths], [False, True, True, True])
+        self.assertTrue(all(not p["backend_verified"] for p in paths))
+        left = [Interval.point(v) for v in (2048, 1, -2048)]
+        right = [Interval.point(1)] * 3
+        for accumulator, fmt in ((F16, "e"), (F32, "f")):
+            def rounded(x):
+                return struct.unpack(fmt, struct.pack(fmt, x))[0]
+            for order in ("sequential", "pairwise"):
+                terms = [rounded(float(x.low)) for x in left]
+                if order == "sequential":
+                    result = 0.
+                    for term in terms:
+                        result = rounded(result + term)
+                else:
+                    result = rounded(rounded(terms[0] + terms[1]) + terms[2])
+                bound = mixed_dot_budget(left, right, storage=F16, accumulator=accumulator, order=order)
+                self.assertTrue(bound.contains(result))
+        with self.assertRaises(ValueError):
+            mixed_dot_budget(left, right, storage=F16, accumulator=F32, order="pairwise", fused=True)
+        with self.assertRaises(ValueError):
+            mixed_dot_budget(left, right[:1], storage=F16, accumulator=F32, order="sequential")
+
+    def test_mixed_fused_cancellation(self):
+        a, b = 1 + power_of_two(-23), 1 - power_of_two(-23)
+        left, right = list(map(Interval.point, (-1, a))), list(map(Interval.point, (1, b)))
+        fused = mixed_dot_budget(left, right, storage=F32, accumulator=F32, order="sequential", fused=True)
+        separate = mixed_dot_budget(left, right, storage=F32, accumulator=F32, order="sequential")
+        self.assertTrue(fused.contains(-power_of_two(-46)))
+        self.assertTrue(separate.contains(0))
+
     def test_precision_escalation_and_refusal(self):
         result = choose_dot_precision([2048, 1, -2048], [1, 1, 1],
                                       absolute="0.001", relative=0)

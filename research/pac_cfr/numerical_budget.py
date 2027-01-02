@@ -134,6 +134,66 @@ def dot_budget(left, right, fmt, *, fused=False):
     return total
 
 
+def convert_format(value, fmt):
+    """Round a point exactly to nearest, ties to even, or bound an interval."""
+    if fmt not in (F16, F32, F64):
+        raise ValueError("unsupported binary format")
+    if value.low != value.high:
+        return value.rounded(fmt)
+    x = abs(value.low)
+    if not x:
+        return value
+    exponent = x.numerator.bit_length() - x.denominator.bit_length()
+    if x < power_of_two(exponent):
+        exponent -= 1
+    quantum = power_of_two(max(exponent, fmt.min_exponent) - fmt.precision + 1)
+    rounded = round(x / quantum) * quantum
+    if rounded > fmt.max_finite:
+        raise ValueError("finite result cannot be guaranteed")
+    return Interval.point(-rounded if value.low < 0 else rounded)
+
+
+def mixed_dot_budget(left, right, *, storage, accumulator, order, fused=False):
+    """Bound input storage conversion and declared accumulator arithmetic.
+
+    Products and sums use the accumulator format. Fused operations are
+    supported for sequential accumulation only. Wider binary formats can
+    represent every value of a narrower format without another rounding.
+    """
+    formats = (F16, F32, F64)
+    left, right = list(left), list(right)
+    if (storage not in formats or accumulator not in formats or len(left) != len(right)
+            or order not in ("sequential", "pairwise") or type(fused) is not bool
+            or (fused and order != "sequential")):
+        raise ValueError("invalid mixed dot contract")
+
+    def convert(value):
+        stored = convert_format(value, storage)
+        if formats.index(accumulator) < formats.index(storage):
+            return convert_format(stored, accumulator)
+        return stored
+
+    left, right = list(map(convert, left)), list(map(convert, right))
+    if order == "sequential":
+        return dot_budget(left, right, accumulator, fused=fused)
+    products = [a.multiply(b).rounded(accumulator) for a, b in zip(left, right)]
+    return sum_budget(products, accumulator, order="pairwise")
+
+
+def assess_mixed_dot(left, right, *, storage, accumulator, order, fused=False,
+                     absolute, relative):
+    """Compare a declared mixed path with the exact reference and budget."""
+    left, right = list(map(exact_number, left)), list(map(exact_number, right))
+    if len(left) != len(right):
+        raise ValueError("dot product lengths differ")
+    reference = sum((a * b for a, b in zip(left, right)), Fraction(0))
+    bound = mixed_dot_budget(map(Interval.point, left), map(Interval.point, right),
+                             storage=storage, accumulator=accumulator, order=order, fused=fused)
+    return {"reference": str(reference), "interval": [str(bound.low), str(bound.high)],
+            "budget_pass": within_tolerance(bound, reference, absolute=absolute, relative=relative),
+            "backend_verified": False}
+
+
 def within_tolerance(interval, reference, *, absolute, relative):
     """Check the entire interval against a predeclared abs+rel budget."""
     reference, absolute, relative = map(exact_number, (reference, absolute, relative))
@@ -260,6 +320,23 @@ def fixture_report():
             "cases": rows}
 
 
+def mixed_fixture_report():
+    paths = (("f16", F16, "f16", F16), ("f16", F16, "f32", F32),
+             ("f32", F32, "f32", F32), ("f64", F64, "f64", F64))
+    rows = []
+    for storage_name, storage, acc_name, accumulator in paths:
+        result = assess_mixed_dot([2048, 1, -2048], [1, 1, 1], storage=storage,
+                                  accumulator=accumulator, order="sequential",
+                                  absolute="0.01", relative=0)
+        rows.append({"storage": storage_name, "accumulator": acc_name, **result})
+    return {"schema": "pac-mixed-dot-fixture/v1", "order": "sequential",
+            "fused": False, "absolute_budget": "0.01", "relative_budget": "0", "paths": rows}
+
+
 if __name__ == "__main__":
+    import argparse
     import json
-    print(json.dumps(fixture_report(), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mixed", action="store_true", help="report mixed dot-product budgets")
+    args = parser.parse_args()
+    print(json.dumps(mixed_fixture_report() if args.mixed else fixture_report(), indent=2))
