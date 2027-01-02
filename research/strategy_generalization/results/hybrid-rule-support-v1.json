@@ -1,0 +1,171 @@
+{
+  "heldout": {
+    "changed_cells": [],
+    "counts": {
+      "action_signature": 36,
+      "category": 4,
+      "changed": 0,
+      "from_action": 0,
+      "no_rule": 0,
+      "to_action": 0,
+      "unchanged": 0
+    },
+    "nodes": [
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 0
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 3
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 9
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 15
+      },
+      {
+        "counts": {
+          "category": 4
+        },
+        "node": 18
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 24
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 33
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 39
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 48
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 54
+      }
+    ]
+  },
+  "rule": {
+    "actions": [
+      "fold",
+      "call",
+      "raise:0.5",
+      "all-in"
+    ],
+    "category": 5,
+    "from": "call",
+    "to": "fold"
+  },
+  "schema": "hybrid-rule-support/v1",
+  "semantics": "Exclusive first failed predicate per seat-1 decision cell. Counts are unweighted and do not measure reach or EV. No rule is refitted on held-out data.",
+  "source_report_sha256": "9c476be07c575945bc09aa098a28c433b9d82aeb0eff6aaa73a100b94bedbc67",
+  "training": {
+    "changed_cells": [
+      {
+        "category": 5,
+        "combo": 1,
+        "node": 18
+      }
+    ],
+    "counts": {
+      "action_signature": 36,
+      "category": 3,
+      "changed": 1,
+      "from_action": 0,
+      "no_rule": 0,
+      "to_action": 0,
+      "unchanged": 0
+    },
+    "nodes": [
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 0
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 3
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 9
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 15
+      },
+      {
+        "counts": {
+          "category": 3,
+          "changed": 1
+        },
+        "node": 18
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 24
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 33
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 39
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 48
+      },
+      {
+        "counts": {
+          "action_signature": 4
+        },
+        "node": 54
+      }
+    ]
+  }
+}
