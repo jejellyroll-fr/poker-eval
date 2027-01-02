@@ -126,6 +126,16 @@ def estimated_container_bytes(root):
     return total
 
 
+def resource_sizes(models, strategy_buffer, value_buffer):
+    """Report parameter payload and separate Python replay storage estimates."""
+    return {
+        "model_parameter_bytes": sum(p.numel() * p.element_size()
+                                     for model in models for p in model.parameters()),
+        "strategy_replay_estimated_bytes": estimated_container_bytes(strategy_buffer.samples),
+        "value_replay_estimated_bytes": estimated_container_bytes(value_buffer),
+    }
+
+
 def freeze_average(states, average, optimizers, buffer, args, rng, iteration):
     """Train and export an average policy from the samples available at a checkpoint."""
     started = time.perf_counter()
@@ -352,6 +362,8 @@ def run(game, args, checkpoint_callback=None, *, weighted=False):
               "strategy_samples_retained": len(strategy_buffer.samples), "value_samples_retained": len(value_buffer),
               "peak_rss_native": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
               "peak_rss_unit": "bytes" if sys.platform == "darwin" else "KiB"}
+    report["resource_sizes"] = resource_sizes([*cumulative, *instant, *average, value],
+                                             strategy_buffer, value_buffer)
     return report, rows, models
 
 
