@@ -1,11 +1,11 @@
 """Render consistent CSV, Markdown and SVG from shared-size response evidence."""
 import argparse
 import csv
+from html import escape
 import io
 import json
 from fractions import Fraction as F
 from pathlib import Path
-import xml.etree.ElementTree as ET
 
 
 def render(report):
@@ -40,23 +40,22 @@ def render(report):
     md.extend(f"| {pair} | {lo} | {hi} |" for pair, lo, hi in intervals)
     md.append("")
     width, height = 800, 52 + 22 * len(intervals)
-    svg = ET.Element("svg", {"xmlns": "http://www.w3.org/2000/svg", "width": str(width),
-                             "height": str(height), "viewBox": f"0 0 {width} {height}"})
-    ET.SubElement(svg, "title").text = "Shared-response mean contrast intervals in chips"
-    ET.SubElement(svg, "rect", {"width": "100%", "height": "100%", "fill": "white"})
-    ET.SubElement(svg, "text", {"x": "12", "y": "22", "font-size": "15"}).text = "Mean contrast intervals (chips)"
+    # Emit only fixed SVG elements. Report labels are escaped as text.
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
+           '<title>Shared-response mean contrast intervals in chips</title>',
+           '<rect width="100%" height="100%" fill="white" />',
+           '<text x="12" y="22" font-size="15">Mean contrast intervals (chips)</text>']
     low, high = min(x[1] for x in intervals), max(x[2] for x in intervals)
     span = high - low or F(1)
     for i, (pair, lo, hi) in enumerate(intervals):
         y = 44 + 22 * i
         def x(value):
             return f"{220 + float((value - low) / span) * 550:.3f}"
-        ET.SubElement(svg, "text", {"x": "12", "y": str(y + 4), "font-size": "11"}).text = pair
-        ET.SubElement(svg, "line", {"x1": x(lo), "x2": x(hi), "y1": str(y), "y2": str(y),
-                                    "stroke": "#2463a5", "stroke-width": "3"})
+        svg.append(f'<text x="12" y="{y + 4}" font-size="11">{escape(pair, quote=False)}</text>')
+        svg.append(f'<line x1="{x(lo)}" x2="{x(hi)}" y1="{y}" y2="{y}" stroke="#2463a5" stroke-width="3" />')
         for value in (lo, hi):
-            ET.SubElement(svg, "circle", {"cx": x(value), "cy": str(y), "r": "3", "fill": "#2463a5"})
-    return {"csv": stream.getvalue(), "md": "\n".join(md), "svg": ET.tostring(svg, encoding="unicode") + "\n"}
+            svg.append(f'<circle cx="{x(value)}" cy="{y}" r="3" fill="#2463a5" />')
+    return {"csv": stream.getvalue(), "md": "\n".join(md), "svg": "".join(svg) + "</svg>\n"}
 
 
 def main():
