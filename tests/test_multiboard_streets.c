@@ -46,6 +46,21 @@ static double policy(int p, uint8_t t, uint64_t h, int street,
     return street ? (visible[0] == 1 ? 0.25 : 0.75) : 0.5;
 }
 
+typedef struct { int boards, bad, calls[3]; } board_policy_check_t;
+static double boards_policy(int p, uint8_t t, uint64_t h, int street,
+                            const uint8_t visible[8], void *user)
+{
+    board_policy_check_t *check = user;
+    (void)p; (void)t; (void)h;
+    if (street < 0 || street > 2) { check->bad = 1; return 0.5; }
+    ++check->calls[street];
+    for (int b = 0; b < 4; ++b) {
+        if ((b >= check->boards || street < 1) != (visible[b] == 255) ||
+            (b >= check->boards || street < 2) != (visible[b+4] == 255)) check->bad = 1;
+    }
+    return 0.5;
+}
+
 static const void *checks(const pe_external_game_t *g, const void *s, int n)
 {
     while (n--) s = g->apply_action(s, 0, g->user);
@@ -113,6 +128,105 @@ static double belief_br(const pe_external_game_t *g, const void **states,
 
 int main(void)
 {
+    {
+        pe_mb_multi_rules_t heads_up = {2,0,10,{60,60},0,PE_MB_MULTI_NL};
+        pe_mb_multi_deal_t deals2[2] = {{{0,0},1},{{0,0},1}};
+        pe_mb_multi_boards_runout_t runouts2[2] = {
+            {{1,2,3,4},{5,6,7,8}}, {{1,2,3,4},{5,6,7,9}}};
+        pe_mb_multi_ranks_t ranks[2] = {0};
+        for (int d=0; d<2; ++d) for (int b=0; b<4; ++b) {
+            ranks[d].high[b][0] = b != 2 ? 2 : 1;
+            ranks[d].high[b][1] = b != 2 ? 1 : 2;
+        }
+        for (int boards=2; boards<=4; ++boards) {
+            board_policy_check_t check={boards,0,{0,0,0}};
+            pe_mb_multi_context_t *multi=pe_mb_multi_create_streets_ranked_boards_restricted(
+                &heads_up,deals2,runouts2,ranks,2,boards,0,NULL,0,boards_policy,&check,0);
+            CHECK(multi && !check.bad && check.calls[0] && check.calls[1] && check.calls[2]);
+            const pe_external_game_t *g=pe_mb_multi_game(multi);
+            const void *a=g->apply_chance(g->root,0,g->user);
+            const void *b=g->apply_chance(g->root,1,g->user);
+            CHECK(g->infoset_key(a,g->user)==g->infoset_key(b,g->user));
+            a=checks(g,a,2); b=checks(g,b,2);
+            CHECK(g->infoset_key(a,g->user)==g->infoset_key(b,g->user));
+            a=checks(g,a,2); b=checks(g,b,2);
+            CHECK((g->infoset_key(a,g->user)==g->infoset_key(b,g->user)) == (boards<4));
+            a=checks(g,a,2);
+            CHECK(g->is_terminal(a,g->user));
+            double expected=boards==2 ? 10 : boards==3 ? 4 : 5;
+            CHECK(fabs(g->terminal_value(a,0,g->user)-expected)<1e-10);
+            CHECK(fabs(g->terminal_value(a,1,g->user)+expected)<1e-10);
+            pe_mb_multi_destroy(multi);
+        }
+        pe_mb_board_weights_t weights={ {1,0,0,0} };
+        pe_mb_multi_context_t *multi=pe_mb_multi_create_streets_ranked_boards_restricted(
+            &heads_up,deals2,runouts2,ranks,2,4,0,&weights,1,NULL,NULL,0);
+        CHECK(multi);
+        const pe_external_game_t *g=pe_mb_multi_game(multi);
+        const void *s=checks(g,g->apply_chance(g->root,0,g->user),6);
+        CHECK(g->is_terminal(s,g->user) && g->terminal_value(s,0,g->user)==10);
+        pe_mb_multi_destroy(multi);
+        {
+            pe_mb_multi_runout_t legacy[2]={{{1,2},{5,6}},{{1,2},{5,6}}};
+            pe_mb_multi_context_t *old=pe_mb_multi_create_streets_ranked_restricted(
+                &heads_up,deals2,legacy,ranks,2,0,NULL,NULL,0);
+            multi=pe_mb_multi_create_streets_ranked_boards_restricted(
+                &heads_up,deals2,runouts2,ranks,2,2,0,NULL,0,NULL,NULL,0);
+            CHECK(old && multi);
+            pe_external_br_config_t config=pe_external_br_config_default();
+            for (int p=0;p<2;++p) {
+                pe_external_br_result_t x,y;
+                CHECK(pe_external_best_response_exact(pe_mb_multi_game(old),(uint8_t)p,&config,&x)==PE_BR_OK);
+                CHECK(pe_external_best_response_exact(pe_mb_multi_game(multi),(uint8_t)p,&config,&y)==PE_BR_OK);
+                CHECK(fabs(x.br_value-y.br_value)<1e-10);
+            }
+            pe_mb_multi_destroy(old); pe_mb_multi_destroy(multi);
+        }
+        CHECK(!pe_mb_multi_create_streets_ranked_boards_restricted(
+            &heads_up,deals2,runouts2,ranks,2,5,0,NULL,0,NULL,NULL,0));
+        runouts2[1].river[3]=runouts2[1].turn[0];
+        CHECK(!pe_mb_multi_create_streets_ranked_boards_restricted(
+            &heads_up,deals2,runouts2,ranks,2,4,0,NULL,0,NULL,NULL,0));
+    }
+    {
+        pe_mb_multi_rules_t heads_up={2,0,10,{60,60},0,PE_MB_MULTI_NL};
+        pe_mb_cards_t cards=card_cases[0].cards;
+        cards.players=2;
+        uint64_t used=0;
+        for (int p=0;p<2;++p) for (int h=0;h<2;++h)
+            used |= UINT64_C(1)<<cards.private_cards[p][h];
+        for (int b=0;b<2;++b) for (int k=0;k<5;++k)
+            used |= UINT64_C(1)<<cards.board_cards[b][k];
+        int next=0;
+        for (int b=2;b<4;++b) for (int k=0;k<5;++k) {
+            while (used & (UINT64_C(1)<<next)) ++next;
+            cards.board_cards[b][k]=(uint8_t)next;
+            used |= UINT64_C(1)<<next;
+        }
+        uint32_t weight=1;
+        for (int boards=3;boards<=4;++boards) {
+            cards.boards=boards;
+            board_policy_check_t check={boards,0,{0,0,0}};
+            pe_mb_multi_ranks_t ranks;
+            CHECK(!pe_mb_multi_rank_cards(&cards,&ranks));
+            pe_mb_multi_context_t *multi=pe_mb_multi_create_street_cards_boards_restricted(
+                &heads_up,&cards,&weight,1,NULL,0,NULL,boards_policy,&check,0);
+            CHECK(multi && !check.bad && check.calls[2]);
+            const pe_external_game_t *g=pe_mb_multi_game(multi);
+            const void *s=checks(g,g->apply_chance(g->root,0,g->user),6);
+            int64_t expected=-10;
+            for (int b=0;b<boards;++b) {
+                int share=20/boards + (b<20%boards);
+                expected += ranks.high[b][0] > ranks.high[b][1] ? share :
+                            ranks.high[b][0] == ranks.high[b][1] ? share/2 : 0;
+            }
+            CHECK(g->is_terminal(s,g->user) && g->terminal_value(s,0,g->user)==(double)expected);
+            pe_mb_multi_destroy(multi);
+        }
+        cards.board_cards[3][4]=cards.private_cards[0][0];
+        CHECK(!pe_mb_multi_create_street_cards_boards_restricted(
+            &heads_up,&cards,&weight,1,NULL,0,NULL,NULL,NULL,0));
+    }
     pe_mb_multi_rules_t rules = {3, 0, 10, {60,60,35}, 0, PE_MB_MULTI_NL};
     pe_mb_multi_deal_t deals[3] = {{{0,0,0},1}, {{0,0,1},1}, {{0,0,0},1}};
     pe_mb_multi_runout_t runouts[3] = {{{1,2},{3,4}}, {{1,2},{5,6}}, {{7,8},{9,10}}};
