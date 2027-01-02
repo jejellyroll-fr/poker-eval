@@ -79,6 +79,32 @@ class QualityResourceTests(unittest.TestCase):
         key = lambda r: (r["abstraction"], r["target_original_nashconv_bb"])
         self.assertEqual(sorted(original, key=key), sorted(reordered, key=key))
 
+    def test_checkpoint_evidence_cannot_be_replaced_by_a_claimed_hit(self):
+        report = json.loads(Path(__file__).with_name("quality_resources_results.json").read_text())
+        run = copy.deepcopy(report["runs"][0]["run"])
+        target = next(t for t in run["targets"] if t["first_observed"] is not None)
+        target["first_observed"] = None
+        with self.assertRaisesRegex(ValueError, "checkpoint evidence"):
+            resources.target_costs(run)
+        run = copy.deepcopy(report["runs"][0]["run"])
+        run["checkpoints"][1]["iteration"] = run["checkpoints"][0]["iteration"]
+        with self.assertRaisesRegex(ValueError, "invalid quality checkpoints"):
+            resources.target_costs(run)
+
+    def test_requested_coverage_includes_entire_card_and_repeat_groups(self):
+        report = json.loads(Path(__file__).with_name("quality_resources_results.json").read_text())
+        rows = [r for r in report["runs"] if r["repeat"] < 2 and r["run"]["hole_cards"] in (4, 5)]
+        resources.phase_comparisons(rows, cards=(4, 5), repeats=2)
+        for missing in ([r for r in rows if r["run"]["hole_cards"] != 5],
+                        [r for r in rows if r["repeat"] != 1]):
+            with self.assertRaisesRegex(ValueError, "campaign coverage"):
+                resources.phase_comparisons(missing, cards=(4, 5), repeats=2)
+        changed = copy.deepcopy(rows)
+        cost = next(c for c in changed[0]["target_costs"] if c["status"] == "observed")
+        cost["measured_phase_seconds"] *= 2
+        with self.assertRaisesRegex(ValueError, "checkpoint evidence"):
+            resources.phase_comparisons(changed)
+
 
 if __name__ == "__main__":
     unittest.main()
