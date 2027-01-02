@@ -56,6 +56,17 @@ class BatchAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "source identities"):
             audit_batch(changed, self.receipt)
 
+    def test_rejects_abstaining_noop(self):
+        selection = replace(self.requests[0][0], combo_ids=("missing",))
+        resolution = resolve(self.snapshot, selection)
+        entry = dict(self.receipt["entries"][0])
+        entry.update({k: resolution[k] for k in ("request_digest", "resolved_digest", "projection_weights_digest")})
+        entries = [entry]
+        receipt = dict(self.receipt, entries=entries, batch_digest=canonical_digest(entries),
+                       applied_infosets=0, applied_combos=0)
+        with self.assertRaisesRegex(ValueError, "abstaining"):
+            audit_batch([resolution], receipt)
+
     @unittest.skipUnless(os.environ.get("POKER_EVAL_SOLVER_LIBRARY"), "native library not supplied")
     def test_native_batch_receipt_and_replay(self):
         with NativeLockStore(os.environ["POKER_EVAL_SOLVER_LIBRARY"], self.snapshot,

@@ -160,6 +160,8 @@ def audit_batch(resolutions, receipt: dict, *, expected_entries=None) -> dict:
             bool(n) != bool(infosets) or infosets > n or (n and not revision) or
             n > sum(sorted(capacity.values(), reverse=True)[:infosets])):
         raise ValueError("invalid batch applied counts")
+    if any(r["abstention_reasons"] for r in resolutions):
+        raise ValueError("batch cannot contain abstaining requests")
     if n and any(not r["detached_native_preview"]["eligible"] for r in resolutions):
         raise ValueError("batch cannot apply an ineligible selection")
     if receipt.get("backend") != "pe-storage-f64-detached/v1" or receipt.get("live_cfr") is not False:
