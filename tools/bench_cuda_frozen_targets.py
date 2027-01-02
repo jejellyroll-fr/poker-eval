@@ -91,15 +91,15 @@ def campaign(args):
     complete = complete and not integrity_errors
     parity = (all(p["parity_passed"] is True for r in runs for p in r["points"])
               if len(args.backends) == 2 else None)
-    report = {"schema": "pe-plo4-certified-target/v1", "binary_sha256": identities,
+    report = {"schema": "pe-plo4-certified-target/v2", "binary_sha256": identities,
               "board": args.board, "ranges": original_ranges, "range_input_sha256": range_sha256,
               "integrity_errors": integrity_errors,
               "budgets": sorted(args.budgets), "target_chips": args.target_chips,
               "tolerance_chips": args.tolerance, "policy_tolerance": args.policy_tolerance,
               "backends": args.backends, "complete": complete, "parity_passed": parity,
               "runs": runs, "summary": summarize(runs, args.backends, args.target_chips),
-              "timing_scope": "Fresh solve and separate certification processes at each budget. "
-                              "Times exclude earlier budgets and Python report processing."}
+              "timing_scope": "Fresh solve and native certification processes plus independent Python "
+                              "oracle at each budget. Times exclude earlier budgets and report processing."}
     (args.output / "summary.json").write_text(json.dumps(report, indent=2, sort_keys=True,
                                                         allow_nan=False) + "\n")
     return 0 if complete and parity is not False else 1

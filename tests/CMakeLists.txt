@@ -2129,6 +2129,10 @@ if(Python3_Interpreter_FOUND)
         COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/test_bench_cuda_frozen_plo4.py)
     set_tests_properties(bench_cuda_frozen_plo4_campaign PROPERTIES
         LABELS "solver;cuda;benchmark" TIMEOUT 60)
+    add_test(NAME plo4_frozen_oracle
+        COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/test_plo4_frozen_oracle.py)
+    set_tests_properties(plo4_frozen_oracle PROPERTIES
+        LABELS "solver;cuda;benchmark" TIMEOUT 60)
 endif()
 if(TARGET pe-river-preflight)
     find_package(Python3 COMPONENTS Interpreter QUIET)

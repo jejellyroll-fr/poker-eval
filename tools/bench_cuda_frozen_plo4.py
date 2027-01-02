@@ -5,8 +5,12 @@ import hashlib
 import json
 import math
 import subprocess  # nosec B404
+import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.plo4_frozen_oracle import cards, evaluate, parse_range
 
 
 def sha(path):
@@ -83,6 +87,12 @@ def invoke(command, timeout):
 def measure(args, backend, folder):
     folder.mkdir()
     manifest, profile, report = (folder / name for name in ("tree.json", "policy.json", "solve.json"))
+    try:
+        board = cards(args.board, 5)
+        for value in (args.range0, args.range1):
+            parse_range(value, board)
+    except (OSError, ValueError) as error:
+        return {"backend": backend, "status": "failed", "stage": "oracle_input", "error": str(error)}
     command = [str(args.lane), "--board", args.board, "--range0", args.range0,
                "--range1", args.range1, "--pot", "2", "--stack", "4", "--bet-size", "1",
                "--big-blind", "2", "--bet-fractions", "1", "--raise-fractions", "none",
@@ -129,6 +139,19 @@ def measure(args, backend, folder):
         if (not math.isfinite(quality) or not math.isfinite(internal) or quality < 0
                 or abs(quality - internal) > args.tolerance):
             raise ValueError("frozen and solve exploitability disagree")
+        started = time.perf_counter()
+        oracle = evaluate(args.board, [args.range0, args.range1], tree, frozen)
+        result["independent_oracle_seconds"] = time.perf_counter() - started
+        native_values = cert["policy_value"]["chips"]
+        if (len(native_values) != 2 or any(type(v) not in (int, float) or not math.isfinite(v)
+                                          for v in native_values)):
+            raise ValueError("invalid certified policy value")
+        oracle_error = max(abs(a - b) for a, b in zip(
+            oracle["br_gap_chips"] + oracle["policy_value_chips"],
+            gaps + native_values))
+        result["independent_oracle_max_error_chips"] = oracle_error
+        if oracle_error > args.tolerance or abs(oracle["exploitability_chips"] - quality) > args.tolerance:
+            raise ValueError("independent Python best response disagrees")
         profile_metrics = solved.get("cuda_update_profile")
         if backend == "cuda":
             if (solved.get("update_precision") != "float32" or not isinstance(profile_metrics, dict)
@@ -147,7 +170,7 @@ def measure(args, backend, folder):
                     peak_host_rss_bytes=solved.get("peak_rss_bytes"),
                     update_precision=solved.get("update_precision"),
                     cuda_update_profile=profile_metrics,
-                    certified_process_seconds=solve_seconds + cert_seconds)
+                    certified_process_seconds=solve_seconds + cert_seconds + result["independent_oracle_seconds"])
     except (OSError, KeyError, TypeError, ValueError) as error:
         return dict(result, status="failed", stage="validation", error=str(error))
 
@@ -210,12 +233,12 @@ def main():
     parity = all(r["parity_passed"] is True for r in runs) if len(args.backends) == 2 else None
     if integrity_errors and parity is not None:
         parity = False
-    report = {"schema": "pe-plo4-cuda-frozen-comparison/v1", "binary_sha256": identities,
+    report = {"schema": "pe-plo4-cuda-frozen-comparison/v2", "binary_sha256": identities,
               "board": args.board, "ranges": original_ranges, "range_input_sha256": range_sha256,
               "integrity_errors": integrity_errors, "iterations": args.iterations,
               "tolerance_chips": args.tolerance, "policy_tolerance": args.policy_tolerance,
               "complete": complete, "parity_passed": parity,
-              "runs": runs, "timing_scope": "fresh solve process including profile export plus separate frozen-policy certification process"}
+              "runs": runs, "timing_scope": "fresh solve and native certification processes plus independent Python oracle"}
     (args.output / "summary.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     return 0 if complete and parity is not False else 1
 
