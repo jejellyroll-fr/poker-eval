@@ -120,8 +120,8 @@ def run(args):
         command = [str(args.binary.resolve()), str(card_mask(board)), *encoded,
                    "2", "1", "1", "2", str(iteration), "4", "-"]
         tick = time.perf_counter()
-        native = json.loads(subprocess.run(command, check=True, capture_output=True,
-                                            text=True).stdout)  # nosec B603  # nosemgrep
+        process = subprocess.run(command, check=True, capture_output=True, text=True)  # nosemgrep  # nosec B603
+        native = json.loads(process.stdout)
         native_seconds = time.perf_counter() - tick
         if native["iterations"] != iteration:
             raise ValueError("native solver stopped before the requested checkpoint")
