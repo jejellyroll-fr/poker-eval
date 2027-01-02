@@ -10,6 +10,7 @@ from pathlib import Path
 from factorial_economic_bounds import SIZES, pair_inputs
 from factorial_economic_witnesses import BOUNDS_SHA256, make_witness, payoffs, verify_witness
 from factorial_feature_bounds import FIXTURE_SHA256
+from factorial_response_ev_oracle import contrast
 from minimax_json import decode_json_object
 
 
@@ -70,7 +71,14 @@ def build_report(fixture_path, bounds_path):
     for pair, variants in sorted(pairs.items()):
         high, low = variants["high_blocker"], variants["low_blocker"]
         independent = {str(size): bounds["pairs"][pair]["bounds"][str(size)]["1/2"] for size in SIZES}
-        result[pair] = shared_endpoints(pair_inputs(high, low), F(str(high["pot"])), SIZES, independent)
+        pot = F(str(high["pot"]))
+        endpoints = shared_endpoints(pair_inputs(high, low), pot, SIZES, independent)
+        for endpoint in endpoints.values():
+            calls = endpoint["witness_at_mean_bet"]["calls"]
+            for size in SIZES:
+                if contrast(high, low, pot, pot * size, calls) != F(endpoint["sizes"][str(size)]["contrast_chips"]):
+                    raise ValueError("independent root EV differs")
+        result[pair] = endpoints
     return {"schema": "pe-factorial-shared-size-response/v1", "fixture_sha256": FIXTURE_SHA256,
             "bounds_sha256": BOUNDS_SHA256, "raw_call_rate": "1/2", "pairs": result,
             "scope": "Development only. One per-hand call probability shared across sizes for each pair. "
