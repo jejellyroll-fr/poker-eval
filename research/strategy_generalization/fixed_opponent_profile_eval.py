@@ -145,6 +145,9 @@ def compose_one_seat_policy(
                  f"candidate {field} differs from target profile")
     target_rows = {int(row["node"]): row for row in target_profile["decisions"]}
     candidate_rows = {int(row["node"]): row for row in candidate_profile["decisions"]}
+    _require(len(target_rows) == len(target_profile["decisions"]) and
+             len(candidate_rows) == len(candidate_profile["decisions"]),
+             "duplicate decision nodes")
     _require(set(target_rows) == set(candidate_rows),
              "candidate decision node coverage differs from target profile")
     composed = json.loads(json.dumps(target_profile))
