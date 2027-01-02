@@ -318,7 +318,37 @@ static void test_pineapple_named_ranges(void)
           "blocked concrete Pineapple hand was not skipped");
     pe_range_free(weighted);
 
-    const char *invalid[] = {"AKQ[suits=2-2]", "AKQ[suits=0-3]", "10%", "AsAsQd", "AKQs"};
+    /* A blocked pattern contributes no hands and does not invalidate later terms. */
+    StdDeck_CardMask_SET(dead, StdDeck_MAKE_CARD(StdDeck_Rank_ACE, StdDeck_Suit_HEARTS));
+    weighted = NULL;
+    CHECK(pe_range_parse(game_pineapple, "AAA,KKK:0.5", dead, NULL, &weighted)
+          == PE_STATUS_OK && weighted != NULL && weighted->count == 4u,
+          "blocked named pattern discarded live hands");
+    if (weighted) {
+        CHECK(weighted->total_weight == 2.0, "live pattern weight differs");
+        pe_range_free(weighted);
+    }
+
+    pe_parse_opts_t opts;
+    pe_range_opts_init(&opts);
+    opts.allow_weights = 0;
+    opts.default_weight = 0.25;
+    weighted = NULL;
+    CHECK(pe_range_parse(game_pineapple, "AKQ:0.5", no_dead(), &opts, &weighted)
+          == PE_STATUS_PARSE_ERROR && weighted == NULL, "disabled weight accepted");
+    CHECK(pe_range_parse(game_pineapple, " AKQ ", no_dead(), &opts, &weighted)
+          == PE_STATUS_OK && weighted != NULL && weighted->total_weight == 16.0,
+          "unweighted default rejected");
+    pe_range_free(weighted);
+
+    char broad[100] = "xxx";
+    for (size_t i = 1u; i < 23u; ++i) strcat(broad, ",xxx");
+    weighted = NULL;
+    CHECK(pe_range_parse(game_pineapple, broad, no_dead(), NULL, &weighted)
+          == PE_STATUS_PARSE_ERROR && weighted == NULL, "cumulative range limit not enforced");
+
+    const char *invalid[] = {"AKQ[suits=2-2]", "AKQ[suits=0-3]", "10%", "AsAsQd", "AKQs",
+                             "AKQ[sui ts=2-1]", "AKQ[suits=2 -1]"};
     for (size_t i = 0u; i < sizeof(invalid) / sizeof(invalid[0]); ++i)
     {
         pe_range_t *range = NULL;
