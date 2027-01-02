@@ -101,7 +101,18 @@ python3 tools/bench_cuda_frozen_plo4.py \
 Each run saves the tree, frozen policy, solve report and certificate. The
 summary compares maximum action-probability differences, per-player BR gaps
 and exploitability, with configurable tolerances. It records solve and
-separate certification process times. Execution order alternates by repeat.
+separate certification process times, solve iterations per second and peak
+host RSS when available. CUDA reports float32 update precision separately
+from the configured storage precision. Its profile includes requested peak
+device buffer bytes, transfer bytes and CUDA stream times for transfers and
+kernel execution. Stream events add profiling overhead and exclude runtime
+allocation overhead. CPU runs have a null CUDA profile.
+
+Execution order alternates by repeat. Inputs supplied as `@PATH` are copied
+into the campaign directory before execution. The summary records input
+hashes and fails the campaign if native range hashes differ across runs or
+if either binary changes or disappears. The summary is retained on these
+integrity failures.
 Failed or timed-out backends remain visible and cause an unsuccessful exit.
 Use `--backends cpu` for a CPU-only smoke test. The separate certifier evaluates
 the frozen policy without solving again and shares native game and BR

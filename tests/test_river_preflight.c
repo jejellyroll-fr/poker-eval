@@ -261,18 +261,26 @@ int main(int argc, char **argv)
         pe_river_preflight_report_t plain, cached, frozen, bounded;
         const uint32_t widths[2]={32, 40};
         CHECK(pe_plo4_river_tree_build(&cfg.betting, &tree)==0);
-        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,0,0,&plain)==0 &&
+        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,0,0,0,&plain)==0 &&
               plain.verdict==PE_PREFLIGHT_FITS && plain.thread_scratch_bytes>0 &&
               plain.terminal_bytes>0);
-        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,1,0,&cached)==0 &&
+        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,1,0,0,&cached)==0 &&
               cached.terminal_bytes>plain.terminal_bytes && cached.locked_bytes==0);
-        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,1,1,&frozen)==0 &&
+        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,1,1,0,&frozen)==0 &&
               frozen.locked_bytes>0 && frozen.host_peak_bytes>cached.host_peak_bytes &&
               strcmp(frozen.estimate_hash,cached.estimate_hash)!=0);
-        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,frozen.budgeted_host_bytes,1,1,&bounded)==0 &&
+        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,frozen.budgeted_host_bytes,1,1,0,&bounded)==0 &&
               bounded.verdict==PE_PREFLIGHT_FITS);
-        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,frozen.budgeted_host_bytes-1,1,1,&bounded)==0 &&
+        CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,frozen.budgeted_host_bytes-1,1,1,0,&bounded)==0 &&
               bounded.verdict==PE_PREFLIGHT_EXCEEDS);
+        {
+            pe_execution_plan_t gpu_plan = plan;
+            gpu_plan.stages.update = PE_COMPUTE_CUDA;
+            CHECK(pe_plo4_lane_river_preflight(&tree,widths,&gpu_plan,0,1,1,0,&bounded)==0 &&
+                  bounded.verdict==PE_PREFLIGHT_INDETERMINATE);
+            CHECK(pe_plo4_lane_river_preflight(&tree,widths,&gpu_plan,0,1,1,1,&bounded)==0 &&
+                  bounded.verdict==PE_PREFLIGHT_FITS && bounded.device_peak_bytes>0);
+        }
         pe_plo4_river_tree_free(&tree);
     }
     cfg.host_budget_bytes = 123;

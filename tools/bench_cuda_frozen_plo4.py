@@ -13,6 +13,32 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def snapshot_ranges(ranges, folder):
+    """Freeze file inputs before any solve or certification process starts."""
+    arguments, identities = [], []
+    for seat, value in enumerate(ranges):
+        data = Path(value[1:]).read_bytes() if value.startswith("@") else value.encode()
+        identities.append(hashlib.sha256(data).hexdigest())
+        if value.startswith("@"):
+            path = folder / f"range{seat}.txt"
+            path.write_bytes(data)
+            arguments.append("@" + str(path))
+        else:
+            arguments.append(value)
+    return arguments, identities
+
+
+def binary_identity_errors(paths, identities):
+    errors = {}
+    for name, path in paths.items():
+        try:
+            if sha(path) != identities[name]:
+                errors[name] = "binary changed during campaign"
+        except OSError as error:
+            errors[name] = str(error)
+    return errors
+
+
 def policy_distance(left, right):
     """Maximum action-probability difference on identical information sets."""
     for key in ("tree_hash", "range_hashes", "combo_width", "averaging"):
@@ -103,10 +129,24 @@ def measure(args, backend, folder):
         if (not math.isfinite(quality) or not math.isfinite(internal) or quality < 0
                 or abs(quality - internal) > args.tolerance):
             raise ValueError("frozen and solve exploitability disagree")
+        profile_metrics = solved.get("cuda_update_profile")
+        if backend == "cuda":
+            if (solved.get("update_precision") != "float32" or not isinstance(profile_metrics, dict)
+                    or not profile_metrics.get("updates")
+                    or any(type(profile_metrics.get(k)) not in (int, float)
+                           or not math.isfinite(profile_metrics[k]) or profile_metrics[k] < 0
+                           for k in ("updates", "host_to_device_bytes", "device_to_host_bytes",
+                                     "peak_device_bytes", "host_to_device_ms", "kernel_ms",
+                                     "device_to_host_ms"))):
+                raise ValueError("missing or invalid CUDA update profile")
         return dict(result, status="certified", exploitability_chips=quality,
                     internal_exploitability_chips=internal, tree_hash=cert["tree_hash"],
                     strategy_hash=cert["strategy_hash"], range_hashes=cert["range_hashes"],
                     br_gap_chips=gaps,
+                    iterations_per_solve_process_second=args.iterations / solve_seconds,
+                    peak_host_rss_bytes=solved.get("peak_rss_bytes"),
+                    update_precision=solved.get("update_precision"),
+                    cuda_update_profile=profile_metrics,
                     certified_process_seconds=solve_seconds + cert_seconds)
     except (OSError, KeyError, TypeError, ValueError) as error:
         return dict(result, status="failed", stage="validation", error=str(error))
@@ -136,6 +176,9 @@ def main():
     identities = {"lane": sha(args.lane), "certifier": sha(args.certifier)}
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=False)
+    original_ranges = [args.range0, args.range1]
+    range_arguments, range_sha256 = snapshot_ranges(original_ranges, args.output)
+    args.range0, args.range1 = range_arguments
     runs = []
     for repeat in range(args.repeats):
         order = args.backends if repeat % 2 == 0 else list(reversed(args.backends))
@@ -156,12 +199,20 @@ def main():
             except (OSError, KeyError, TypeError, ValueError) as error:
                 comparison, parity = {"error": str(error)}, False
         runs.append({"repeat": repeat, "backends": rows, "parity_passed": parity, "comparison": comparison})
-    if identities != {"lane": sha(args.lane), "certifier": sha(args.certifier)}:
-        raise ValueError("binary changed during campaign")
+    integrity_errors = binary_identity_errors({"lane": args.lane, "certifier": args.certifier}, identities)
     complete = all(r["status"] == "certified" for run in runs for r in run["backends"].values())
+    range_hashes = {tuple(r["range_hashes"]) for run in runs for r in run["backends"].values()
+                    if r["status"] == "certified"}
+    if len(range_hashes) > 1:
+        integrity_errors["ranges"] = "native range hashes differ across the campaign"
+    if integrity_errors:
+        complete = False
     parity = all(r["parity_passed"] is True for r in runs) if len(args.backends) == 2 else None
+    if integrity_errors and parity is not None:
+        parity = False
     report = {"schema": "pe-plo4-cuda-frozen-comparison/v1", "binary_sha256": identities,
-              "board": args.board, "ranges": [args.range0, args.range1], "iterations": args.iterations,
+              "board": args.board, "ranges": original_ranges, "range_input_sha256": range_sha256,
+              "integrity_errors": integrity_errors, "iterations": args.iterations,
               "tolerance_chips": args.tolerance, "policy_tolerance": args.policy_tolerance,
               "complete": complete, "parity_passed": parity,
               "runs": runs, "timing_scope": "fresh solve process including profile export plus separate frozen-policy certification process"}

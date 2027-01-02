@@ -1493,7 +1493,7 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
 
 int pe_plo4_lane_river_preflight(const pe_plo4_river_tree_t *tree,
     const uint32_t combos[2], const pe_execution_plan_t *plan,
-    uint64_t host_budget_bytes, int cached_blockers, int frozen_profile,
+    uint64_t host_budget_bytes, int cached_blockers, int frozen_profile, int device_available,
     pe_river_preflight_report_t *out)
 {
     pe_river_preflight_config_t cfg = {0};
@@ -1512,6 +1512,7 @@ int pe_plo4_lane_river_preflight(const pe_plo4_river_tree_t *tree,
     cfg.combos[0] = combos[0]; cfg.combos[1] = combos[1];
     cfg.max_nodes = PE_PLO4_RIVER_TREE_MAX_NODES;
     cfg.host_budget_bytes = host_budget_bytes;
+    cfg.device_available = device_available;
     /* Builder limits bound the products and capacity growth below UINT64_MAX. */
     for (size_t i = 0u; i < tree->node_count; ++i)
         if (!tree->nodes[i].terminal) actions += tree->nodes[i].action_count;

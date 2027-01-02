@@ -410,6 +410,8 @@ struct pe_solver_config_t {
        needs br_sampling on; on its own it does nothing. Like br_sampling it
        only changes how exploitability is measured, never the CFR updates. */
     pe_work_priority_config_t br_priority;
+    /* Opt-in CUDA stream events for full-vector updates. */
+    int profile_cuda_updates;
 };
 
 /* ------------------------------------------------------------------ *

@@ -1152,6 +1152,21 @@ static int write_report(const char *path, const options_t *options,
         write_checkpoints(file, history, scale, options->big_blind,
                           options->pot);
     }
+    fprintf(file, ",\"update_precision\":\"%s\",\"cuda_update_profile\":",
+            options->update_cuda ? "float32" : "configured_storage");
+    if (metrics->cuda_update_profile_available)
+    {
+        const pe_cuda_update_profile_t *p = &metrics->cuda_update_profile;
+        fprintf(file, "{\"updates\":%llu,\"host_to_device_bytes\":%llu,"
+                "\"device_to_host_bytes\":%llu,\"peak_device_bytes\":%llu,"
+                "\"host_to_device_ms\":%.17g,\"kernel_ms\":%.17g,"
+                "\"device_to_host_ms\":%.17g}",
+                (unsigned long long)p->updates, (unsigned long long)p->host_to_device_bytes,
+                (unsigned long long)p->device_to_host_bytes, (unsigned long long)p->peak_device_bytes,
+                p->host_to_device_ms, p->kernel_ms, p->device_to_host_ms);
+    }
+    else
+        fputs("null", file);
     fprintf(file, ",\"range_hashes\":[\"%s\",\"%s\"]",
             ranges[0].hash, ranges[1].hash);
     if (tree)
@@ -1193,7 +1208,7 @@ static int write_report(const char *path, const options_t *options,
 static int lane_preflight(const pe_plo4_river_tree_t *tree,
                           const pe_omaha_range_t ranges[2],
                           const pe_solver_config_t *solver,
-                          pe_plo4_blocker_mass_mode_t mass_mode, uint64_t budget, int frozen,
+                          pe_plo4_blocker_mass_mode_t mass_mode, uint64_t budget, int frozen, int device_available,
                           pe_river_preflight_report_t *report)
 {
     pe_execution_plan_t plan;
@@ -1205,7 +1220,7 @@ static int lane_preflight(const pe_plo4_river_tree_t *tree,
     combos[0] = (uint32_t)ranges[0].count;
     combos[1] = (uint32_t)ranges[1].count;
     return pe_plo4_lane_river_preflight(tree, combos, &plan, budget,
-        mass_mode == PE_PLO4_BLOCKER_MASS_CACHED, frozen, report);
+        mass_mode == PE_PLO4_BLOCKER_MASS_CACHED, frozen, device_available, report);
 }
 
 static void lane_preflight_print(const pe_river_preflight_report_t *r)
@@ -1846,6 +1861,7 @@ int main(int argc, char **argv)
             goto cleanup;
         }
         config.execution.stages.update = PE_COMPUTE_CUDA;
+        config.profile_cuda_updates = 1;
     }
     if (options.preflight_budget_set)
         config.execution.max_ram_bytes = options.preflight_host_bytes;
@@ -1894,7 +1910,7 @@ int main(int argc, char **argv)
             pe_river_preflight_report_t report;
             if (lane_preflight(&tree, ranges, &config, options.blocker_mass_mode,
                                options.preflight_host_bytes,
-                               options.frozen_output != NULL || options.preflight_profile, &report) != 0)
+                               options.frozen_output != NULL || options.preflight_profile, options.update_cuda, &report) != 0)
             {
                 fprintf(stderr, "pe-plo4-lane-a: cannot resolve preflight plan\n");
                 exit_code = 3;
