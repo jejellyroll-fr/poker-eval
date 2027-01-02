@@ -134,6 +134,14 @@ identities and weights unchanged. Texture IDs use the LARGE filter and are
 comparable only under the same provider version. Native integration tests run
 when `POKER_TEXTURE_LIBRARY` names the built library.
 
+The report also includes `texture_groups`. Each group retains links to its
+local, excluded and censored rows and reports target mass, observed exposure,
+reach-weighted action frequencies and conditional EVs. Group EV is unavailable
+if any positive-exposure row lacks EV. Missing jobs are counted as censored
+mass, and rejected decisions are counted by reason. Zero exposure produces
+null frequencies and EV. Coverage warnings apply to the observed group and
+no group is certified. These are descriptive conditional summaries.
+
 ## Paired river lock reports
 
 ```sh
