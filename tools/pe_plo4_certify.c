@@ -354,10 +354,12 @@ static int frozen_strategy(void *user, uint16_t key, uint16_t action,
                            pe_value_vec_t *out)
 {
     const frozen_policy_t *policy = (const frozen_policy_t *)user;
-    if (!policy || policy->seen != 15u || key >= 4u || action >= 2u ||
-        !out || out->n != policy->width) return -1;
-    memcpy(out->v, policy->probabilities + (2u*key+action)*policy->width,
-           policy->width * sizeof(*out->v));
+    size_t combo;
+    if (!policy || !policy->probabilities || policy->seen != 15u ||
+        key >= 4u || action >= 2u || !out || !out->v ||
+        out->n != policy->width) return -1;
+    for (combo = 0u; combo < out->n; ++combo)
+        out->v[combo] = policy->probabilities[(2u*key+action)*policy->width + combo];
     return 0;
 }
 
