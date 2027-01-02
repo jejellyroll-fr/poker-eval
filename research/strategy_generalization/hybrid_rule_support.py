@@ -8,6 +8,7 @@ from pathlib import Path
 
 from hybrid_oracle_independent import RANGES, load_inputs
 from hybrid_semantic_transfer import _argmax, _rows, apply_rule
+from policy_interventions import validate_evaluation_context
 from solver_profile_rows import omaha_best_value, parse_weighted_range
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,12 +41,12 @@ def support(reference, donor, board, ranges, rule, seat=1):
                 reason = "action_signature"
             elif category != rule["category"]:
                 reason = "category"
+            elif before == after:
+                reason = "unchanged"
             elif actions[_argmax(before)] != rule["from"]:
                 reason = "from_action"
             elif actions[_argmax(after)] != rule["to"]:
                 reason = "to_action"
-            elif before == after:
-                reason = "unchanged"
             else:
                 reason = "changed"
             node_counts[reason] += 1
@@ -84,11 +85,18 @@ def report():
             or frozen["heldout_ranges"] != list(HELD_RANGES)):
         raise ValueError("frozen context identity differs")
     rule = frozen["selected_rule"]
+    validate_evaluation_context(manifest, reference, RANGES)
+    validate_evaluation_context(manifest, donor, RANGES)
+    validate_evaluation_context(held_manifest, held_reference, HELD_RANGES)
+    validate_evaluation_context(held_manifest, held_donor, HELD_RANGES)
     training = support(reference, donor, manifest["board"].split(","), RANGES, rule)
     heldout = support(held_reference, held_donor, held_manifest["board"].split(","), HELD_RANGES, rule)
     if heldout["changed_cells"] != frozen["heldout_changed_cells"]:
         raise ValueError("held-out changes differ from frozen report")
-    return {"schema": "hybrid-rule-support/v1", "source_report_sha256": hashlib.sha256(raw).hexdigest(),
+    selected = [entry for entry in frozen["training_rules"] if entry["rule"] == rule]
+    if len(selected) != 1 or selected[0]["changed_cells"] != training["changed_cells"]:
+        raise ValueError("training changes differ from frozen report")
+    return {"schema": "hybrid-rule-support/v2", "source_report_sha256": hashlib.sha256(raw).hexdigest(),
             "rule": rule, "training": training, "heldout": heldout,
             "semantics": "Exclusive first failed predicate per seat-1 decision cell. Counts are unweighted "
                          "and do not measure reach or EV. No rule is refitted on held-out data."}
@@ -98,8 +106,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    result = report()
     with args.output.open("x") as output:
-        json.dump(report(), output, indent=2, sort_keys=True, allow_nan=False)
+        json.dump(result, output, indent=2, sort_keys=True, allow_nan=False)
         output.write("\n")
 
 
