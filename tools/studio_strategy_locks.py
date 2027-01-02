@@ -101,21 +101,23 @@ def reopen(doc, baseline):
 def write_once(path, data):
     """Never replace a baseline or an existing artifact."""
     content = canonical(data) + b"\n"
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
-        temporary = Path(f.name)
-        try:
+    fd, name = tempfile.mkstemp(dir=path.parent)
+    temporary = Path(name)
+    try:
+        # Close the file before linking or removing it on Windows.
+        with os.fdopen(fd, "wb") as f:
             f.write(content)
             f.flush()
             os.fsync(f.fileno())
-            try:
-                os.link(temporary, path)
-                return True
-            except FileExistsError:
-                if path.read_bytes() != content:
-                    raise ValueError("An existing artifact has different content")
-                return False
-        finally:
-            temporary.unlink(missing_ok=True)
+        try:
+            os.link(temporary, path)
+            return True
+        except FileExistsError:
+            if path.read_bytes() != content:
+                raise ValueError("An existing artifact has different content")
+            return False
+    finally:
+        temporary.unlink(missing_ok=True)
 
 def stop_solver(proc):
     if proc.poll() is None:
