@@ -88,6 +88,42 @@ int main(void)
         t[0].active_seats[1] = 0; t[0].settled_bounty[0] = NAN;
         CHECK(!pe_cfr_future_context_create_settled(keys, t, 2, 0, 0, 3));
     }
+    {
+        const double tickets[] = {10, 30};
+        pe_cfr_future_terminal_t t[2] = {{0}};
+        pe_cfr_future_pool_t pools[2] = {{tickets, 2}, {NULL, 0}};
+        pe_future_mystery_moments_t direct_pool;
+        t[0].num_players = t[1].num_players = 3;
+        t[0].active_count = 2; t[0].active_seats[0] = 2; t[0].active_seats[1] = 0;
+        t[0].future = c[0]; t[0].future.hands = 1;
+        t[0].future.small_blind[0] = 5; t[0].future.big_blind[0] = 10;
+        t[0].settled_bounty[1] = 4;
+        t[1].active_count = 1; t[1].active_seats[0] = 0;
+        t[1].settled_prize[0] = 100;
+        CHECK(!pe_future_evaluate_mystery_pool_moments(&t[0].future, tickets, 2,
+            50000, 123, 100000, &direct_pool));
+        pe_cfr_future_context_t *pool = pe_cfr_future_context_create_settled_pools(
+            keys, t, pools, 2, 50000, 123, 100000);
+        CHECK(pool);
+        const pe_future_mystery_moments_t *m = pe_cfr_future_pool_lookup(pool, 0, 3);
+        CHECK(m && near(m->result.total_ev[2], direct_pool.result.total_ev[0]));
+        CHECK(near(m->reward_variance[2], direct_pool.reward_variance[0]));
+        CHECK(near(m->total_standard_error[0], direct_pool.total_standard_error[1]));
+        CHECK(near(m->result.total_ev[1], 4) && near(m->total_variance[1], 0));
+        CHECK(!pe_cfr_future_pool_lookup(pool, 2, 3) && !pe_cfr_future_pool_lookup(pool, 0, 2));
+        CHECK(near(pe_cfr_future_lookup(pool, 1, 3)->total_ev[0], 100));
+        game.num_players = 3; game.initial_state = (void *)(uintptr_t)2;
+        CHECK(!pe_cfr_set_future_utility(&game, pool));
+        CHECK(cfr_solve(&game, storage, &config, NULL) >= 0);
+        CHECK(!cfr_compute_policy_values_detailed(&game, storage, NULL, &values));
+        CHECK(near(values.ev[2], 0.25 * m->result.total_ev[2]));
+        pe_cfr_future_context_destroy(pool);
+        pools[1].tickets = tickets; pools[1].count = 2;
+        CHECK(!pe_cfr_future_context_create_settled_pools(keys, t, pools, 2, 0, 0, 100));
+        pools[1].tickets = NULL; pools[1].count = 0; pools[0].count = 0;
+        CHECK(!pe_cfr_future_context_create_settled_pools(keys, t, pools, 2, 0, 0, 100));
+        CHECK(!pe_cfr_future_pool_lookup(ctx, 0, 2));
+    }
     CHECK(pe_cfr_set_future_utility(&game, NULL) != 0);
     cfr_storage_destroy(storage);
     pe_cfr_future_context_destroy(ctx);

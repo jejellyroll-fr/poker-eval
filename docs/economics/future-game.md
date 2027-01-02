@@ -233,3 +233,14 @@ arrays. No equilibrium guarantee is implied for non-zero-sum utilities.
 
 Run `ctest --test-dir build -R '^test_cfr_future_utility$' --output-on-failure`
 after building the corresponding test target.
+
+For cash mystery rewards drawn without replacement, use
+`pe_cfr_future_context_create_settled_pools` with one ticket pool per terminal.
+The future configuration must use zero bounty balances and no fixed or
+progressive bounty mode. A terminal with one survivor takes an empty pool.
+Pool storage is needed only during creation. `pe_cfr_future_pool_lookup`
+returns prize and bounty EV together with path variance, reward variance,
+total variance and total standard error in game-seat order. Settled rewards
+are deterministic. The standard error in `pe_cfr_future_lookup` still covers
+policy paths only. CFR uses the precomputed expected utility and does not
+optimize for variance. Future policy and stacks do not depend on cash draws.
