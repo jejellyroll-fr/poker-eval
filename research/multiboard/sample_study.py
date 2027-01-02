@@ -25,12 +25,11 @@ def study(binary, samples, seeds, *, streets=1, capacity=256, max_br_nodes=10000
         fixture = HERE / name
         runs = []
         for seed in seeds:
-            # nosemgrep
-            result = subprocess.run(  # nosemgrep # nosec B603
-                [str(binary), "--fixture", str(fixture), "--samples", str(samples), "--seed", str(seed),
-                 "--streets", str(streets), "--capacity", str(capacity),
-                 "--max-br-nodes", str(max_br_nodes)],  # nosemgrep
-                check=False, capture_output=True, text=True)
+            command = [str(binary), "--fixture", str(fixture), "--samples", str(samples), "--seed", str(seed),
+                       "--streets", str(streets), "--capacity", str(capacity),
+                       "--max-br-nodes", str(max_br_nodes)]
+            # The caller selects the local executable. Arguments are passed without a shell.
+            result = subprocess.run(command, check=False, capture_output=True, text=True)  # nosemgrep # nosec B603
             if result.returncode:
                 raise ValueError(f"{name} seed {seed}: {result.stderr.strip() or 'native study refused'}")
             report = json.loads(result.stdout)
