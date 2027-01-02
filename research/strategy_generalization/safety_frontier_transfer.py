@@ -52,7 +52,16 @@ def envelope_segments(envelopes):
     return segments
 
 
+def active_at(envelopes, t):
+    active = []
+    for lines in envelopes:
+        values = {k: a + b * t for k, (a, b) in lines.items()}
+        active.append(sorted(k for k, v in values.items() if v == max(values.values())))
+    return active
+
+
 def build_report(raw):
+    raw = raw.replace(b"\r\n", b"\n")
     if hashlib.sha256(raw).hexdigest() != SOURCE_SHA256:
         raise ValueError("unexpected frozen source digest")
     source = json.loads(raw)
@@ -87,9 +96,22 @@ def build_report(raw):
         weights = mix(left, right, t, training)
         knots[str(t)] = {"weights": {c: str(v) for c, v in weights.items()},
                          "training": score(training, weights, ADVERSE),
-                         "heldout": score(heldout, weights, held_models)}
-    return {"schema": "pe-safety-frontier-transfer/v1", "source_sha256": SOURCE_SHA256,
+                         "heldout": score(heldout, weights, held_models),
+                         "active": active_at(envelopes, t)}
+    sensitivity = {}
+    priors = {"uniform": prior}
+    priors.update({f"point:{m}": {n: F(n == m) for n in models} for m in models})
+    for name, weights in priors.items():
+        surface = front if name == "uniform" else frontier(training, weights, "r0", list(ADVERSE))
+        sensitivity[name] = {
+            "prior": {m: str(v) for m, v in weights.items()},
+            "training_frontier": surface,
+            "heldout_at_generators": [
+                {"weights": g["weights"], "scores": score(heldout, g["weights"], held_models)}
+                for g in surface["generators"]]}
+    return {"schema": "pe-safety-frontier-transfer/v2", "source_sha256": SOURCE_SHA256,
             "training_frontier": front, "knots": knots,
+            "prior_sensitivity": sensitivity,
             "segments": [{"from": str(lo), "to": str(hi), "active": active}
                          for lo, hi, active in segments],
             "active_order": ["training_regret", "training_downside", "heldout_regret", "heldout_downside"],
