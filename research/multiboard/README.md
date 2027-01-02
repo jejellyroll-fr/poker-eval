@@ -389,6 +389,18 @@ limited to the existing check/jam, fold/call abstraction with one aggression
 per street. The supplied deal is fixed, so the trace provides no chance
 probabilities, strategy optimization or multi-street best-response certificate.
 
+For the five-seat restricted-action example, run
+
+```sh
+python3 research/multiboard/hand_replay.py research/multiboard/five-player-restricted-replay-v1.json
+```
+
+Set `fold_or_allin` to `true` to require a fold when calling would leave
+chips behind. A short call that exhausts the stack remains legal. The trace
+shows the legal actions at each decision and the refund of unmatched chips
+in the resulting contributions. The example uses a fixed NLHE deal and
+returns 16 chips in awards. The default retains ordinary fold/call responses.
+
 ## Native three-street game
 
 `pe_mb_multi_create_street_cards` connects complete, weighted joint deals to

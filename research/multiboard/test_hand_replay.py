@@ -74,6 +74,24 @@ class HandReplayTests(unittest.TestCase):
         self.assertEqual(len(result["trace"]), 1)
         self.assertEqual(sum(result["final_stacks"]), 25)
 
+    def test_five_seat_restricted_replay(self):
+        data = json.loads(FIXTURE.with_name("five-player-restricted-replay-v1.json").read_text())
+        del data["schema"]
+        result = replay(**data)
+        self.assertEqual(result["status"], "runout")
+        self.assertEqual([row["actor"] for row in result["trace"][1:]], [1, 2, 3, 4, 0])
+        self.assertEqual([row["legal"] for row in result["trace"][2:]],
+                         [["fold", "call"], ["fold"], ["fold"], ["fold"]])
+        self.assertEqual(result["trace"][-1]["state"]["contributions"], (2, 5, 5, 2, 2))
+        self.assertEqual(sum(result["final_stacks"]), 173)
+        self.assertEqual(sum(result["settlement"]["awards"]), 16)
+        ordinary = dict(data, fold_or_allin=False, actions=["all-in", "call", "call", "fold", "fold"])
+        self.assertEqual(replay(**ordinary)["status"], "runout")
+        with self.assertRaises(ModelError):
+            replay(**dict(ordinary, fold_or_allin=True))
+        with self.assertRaises(ModelError):
+            replay(**dict(data, fold_or_allin=1))
+
     def test_invalid_deals_and_sequences(self):
         for change in (
             {"actions": ["check"]},

@@ -11,7 +11,7 @@ from showdown import showdown
 
 
 def replay(*, deck, private, dead, boards, stacks, button, ante, limit,
-           variant, actions, fixed_raise=None, board_weights=None):
+           variant, actions, fixed_raise=None, board_weights=None, fold_or_allin=False):
     """Replay supplied actions on a fixed deal, revealing cards street by street.
 
     The complete deal is validated before play. Only public cards available at
@@ -38,7 +38,7 @@ def replay(*, deck, private, dead, boards, stacks, button, ante, limit,
     list(joint_boards(deck, private, dead, boards, [0, 0], max_deals=1))
     if not isinstance(actions, list):
         raise ModelError("actions must be a list")
-    state = start_betting(stacks, button, ante, limit, fixed_raise)
+    state = start_betting(stacks, button, ante, limit, fixed_raise, fold_or_allin)
     trace = []
 
     def public(current):
