@@ -84,6 +84,15 @@ class ReleaseNoticeContentTests(unittest.TestCase):
         make_sbom(wheel, notice_root=self.root)
         self.assertEqual(verify_assets([wheel], notice_root=self.root), [wheel])
 
+    def test_native_notices_cannot_be_split_across_archive_roots(self):
+        prefix = "share/licenses/poker-eval/"
+        with zipfile.ZipFile(self.archive, "w") as archive:
+            for index, name in enumerate(self.names):
+                root = "release-a/" if index == 0 else "release-b/"
+                archive.writestr(root + prefix + name, (self.root / name).read_bytes())
+        with self.assertRaisesRegex(ValueError, "share one directory"):
+            verify_assets([self.archive], notice_root=self.root)
+
     def test_release_check_compares_native_project_notices(self):
         prefix = "share/licenses/poker-eval/"
         def package(substitute=False):
