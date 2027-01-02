@@ -11,6 +11,13 @@ from pathlib import Path
 from . import selective_plo as study
 
 MODES = ("uniform", "selective", "uncertainty")
+NATIVE_DEPENDENCIES = (
+    "include/poker_eval/solver/pe_cd_cfr_scheduler.h",
+    "include/poker_eval/solver/pe_online_stats.h",
+    "src/solver/domain/online_stats.c",
+    "src/solver/domain/finite_double.h",
+    "research/cd_cfr/native_library.py",
+)
 
 
 def summarize(spots, repeats):
@@ -77,8 +84,8 @@ def main():
              Path(study.__file__).with_name("response_oracle.py"), Path(study.__file__).with_name("kuhn_campaign.py"),
              root / "src/solver/domain/work_priority.c", root / "src/solver/domain/cd_cfr_scheduler.c",
              root / "include/poker_eval/solver/pe_work_priority.h", root / "research/sequence_form/plo_reference.py",
-             Path(study.river.__file__), study.river.SPOTS]
-    report = {"schema": "cd-cfr-uncertainty-comparison/v2", "platform": platform.platform(),
+             Path(study.river.__file__), study.river.SPOTS, *(root / p for p in NATIVE_DEPENDENCIES)]
+    report = {"schema": "cd-cfr-uncertainty-comparison/v3", "platform": platform.platform(),
               "library_sha256": hashlib.sha256(library.read_bytes()).hexdigest(),
               "source_sha256": {str(p.resolve().relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
               "parameters": {k: v for k, v in vars(args).items() if k not in ("library", "output")},

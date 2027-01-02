@@ -9,7 +9,7 @@ from pathlib import Path
 import statistics
 
 from . import plo_river_campaign as river
-from .compare_uncertainty_plo import MODES
+from .compare_uncertainty_plo import MODES, NATIVE_DEPENDENCIES
 from .replay_plo_certificates import MAX_REPORT_BYTES
 from .replay_selective_plo import verify_run
 
@@ -52,14 +52,15 @@ def paired_summary(spots, repeats):
 
 
 def verify(report, spots_bytes, root=ROOT):
-    if report["schema"] != "cd-cfr-uncertainty-comparison/v2":
+    if report["schema"] not in ("cd-cfr-uncertainty-comparison/v2", "cd-cfr-uncertainty-comparison/v3"):
         raise ValueError("unsupported comparison schema")
     params = report["parameters"]
     hands, repeats = params["hands"], params["repeats"]
     if (type(hands) is not int or not 1 <= hands <= 128 or
             type(repeats) is not int or not 1 <= repeats <= 100):
         raise ValueError("unsupported comparison dimensions")
-    if set(report["source_sha256"]) != SOURCE_FILES:
+    required = SOURCE_FILES | set(NATIVE_DEPENDENCIES) if report["schema"].endswith("/v3") else SOURCE_FILES
+    if set(report["source_sha256"]) != required:
         raise ValueError("incomplete source identity")
     source = json.loads(spots_bytes)["spots"]
     if len(report["spots"]) != len(source):

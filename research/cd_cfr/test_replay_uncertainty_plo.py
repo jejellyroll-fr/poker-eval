@@ -1,5 +1,6 @@
 import copy
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import unittest
@@ -41,6 +42,20 @@ class UncertaintyReplayTests(unittest.TestCase):
         self.assertEqual(summary, report["target_summary"])
         report["target_summary"]["0.05"]["uniform_over_cd"]["gate_passed"] = True
         self.assertNotEqual(summary, report["target_summary"])
+
+    def test_v3_requires_native_dependency_identities(self):
+        report = copy.deepcopy(self.report)
+        report["schema"] = "cd-cfr-uncertainty-comparison/v3"
+        with self.assertRaisesRegex(ValueError, "source identity"):
+            replay.verify(report, self.spots)
+        for name in replay.NATIVE_DEPENDENCIES:
+            report["source_sha256"][name] = hashlib.sha256((replay.ROOT / name).read_bytes()).hexdigest()
+        result = replay.verify(report, self.spots)
+        self.assertEqual(result["verified_frozen_policies"], 45)
+        self.assertFalse(set(replay.NATIVE_DEPENDENCIES) & set(result["changed_source_files"]))
+        report["source_sha256"].pop(replay.NATIVE_DEPENDENCIES[0])
+        with self.assertRaisesRegex(ValueError, "source identity"):
+            replay.verify(report, self.spots)
 
 
 if __name__ == "__main__":
