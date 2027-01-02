@@ -114,7 +114,8 @@ int main(int argc,char **argv)
         (small!=-1 && small!=c.hands) || (big!=-1 && big!=c.hands) ||
         (antes!=-1 && antes!=c.hands)) goto usage;
     if (joint_rewards_count != joint_probabilities_count || (pool_count && joint_rewards_count)) goto usage;
-    if (qualification_seats && (payouts_given || bounties || c.bounty_mode || c.cash_fraction != 0. ||
+    if (qualification_seats && (payouts_given || bounties || c.bounty_mode ||
+                                !(c.cash_fraction >= 0. && c.cash_fraction <= 0.) ||
                                 pool_count || joint_rewards_count)) goto usage;
     if (pool_count) {
         int status=use_stack_policy ? pe_future_evaluate_mystery_pool_covariance_policy(
