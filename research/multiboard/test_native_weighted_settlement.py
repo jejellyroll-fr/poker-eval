@@ -96,7 +96,8 @@ class NativeWeightedSettlementTests(unittest.TestCase):
         self.assertEqual(sum(awards), sum(data.contributions))
 
     def test_seeded_weighted_side_pots(self):
-        rng = random.Random(532)
+        # Deterministic test fixtures, not a security-sensitive use.
+        rng = random.Random(532)  # nosec B311
         for n in range(2, 9):
             for case in range(100):
                 boards = rng.randrange(2, 5)
