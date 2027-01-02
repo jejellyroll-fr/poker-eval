@@ -67,7 +67,7 @@ def validate(config):
     if not re.fullmatch(r"[0-9a-f]{40}", config["source_commit"]):
         raise ValueError("full source revision required")
     binary = Path(config["binary"])
-    if (not binary.is_absolute() or binary.name != "pe-plo4-lock-solve" or
+    if (not binary.is_absolute() or binary.name not in ("pe-plo4-lock-solve", "pe-plo4-lock-solve.exe") or
             not binary.is_file() or hashlib.sha256(binary.read_bytes()).hexdigest() != config["binary_sha256"]):
         raise ValueError("native binary identity differs")
     return [str(binary), str(board), *encoded, str(config["pot"]), str(config["stack"]),
