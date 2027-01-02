@@ -213,6 +213,19 @@ class HistoryComparisonTests(unittest.TestCase):
         self.assertTrue(all(row["baseline_seed"] == row["candidate_seed"] == 0
                             for row in comparison["per_pair"]))
 
+    def test_duplicate_run_ids_exclude_every_occurrence(self) -> None:
+        baseline = self.add_entry(make_report(self.manifest, BASE_COMMIT, 11, "base",
+                                              0.8, 10.0, 1000))
+        candidate = self.add_entry(make_report(self.manifest, CANDIDATE_COMMIT, 11,
+                                               "candidate", 0.7, 9.0, 900))
+        conflicting = copy.deepcopy(baseline)
+        conflicting["report"]["resources"]["wall_seconds"] = 20.0
+        for entries in ([baseline, conflicting, candidate], [conflicting, baseline, candidate]):
+            document = build_history(entries, BASE_COMMIT)
+            self.assertEqual(document["comparisons"], [])
+            self.assertIn({"run_id": "base", "reason": "duplicate run_id"}, document["excluded"])
+            self.assertEqual(validate_document(document, "history-comparison.schema.json"), [])
+
     def test_duplicate_replicate_ids_are_marked_ambiguous(self) -> None:
         entries = [
             self.add_entry(make_report(self.manifest, BASE_COMMIT, 0, "base-a", 0.8,
