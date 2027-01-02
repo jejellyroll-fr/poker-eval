@@ -1,0 +1,55 @@
+import json
+import subprocess
+import unittest
+from unittest.mock import patch
+
+from tools import bench_cuda_plo4_targets as bench
+
+
+def result(backend, quality, combos=16, iterations=5):
+    return {"status": "measured", "process_seconds": 1.0, "report": {
+        "update_backend": "cpu_ref" if backend == "cpu" else "cuda", "complete": True,
+        "combos_per_range": combos, "iterations": iterations, "exploitability_mbb_per_game": quality}}
+
+
+class CudaTargetsTest(unittest.TestCase):
+    def test_measure_rejects_mismatched_workload(self):
+        report = result("cpu", 10)["report"]
+        invoke = lambda *a, **k: subprocess.CompletedProcess(a, 0, json.dumps(report), "")
+        self.assertEqual(bench.measure("binary", "cpu", 16, 5, invoke)["status"], "measured")
+        with self.assertRaisesRegex(ValueError, "mismatched"):
+            bench.measure("binary", "cuda", 16, 5, invoke)
+        report["exploitability_mbb_per_game"] = float("nan")
+        with self.assertRaises(ValueError):
+            bench.measure("binary", "cpu", 16, 5, invoke)
+
+    def test_failed_backend_is_not_a_censored_success(self):
+        failed = {"status": "failed", "process_seconds": 0.1, "stderr": "unavailable"}
+        runs = [{"repeat": 0, "points": [{"iterations": 5, "cpu": result("cpu", 2), "cuda": failed},
+                 {"iterations": 10, "cpu": result("cpu", 1), "cuda": failed}]}]
+        summary = bench.summarize(runs, [5, 10], 1.5, 0.01)
+        targets = summary["first_observed_targets"][0]["targets"]
+        self.assertEqual(targets["cpu"]["budget"], 10)
+        self.assertEqual(targets["cuda"]["status"], "failed")
+        self.assertEqual(summary["parity"], [])
+        summary = bench.summarize(runs, [5, 10], 0.5, 0.01)
+        self.assertEqual(summary["first_observed_targets"][0]["targets"]["cpu"]["status"], "censored")
+
+    def test_campaign_alternates_and_checks_parity(self):
+        from pathlib import Path
+        binary = Path(__file__)
+        calls = []
+
+        def fake_measure(_binary, backend, combos, budget):
+            calls.append(backend)
+            return result(backend, 1 if backend == "cpu" else 2, combos, budget)
+
+        with patch.object(bench, "measure", side_effect=fake_measure):
+            report = bench.campaign(binary, 16, [5], 2, 1.5, 0.01)
+        self.assertEqual(calls, ["cpu", "cuda", "cuda", "cpu"])
+        self.assertTrue(report["complete"])
+        self.assertFalse(report["parity_passed"])
+
+
+if __name__ == "__main__":
+    unittest.main()

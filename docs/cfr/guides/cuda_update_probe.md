@@ -53,3 +53,24 @@ best response is not an independent certificate. Full corpus comparisons,
 independent policy certification, convergence-target runs and measurements
 on an NVIDIA host remain necessary before a production recommendation.
 CPU defaults and existing capability gates remain unchanged.
+
+## Repeated target checkpoints
+
+The target runner compares fresh CPU and CUDA solves at the same iteration
+budgets. Supply a target in milli-big-blinds per game and a new output file.
+
+```sh
+python3 tools/bench_cuda_plo4_targets.py \
+  --binary build/tools/pe-plo4-certify --output /tmp/plo4-targets.json \
+  --combos 64 --budgets 5 10 20 40 --repeats 3 --target-mbb 100
+```
+
+The report retains each solver response, process wall time, first observed
+target checkpoint and the exploitability difference at matched budgets. A
+target can be censored when no checkpoint reaches it. Failed backend calls
+are recorded separately. The command exits unsuccessfully if any backend fails
+or the difference exceeds `--parity-tolerance-mbb` (default 0.01). Adjust the
+tolerance explicitly for the experiment. The process time includes the CUDA
+parity probe and post-solve best response. Independent runs do not measure
+continuous time to target. The runner uses generated PLO4 river ranges and the
+solver's own best response, with the same limitations as the fixed-budget pilot.
