@@ -162,7 +162,9 @@ def audit_batch(resolutions, receipt: dict, *, expected_entries=None) -> dict:
         raise ValueError("invalid batch applied counts")
     if any(r["abstention_reasons"] for r in resolutions):
         raise ValueError("batch cannot contain abstaining requests")
-    if n and any(not r["detached_native_preview"]["eligible"] for r in resolutions):
+    # An unrepresentable shared slot is rejected by the compiler before
+    # publication, including when a receipt claims an idempotent replay.
+    if any(not r["detached_native_preview"]["eligible"] for r in resolutions):
         raise ValueError("batch cannot apply an ineligible selection")
     if receipt.get("backend") != "pe-storage-f64-detached/v1" or receipt.get("live_cfr") is not False:
         raise ValueError("unsupported batch backend")

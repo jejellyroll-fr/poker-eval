@@ -67,6 +67,20 @@ class BatchAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "abstaining"):
             audit_batch([resolution], receipt)
 
+    def test_ineligible_shared_slot_cannot_be_a_noop(self):
+        first, second = self.snapshot.decisions
+        snapshot = replace(self.snapshot, decisions=(first, replace(second, infoset=first.infoset)))
+        resolution = resolve(snapshot, self.requests[0][0])
+        self.assertFalse(resolution["abstention_reasons"])
+        self.assertFalse(resolution["detached_native_preview"]["eligible"])
+        entry = dict(self.receipt["entries"][0])
+        entry.update({k: resolution[k] for k in ("request_digest", "resolved_digest", "projection_weights_digest")})
+        entries = [entry]
+        receipt = dict(self.receipt, entries=entries, batch_digest=canonical_digest(entries),
+                       applied_infosets=0, applied_combos=0)
+        with self.assertRaisesRegex(ValueError, "ineligible"):
+            audit_batch([resolution], receipt)
+
     @unittest.skipUnless(os.environ.get("POKER_EVAL_SOLVER_LIBRARY"), "native library not supplied")
     def test_native_batch_receipt_and_replay(self):
         with NativeLockStore(os.environ["POKER_EVAL_SOLVER_LIBRARY"], self.snapshot,
