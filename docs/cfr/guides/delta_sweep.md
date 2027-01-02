@@ -385,3 +385,32 @@ python3 benchmarks/solver/audit_delta_wall_time.py \
   --output build/delta-wall-time-audit.json
 python3 -m unittest discover -s tests -p test_delta_wall_time_audit.py
 ```
+
+## Independent bounded frozen-policy audit
+
+For at most 128 combos per range, export the actual frozen policy and cards
+from an independently evaluated solve, then check it with the Python Omaha
+ranker and rational pairwise best-response oracle.
+
+```sh
+build/local/tools/pe-plo4-certify --solve-delta-sweep --independent-br \
+  --include-frozen-policy --combos 16 --weighted --max-iterations 16 > /tmp/policy.json
+python3 -m benchmarks.solver.audit_delta_frozen_policy /tmp/policy.json
+PE_PLO4_CERTIFY=build/local/tools/pe-plo4-certify \
+  python3 -m unittest discover -s tests -p test_delta_frozen_policy_audit.py
+```
+
+The audit enumerates legal weighted pairs and optimizes each player's
+information sets without calling the native showdown or BR implementation.
+It compares half the sum of unilateral gains in mbb per game, using the
+exported second-action probability and its complement. The tolerance is
+1e-6 mbb absolute or 1e-9 relative. This fixed-bet river check does not cover
+multi-size trees, turn games or full ranges. Its Python evaluation time is
+separate from the existing campaign timings and must be charged separately
+when reporting end-to-end certification cost.
+
+For a complete paired checkpoint campaign, add `--pairwise-audit` alongside
+`--independent-br` to `plo4_delta_time_to_target.py` and use at most 128 combos.
+The v4 report retains the inputs for replay at every checkpoint. Its process
+time includes the separately measured Python audit and native process time.
+Targets use the pairwise result. Solve-only times exclude both certifications.

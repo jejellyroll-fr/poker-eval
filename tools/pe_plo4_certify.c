@@ -83,6 +83,7 @@ typedef struct
     int solve_delta_sweep;
     int probe_metrics;
     int independent_br;
+    int include_frozen_policy;
     int board_given;
     int update_cuda;
     int update_backend_given;
@@ -460,6 +461,7 @@ static void usage(const char *program)
             "  --solve              run the configured CFR solver instead of BR\n"
             "  --solve-delta-sweep  solve with incremental terminal updates\n"
             "  --independent-br     freeze a solve and evaluate with the PLO4 certifier\n"
+            "  --include-frozen-policy  include bounded policy and cards in JSON (requires --independent-br)\n"
             "  --preset NAME        cfr_plus, dcfr, or hs_pcfr_plus_30\n"
             "  --weighted           give the generated range a deterministic\n"
             "                       weight pattern instead of uniform weight\n"
@@ -765,6 +767,11 @@ int main(int argc, char **argv)
             options.independent_br = 1;
             continue;
         }
+        if (strcmp(name, "--include-frozen-policy") == 0)
+        {
+            options.include_frozen_policy = 1;
+            continue;
+        }
         if (strcmp(name, "--solve") == 0)
         {
             options.solve = 1;
@@ -867,6 +874,11 @@ int main(int argc, char **argv)
     if (options.independent_br && (!options.solve || options.tree_manifest ||
         options.strategy_path || options.range_text[0] || options.range_text[1]))
         return usage_error(argv[0]);
+    if (options.include_frozen_policy && (!options.independent_br || options.combos > 128u))
+    {
+        fail("--include-frozen-policy requires --independent-br and at most 128 combos");
+        return 2;
+    }
 
     if (options.tree_manifest || options.strategy_path ||
         options.range_text[0] || options.range_text[1])
@@ -1012,7 +1024,6 @@ int main(int argc, char **argv)
                     status = PE_SOLVER_ERR_EXECUTION;
             }
             else if (status == PE_SOLVER_OK) status = PE_SOLVER_ERR_EXECUTION;
-            free(frozen.probabilities);
         }
         else if (options.probe_metrics)
         {
@@ -1039,6 +1050,7 @@ int main(int argc, char **argv)
         }
         if (status != PE_SOLVER_OK)
         {
+            free(frozen.probabilities);
             fprintf(stderr, "pe-plo4-certify: CFR solve failed with status %d\n",
                     (int)status);
             goto cleanup;
@@ -1101,6 +1113,26 @@ int main(int argc, char **argv)
                    pe_plo4_cert_verdict_name(independent.verdict),
                    independent.converged ? "true" : "false",
                    independent.exploitability_mbb_per_game, independent_seconds);
+        if (options.include_frozen_policy)
+        {
+            printf("  \"frozen_policy\": {\"schema\": \"pe-fixed-bet-policy/v1\", "
+                   "\"pot\": %.17g, \"bet\": %.17g, \"big_blind\": %.17g, \"hands\": [",
+                   spec.pot, spec.bet_size, spec.big_blind);
+            for (index = 0u; index < options.combos; ++index)
+                printf("%s{\"mask\": %llu, \"weight\": %.17g}", index ? "," : "",
+                       (unsigned long long)combos[index].cards, combos[index].weight);
+            printf("], \"action1_by_infoset\": [");
+            for (size_t key = 0u; key < 4u; ++key)
+            {
+                printf("%s[", key ? "," : "");
+                for (index = 0u; index < options.combos; ++index)
+                    printf("%s%.17g", index ? "," : "",
+                           frozen.probabilities[(2u*key+1u)*frozen.width+index]);
+                printf("]");
+            }
+            printf("]},\n");
+        }
+        free(frozen.probabilities);
         printf("  \"certification\": \"not_claimed\"\n");
         printf("}\n");
         exit_code = 0;
