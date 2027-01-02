@@ -193,6 +193,9 @@ def distribution(lines, *, hero=(), batch_size=1024, cancelled=None,
             raise DistributionError("weight_not_mass", "action frequency requires a mass factor")
         p, _ = _backend()
         ctx = header["context"]
+        if ctx["street"] == "preflop":
+            raise DistributionError("street", "a preflop range has no board to classify; "
+                                              "use a flop, turn or river context")
         board = ctx["board"]
         hero_set = _hero_cards(hero, variant, board, ctx["public_dead"])
         out = _Result(variant, profile)
@@ -252,7 +255,9 @@ def full_distribution(variant, board, *, profile=None, dead=(), hero=(),
         active_conditions = list(active_conditions)
     except TypeError as exc:
         raise DistributionError("input", "board and exclusions must be iterable") from exc
-    street = {3: "flop", 4: "turn", 5: "river"}.get(len(board), "invalid")
+    street = {3: "flop", 4: "turn", 5: "river"}.get(len(board))
+    if street is None:
+        raise DistributionError("street", "full enumeration needs a 3-, 4- or 5-card board")
     header = {"schema": exchange.SCHEMA, "card_encoding": exchange.ENCODING,
               "overlap_policy": "reject_v1", "split_rule": split, "variant": variant,
               "short_deck_profile": profile, "private_width": width,
