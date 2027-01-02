@@ -98,6 +98,10 @@ python3 -m research.pac_cfr.cpu_numeric_budget --audit /path/to/new.json
 Historical v2 reports lack raw observations. Ranking rejects them by default.
 Use `--allow-legacy` with `cpu_ranking_gate` to inspect their recorded verdicts.
 Replay checks internal consistency and does not authenticate the native run.
+V3 replay also requires the declared precision path, budgets, compiler flags,
+and timing workload to match the probe contract. Binary, probe, kernel and
+evaluator digests must be present in SHA-256 form. These digests identify
+declared artifacts and do not provide a signature or build attestation.
 
 ```bash
 python3 -m research.pac_cfr.cpu_numeric_budget --iterations 20000 --output /path/to/new.json

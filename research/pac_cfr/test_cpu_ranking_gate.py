@@ -7,7 +7,8 @@ import shutil
 import unittest
 
 from .cpu_ranking_gate import assess, measurements_from_report, rank as strict_rank
-from .cpu_numeric_budget import CASES, PRECISION_PATH, TIMING_WORKLOAD, audit_report, build_and_run, input_digest
+from .cpu_numeric_budget import (CASES, PRECISION_PATH, TIMING_WORKLOAD, audit_report, build_and_run,
+                                 input_digest, validate_report_identity)
 from .numerical_budget import Interval, within_tolerance
 
 
@@ -152,6 +153,15 @@ class CpuRankingGateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit_report(incomplete)
         self.assertEqual(report["precision_path"], PRECISION_PATH)
+        for field, value in (("precision_path", "cpu-f16"), ("budgets", {}),
+                             ("flags", ["-ffast-math"]), ("timing_workload", "other"),
+                             ("probe_sha256", "unbound"), ("kernel_sha256", "0" * 63),
+                             ("evaluator_sha256", None)):
+            broken = copy.deepcopy(report)
+            broken[field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_report_identity(broken)
+            self.assertTrue(assess(broken, "positive", "scalar"))
         self.assertEqual(assess(report, "positive", "scalar"), [])
         result = rank({PRECISION_PATH: report}, measurements_from_report(report))
         self.assertTrue(result["rankings"]["positive"])

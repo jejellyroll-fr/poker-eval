@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 import platform
+import re
 import struct
 # Process execution is limited to explicit argument lists without a shell.
 # nosemgrep
@@ -19,6 +20,8 @@ SOURCE = Path(__file__).with_name("cpu_numeric_probe.c")
 KERNEL = ROOT / "src/solver/adapters/compute_simd.c"
 PRECISION_PATH = "cpu-f64-dot/f32-regret/f64-update"
 TIMING_WORKLOAD = "dot-positive-match-four-updates/v1"
+BUDGETS = {"f64_dot": ["1e-12", "1e-12"], "f64_updates": ["1e-12", "1e-12"],
+           "f32_normalization": ["1e-6", "1e-5"]}
 CASES = {
     "positive": ([0.25, 0.5, 0.75], [2., 1., 0.5]),
     "cancellation": ([2.**53, 1., -(2.**53)], [1., 1., 1.]),
@@ -216,10 +219,26 @@ def replay_case(case, evidence):
     return result
 
 
+def validate_report_identity(report):
+    """Validate the declared contract and provenance fields of a v3 report."""
+    if report.get("schema") != "pac-cpu-numeric-probe/v3":
+        raise ValueError("a v3 report is required")
+    if report.get("precision_path") != PRECISION_PATH or report.get("budgets") != BUDGETS:
+        raise ValueError("precision path or numerical budgets differ from the probe contract")
+    if report.get("timing_workload") not in (None, TIMING_WORKLOAD):
+        raise ValueError("unknown timing workload")
+    if report.get("flags") != ["-std=c11", "-O2", "-ffp-contract=off", "-fno-fast-math"]:
+        raise ValueError("unsupported probe compiler flags")
+    for field in ("binary_sha256", "probe_sha256", "kernel_sha256", "evaluator_sha256"):
+        if not isinstance(report.get(field), str) or not re.fullmatch(r"[0-9a-f]{64}", report[field]):
+            raise ValueError(f"invalid {field}")
+
+
 def audit_report(report):
     """Replay every declared case without compiling or executing native code."""
     if report.get("schema") != "pac-cpu-numeric-probe/v3" or set(report["cases"]) != set(CASES):
         raise ValueError("a complete v3 report is required for raw replay")
+    validate_report_identity(report)
     return {case: replay_case(case, report["cases"][case])["status"] for case in CASES}
 
 
@@ -264,8 +283,7 @@ def build_and_run(compiler="cc", iterations=0):
                 "evaluator_sha256": digest(Path(__file__)),
                 "timing_workload": TIMING_WORKLOAD if iterations else None,
                 "scope": "standalone build of production CPU kernels; no GPU or solver convergence claim",
-                "budgets": {"f64_dot": ["1e-12", "1e-12"], "f64_updates": ["1e-12", "1e-12"],
-                            "f32_normalization": ["1e-6", "1e-5"]},
+                "budgets": {name: list(bounds) for name, bounds in BUDGETS.items()},
                 "cases": cases}
 
 
