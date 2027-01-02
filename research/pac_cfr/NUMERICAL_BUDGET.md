@@ -66,3 +66,19 @@ and bounds each rounded division. It reports an unverified result when
 positive mass cannot be established. Uniform fallback is certified only
 when every regret is nonpositive or the positive sum is at most the GPU binary32 cutoff of 1e-9f. These are analytical operation bounds
 under the stated arithmetic assumptions, with no backend certification.
+
+## Mixed storage and accumulation
+
+`mixed_dot_budget` rounds inputs to the declared storage format, then uses
+the declared accumulator format for arithmetic. Widening between the supported
+binary formats is exact. Point conversions use round-to-nearest, ties-to-even,
+including subnormals. Overflow is rejected. Sequential accumulation supports
+separate operations or FMA. Pairwise accumulation uses separately rounded
+products and sums. Unspecified reduction orders and pairwise FMA are rejected.
+`assess_mixed_dot` compares the resulting interval with an exact rational dot
+product and a declared absolute/relative budget.
+
+Run `python3 -m research.pac_cfr.numerical_budget --mixed` for the cancellation
+fixture. Its FP16-storage/FP32-accumulation path passes the declared budget,
+while FP16 accumulation fails. These are analytical bounds and do not verify
+the arithmetic mode or performance of a CPU or GPU backend.
