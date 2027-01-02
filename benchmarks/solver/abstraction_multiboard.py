@@ -39,8 +39,11 @@ def validate_board(header, rows):
         for field in ("joint_mass", "projection_max_error", "original_exploitability_chips_per_hand",
                       "original_exploitability_pct_pot", "abstract_exploitability_chips_per_hand"):
             value = row[field]
-            if not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
                 raise ValueError(f"invalid measurement: {field}")
+        for field in ("model_resident_bytes", "policy_table_bytes", "total_abstraction_bytes"):
+            if type(row[field]) is not int or row[field] < 0:
+                raise ValueError(f"invalid byte count: {field}")
         if row["projection_max_error"] > 1:
             raise ValueError("invalid projection error")
         if any(type(count) is not int or count < 0 for count in row["bucket_distribution"]):

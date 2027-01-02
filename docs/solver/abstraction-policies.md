@@ -84,6 +84,8 @@ python3 -m benchmarks.solver.abstraction_policy_selection \
 Each observation is compared with the identity projection on the same board.
 Any board or seed exceeding the quality limit excludes the configuration.
 Eligible configurations are ordered by peak bytes, then worst quality loss.
+Byte counts must be nonnegative integers and the total must equal the model
+and policy table counts. Invalid evidence is rejected before selection.
 The output includes individual observations and rejection reasons. No policy
 is selected if none meets the limits. The example limits are illustrative.
 These fixed synthetic projections do not measure trained solver quality or
