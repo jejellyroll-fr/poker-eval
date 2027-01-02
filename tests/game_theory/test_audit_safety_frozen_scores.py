@@ -37,6 +37,16 @@ class FrozenSafetyAuditTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "certificate omitted"):
             root_audit.audit(ROOT, broken)
 
+    def test_root_ev_rejects_extra_candidate_and_certificate_entries(self):
+        broken = copy.deepcopy(self.report)
+        broken["training_ev"]["unexpected"] = {}
+        with self.assertRaisesRegex(ValueError, "candidate coverage"):
+            root_audit.audit(ROOT, broken)
+        broken = copy.deepcopy(self.report)
+        broken["heldout_policies"]["r0"]["native_certificate_sha256"]["unexpected"] = None
+        with self.assertRaisesRegex(ValueError, "certificate coverage"):
+            root_audit.audit(ROOT, broken)
+
     def test_rejects_matrix_and_score_tampering(self):
         broken = copy.deepcopy(self.report)
         broken["training_ev"]["r0"][next(iter(broken["training_ev"]["r0"]))] += 1
