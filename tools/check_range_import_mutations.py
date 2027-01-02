@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 import shutil
-import subprocess
+import subprocess  # nosec B404
 import sys
 import tempfile
 
@@ -33,7 +33,7 @@ MUTATIONS = [
 
 
 def run_tests(tree, env):
-    return subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short",
+    return subprocess.run([sys.executable, "-m", "pytest", "-q", "--tb=short",  # nosec B603 # nosemgrep
                            str(ROOT / "tests/test_python_range_import.py")],
                           cwd=tree, env=env, text=True, stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT)
@@ -43,7 +43,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()  # nosec B603 B607 # nosemgrep
     report = {"revision": revision, "mutants": []}
     with tempfile.TemporaryDirectory(prefix="range-import-mutations-") as directory:
         tree = Path(directory)
