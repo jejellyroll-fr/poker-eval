@@ -1,0 +1,56 @@
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from ci.release_job_evidence import REQUIRED, STEPS, WORKFLOW_NAMES, verify
+
+SHA = "a" * 40
+TIME = "2027-01-02T00:00:00Z"
+
+
+def example():
+    workflows = {}
+    for i, (filename, names) in enumerate(REQUIRED.items(), 1):
+        run = {"id": i, "name": WORKFLOW_NAMES[filename], "run_attempt": 1, "head_sha": SHA, "event": "workflow_dispatch",
+               "created_at": TIME, "status": "completed", "conclusion": "success"}
+        jobs = [{"id": i * 100 + j, "name": name, "run_id": i, "run_attempt": 1,
+                 "head_sha": SHA, "runner_id": 1, "status": "completed", "conclusion": "success",
+                 "started_at": TIME, "completed_at": TIME, "successful_steps": list(STEPS[name])}
+                for j, name in enumerate(names)]
+        workflows[filename] = {"runs": [run], "jobs": jobs}
+    return {"revision": SHA, "workflows": workflows}
+
+
+class ReleaseJobEvidenceTest(unittest.TestCase):
+    def test_requires_executed_steps_and_runner(self):
+        evidence = example()
+        self.assertTrue(verify(evidence)["passed"])
+        for field, value in (("runner_id", 0), ("successful_steps", []),
+                             ("conclusion", "skipped"), ("completed_at", "bad")):
+            broken = copy.deepcopy(evidence)
+            broken["workflows"]["ci.yml"]["jobs"][0][field] = value
+            self.assertFalse(verify(broken)["passed"], field)
+
+    def test_rejects_mixed_attempts_and_missing_jobs(self):
+        evidence = example()
+        evidence["workflows"]["ci.yml"]["jobs"][0]["run_attempt"] = 2
+        with self.assertRaisesRegex(ValueError, "match"):
+            verify(evidence)
+        evidence = example()
+        evidence["workflows"]["ci.yml"]["jobs"].pop()
+        self.assertFalse(verify(evidence)["passed"])
+        evidence["workflows"]["ci.yml"]["runs"][0]["event"] = "pull_request"
+        with self.assertRaisesRegex(ValueError, "event"):
+            verify(evidence)
+
+    def test_pinned_candidate_snapshot_replays(self):
+        path = Path(__file__).resolve().parents[1] / "docs/release-candidate-1.3.8-6fab91d7-job-gates.json"
+        evidence = json.loads(path.read_text())
+        self.assertEqual(verify(evidence), evidence["verification"])
+        self.assertFalse(evidence["verification"]["passed"])
+        self.assertEqual(evidence["revision"], "6fab91d77d10ce24851cacc0efa8d2af98551376")
+
+
+if __name__ == "__main__":
+    unittest.main()

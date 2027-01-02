@@ -30,6 +30,24 @@ workflow on `codex/796-candidate-6fab91d7`. All four runs were queued at the
 recorded observation time. The hosted gate remains unpassed. This evidence
 does not authorize a tag, release or FPDB dependency change.
 
+The [job-level snapshot](release-candidate-1.3.8-6fab91d7-job-gates.json)
+also includes the previously missing sanitizer workflow, dispatched on the
+same SHA as [run 53245769800](https://github.com/jejellyroll-fr/poker-eval/actions/runs/53245769800).
+All five workflows were still unpassed at collection. The verifier requires
+the seven required checks, installation jobs and native macOS build, test and
+wheel jobs to finish successfully on assigned runners, with named test steps
+executed. Workflow success alone cannot certify these jobs. Artifact and
+consumer evidence remain separate requirements.
+
+Replay the snapshot without network access or collect a fresh one with
+authenticated `gh`. Exit 2 means the gate has not passed.
+
+```sh
+python3 ci/release_job_evidence.py --replay docs/release-candidate-1.3.8-6fab91d7-job-gates.json
+python3 ci/release_job_evidence.py --repo jejellyroll-fr/poker-eval \
+  --revision 6fab91d77d10ce24851cacc0efa8d2af98551376 --output /tmp/6fab91d7-job-gates-new.json
+```
+
 ## Candidate ac1f69df
 
 The candidate `ac1f69df548c19b8ea80b645d97ca2f7e9046dee` includes the
