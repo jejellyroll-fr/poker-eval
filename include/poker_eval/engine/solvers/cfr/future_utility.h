@@ -34,6 +34,23 @@ typedef struct {
 pe_cfr_future_context_t *pe_cfr_future_context_create_settled(
     const uint64_t *keys, const pe_cfr_future_terminal_t *terminals, size_t count,
     uint64_t samples, uint64_t seed, uint64_t max_nodes_per_terminal);
+
+/* One cash-only finite ticket pool per terminal, in local future seat order.
+ * A terminal with one survivor has no future pool (NULL, count zero).
+ * Pools are read during creation only. Future configs must satisfy
+ * pe_future_evaluate_mystery_pool_moments. */
+typedef struct {
+    const double *tickets;
+    size_t count;
+} pe_cfr_future_pool_t;
+pe_cfr_future_context_t *pe_cfr_future_context_create_settled_pools(
+    const uint64_t *keys, const pe_cfr_future_terminal_t *terminals,
+    const pe_cfr_future_pool_t *pools, size_t count, uint64_t samples,
+    uint64_t seed, uint64_t max_nodes_per_terminal);
+/* Only available for pool contexts. All moment arrays use game-seat order.
+ * Settled rewards are deterministic and contribute no variance. */
+const pe_future_mystery_moments_t *pe_cfr_future_pool_lookup(
+    const pe_cfr_future_context_t *context, uint64_t key, int num_players);
 const pe_future_result_t *pe_cfr_future_lookup(
     const pe_cfr_future_context_t *context, uint64_t key, int num_players);
 /* Finish using the game or replace its utility before destroying the context. */

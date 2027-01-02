@@ -34,6 +34,13 @@ and eligibility mask must identify that winner. Simultaneous eliminations
 each use their own distribution. Missing or duplicate events fail evaluation
 when required. The table is read only during the call.
 
+In sampled mode, both the per-victim and joint APIs first traverse all
+positive-probability paths to validate event coverage. This traversal has its
+own `max_nodes` limit, separate from the sampled path budget. An incomplete
+table or an exhausted validation budget fails the evaluation even if the
+missing event would not have appeared in the samples. State-dependent policy
+callbacks must be deterministic across validation and sampling.
+
 The evaluator adds each conditional mean to the winner's cash EV. Rewards
 have no effect on future stacks or policy. Monte Carlo standard errors cover
 sampled policy paths and exclude mystery-reward variance. This per-victim
@@ -73,6 +80,24 @@ The result separates prize EV, bounty EV, path variance and reward variance.
 Different hands remain independent conditional on the policy path. Finite
 reward pools and reward-dependent future decisions are outside this model.
 The existing per-victim API retains its independent-draw semantics.
+
+## Finite mystery reward pools
+
+`pe_future_evaluate_mystery_pool_moments` takes an array of equally likely
+cash tickets. Each eliminated player consumes one ticket without replacement,
+and the hand winner receives all tickets drawn for that hand. The policy
+variant accepts the same deterministic callback as `pe_future_evaluate_policy`.
+Cash rewards do not affect future policy or stacks. Use zero bounty balances
+and `bounty_mode=0`. A pool may contain 1 to 4096 tickets. Evaluation fails
+if any reachable path needs more tickets than the pool contains.
+
+The evaluator integrates the pool analytically. Given a policy path on which
+a seat receives `k` of `N` tickets, its conditional reward mean is `k` times
+the pool mean. Its conditional variance is the population variance of a ticket
+times `k * (N - k) / (N - 1)`, or zero for a one-ticket pool. This accounts
+for depletion across hands as well as simultaneous eliminations. The reported
+moments are marginal per seat. Monte Carlo samples policy paths, with the same
+coverage and budget checks as the other mystery APIs.
 
 The `test_fgs_future` target includes a three-seat hand-computed joint fixture
 and a seeded Monte Carlo comparison. Run it with
@@ -208,3 +233,14 @@ arrays. No equilibrium guarantee is implied for non-zero-sum utilities.
 
 Run `ctest --test-dir build -R '^test_cfr_future_utility$' --output-on-failure`
 after building the corresponding test target.
+
+For cash mystery rewards drawn without replacement, use
+`pe_cfr_future_context_create_settled_pools` with one ticket pool per terminal.
+The future configuration must use zero bounty balances and no fixed or
+progressive bounty mode. A terminal with one survivor takes an empty pool.
+Pool storage is needed only during creation. `pe_cfr_future_pool_lookup`
+returns prize and bounty EV together with path variance, reward variance,
+total variance and total standard error in game-seat order. Settled rewards
+are deterministic. The standard error in `pe_cfr_future_lookup` still covers
+policy paths only. CFR uses the precomputed expected utility and does not
+optimize for variance. Future policy and stacks do not depend on cash draws.
