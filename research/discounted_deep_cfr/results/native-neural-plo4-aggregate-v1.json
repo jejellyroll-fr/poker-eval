@@ -1,0 +1,188 @@
+{
+  "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+  "groups": {
+    "native": {
+      "checkpoints": {
+        "1": {
+          "pot_fraction": {
+            "max": 0.16964285714285712,
+            "median": 0.16964285714285712,
+            "min": 0.16964285714285712
+          },
+          "process_wall_seconds": {
+            "max": 1.0648491670144722,
+            "median": 0.6908281250507571,
+            "min": 0.6504179170005955
+          }
+        },
+        "10": {
+          "pot_fraction": {
+            "max": 0.033869047619047604,
+            "median": 0.033869047619047604,
+            "min": 0.033869047619047604
+          },
+          "process_wall_seconds": {
+            "max": 0.6910031669540331,
+            "median": 0.6578398330020718,
+            "min": 0.6516772079630755
+          }
+        },
+        "20": {
+          "pot_fraction": {
+            "max": 0.016934523809523802,
+            "median": 0.016934523809523802,
+            "min": 0.016934523809523802
+          },
+          "process_wall_seconds": {
+            "max": 0.6848432919941843,
+            "median": 0.6767047090106644,
+            "min": 0.6540734159643762
+          }
+        },
+        "5": {
+          "pot_fraction": {
+            "max": 0.06964285714285715,
+            "median": 0.06964285714285715,
+            "min": 0.06964285714285715
+          },
+          "process_wall_seconds": {
+            "max": 0.6982154159923084,
+            "median": 0.6721409590099938,
+            "min": 0.6488104590098374
+          }
+        }
+      },
+      "targets": {
+        "0.001": {
+          "censored": 3,
+          "reached": 0,
+          "wall_seconds_reached_only": null
+        },
+        "0.05": {
+          "censored": 0,
+          "reached": 3,
+          "wall_seconds_reached_only": {
+            "max": 0.6910031669540331,
+            "median": 0.6578398330020718,
+            "min": 0.6516772079630755
+          }
+        },
+        "0.1": {
+          "censored": 0,
+          "reached": 3,
+          "wall_seconds_reached_only": {
+            "max": 0.6982154159923084,
+            "median": 0.6721409590099938,
+            "min": 0.6488104590098374
+          }
+        },
+        "0.15": {
+          "censored": 0,
+          "reached": 3,
+          "wall_seconds_reached_only": {
+            "max": 0.6982154159923084,
+            "median": 0.6721409590099938,
+            "min": 0.6488104590098374
+          }
+        }
+      }
+    },
+    "neural": {
+      "checkpoints": {
+        "1": {
+          "pot_fraction": {
+            "max": 0.1530574285600208,
+            "median": 0.136937027499977,
+            "min": 0.12394646922955545
+          },
+          "process_wall_seconds": {
+            "max": 2.365493791992776,
+            "median": 2.3589645419851877,
+            "min": 1.8266632499871776
+          }
+        },
+        "10": {
+          "pot_fraction": {
+            "max": 0.14231286784750752,
+            "median": 0.13122818007626438,
+            "min": 0.09045881145767617
+          },
+          "process_wall_seconds": {
+            "max": 2.6201407079934143,
+            "median": 2.526893625035882,
+            "min": 2.489010084012989
+          }
+        },
+        "20": {
+          "pot_fraction": {
+            "max": 0.14022630675953124,
+            "median": 0.1301513042258921,
+            "min": 0.09233216941571648
+          },
+          "process_wall_seconds": {
+            "max": 3.9600317079457454,
+            "median": 3.931024499994237,
+            "min": 3.91128620802192
+          }
+        },
+        "5": {
+          "pot_fraction": {
+            "max": 0.14075013722986662,
+            "median": 0.12246935342659215,
+            "min": 0.08970845394237584
+          },
+          "process_wall_seconds": {
+            "max": 2.1183857080177404,
+            "median": 2.086718624981586,
+            "min": 2.070631999988109
+          }
+        }
+      },
+      "targets": {
+        "0.001": {
+          "censored": 3,
+          "reached": 0,
+          "wall_seconds_reached_only": null
+        },
+        "0.05": {
+          "censored": 3,
+          "reached": 0,
+          "wall_seconds_reached_only": null
+        },
+        "0.1": {
+          "censored": 2,
+          "reached": 1,
+          "wall_seconds_reached_only": {
+            "max": 2.070631999988109,
+            "median": 2.070631999988109,
+            "min": 2.070631999988109
+          }
+        },
+        "0.15": {
+          "censored": 0,
+          "reached": 3,
+          "wall_seconds_reached_only": {
+            "max": 2.365493791992776,
+            "median": 2.086718624981586,
+            "min": 1.8266632499871776
+          }
+        }
+      }
+    }
+  },
+  "native_binary_sha256": "950cc3d6fbab365527a9af5290fdfa1bf25b9e620c97d6b3be08cbe72ed37f0d",
+  "neural_baseline": "learned",
+  "neural_variant": "predictive",
+  "schema": "native-neural-plo4-aggregate/v1",
+  "scope": "One bounded synthetic river. Ranges describe observed runs, not confidence intervals.",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "source_summary_sha256": [
+    "b692e9a84180d808950a5890139a2706a2dfabdbafc5bf57373afa6487906999",
+    "f06633c6bd6e7ec2914fe53c3970619aeb6f047d50d97cbab33540a06cf00a66",
+    "fc913248ce0ba2f6781d42a7c0fa4f543828325ad808439ee0390c7402f962d3"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "algorithm": "native default vanilla CFR",
+  "bet_units": 1,
+  "binary_sha256": "950cc3d6fbab365527a9af5290fdfa1bf25b9e620c97d6b3be08cbe72ed37f0d",
+  "build_identity": {
+    "cmake_cache_sha256": "b3ef05241da1de93c3390282eb67b8d52d6269304ad7d780b81b10163a70f760",
+    "project_libraries": {
+      "src/core/libpoker_core.1.0.0.dylib": "cb77dbbe7db0e7e386b882a8e8e536555b930ba277c063178490046ad4c30968",
+      "src/distributions/libpoker_distributions.1.0.0.dylib": "c63e524bc6898dd83e91171abe0c99614584cfc663ee1e201c844600a541a803",
+      "src/economics/libpoker_economics.1.0.0.dylib": "7cb8bab7ca940a4c8784ecce0d3e631b996c7bcfb2c9acef0f8df08d0985ea0c",
+      "src/engine/libpoker_betting.1.0.0.dylib": "711b087e159f6c68701086b011da9abed36a28ae2db442ce9c41a17e3f240966",
+      "src/engine/libpoker_engine.3.0.0.dylib": "9be27f7ed1dec1fc38793eb2488f2a6dac019664baa2f17e717effdf96eabb91",
+      "src/equity/libpoker_equity.1.0.0.dylib": "b960757aaf5a1fe81e3c455292da13c56f8d01f998522e3f8164a735993c5632",
+      "src/games/libpoker_games.1.0.0.dylib": "320ba123d804638350f24504565da3c3c5a6ab6046fecfbc02ec136a5bb15077",
+      "src/libpoker_solver.13.0.0.dylib": "84ecafaf21b055c5dc3d9ef1e191d0fa546cb71ffd802772e8518c3641e087c7",
+      "src/ofc/libpoker_ofc.1.0.0.dylib": "8715cdf90876a65876ff2885a1166a791c418e1b8debe9225ad61665e1eae2c2",
+      "src/range/libpoker-eval-range.1.0.0.dylib": "c381c0c78b2e975025a623fe2966ec0d09c9fd0e5a3f0436639ad5e53edf088d",
+      "src/utils/libpoker_utils.1.0.0.dylib": "ddb4c86cbcb4838718b54c2af77dc40472161717837d89614f4b951bfec58a56"
+    }
+  },
+  "checkpoints": [
+    {
+      "elapsed_seconds": 0.2602835830184631,
+      "independent_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 28,
+        "openspiel_exploitability": 0.3392857142857143,
+        "profile_value_player_0": 0.26785714285714285,
+        "sequence_form_exploitability": 0.33928571428571425
+      },
+      "independent_verification_seconds": 0.009701167000457644,
+      "iteration": 1,
+      "native_exploitability_chips": 0.3392857142857143,
+      "native_process_seconds": 0.014476249983999878,
+      "policy_sha256": "a784b51fc5dba499d23f426d51024454cc0fb7643db8f1c93a1b94a858c6c0c9",
+      "pot_normalized_exploitability": 0.16964285714285712
+    }
+  ],
+  "fixture_id": "weighted_plo4_showdown_v1",
+  "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+  "initial_pot_units": 2,
+  "peak_child_rss_native": 5603328,
+  "peak_rss_unit": "bytes",
+  "peak_worker_rss_native": 89014272,
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "schema": "native-plo4-checkpoints/v1",
+  "setup_seconds": 0.2334944999893196,
+  "timing_scope": "Each native checkpoint restarts the process and includes native certification. Elapsed includes previous checkpoints and independent verification."
+}
