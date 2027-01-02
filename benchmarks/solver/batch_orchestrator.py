@@ -577,13 +577,18 @@ def _run_scheduled_jobs(
     with concurrent.futures.ThreadPoolExecutor(max_workers=campaign.workers) as pool:
         while pending or active:
             while pending and len(active) < campaign.workers:
-                next_job = pending[0]
-                if active_threads + next_job.threads > campaign.max_total_threads:
+                # With host admission enabled, use the oldest job that fits
+                # both remaining budgets. This avoids leaving workers idle
+                # behind a large queued job. Preserve FIFO without admission.
+                candidates = enumerate(pending) if campaign.max_total_host_bytes is not None else [(0, pending[0])]
+                selected = next(((index, job) for index, job in candidates
+                                 if active_threads + job.threads <= campaign.max_total_threads and
+                                 (campaign.max_total_host_bytes is None or
+                                  active_host + job.host_reservation_bytes <= campaign.max_total_host_bytes)), None)
+                if selected is None:
                     break
-                if (campaign.max_total_host_bytes is not None and
-                        active_host + next_job.host_reservation_bytes > campaign.max_total_host_bytes):
-                    break
-                pending.popleft()
+                index, next_job = selected
+                del pending[index]
                 future = pool.submit(_execute_job, campaign, next_job, output_dir, run_script)
                 active[future] = next_job
                 if progress is not None:

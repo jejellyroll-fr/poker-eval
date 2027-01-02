@@ -420,6 +420,50 @@ class CampaignValidationTests(unittest.TestCase):
 
 
 class CampaignExecutionTests(unittest.TestCase):
+    def test_host_admission_backfills_oldest_fitting_job(self) -> None:
+        from threading import Event, Lock
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        for constraint in ("host", "threads"):
+            with self.subTest(constraint=constraint):
+                # A and B cannot overlap, while A and C can. A waits for C
+                # so the test observes actual concurrent backfilling.
+                jobs = [SimpleNamespace(job_id=name, threads=threads, host_reservation_bytes=host)
+                        for name, threads, host in (
+                            ("a", 2, 60), ("b", 2 if constraint == "threads" else 1, 80), ("c", 1, 40))]
+                campaign = SimpleNamespace(workers=2, max_total_threads=3,
+                                           max_total_host_bytes=100 if constraint == "host" else 1000)
+                started, release = Event(), Event()
+                lock, active, overlap = Lock(), set(), []
+
+                def execute(_campaign, job, *_args):
+                    with lock:
+                        active.add(job.job_id)
+                        overlap.append(set(active))
+                    try:
+                        if job.job_id == "a":
+                            started.set()
+                            if not release.wait(5):
+                                raise AssertionError("fitting job was not backfilled")
+                        if job.job_id == "c":
+                            if not started.wait(5):
+                                raise AssertionError("first job did not start")
+                            release.set()
+                        return {"status": "completed"}
+                    finally:
+                        with lock:
+                            active.remove(job.job_id)
+
+                with patch.object(batch, "_execute_job", side_effect=execute):
+                    results, peak_threads, peak_host = batch._run_scheduled_jobs(
+                        campaign, jobs, Path("unused"), batch.RUN_SCRIPT)
+                self.assertEqual(set(results), {"a", "b", "c"})
+                self.assertTrue(any({"a", "c"} <= group for group in overlap))
+                self.assertFalse(any({"a", "b"} <= group for group in overlap))
+                self.assertLessEqual(peak_threads, campaign.max_total_threads)
+                self.assertLessEqual(peak_host, campaign.max_total_host_bytes)
+
     def test_weighted_batch_agrees_with_independent_enumeration(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
