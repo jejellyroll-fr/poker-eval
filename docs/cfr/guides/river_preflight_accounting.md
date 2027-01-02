@@ -16,6 +16,11 @@ overhead and temporary tree-building allocations. Checkpoint disk bytes have
 their own budget. Process RSS, undeclared allocations, device driver overhead
 and filesystem overhead are outside this estimate.
 
+Tree and weighted-range fingerprints are computed incrementally from the
+existing canonical text format. Hashing does not retain a text copy of the
+tree or range. The bounded tree itself still needs memory during inspection,
+and the node limit controls its size.
+
 Device availability is a caller declaration. A declared device allocation
 requires an available device even when the execution plan uses CPU stages.
 For a terminal-only GPU stage, supply a nonzero device allocation allowance

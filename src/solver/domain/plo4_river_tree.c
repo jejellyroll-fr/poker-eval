@@ -208,7 +208,17 @@ typedef struct
     size_t length;
     size_t capacity;
     int failed;
+    tree_sha256_ctx_t *stream;
 } tree_text_t;
+
+/* Hash large canonical representations incrementally. The caller owns the
+   context until tree_text_finish_hash returns. */
+static void tree_text_start_stream(tree_text_t *text, tree_sha256_ctx_t *stream)
+{
+    memset(text, 0, sizeof(*text));
+    tree_sha256_init(stream);
+    text->stream = stream;
+}
 
 static void tree_text_reserve(tree_text_t *text, size_t extra)
 {
@@ -252,6 +262,11 @@ static void tree_text_append(tree_text_t *text, const char *value)
     if (!value)
         value = "";
     length = strlen(value);
+    if (text->stream)
+    {
+        tree_sha256_update(text->stream, (const unsigned char *)value, length);
+        return;
+    }
     tree_text_reserve(text, length);
     if (text->failed)
         return;
@@ -291,11 +306,16 @@ static void tree_text_finish_hash(tree_text_t *text, char out_hash[72])
     tree_sha256_ctx_t ctx;
     unsigned char digest[32];
 
-    tree_sha256_init(&ctx);
-    if (!text->failed && text->length > 0u)
-        tree_sha256_update(&ctx,
-                           (const unsigned char *)text->data, text->length);
-    tree_sha256_final(&ctx, digest);
+    if (text->stream)
+        tree_sha256_final(text->stream, digest);
+    else
+    {
+        tree_sha256_init(&ctx);
+        if (!text->failed && text->length > 0u)
+            tree_sha256_update(&ctx,
+                               (const unsigned char *)text->data, text->length);
+        tree_sha256_final(&ctx, digest);
+    }
     tree_hash_hex(digest, out_hash);
     free(text->data);
     text->data = NULL;
@@ -453,11 +473,12 @@ int pe_plo4_weighted_range_hash(const pe_plo4_weighted_range_t *range,
                                 char out_hash[72])
 {
     tree_text_t text;
+    tree_sha256_ctx_t stream;
     size_t i;
 
     if (!range || !out_hash || (range->count > 0u && !range->combos))
         return -1;
-    memset(&text, 0, sizeof(text));
+    tree_text_start_stream(&text, &stream);
     tree_text_append(&text, "pe-plo4-weighted-range/v1|");
     tree_text_append_u64(&text, (uint64_t)range->count);
     tree_text_append(&text, "|");
@@ -1112,10 +1133,11 @@ static int tree_build_node(tree_builder_t *builder, const pe_betting_state_t *st
 static void tree_hash_build(const pe_plo4_river_tree_t *tree, char out_hash[72])
 {
     tree_text_t text;
+    tree_sha256_ctx_t stream;
     const pe_plo4_river_tree_config_t *cfg = &tree->config;
     size_t i;
 
-    memset(&text, 0, sizeof(text));
+    tree_text_start_stream(&text, &stream);
     tree_text_append(&text, cfg->pot_limit ? "pe-plo4-river-tree/v1|" :
                                            "pe-nlhe-river-tree/v1|");
     tree_text_append_u64(&text, cfg->version);

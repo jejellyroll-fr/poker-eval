@@ -42,6 +42,18 @@ class RiverPreflightCliTests(unittest.TestCase):
             self.assertEqual(base["tree_hash"], changed["tree_hash"])
             self.assertNotEqual(base["estimate_hash"], changed["estimate_hash"])
 
+    def test_streamed_tree_hashes_match_existing_canonical_format(self):
+        hashes = {
+            "plo4": "sha256:2c4b891048a76b755c98620a80f1776eb5103b97b3eefe43bce6171a26186b02",
+            "nlhe": "sha256:38b48740434af4c12525a46f17fdf8557b8d8276779fd90845ac925bc78dc4bc",
+        }
+        for model, expected in hashes.items():
+            with self.subTest(model=model):
+                result, report = self.run_cli("--model", model, "--combos", 32,
+                                              "--bet", 0.5, "--raise", 0.5)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(report["tree_hash"], expected)
+
     def test_report_separates_exact_counts_and_peak_estimates(self):
         result, report = self.run_cli("--seat0-combos", 2, "--seat1-combos", 3,
                                       "--precision", "f32", "--bet", 0.5, "--raise", 0.5)
