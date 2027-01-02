@@ -7,6 +7,56 @@ import math
 from pathlib import Path
 import statistics
 
+# Match the predeclared gates in benchmarks/solver/plo4_cross_backend_matrix.py.
+PARITY_ABSOLUTE = 1e-6
+PARITY_RELATIVE = 1e-6
+
+
+def within_parity(actual, reference):
+    return abs(actual - reference) <= PARITY_ABSOLUTE + PARITY_RELATIVE * max(
+        abs(actual), abs(reference))
+
+
+def validate_quality(cell):
+    """Check the evidence behind the writer's eligibility flags before ranking."""
+    metrics = cell["metrics"]
+    if (cell.get("status") != "measured" or cell.get("invalid_reasons") != [] or
+            cell.get("implementations", {}).get("certification") != "cpu_fp64_exact" or
+            any(metrics.get(key) is not True for key in
+                ("certificate_all_certified", "parity_ok", "memory_within_budget"))):
+        raise ValueError("inconsistent quality eligibility")
+    runs = cell.get("runs")
+    if not isinstance(runs, list) or not runs:
+        raise ValueError("missing certified runs")
+    target = cell["target_mbb"]
+    if not isinstance(target, (int, float)) or not math.isfinite(target) or target <= 0:
+        raise ValueError("invalid target")
+    values, nash_values = [], []
+    for run in runs:
+        cert = run.get("certificate") or {}
+        if (run.get("complete") is not True or run.get("reached") is not True or
+                cert.get("verdict") != "certified" or cert.get("mode") != "exact" or
+                cert.get("tree_hash") != cell["game"]["tree_hash"] or
+                cert.get("range_hashes") != cell["game"]["range_hashes"]):
+            raise ValueError("invalid run certificate")
+        exp = (cert.get("exploitability") or {}).get("mbb_per_game")
+        if (type(exp) not in (int, float) or not math.isfinite(exp) or
+                exp < 0 or exp > target or
+                (run.get("certificate_metrics") or {}).get("exploitability_mbb_per_game") != exp):
+            raise ValueError("invalid certified target evidence")
+        nash = (cert.get("nashconv") or {}).get("chips")
+        if (type(nash) not in (int, float) or not math.isfinite(nash) or nash < 0 or
+                (run.get("certificate_metrics") or {}).get("nash_conv_chips") != nash):
+            raise ValueError("invalid certified Nash convergence evidence")
+        values.append(exp)
+        nash_values.append(nash)
+    for key, samples in (("certificate_exploitability_mbb_per_game", values),
+                         ("certificate_nash_conv_chips", nash_values)):
+        stat = metrics.get(key) or {}
+        if (stat.get("count") != len(samples) or stat.get("median") != statistics.median(samples) or
+                stat.get("max") != max(samples)):
+            raise ValueError("certificate summary differs from runs")
+
 
 def summarize(report):
     if report.get("schema") != "pe-plo4-cross-backend-matrix/v1":
@@ -36,7 +86,15 @@ def summarize(report):
             continue
         if cell["axes_differing_from_reference"] != ["precision"]:
             raise ValueError("comparison changes more than precision")
+        validate_quality(ref)
+        validate_quality(cell)
         a, b = ref["metrics"], cell["metrics"]
+        for run in cell["runs"]:
+            for key, reference_key in (
+                    ("exploitability_mbb_per_game", "certificate_exploitability_mbb_per_game"),
+                    ("nash_conv_chips", "certificate_nash_conv_chips")):
+                if not within_parity(run["certificate_metrics"][key], a[reference_key]["median"]):
+                    raise ValueError("certified quality differs from reference")
         def median(metrics, name):
             value = metrics[name]["median"]
             if not math.isfinite(value) or value <= 0:

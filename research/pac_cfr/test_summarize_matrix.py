@@ -34,6 +34,34 @@ class MatchedMatrixTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize({"schema": "unknown"})
 
+    def test_quality_flags_cannot_override_certificate_evidence(self):
+        root = Path(__file__).resolve().parents[2]
+        with gzip.open(root / "research/pac_cfr/sampled_matrix.json.gz", "rt") as source:
+            original = json.load(source)
+        for mutation in ("parity", "certificate", "game", "target", "summary", "reference_parity"):
+            with self.subTest(mutation=mutation):
+                report = copy.deepcopy(original)
+                cell = next(c for c in report["cells"] if c["precision"] == "adaptive" and c["valid"])
+                run = cell["runs"][0]
+                if mutation == "parity":
+                    cell["metrics"]["parity_ok"] = False
+                elif mutation == "certificate":
+                    run["certificate"]["verdict"] = "estimated"
+                elif mutation == "game":
+                    run["certificate"]["tree_hash"] = "different"
+                elif mutation == "target":
+                    run["certificate"]["exploitability"]["mbb_per_game"] = cell["target_mbb"] + 1
+                elif mutation == "summary":
+                    cell["metrics"]["certificate_exploitability_mbb_per_game"]["max"] += 1
+                else:
+                    exp = run["certificate"]["exploitability"]["mbb_per_game"] * 0.9
+                    run["certificate"]["exploitability"]["mbb_per_game"] = exp
+                    run["certificate_metrics"]["exploitability_mbb_per_game"] = exp
+                    cell["metrics"]["certificate_exploitability_mbb_per_game"].update(
+                        median=exp, max=exp)
+                with self.assertRaises(ValueError):
+                    summarize(report)
+
     def test_sampled_peak_requires_both_sides_and_cannot_be_below_final(self):
         root = Path(__file__).resolve().parents[2]
         with gzip.open(root / "benchmarks/baseline/pe_plo4_pac_cfr_matched_matrix.json.gz",
