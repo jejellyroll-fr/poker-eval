@@ -1,4 +1,6 @@
 """Compare native weighted settlement with independent integer pot allocation."""
+from research.cd_cfr.native_library import load_library
+
 import ctypes as C
 from itertools import product
 import os
@@ -70,7 +72,7 @@ def reference(data, weights):
 class NativeWeightedSettlementTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.library = C.CDLL(os.environ['PE_MULTIBOARD_SOLVER_LIB'])
+        cls.library = load_library(os.environ['PE_MULTIBOARD_SOLVER_LIB'])
         cls.settle = cls.library.pe_mb_settle_weighted
         cls.settle.argtypes = [C.POINTER(Input), C.POINTER(Weights), C.c_size_t, C.POINTER(Result)]
         cls.settle.restype = C.c_int
