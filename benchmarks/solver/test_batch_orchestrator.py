@@ -219,7 +219,7 @@ class CampaignValidationTests(unittest.TestCase):
                            stdout=subprocess.DEVNULL, check=True)
             binary_sha = hashlib.sha256(Path(binary).read_bytes()).hexdigest()
         else:
-            binary = "/synthetic/pe-plo4-lane-a"
+            binary = str((root / "pe-plo4-lane-a").resolve())
             binary_sha = "a" * 64
             data = json.dumps({"schema": "pe-plo4-lane-a-preflight/v1", "model": "plo4",
                 "street": "river", "verdict": "fits", "device_peak_bytes": 0, "profile_bytes": 10,
