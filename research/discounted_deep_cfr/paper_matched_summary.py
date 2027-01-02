@@ -54,7 +54,8 @@ def summarize(discounted, predictive):
                                "metrics": {**{k: distribution([r[k] for r in rows]) for k in fields},
                                            **{k: v for k, v in extra.items() if v["count"]},
                                            "peak_rss_bytes": distribution([
-                                               r["peak_rss_native"] if r["peak_rss_unit"] == "bytes" else None
+                                               (r["peak_rss_native"] if r["peak_rss_unit"] == "bytes" else
+                                                r["peak_rss_native"] * 1024 if r["peak_rss_unit"] == "KiB" else None)
                                                for r in rows])}})
     measured = any("resource_sizes" in r or "policy_forward_seconds" in r
                    for summary in (a, b) for r in summary["runs"])
