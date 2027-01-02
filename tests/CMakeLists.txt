@@ -1232,16 +1232,18 @@ if(Python3_Interpreter_FOUND)
     if(TARGET poker_solver)
         get_target_property(wave2_solver_type poker_solver TYPE)
         if(wave2_solver_type STREQUAL "SHARED_LIBRARY")
+            get_filename_component(wave2_compiler_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
             add_test(NAME pe_cd_cfr_kuhn_oracle
                 COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tests/test_cd_cfr_kuhn_oracle.py
                     $<TARGET_FILE:poker_solver>)
             set_tests_properties(pe_cd_cfr_kuhn_oracle PROPERTIES
+                ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR};POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}/src;POKER_EVAL_COMPILER_BIN=${wave2_compiler_bin}"
                 LABELS "solver;certificate;issue356" TIMEOUT 60)
             add_test(NAME pe_cd_cfr_kuhn_campaign
                 COMMAND Python3::Interpreter -m unittest research.cd_cfr.test_kuhn_campaign)
             set_tests_properties(pe_cd_cfr_kuhn_campaign PROPERTIES
                 WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
-                ENVIRONMENT "PE_CD_CFR_LIBRARY=$<TARGET_FILE:poker_solver>"
+                ENVIRONMENT "PYTHONPATH=${PROJECT_SOURCE_DIR};PE_CD_CFR_LIBRARY=$<TARGET_FILE:poker_solver>;POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}/src;POKER_EVAL_COMPILER_BIN=${wave2_compiler_bin}"
                 LABELS "solver;certificate;issue356" TIMEOUT 60)
             if(UNIX)
                 add_test(NAME pe_delta_sweep_rational_audit
@@ -1250,7 +1252,6 @@ if(Python3_Interpreter_FOUND)
                 set_tests_properties(pe_delta_sweep_rational_audit PROPERTIES
                     LABELS "solver;showdown;issue354" TIMEOUT 60)
             endif()
-            get_filename_component(wave2_compiler_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
             add_test(NAME pe_ordered_river_native
                 COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/test_wave2_runout_native.py)
             set_tests_properties(pe_ordered_river_native PROPERTIES
