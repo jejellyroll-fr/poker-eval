@@ -67,6 +67,11 @@ estimated local metrics and intervals when all decision rows are available.
 
 The intervals use a simultaneous Hoeffding bound for legal mass, reached
 mass and each BTN combo, at the requested `--reach-confidence` per estimate.
+Use `--reach-confidence-scope campaign` to allocate the error budget across
+all planned target scenarios, stacks and seed replicates by the union bound.
+Targets that use exact reach are included in this conservative count. Reports
+record the requested confidence, scope, family size and per-estimate confidence.
+The default scope is `case`.
 They assume independent draws from the declared ranges. Conditional ratios
 remain uninformative when the denominator cannot be bounded away from zero.
 Intervals describe sampling uncertainty in reach only. They exclude solver

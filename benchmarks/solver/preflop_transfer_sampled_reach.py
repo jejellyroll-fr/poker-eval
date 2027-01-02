@@ -14,6 +14,19 @@ METRIC_NAMES = (
 )
 
 
+def case_confidence(confidence, family_size):
+    """Allocate a family-wise error budget by the union bound."""
+    if (type(confidence) not in (int, float) or not 0 < confidence < 1
+            or type(family_size) is not int or family_size < 1):
+        raise ValueError("invalid family confidence or size")
+    if family_size == 1:
+        return confidence
+    per_case = math.nextafter(1.0 - (1.0 - confidence) / family_size, 1.0)
+    if per_case >= 1:
+        raise ValueError("family confidence cannot be represented per case")
+    return per_case
+
+
 def sampled_range_reach(range_profiles, history_actions, *, draws, seed, confidence=0.95,
                         button_seat=5):
     # Import here so the campaign can import this module without a cycle.
