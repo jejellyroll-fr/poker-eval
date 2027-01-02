@@ -37,3 +37,29 @@ Reproduce after building `pe-abstraction-policy-tradeoff`
 python3 benchmarks/solver/abstraction_multiboard.py \
   --binary /path/to/pe-abstraction-policy-tradeoff --output /path/to/new.json
 ```
+
+## Shared texture keys
+
+The [cross-board experiment](../../../benchmarks/baseline/pe_abstraction_cross_board_texture_macos_arm64.json)
+uses four boards with equal prior weight, including two distinct boards that
+share a native medium texture ID. A synthetic reference policy depends on the
+board. The projection averages action probabilities across boards sharing that
+ID, with private cards and information set kept exact. Each projected policy
+is evaluated by the exact original-game PLO4 river best response on its own
+board. The report includes projection error and both exploitabilities in chips
+per hand. A lower projected exploitability does not imply a faithful projection.
+
+```bash
+cmake --build build --target pe-abstraction-policy-tradeoff
+python3 -m benchmarks.solver.abstraction_cross_board_texture \
+  --binary build/tools/pe-abstraction-policy-tradeoff --output /tmp/texture.json
+PE_TEXTURE_BINARY=build/tools/pe-abstraction-policy-tradeoff \
+  python3 -m unittest benchmarks.solver.test_abstraction_cross_board_texture
+```
+
+The recorded fixture reduces 512 probability rows to 384, excluding key and
+model overhead. Its merged boards each have a maximum probability error of
+0.35. This isolates board texture merging with exact private identities. It
+does not measure strength bucketing across boards, trained strategy quality,
+or full-range memory. Independently trained per-board bucket numbers are not
+assumed to identify the same strength class.

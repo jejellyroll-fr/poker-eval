@@ -1,0 +1,49 @@
+{
+  "experiment": {
+    "schema": "pe-cross-board-texture/v1",
+    "texture_groups": 3,
+    "exact_board_groups": 4,
+    "combos_per_seat": 32,
+    "exact_probability_rows": 512,
+    "texture_probability_rows": 384,
+    "boards": [
+      {
+        "board_mask": "0000000000000721",
+        "texture_id": 0,
+        "projection_max_error": 0.35,
+        "reference_exploitability": 20.839507030739043,
+        "projected_exploitability": 19.78637794310006,
+        "joint_mass": 477.8125
+      },
+      {
+        "board_mask": "0000000000000722",
+        "texture_id": 0,
+        "projection_max_error": 0.35,
+        "reference_exploitability": 17.80528940483977,
+        "projected_exploitability": 19.716512017658594,
+        "joint_mass": 477.8125
+      },
+      {
+        "board_mask": "0004040000001041",
+        "texture_id": 2,
+        "projection_max_error": 0,
+        "reference_exploitability": 23.589118705035972,
+        "projected_exploitability": 23.589118705035972,
+        "joint_mass": 477.8125
+      },
+      {
+        "board_mask": "0001100000001060",
+        "texture_id": 1,
+        "projection_max_error": 0,
+        "reference_exploitability": 20.379320634401573,
+        "projected_exploitability": 20.379320634401573,
+        "joint_mass": 477.8125
+      }
+    ]
+  },
+  "binary_sha256": "cdd3403e41ed65228fb6e848573b9fd418cc8894bb56975a59649ebfb9ec1717",
+  "source_sha256": "27d6f99dff678bb41df8d9cc09135d8c9ed14969d34343f05f00571372b21ac0",
+  "runner_sha256": "e2fe5b75420a9495da62de9f51efce97ba6bb6c13a8d76011104c69322f4cb22",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "scope": "Equal board priors, exact private identities, native medium texture IDs. Synthetic board-dependent policy; exact PLO4 river BR per board. Exploitability is in chips per hand."
+}
