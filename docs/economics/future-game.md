@@ -303,3 +303,23 @@ publishing partial results. The cases use the declared matched-blind policy.
 ```sh
 ctest --test-dir build -R '^future_pool_oracle$' --output-on-failure
 ```
+
+## Independent horizon component checks
+
+The horizon runner v2 enumerates the declared matched-blind paths and ICM
+finish orders independently using rational arithmetic. It checks prize and
+bounty EV separately against the native exact result at every horizon.
+The report includes rational component values and sampled component
+differences. The five-standard-error check applies to total EV only.
+
+```sh
+python3 -m research.future_game.horizon_sensitivity \
+  --binary build/tools/pe-fgs-future --output /tmp/horizons-v2.json
+python3 -m unittest tests.test_future_component_oracle
+```
+
+The oracle supports two to six players, the stack or relative-weight policy,
+and up to eight hands. Its node budget includes ICM enumeration. Unsupported
+inputs or an exhausted budget fail the audit. The small model uses the big
+blind plus ante as the matched stake and rotates the button past eliminated
+seats. It does not model general betting or an equilibrium.

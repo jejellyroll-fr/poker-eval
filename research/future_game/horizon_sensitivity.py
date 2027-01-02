@@ -7,6 +7,8 @@ from pathlib import Path
 import platform
 import subprocess  # nosec B404
 
+from . import component_oracle
+
 FIXTURES = Path(__file__).with_name("horizon_fixtures.json")
 MAX_HANDS = 8
 
@@ -85,6 +87,11 @@ def run(binary, fixtures, samples=20000, seeds=(123, 456, 789), max_nodes=100000
         baseline = previous = None
         for horizon in range(horizon_limit + 1):
             exact = evaluate(binary, scenario, horizon, 0, 0, max_nodes)
+            oracle = component_oracle.evaluate(scenario, horizon, max_nodes)
+            for component in ("prize_ev", "bounty_ev"):
+                for player, expected in zip(exact["players"], oracle[component], strict=True):
+                    if not math.isclose(player[component], float(expected), rel_tol=1e-10, abs_tol=1e-10):
+                        raise ArithmeticError(f"{scenario['id']} horizon {horizon}: {component} differs from oracle")
             values = [p["total_ev"] for p in exact["players"]]
             if baseline is None:
                 baseline = values
@@ -98,20 +105,27 @@ def run(binary, fixtures, samples=20000, seeds=(123, 456, 789), max_nodes=100000
                 for p, ref in zip(mc["players"], exact["players"]):
                     difference = p["total_ev"] - ref["total_ev"]
                     se = p["standard_error"]
-                    errors.append({"difference": difference, "standard_errors": difference / se if se else None,
+                    errors.append({"difference": difference,
+                                   "prize_difference": p["prize_ev"] - ref["prize_ev"],
+                                   "bounty_difference": p["bounty_ev"] - ref["bounty_ev"],
+                                   "standard_errors": difference / se if se else None,
                                    "within_five_se": abs(difference) <= 5 * se + 1e-10})
                 sampled.append({"result": mc, "comparison": errors})
-            rows.append({"horizon": horizon, "exact": exact, "total_ev_changes": changes, "sampled": sampled})
+            rows.append({"horizon": horizon, "exact": exact,
+                         "component_oracle": {k: list(map(str, v)) if k.endswith("_ev") else v
+                                              for k, v in oracle.items()},
+                         "total_ev_changes": changes, "sampled": sampled})
         scenarios.append({"fixture": scenario, "horizons": rows})
     checks = [comparison["within_five_se"] for scenario in scenarios for row in scenario["horizons"]
               for sample in row["sampled"] for comparison in sample["comparison"]]
-    return {"schema": "future-game-horizon-report/v1", "units": document["units"],
+    return {"schema": "future-game-horizon-report/v2", "units": document["units"],
             "platform": platform.platform(), "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
             "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "fixture_sha256": hashlib.sha256(fixtures.read_bytes()).hexdigest(),
             "samples": samples, "seeds": seeds, "max_nodes_per_run": max_nodes,
             "five_se_checks": {"passed": sum(checks), "total": len(checks)},
-            "scope": "exact finite matched-blind policy and Monte Carlo path uncertainty; no equilibrium claim",
+            "scope": "rational component oracle and Monte Carlo total-EV path uncertainty; "
+                     "component differences are descriptive, no equilibrium claim",
             "scenarios": scenarios}
 
 
