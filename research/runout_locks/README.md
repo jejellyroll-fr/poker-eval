@@ -147,3 +147,14 @@ checks because they depend on the destination store's existing locks.
 Receipts made before the projection-weight digest was added cannot be replayed
 with this check. Pin the receipt through a trusted channel if authenticity is
 required. The digest checks consistency and does not authenticate its author.
+
+## Audit a batch
+
+Use `audit_batch(resolutions, receipt, expected_entries=...)` from
+`research.runout_locks.manifest` with the original dry runs and the receipt
+from `apply_batch`. Repeated requests are retained in the entry comparison,
+while destination slots are counted once. The audit checks source identities,
+entry and batch digests, backend capabilities and feasible applied counts.
+Pass independently pinned entries to check policy identities and digests.
+The compact result can be checked with `verify_manifest`. Applied counts
+describe changes in the destination store and may be zero on replay.

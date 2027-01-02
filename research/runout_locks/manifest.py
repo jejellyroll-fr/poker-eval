@@ -6,6 +6,7 @@ live CFR propagation. The full resolved rows remain available to the caller.
 from __future__ import annotations
 
 import re
+from collections import Counter
 
 from research.strategic_constraints.analysis_contract import canonical_digest, stable_infoset_key
 
@@ -114,4 +115,58 @@ def audit_manifest(resolution: dict, receipt: dict | None = None, *, policy_dige
 def verify_manifest(manifest: dict) -> bool:
     """Verify integrity of a compact manifest without requiring native storage."""
     payload = {key: value for key, value in manifest.items() if key != "manifest_digest"}
-    return manifest.get("schema") == SCHEMA and canonical_digest(payload) == manifest.get("manifest_digest")
+    return (manifest.get("schema") in (SCHEMA, "pe-ordered-river-batch-audit/v1") and
+            canonical_digest(payload) == manifest.get("manifest_digest"))
+
+
+def audit_batch(resolutions, receipt: dict, *, expected_entries=None) -> dict:
+    """Audit a detached batch against all of its original dry runs.
+
+    Applied counts describe unique destination slots, so overlapping requests
+    are counted once. An optional independently pinned entry list also checks
+    policy identities and digests.
+    """
+    resolutions = list(resolutions)
+    if not resolutions or receipt.get("schema") != "pe-runout-lock-batch/v1":
+        raise ValueError("unsupported or empty batch")
+    manifests = [audit_manifest(r) for r in resolutions]
+    identity_fields = ("tree_digest", "strategy_digest", "baseline_digest", "generation")
+    if any(len({r[field] for r in resolutions}) != 1 for field in identity_fields):
+        raise ValueError("batch resolutions have different source identities")
+    fields = ("request_digest", "resolved_digest", "projection_weights_digest")
+    entries = receipt.get("entries")
+    if not isinstance(entries, list) or not entries or any(not isinstance(e, dict) for e in entries):
+        raise ValueError("invalid batch entries")
+    if any(set(e) != {*fields, "policy_identity", "policy_digest"} or
+           any(not isinstance(e[f], str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", e[f])
+               for f in fields) or
+           not isinstance(e["policy_identity"], str) or not e["policy_identity"] or
+           not isinstance(e["policy_digest"], str) or
+           not re.fullmatch(r"sha256:[0-9a-f]{64}", e["policy_digest"]) for e in entries):
+        raise ValueError("invalid batch policy identity")
+    if Counter(tuple(e[f] for f in fields) for e in entries) != Counter(
+            tuple(r[f] for f in fields) for r in resolutions):
+        raise ValueError("batch entries do not match resolutions")
+    if entries != sorted(entries, key=canonical_digest) or receipt.get("batch_digest") != canonical_digest(entries):
+        raise ValueError("batch digest or entry order differs")
+    if expected_entries is not None and sorted(expected_entries, key=canonical_digest) != entries:
+        raise ValueError("batch policies differ from expected entries")
+    n, infosets, revision = (receipt.get(k) for k in ("applied_combos", "applied_infosets", "revision"))
+    slots = {(row["infoset"], row["combo"]) for r in resolutions for row in r["rows"]}
+    capacity = Counter(name for name, _ in slots)
+    if (type(n) is not int or type(infosets) is not int or type(revision) is not int or
+            not 0 <= infosets <= len(capacity) or not 0 <= n <= len(slots) or revision < 0 or
+            bool(n) != bool(infosets) or infosets > n or (n and not revision) or
+            n > sum(sorted(capacity.values(), reverse=True)[:infosets])):
+        raise ValueError("invalid batch applied counts")
+    if n and any(not r["detached_native_preview"]["eligible"] for r in resolutions):
+        raise ValueError("batch cannot apply an ineligible selection")
+    if receipt.get("backend") != "pe-storage-f64-detached/v1" or receipt.get("live_cfr") is not False:
+        raise ValueError("unsupported batch backend")
+    result = {"schema": "pe-ordered-river-batch-audit/v1",
+              "sources": {field: resolutions[0][field] for field in identity_fields},
+              "manifests": sorted(manifests, key=canonical_digest),
+              "entries": entries, "batch_digest": receipt["batch_digest"],
+              "transaction": {k: receipt[k] for k in
+                              ("backend", "revision", "applied_infosets", "applied_combos", "live_cfr")}}
+    return {**result, "manifest_digest": canonical_digest(result)}
