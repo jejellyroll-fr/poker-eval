@@ -10,7 +10,8 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from .cpu_numeric_budget import CASES, TIMING_WORKLOAD, input_digest, replay_case
+from .cpu_numeric_budget import (CASES, TIMING_WORKLOAD, input_digest, replay_case,
+                                 validate_report_identity)
 from .policy_value_budget import policy_value
 
 
@@ -34,6 +35,7 @@ def assess(report, case, kernel):
     try:
         evidence = report["cases"][case]
         if report["schema"] == "pac-cpu-numeric-probe/v3":
+            validate_report_identity(report)
             replay_case(case, evidence)
         arithmetic = evidence["arithmetic"]
         if (evidence["status"] != "evaluated" or
