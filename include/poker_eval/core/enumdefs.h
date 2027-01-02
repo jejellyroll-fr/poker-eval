@@ -192,11 +192,12 @@ extern POKEREVAL_EXPORT int enumSampleDoubleBoard(
     enum_result_t *result);
 extern POKEREVAL_EXPORT enum_gameparams_t *enumGameParams(enum_game_t game);
 
-/* Commit each player's Crazy Pineapple discard. `board` must contain at
- * least a flop; only its first three cards inform the decision. Returns 0 on
- * success, 1 if the flop is unknown or a pocket is malformed. */
+/* A card mask has no street order. Supply exactly the three flop cards when
+ * committing a Crazy Pineapple discard. Returns 0 on success. */
 extern POKEREVAL_EXPORT int pe_crazy_pineapple_commit(
     StdDeck_CardMask pockets[], int npockets, StdDeck_CardMask board,
     StdDeck_CardMask dead, StdDeck_CardMask committed[]);
+extern POKEREVAL_EXPORT int pe_crazy_pineapple_flop_valid(
+    StdDeck_CardMask board, StdDeck_CardMask flop);
 
 #endif

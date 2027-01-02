@@ -48,6 +48,48 @@ class PineappleTests(unittest.TestCase):
                     self.poker.calculate_range_equity(
                         game, [["AsAd"], ["QsQdJh"]], board_card_strings=self.board)
 
+    def test_crazy_streets_and_range_routes(self):
+        # The turn and river sort before some flop cards in the native mask.
+        boards = (["As", "Kh", "Qd", "2c", "3c"],
+                  ["As", "Kh", "Qd", "2c"],
+                  ["2c", "Kh", "Qd", "As", "3c"])
+        pockets = [["Jh", "Th", "9d"], ["Ac", "Ad", "7s"]]
+        ranges = [["".join(hand)] for hand in pockets]
+        for board in boards:
+            for game in ("pineapple_crazy", "pineapple-crazy", "pa_crazy"):
+                with self.subTest(board=board, game=game):
+                    direct = self.poker.poker_eval(game=game, pockets=pockets, board=board)
+                    ranged = self.poker.calculate_range_equity(game, ranges, board_card_strings=board)
+                    multi = self.poker.calculate_multiway_equity(game, ranges, [1, 1], board_card_strings=board)
+                    for seat in range(2):
+                        expected = direct["eval"][seat]["ev"] / 1000
+                        # Direct poker_eval reports integer permille EV.
+                        self.assertAlmostEqual(expected, ranged["eval"][seat]["ev"], delta=0.0011)
+                        self.assertAlmostEqual(ranged["eval"][seat]["ev"], multi["players"][seat]["equity"])
+
+    def test_crazy_requires_flop_in_all_routes(self):
+        ranges = [["".join(hand)] for hand in self.pockets]
+        for board in ([], self.board[:1], self.board[:2]):
+            with self.subTest(board=board):
+                with self.assertRaises(ValueError):
+                    self.poker.poker_eval(game="pineapple_crazy", pockets=self.pockets, board=board)
+                with self.assertRaises(ValueError):
+                    self.poker.calculate_range_equity("pineapple_crazy", ranges, board_card_strings=board)
+                with self.assertRaises(ValueError):
+                    self.poker.calculate_multiway_equity("pineapple_crazy", ranges, [1, 1], board_card_strings=board)
+
+    def test_same_board_mask_different_flop_changes_discard(self):
+        pockets = [["4d", "2d", "Js"], ["3h", "As", "7c"]]
+        ranges = [["".join(hand)] for hand in pockets]
+        boards = (["Qs", "2c", "Qh", "Ts", "7d"], ["Ts", "7d", "Qs", "2c", "Qh"])
+        for board, expected in zip(boards, (1.0, 0.0)):
+            direct = self.poker.poker_eval(game="pineapple_crazy", pockets=pockets, board=board)
+            ranged = self.poker.calculate_range_equity("pineapple_crazy", ranges, board_card_strings=board)
+            multi = self.poker.calculate_multiway_equity("pineapple_crazy", ranges, [1, 1], board_card_strings=board)
+            self.assertEqual(direct["eval"][0]["ev"] / 1000, expected)
+            self.assertEqual(ranged["eval"][0]["ev"], expected)
+            self.assertEqual(multi["players"][0]["equity"], expected)
+
 
 if __name__ == "__main__":
     unittest.main()

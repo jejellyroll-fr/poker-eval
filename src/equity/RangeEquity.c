@@ -96,6 +96,7 @@ static void range_equity_evaluate_matchup(
     int num_players,
     StdDeck_CardMask board,
     StdDeck_CardMask dead_cards_initial,
+    StdDeck_CardMask flop,
     bool use_montecarlo,
     int iterations_if_montecarlo,
     int orderflag,
@@ -121,17 +122,26 @@ static void range_equity_evaluate_matchup(
     if (game == game_sdholdem || game == game_sdholdem_straight_first)
         effective_dead_cards = dead_cards_initial;
 
+    StdDeck_CardMask committed[ENUM_MAXPLAYERS];
+    StdDeck_CardMask *hands = current_selection;
+    if (game == game_pineapple_crazy) {
+        if (pe_crazy_pineapple_commit(current_selection, num_players, flop,
+                                      dead_cards_initial, committed))
+            return;
+        game = game_holdem;
+        hands = committed;
+    }
     int ret_eval;
     int num_cards_on_board = StdDeck_numCards(board);
     if (use_montecarlo)
     {
-        ret_eval = enumSampleBatched(game, current_selection, board, effective_dead_cards,
+        ret_eval = enumSampleBatched(game, hands, board, effective_dead_cards,
                               num_players, num_cards_on_board, iterations_if_montecarlo,
                               orderflag, &matchup_result);
     }
     else
     {
-        ret_eval = enumExhaustive_dispatch(game, current_selection, board, effective_dead_cards,
+        ret_eval = enumExhaustive_dispatch(game, hands, board, effective_dead_cards,
                                            num_players, num_cards_on_board, orderflag,
                                            &matchup_result);
     }
@@ -167,6 +177,7 @@ static void iterate_range_matchups_recursive_legacy(
     int num_players,
     StdDeck_CardMask board,
     StdDeck_CardMask dead_cards_initial, // Original dead cards
+    StdDeck_CardMask flop,
     int nboard_cards_to_deal,
     bool use_montecarlo,
     int iterations_if_montecarlo,
@@ -236,12 +247,12 @@ static void iterate_range_matchups_recursive_legacy(
             RANGE_DEBUG("RangeEquity: evaluating matchup at leaf (weight %.6f)\n", new_weight);
             range_equity_evaluate_matchup(current_selection, new_weight, p_total_weight,
                                           p_total_valid_matchups, game, num_players,
-                                          board, dead_cards_initial, use_montecarlo,
+                                          board, dead_cards_initial, flop, use_montecarlo,
                                           iterations_if_montecarlo, orderflag, weighted_agg);
         } else {
              iterate_range_matchups_recursive_legacy(current_player_idx + 1, current_selection, new_weight, p_total_weight, p_total_valid_matchups,
                                             p_total_skipped_hands, game, player_ranges, num_players, board,
-                                            dead_cards_initial, nboard_cards_to_deal, use_montecarlo,
+                                            dead_cards_initial, flop, nboard_cards_to_deal, use_montecarlo,
                                             iterations_if_montecarlo, orderflag, aggregated_results, weighted_agg);
         }
     }
@@ -259,6 +270,7 @@ static void iterate_range_matchups_prefiltered(
     int num_players,
     StdDeck_CardMask board,
     StdDeck_CardMask dead_cards_initial,
+    StdDeck_CardMask flop,
     bool use_montecarlo,
     int iterations_if_montecarlo,
     int orderflag,
@@ -269,7 +281,7 @@ static void iterate_range_matchups_prefiltered(
         RANGE_DEBUG("RangeEquity: evaluating matchup at leaf (weight %.6f)\n", current_weight);
         range_equity_evaluate_matchup(current_selection, current_weight, p_total_weight,
                                       p_total_valid_matchups, game, num_players,
-                                      board, dead_cards_initial, use_montecarlo,
+                                      board, dead_cards_initial, flop, use_montecarlo,
                                       iterations_if_montecarlo, orderflag, weighted_agg);
         return;
     }
@@ -300,6 +312,7 @@ static void iterate_range_matchups_prefiltered(
                                            num_players,
                                            board,
                                            dead_cards_initial,
+                                           flop,
                                            use_montecarlo,
                                            iterations_if_montecarlo,
                                            orderflag,
@@ -307,12 +320,13 @@ static void iterate_range_matchups_prefiltered(
     }
 }
 
-int CalculateEquityForRangesStats(
+int CalculateEquityForRangesStatsWithFlop(
     enum_game_t game,
     const PlayerRange player_ranges[],
     int num_players,
     StdDeck_CardMask board,
     StdDeck_CardMask dead_cards_initial,
+    StdDeck_CardMask flop,
     int nboard_cards_to_deal,
     bool use_montecarlo,
     int iterations_if_montecarlo,
@@ -320,6 +334,7 @@ int CalculateEquityForRangesStats(
     enum_result_t* aggregated_results,
     RangeEquityStats* stats
 ) {
+    if (game == game_pineapple_crazy && !pe_crazy_pineapple_flop_valid(board, flop)) return -1;
     if (range_combo_validate_shortdeck(game, player_ranges, num_players) != 0) return -1;
     if (stats)
         memset(stats->ev_variance, 0, sizeof(stats->ev_variance));
@@ -329,9 +344,16 @@ int CalculateEquityForRangesStats(
         if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: Invalid number of players: %d\n", num_players);
         return -1;
     }
-    if (!aggregated_results) {
+    if (!player_ranges || !aggregated_results) {
         if (range_equity_trace_enabled()) fprintf(stderr, "RangeEquity: " "Error: aggregated_results pointer is NULL.\n");
         return -1;
+    }
+    if (game == game_pineapple_crazy) {
+        for (int p = 0; p < num_players; ++p) {
+            if (player_ranges[p].count < 0 || !player_ranges[p].hand_masks) return -1;
+            for (int i = 0; i < player_ranges[p].count; ++i)
+                if (StdDeck_numCards(player_ranges[p].hand_masks[i]) != 3) return -1;
+        }
     }
 
     range_combo_mode_t combo_mode = range_combo_resolve_mode();
@@ -504,7 +526,7 @@ int CalculateEquityForRangesStats(
         iterate_range_matchups_prefiltered(0, current_selection, used_mask_init, 1.0,
                                            &total_weight, &total_valid_matchups,
                                            game, combo_buffers, num_players,
-                                           board, dead_cards_initial, use_montecarlo,
+                                           board, dead_cards_initial, flop, use_montecarlo,
                                            per_matchup_iterations, orderflag,
                                            &weighted_results);
     }
@@ -512,7 +534,7 @@ int CalculateEquityForRangesStats(
     {
         iterate_range_matchups_recursive_legacy(0, current_selection, 1.0, &total_weight, &total_valid_matchups,
                                          &total_skipped_hands, game, player_ranges, num_players,
-                                         board, dead_cards_initial, nboard_cards_to_deal,
+                                         board, dead_cards_initial, flop, nboard_cards_to_deal,
                                          use_montecarlo, per_matchup_iterations,
                                          orderflag, aggregated_results, &weighted_results);
     }
@@ -550,6 +572,29 @@ int CalculateEquityForRangesStats(
             range_combo_buffer_free(&combo_buffers[i]);
     }
     return total_valid_matchups;
+}
+
+int CalculateEquityForRangesStats(
+    enum_game_t game, const PlayerRange player_ranges[], int num_players,
+    StdDeck_CardMask board, StdDeck_CardMask dead_cards_initial,
+    int nboard_cards_to_deal, bool use_montecarlo, int iterations_if_montecarlo,
+    int orderflag, enum_result_t *aggregated_results, RangeEquityStats *stats)
+{
+    /* A board mask is an unambiguous flop only when it has three cards. */
+    return CalculateEquityForRangesStatsWithFlop(game, player_ranges, num_players,
+        board, dead_cards_initial, board, nboard_cards_to_deal, use_montecarlo,
+        iterations_if_montecarlo, orderflag, aggregated_results, stats);
+}
+
+int CalculateEquityForRangesWithFlop(
+    enum_game_t game, const PlayerRange player_ranges[], int num_players,
+    StdDeck_CardMask board, StdDeck_CardMask dead_cards_initial, StdDeck_CardMask flop,
+    int nboard_cards_to_deal, bool use_montecarlo, int iterations_if_montecarlo,
+    int orderflag, enum_result_t *aggregated_results)
+{
+    return CalculateEquityForRangesStatsWithFlop(game, player_ranges, num_players,
+        board, dead_cards_initial, flop, nboard_cards_to_deal, use_montecarlo,
+        iterations_if_montecarlo, orderflag, aggregated_results, NULL);
 }
 
 int CalculateEquityForRanges(

@@ -41,6 +41,13 @@ int CalculateEquityForRangesStats(
     RangeEquityStats *stats
 );
 
+/* Explicit flop preserves street order for Crazy Pineapple board masks. */
+int CalculateEquityForRangesStatsWithFlop(
+    enum_game_t game, const PlayerRange player_ranges[], int num_players,
+    StdDeck_CardMask board, StdDeck_CardMask dead_cards_initial, StdDeck_CardMask flop,
+    int nboard_cards_to_deal, bool use_montecarlo, int iterations_if_montecarlo,
+    int orderflag, enum_result_t *aggregated_results, RangeEquityStats *stats);
+
 typedef struct {
     double total_weight;
     double total_weighted_samples;

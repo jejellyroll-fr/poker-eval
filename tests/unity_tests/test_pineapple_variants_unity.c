@@ -172,8 +172,8 @@ static void test_crazy_requires_a_flop(void) {
   enumResultFree(&result);
 }
 
-/* Turn and river states are supported: the flop still drives the decision. */
-static void test_crazy_accepts_turn_and_river(void) {
+/* A mask alone cannot identify the flop on later streets. */
+static void test_crazy_rejects_ambiguous_board_masks(void) {
   for (int nboard = 4; nboard <= 5; ++nboard) {
     StdDeck_CardMask pockets[2], board, dead;
     enum_result_t result;
@@ -181,11 +181,8 @@ static void test_crazy_accepts_turn_and_river(void) {
     deal_sample(pockets, &board, nboard);
     StdDeck_CardMask_RESET(dead);
 
-    TEST_ASSERT_EQUAL_INT(0, enumExhaustive(game_pineapple_crazy, pockets, board,
-                                            dead, 2, nboard, 0, &result));
-    TEST_ASSERT_TRUE(result.nsamples > 0);
-    TEST_ASSERT_DOUBLE_WITHIN(1e-9, 1.0,
-                              equity_of(&result, 0) + equity_of(&result, 1));
+    TEST_ASSERT_NOT_EQUAL_INT(0, enumExhaustive(game_pineapple_crazy, pockets, board,
+                                                dead, 2, nboard, 0, &result));
     enumResultFree(&result);
   }
 }
@@ -241,7 +238,7 @@ int main(void) {
   RUN_TEST(test_lazy_matches_pineapple);
   RUN_TEST(test_crazy_differs_from_lazy_on_the_flop);
   RUN_TEST(test_crazy_requires_a_flop);
-  RUN_TEST(test_crazy_accepts_turn_and_river);
+  RUN_TEST(test_crazy_rejects_ambiguous_board_masks);
   RUN_TEST(test_monte_carlo_paths);
   RUN_TEST(test_ordering_supported);
   return UNITY_END();

@@ -450,6 +450,32 @@ static int py_validate_extended_board(StdDeck_CardMask board, StdDeck_CardMask d
          py_extended_add_unique(&used, dead);
 }
 
+static int PyList2CardMask(PyObject *object, CardMask *cardsp);
+
+static int py_crazy_flop(PyObject *board_list, StdDeck_CardMask *flop)
+{
+  StdDeck_CardMask board;
+  if (!PyList_Check(board_list) || PyList_Size(board_list) < 3 || PyList_Size(board_list) > 5) {
+    PyErr_SetString(PyExc_ValueError, "Crazy Pineapple requires an ordered board of 3 to 5 cards");
+    return -1;
+  }
+  if (PyList2CardMask(board_list, &board) < 0) return -1;
+  if (StdDeck_numCards(board) != PyList_Size(board_list)) {
+    PyErr_SetString(PyExc_ValueError, "Duplicate Crazy Pineapple board cards");
+    return -1;
+  }
+  PyObject *first = PyList_GetSlice(board_list, 0, 3);
+  if (!first) return -1;
+  int count = PyList2CardMask(first, flop);
+  Py_DECREF(first);
+  if (count < 0) return -1;
+  if (StdDeck_numCards(*flop) != 3) {
+    PyErr_SetString(PyExc_ValueError, "Crazy Pineapple flop must contain three distinct cards");
+    return -1;
+  }
+  return 0;
+}
+
 /* Games whose dealing plan the binding's own loops cannot express: the core
    enumerator deals them from the pockets and board as given.  Fusion deals the
    board and future hole cards; the draw games deal each pocket up to its full
@@ -1637,12 +1663,46 @@ poker_eval(PyObject *self, PyObject *args, PyObject *keywds)
     }
   }
 
+  StdDeck_CardMask crazy_flop;
+  if (params->game == game_pineapple_crazy) {
+    StdDeck_CardMask used;
+    StdDeck_CardMask_RESET(used);
+    if (py_crazy_flop(pyboard, &crazy_flop) < 0) goto err;
+    if (StdDeck_numCards(board_cards) != PyList_Size(pyboard) ||
+        py_extended_add_unique(&used, board_cards) < 0 ||
+        py_extended_add_unique(&used, dead_cards) < 0) {
+      if (!PyErr_Occurred()) PyErr_SetString(PyExc_ValueError, "Duplicate board cards");
+      goto err;
+    }
+    for (i = 0; i < pockets_size; ++i)
+      if (StdDeck_numCards(pockets[i]) != 3 || py_extended_add_unique(&used, pockets[i]) < 0) {
+        if (!PyErr_Occurred()) PyErr_SetString(PyExc_ValueError, "Crazy Pineapple requires three-card pockets");
+        goto err;
+      }
+  }
+
   {
     enum_result_t cresult;
     int err;
     memset(&cresult, '\0', sizeof(enum_result_t));
 
-    if (iterations > 0)
+    if (params->game == game_pineapple_crazy) {
+      StdDeck_CardMask committed[ENUM_MAXPLAYERS], excluded = dead_cards;
+      if (pe_crazy_pineapple_commit(pockets, pockets_size, crazy_flop, dead_cards, committed)) {
+        PyErr_SetString(PyExc_ValueError, "Invalid Crazy Pineapple pockets");
+        goto err;
+      }
+      for (i = 0; i < pockets_size; ++i) StdDeck_CardMask_OR(excluded, excluded, pockets[i]);
+      if (iterations > 0) {
+        if (has_seed) pe_rng_seed_current(seed);
+        err = enumSample(game_holdem, committed, board_cards, excluded, pockets_size,
+                         StdDeck_numCards(board_cards), iterations, 0, &cresult);
+      } else {
+        err = enumExhaustive_dispatch(game_holdem, committed, board_cards, excluded,
+                                       pockets_size, StdDeck_numCards(board_cards), 0, &cresult);
+      }
+    }
+    else if (iterations > 0)
     {
       /* Only sampling draws from the stream: an exhaustive call must leave it
          untouched even when a seed is passed. */
@@ -2220,6 +2280,13 @@ static PyObject *py_calculate_equity_for_ranges(PyObject *self, PyObject *args)
       py_validate_extended_board(board_mask, dead_mask_initial, nboard_cards_to_deal) < 0)
     goto cleanup;
 
+  StdDeck_CardMask range_flop;
+  StdDeck_CardMask_RESET(range_flop);
+  if (game == game_pineapple_crazy &&
+      (py_crazy_flop(py_board_list, &range_flop) < 0 ||
+       py_validate_extended_board(board_mask, dead_mask_initial, nboard_cards_to_deal) < 0))
+    goto cleanup;
+
   if (enumResultAlloc(&aggregated_results, num_players, enum_ordering_mode_none) != 0)
   {
     PyErr_SetString(PyExc_MemoryError, "Failed to allocate enum_result_t for aggregated results.");
@@ -2231,8 +2298,8 @@ static PyObject *py_calculate_equity_for_ranges(PyObject *self, PyObject *args)
     pe_rng_seed_current(seed);
 
   memset(&range_stats, 0, sizeof(range_stats));
-  total_matchups = CalculateEquityForRangesStats(game, c_player_ranges, num_players, board_mask,
-                                                dead_mask_initial, nboard_cards_to_deal,
+  total_matchups = CalculateEquityForRangesStatsWithFlop(game, c_player_ranges, num_players, board_mask,
+                                                dead_mask_initial, range_flop, nboard_cards_to_deal,
                                                 use_montecarlo, iterations_if_montecarlo,
                                                 orderflag, &aggregated_results, &range_stats);
 
@@ -2614,6 +2681,13 @@ static PyObject *calculate_multiway_equity(PyObject *self, PyObject *args, PyObj
       py_validate_extended_board(board_mask, dead_mask_initial, nboard_cards_to_deal) < 0)
     goto cleanup_multi;
 
+  StdDeck_CardMask multi_flop;
+  StdDeck_CardMask_RESET(multi_flop);
+  if (game == game_pineapple_crazy &&
+      (py_crazy_flop(py_board_list, &multi_flop) < 0 ||
+       py_validate_extended_board(board_mask, dead_mask_initial, nboard_cards_to_deal) < 0))
+    goto cleanup_multi;
+
   MultiwayPotState state;
   state.ranges = c_player_ranges;
   state.stack_sizes = c_stack_sizes;
@@ -2631,7 +2705,7 @@ static PyObject *calculate_multiway_equity(PyObject *self, PyObject *args, PyObj
   if (has_seed && use_montecarlo)
     pe_rng_seed_current(seed);
 
-  total_matchups = CalculateMultiwayEquity(game, &state, board_mask, dead_mask_initial,
+  total_matchups = CalculateMultiwayEquityWithFlop(game, &state, board_mask, dead_mask_initial, multi_flop,
                                                nboard_cards_to_deal, &options, &result);
 
   if (total_matchups < 0)

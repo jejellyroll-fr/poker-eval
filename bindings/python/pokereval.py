@@ -341,8 +341,9 @@ Examples:
                     "omaha58": 5, "omaha6": 6, "o6": 6, "omaha86": 6,
                     "o86": 6, "omaha68": 6}.get(
                         re.sub(r"[-_\s]", "", game))
-        pineapple = game in ("pineapple", "pineapple8", "pineapple_crazy",
-                             "pineapple_lazy", "pa", "pa8", "pacrazy", "palazy")
+        pineapple = re.sub(r"[-_\s]", "", game) in (
+            "pineapple", "pineapple8", "pineapplecrazy", "pineapplelazy",
+            "pa", "pa8", "pacrazy", "palazy")
         stud = "stud" in game or game in ("soko", "sökö") or game == "razz"
         blocked = {c.lower() for c in board_card_strings + dead_card_strings}
         suits = "hdcs"
