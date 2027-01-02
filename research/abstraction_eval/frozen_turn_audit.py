@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 from . import independent_turn_br as oracle
+from . import independent_plo_rank as ranks
 from . import matched_turn_quality as matched
 
 
@@ -25,13 +26,25 @@ def decode_policy(records):
     return policy
 
 
+def verified_deals(spec):
+    """Cross-check legal deals, chance weights and showdown outcomes."""
+    original = matched.multi.make_deals(spec["hands"])
+    independent = ranks.deals(spec)
+    if len(original) != len(independent):
+        raise ValueError("independent legal deal count differs")
+    for a, b in zip(original, independent):
+        if a[:5] != b[:5] or not math.isclose(a[5], b[5], rel_tol=1e-12, abs_tol=1e-15):
+            raise ValueError("independent showdown or chance weight differs")
+    return original
+
+
 def run(sizes=(4, 5, 6), checkpoints=(10, 100, 500)):
     if not sizes or len(set(sizes)) != len(sizes) or not set(sizes) <= {4, 5, 6}:
         raise ValueError("invalid PLO sizes")
     runs = []
     for size in sizes:
         spec = matched.specification(size)
-        deals = matched.multi.make_deals(spec["hands"])
+        deals = verified_deals(spec)
         for mode in matched.game.MODES:
             policies = {}
             def observe(iteration, policy):
@@ -69,7 +82,7 @@ def audit(report):
         if matched.digest(spec) != run["fixture_sha256"] or matched.digest(run["specification"]) != matched.digest(spec):
             raise ValueError("fixture or evaluator source changed")
         if size not in deals_by_size:
-            deals_by_size[size] = matched.multi.make_deals(spec["hands"])
+            deals_by_size[size] = verified_deals(spec)
         deals = deals_by_size[size]
         if run["legal_deals"] != len(deals) or [c["checkpoint"]["iteration"] for c in run["checkpoints"]] != checkpoints:
             raise ValueError("incomplete deal or checkpoint coverage")

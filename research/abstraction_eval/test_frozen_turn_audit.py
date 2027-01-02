@@ -3,9 +3,11 @@ import gzip
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from . import frozen_turn_audit as frozen
 from . import independent_turn_br as oracle
+from . import independent_plo_rank as ranks
 from . import plo_turn_quality as game
 
 
@@ -40,6 +42,26 @@ class FrozenTurnAuditTests(unittest.TestCase):
         records = frozen.encode_policy(game.uniform_policy(game.deals()))
         with self.assertRaises(ValueError):
             frozen.decode_policy(records + records[:1])
+
+    def test_independent_ranks_and_deal_validation(self):
+        wheel = ("Ac", "2c", "3c", "4c", "5c")
+        six = ("2c", "3c", "4c", "5c", "6c")
+        quads = ("Ac", "Ad", "Ah", "As", "Kc")
+        self.assertLess(ranks.five_score(wheel), ranks.five_score(six))
+        self.assertLess(ranks.five_score(quads), ranks.five_score(wheel))
+        with self.assertRaises(ValueError):
+            ranks.five_score(("Ac",) * 5)
+        spec = frozen.matched.specification(4)
+        rows = frozen.verified_deals(spec)
+        bad = list(rows)
+        bad[0] = (*bad[0][:4], 0. if bad[0][4] != 0 else 1., bad[0][5])
+        with patch.object(frozen.matched.multi, "make_deals", return_value=bad):
+            with self.assertRaisesRegex(ValueError, "showdown"):
+                frozen.verified_deals(spec)
+        bad[0] = (*rows[0][:5], rows[0][5] * 2)
+        with patch.object(frozen.matched.multi, "make_deals", return_value=bad):
+            with self.assertRaisesRegex(ValueError, "weight"):
+                frozen.verified_deals(spec)
 
 
 if __name__ == "__main__":

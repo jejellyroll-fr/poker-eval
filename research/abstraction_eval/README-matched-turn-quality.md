@@ -44,14 +44,18 @@ The [frozen policy archive](frozen_turn_policies_v1.json.gz) contains all
 36 checkpoints for the three hand widths and four abstraction modes. The
 independent evaluator enumerates the public betting tree and groups compatible
 deals by revealed cards and the responding player's private hand. It verifies
-the policy value and each unrestricted unilateral gain. Showdown shares and
-chance weights come from the declared finite fixture and its pinned ranker.
+the policy value and each unrestricted unilateral gain. An independent
+bit-mask ranker and rational chance enumeration also cross-check every
+showdown and deal weight against the training fixture.
 The audit checks complete policy coverage, hashes and checkpoint coverage.
-It does not certify full-deck play or independently validate the hand ranker.
+It does not certify full-deck play. The separate exhaustive five-card control
+checks all 2,598,960 hands, 7,462 distinct ranks and the standard category
+counts against the training ranker.
 
 ```sh
 python3 -m research.abstraction_eval.frozen_turn_audit \
   --output research/abstraction_eval/frozen_turn_policies_v1.json.gz --audit
 python3 -m research.abstraction_eval.frozen_turn_audit --output /tmp/new-frozen.json.gz
 python3 -m unittest research.abstraction_eval.test_frozen_turn_audit
+python3 -m research.abstraction_eval.independent_plo_rank
 ```
