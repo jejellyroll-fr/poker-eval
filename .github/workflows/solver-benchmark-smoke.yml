@@ -60,6 +60,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install benchmark test dependencies
+        run: python3 -m pip install numpy==2.4.6
+
       - name: Configure solver-only build
         run: |
           cmake -S . -B build \
