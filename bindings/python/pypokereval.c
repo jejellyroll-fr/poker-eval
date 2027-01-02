@@ -407,6 +407,22 @@ static int py_omaha_extended_hole_count(enum_game_t game)
   return 0;
 }
 
+static int py_validate_range_weight_product(const PlayerRange *ranges, int count)
+{
+  double product = 1.0;
+  for (int p = 0; p < count; ++p)
+  {
+    double next = product * ranges[p].total_weight;
+    if (!isfinite(next) || (product > 0.0 && ranges[p].total_weight > 0.0 && next == 0.0))
+    {
+      PyErr_SetString(PyExc_ValueError, "Combined range weight must be representable as a finite double.");
+      return -1;
+    }
+    product = next;
+  }
+  return 0;
+}
+
 static int py_validate_extended_mask(StdDeck_CardMask mask, int expected,
                                      int player, int hand)
 {
@@ -2183,9 +2199,9 @@ static PyObject *py_calculate_equity_for_ranges(PyObject *self, PyObject *args)
             PyErr_Format(PyExc_TypeError, "Weight at player %d, hand %d must be convertible to float.", p, h);
             goto cleanup;
           }
-          if (weight_value < 0.0)
+          if (!isfinite(weight_value) || weight_value < 0.0)
           {
-            PyErr_Format(PyExc_ValueError, "Weight at player %d, hand %d cannot be negative.", p, h);
+            PyErr_Format(PyExc_ValueError, "Weight at player %d, hand %d must be finite and nonnegative.", p, h);
             goto cleanup;
           }
         }
@@ -2245,6 +2261,11 @@ static PyObject *py_calculate_equity_for_ranges(PyObject *self, PyObject *args)
       {
         total_weight += weights_buffer[h];
       }
+      if (!isfinite(total_weight))
+      {
+        PyErr_Format(PyExc_ValueError, "Total weight for player %d must be finite.", p);
+        goto cleanup;
+      }
       c_player_ranges[p].total_weight = total_weight;
     }
     else
@@ -2252,6 +2273,9 @@ static PyObject *py_calculate_equity_for_ranges(PyObject *self, PyObject *args)
       c_player_ranges[p].total_weight = (double)c_player_ranges[p].count;
     }
   }
+
+  if (py_validate_range_weight_product(c_player_ranges, num_players) < 0)
+    goto cleanup;
 
   StdDeck_CardMask board_mask;
   StdDeck_CardMask_RESET(board_mask);
@@ -2572,9 +2596,9 @@ static PyObject *calculate_multiway_equity(PyObject *self, PyObject *args, PyObj
             PyErr_Format(PyExc_TypeError, "Weight at player %d, hand %d must be convertible to float.", p, h);
             goto cleanup_multi;
           }
-          if (weight_value < 0.0)
+          if (!isfinite(weight_value) || weight_value < 0.0)
           {
-            PyErr_Format(PyExc_ValueError, "Weight at player %d, hand %d cannot be negative.", p, h);
+            PyErr_Format(PyExc_ValueError, "Weight at player %d, hand %d must be finite and nonnegative.", p, h);
             goto cleanup_multi;
           }
         }
@@ -2634,6 +2658,11 @@ static PyObject *calculate_multiway_equity(PyObject *self, PyObject *args, PyObj
       {
         total_weight += weights_buffer[h];
       }
+      if (!isfinite(total_weight))
+      {
+        PyErr_Format(PyExc_ValueError, "Total weight for player %d must be finite.", p);
+        goto cleanup_multi;
+      }
       c_player_ranges[p].total_weight = total_weight;
     }
     else
@@ -2641,6 +2670,9 @@ static PyObject *calculate_multiway_equity(PyObject *self, PyObject *args, PyObj
       c_player_ranges[p].total_weight = (double)c_player_ranges[p].count;
     }
   }
+
+  if (py_validate_range_weight_product(c_player_ranges, num_players) < 0)
+    goto cleanup_multi;
 
   for (int p = 0; p < num_players; ++p)
   {

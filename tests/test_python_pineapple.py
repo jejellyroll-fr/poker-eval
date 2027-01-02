@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.environ.get("POKER_PYTHON_WRAPPER", "bindings/python"))
-from pokereval import PokerEval
+from pokereval import PokerEval, _pokereval
 
 
 class PineappleTests(unittest.TestCase):
@@ -77,6 +77,26 @@ class PineappleTests(unittest.TestCase):
                     self.poker.calculate_range_equity("pineapple_crazy", ranges, board_card_strings=board)
                 with self.assertRaises(ValueError):
                     self.poker.calculate_multiway_equity("pineapple_crazy", ranges, [1, 1], board_card_strings=board)
+
+    def test_native_ranges_reject_nonfinite_weights(self):
+        ranges = self.poker._expand_player_ranges("pineapple", [["AsAdKc", "3c5d6h"], ["QsQdJh"]],
+                                                 self.board, [])
+        first, second = ranges[0]
+        for entries in ([(first, float("nan"))], [(first, float("inf"))],
+                        [(first, float("-inf"))], [(first, 1e308), (second, 1e308)]):
+            payload = [entries, ranges[1]]
+            with self.subTest(entries=entries):
+                with self.assertRaisesRegex(ValueError, "finite"):
+                    _pokereval.calculate_equity_for_ranges("pineapple", payload, self.board, 0, 0, 0, [], 0)
+                with self.assertRaisesRegex(ValueError, "finite"):
+                    _pokereval.calculate_multiway_equity("pineapple", payload, [1., 1.], self.board, [], 0, 0, 0, 0)
+        for weight in (1e200, 1e-200):
+            payload = [[(first, weight)], [(ranges[1][0], weight)]]
+            with self.subTest(weight=weight):
+                with self.assertRaisesRegex(ValueError, "Combined range weight"):
+                    _pokereval.calculate_equity_for_ranges("pineapple", payload, self.board, 0, 0, 0, [], 0)
+                with self.assertRaisesRegex(ValueError, "Combined range weight"):
+                    _pokereval.calculate_multiway_equity("pineapple", payload, [1., 1.], self.board, [], 0, 0, 0, 0)
 
     def test_same_board_mask_different_flop_changes_discard(self):
         pockets = [["4d", "2d", "Js"], ["3h", "As", "7c"]]
