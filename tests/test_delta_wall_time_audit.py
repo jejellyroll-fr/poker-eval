@@ -3,12 +3,14 @@ import copy
 import hashlib
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "benchmarks/solver"))
-from audit_delta_wall_time import audit
+from audit_delta_wall_time import audit, main
 
 
 class WallTimeAuditTests(unittest.TestCase):
@@ -24,6 +26,18 @@ class WallTimeAuditTests(unittest.TestCase):
         self.assertEqual(result, stored)
         self.assertEqual(len(result["targets"]), 18)
         self.assertFalse(any(row["process_gate_passed"] for row in result["targets"]))
+
+    def test_cli_creates_parent_and_preserves_existing_output(self):
+        campaign = ROOT / "benchmarks/baseline/pe_plo4_delta_time_to_target_certified_v2.json"
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "new" / "audit.json"
+            with patch.object(sys, "argv", ["audit", str(campaign), "--output", str(output)]):
+                main()
+                original = output.read_bytes()
+                self.assertEqual(json.loads(original)["campaign_sha256"], hashlib.sha256(self.raw).hexdigest())
+                with self.assertRaises(FileExistsError):
+                    main()
+                self.assertEqual(output.read_bytes(), original)
 
     def test_rejects_tampered_hits_and_uncertified_quality(self):
         for change in ("hit", "certificate", "quality", "timing"):
