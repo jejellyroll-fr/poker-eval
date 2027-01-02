@@ -428,7 +428,9 @@ pe_solver_status_t pe_blockers_compatible_sum_wide(const mask_t *hero_masks,
     size_t positive_count = 0u;
     int index_safe = 1;
     positive_reach_t *positive;
+#ifndef _WIN32
     clock_t build_start = 0, query_start = 0, query_end = 0;
+#endif
     pe_solver_status_t status;
 
     if (stats)
@@ -461,8 +463,10 @@ pe_solver_status_t pe_blockers_compatible_sum_wide(const mask_t *hero_masks,
                 index_safe = 0;
         }
     }
+#ifndef _WIN32
     if (stats)
         build_start = clock();
+#endif
     size_t table_bytes = bytes - opp_n * sizeof(positive_reach_t);
     positive = (positive_reach_t *)malloc(opp_n * sizeof(*positive));
     subsets.slots = (sweep_slot_t *)calloc(1u, table_bytes);
@@ -481,8 +485,10 @@ pe_solver_status_t pe_blockers_compatible_sum_wide(const mask_t *hero_masks,
             if (index_safe)
                 sweep_subsets_add(&subsets, opp_masks[i], opp_reach[i], holes);
         }
+#ifndef _WIN32
     if (stats)
         query_start = clock();
+#endif
     for (i = 0u; i < hero_n; ++i)
     {
         double mass = index_safe ? sweep_compatible_mass(&subsets, hero_masks[i], dead, holes) : 0.0;
@@ -520,8 +526,10 @@ pe_solver_status_t pe_blockers_compatible_sum_wide(const mask_t *hero_masks,
         else
             out[i] = mass;
     }
+#ifndef _WIN32
     if (stats)
         query_end = clock();
+#endif
     sweep_subsets_free(&subsets);
     free(positive);
     if (stats)
