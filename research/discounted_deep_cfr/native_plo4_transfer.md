@@ -31,6 +31,8 @@ cover the independent evaluators. The neural campaign records training and
 inference timings and process peak RSS separately. These small synthetic games
 do not establish a production speedup or cover the #284 native spot corpus.
 The comparison supports a no-go for production integration on this evidence.
+The [transfer time-to-target campaign](transfer_time_target.md) adds certified
+neural checkpoints and censored target reporting for the same fixture.
 
 ## Reproduce and audit
 
