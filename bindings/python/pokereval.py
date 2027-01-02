@@ -375,7 +375,7 @@ Examples:
                 elif omaha:
                     if re.fullmatch(r"(?:[2-9TJQKA][hdcs]){4}", expression, re.I):
                         generated = [[expression[i:i+2] for i in range(0, 8, 2)]]
-                    elif re.fullmatch(r"[2-9TJQKAx]{4}(?:ds|ss|ts|qs|rb|r)?", expression, re.I):
+                    elif re.fullmatch(r"(?:[2-9TJQKA][hdcs]?|x){4}(?:ds|ss|ts|qs|rb|r)?", expression, re.I):
                         generated = self.omaha_hands(expression, dead_cards=list(board_card_strings) + list(dead_card_strings))
                     else:
                         raise ValueError(f"{game_name} requires a four-card pocket or PLO4 rank pattern")

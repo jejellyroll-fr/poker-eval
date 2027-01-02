@@ -43,6 +43,13 @@ class OmahaWidth(unittest.TestCase):
                 self.assertEqual(len(hands), count)
                 self.assertTrue(all(bin(mask).count("1") == 4 for mask in hands))
 
+    def test_partially_suited_patterns(self):
+        for pattern in ("AsKQJ", "AsKdQx"):
+            with self.subTest(pattern=pattern):
+                hands = self.expand("omaha", [pattern])
+                self.assertEqual(len(hands), len(self.poker.omaha_hands(pattern)))
+                self.assertTrue(all(bin(mask).count("1") == 4 for mask in hands))
+
     def test_rank_pattern_and_weight(self):
         hands = self.expand("omaha", ["AAxx{50%}"])
         self.assertGreater(len(hands), 6)
