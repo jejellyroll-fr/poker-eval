@@ -18,18 +18,53 @@ first call. Strategy time is one call after the updates. Without a CUDA
 context, CUDA timings and parity are null. `--require-cuda` fails unless CUDA
 parity is exercised for every requested batch size and regret mode. The CPU reference still runs on a CPU-only build.
 
-The transfer estimate follows the current adapter's per-call copies for this
-fully populated, unique-slot workload. The device allocation estimate covers
-the update arrays and excludes runtime overhead. Neither is a measured
-high-water mark. Kernel and transfer event times are currently unavailable.
+With a CUDA context, the update probe now records CUDA stream events for
+host-to-device copies, the update kernel and device-to-host copies. The
+reported byte counts describe the requested allocations and copies, excluding
+CUDA runtime overhead. Times are cumulative over updates and exclude host
+packing. The strategy call is timed separately as a complete port call.
+Profiling adds event overhead to the reported CUDA update wall time. Pageable
+host memory and host submission delays can affect stream elapsed times.
+
 The adapter applies effective update deltas prepared on the host and uses
 float32 device storage. The CPU reference updates in float64. The support
 check rejects modes outside vanilla, CFR+ and DCFR with regret matching and
 the supported averaging modes.
 
-This is a numerical port probe. It does not measure full solver convergence,
-prove a speedup on a real poker workload or open the runtime parity gate.
-Before a recommendation, run on a CUDA host, collect device event timing and
-memory telemetry, and compare complete solves and independent certificates
-under matched workloads. The existing CPU default and capability gates remain
-unchanged.
+The fixed-batch benchmark reports `residency_probe` when CUDA is available.
+It runs the production update kernel in two modes on identical dense batches.
+The per-call mode transfers the regret and average arrays on every update.
+The resident mode uploads them once and reads them back after the last update.
+Both modes upload slots and deltas for every update. The report includes
+transfer bytes, CUDA event transfer and kernel times, peak requested device
+bytes, and error against a float32 CPU reference. A measurement failure or
+reference mismatch makes the benchmark fail.
+
+Both modes allocate device buffers once to isolate transfer behavior. Event
+timings include synchronization and may be affected by pageable host memory.
+The production adapter still performs per-call transfers. The experiment
+does not measure end-to-end solver speedup. On hosts without CUDA the probe
+is null. The `residency_byte_model` remains available as a count cross-check.
+
+## Matched PLO4 solves
+
+On a CUDA host, run the matched fixed-iteration comparison with a new output
+directory. It retains both raw reports and process timing output.
+
+```sh
+tools/bench_cuda_plo4.sh build/tools/pe-plo4-certify /tmp/plo4-cuda-run 64 20
+```
+
+The CUDA selection runs the runtime parity probe and refuses an unavailable
+or unvalidated backend. The report includes process wall time, solver time,
+post-solve exact best-response time, peak host RSS where available and the
+difference in measured exploitability. Process time includes setup and the
+runtime probe on the CUDA side. The system time utility has limited precision
+for short runs. Run larger workloads and repeat measurements before drawing
+performance conclusions.
+
+This experiment covers generated PLO4 river ranges only. The post-solve
+best response is not an independent certificate. Full corpus comparisons,
+independent policy certification, convergence-target runs and measurements
+on an NVIDIA host remain necessary before a production recommendation.
+CPU defaults and existing capability gates remain unchanged.

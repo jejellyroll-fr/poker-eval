@@ -1,4 +1,8 @@
 # Ensure OpenMP flag is honored for test gating
+add_executable(test_cuda_residency_probe_mock test_cuda_residency_probe_mock.cpp)
+target_include_directories(test_cuda_residency_probe_mock PRIVATE ${PROJECT_SOURCE_DIR}/include)
+add_test(NAME test_cuda_residency_probe_mock COMMAND test_cuda_residency_probe_mock)
+
 if(NOT ENABLE_OPENMP)
     set(OpenMP_FOUND FALSE)
 endif()
@@ -1736,6 +1740,17 @@ if(TARGET pe-cuda-cfr-bench)
     add_test(NAME test_cuda_cfr_bench_smoke COMMAND pe-cuda-cfr-bench --quick)
     set_tests_properties(test_cuda_cfr_bench_smoke PROPERTIES
         LABELS "solver;solver-v3;gpu;iss239")
+    if(TARGET pe-plo4-certify)
+        add_test(NAME test_cuda_plo4_cpu_selection COMMAND ${CMAKE_COMMAND}
+            -DPROGRAM=$<TARGET_FILE:pe-plo4-certify>
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_cuda_plo4_cpu_selection.cmake)
+        set_tests_properties(test_cuda_plo4_cpu_selection PROPERTIES
+            LABELS "solver;gpu;iss239")
+        add_test(NAME test_cuda_plo4_invalid_selection COMMAND pe-plo4-certify
+            --solve --update-backend invalid)
+        set_tests_properties(test_cuda_plo4_invalid_selection PROPERTIES
+            LABELS "solver;gpu;iss239" WILL_FAIL TRUE)
+    endif()
 endif()
 add_poker_test(test_compute_opencl)
 set_tests_properties(test_compute_opencl PROPERTIES LABELS "solver;solver-v3;gpu04")

@@ -24,6 +24,7 @@ typedef struct
     double *averages;
     float *strategies;
     size_t storage_bytes;
+    pe_cuda_update_profile_t profile;
 } result_t;
 
 static double seconds(void)
@@ -31,6 +32,17 @@ static double seconds(void)
     struct timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
     return (double)t.tv_sec + (double)t.tv_nsec * 1e-9;
+}
+
+static void print_residency_mode(const pe_cuda_residency_mode_t *mode)
+{
+    printf("{\"host_to_device_bytes\":%llu,\"device_to_host_bytes\":%llu,"
+           "\"peak_device_bytes\":%llu,\"host_to_device_ms\":%.9g,\"kernel_ms\":%.9g,"
+           "\"device_to_host_ms\":%.9g,\"max_reference_error\":%.9g}",
+           (unsigned long long)mode->host_to_device_bytes,
+           (unsigned long long)mode->device_to_host_bytes,
+           (unsigned long long)mode->peak_device_bytes, mode->host_to_device_ms,
+           mode->kernel_ms, mode->device_to_host_ms, mode->max_reference_error);
 }
 
 static void release_result(result_t *result)
@@ -108,6 +120,8 @@ static int run_backend(const pe_compute_ops_t *ops, size_t groups, int iteration
         goto cleanup;
     }
     result->create_seconds = seconds() - started;
+    if (ops == pe_compute_cuda_ops() && pe_compute_cuda_profile_enable(ctx) != 0)
+        goto cleanup;
     for (iteration = 1; iteration <= iterations; ++iteration)
     {
         batch.iteration = (uint64_t)iteration;
@@ -117,6 +131,15 @@ static int run_backend(const pe_compute_ops_t *ops, size_t groups, int iteration
             goto cleanup;
         result->update_seconds += seconds() - started;
     }
+    if (ops == pe_compute_cuda_ops() &&
+        (pe_compute_cuda_profile_read(ctx, &result->profile) != 0 ||
+         result->profile.updates != (uint64_t)iterations ||
+         result->profile.host_to_device_bytes !=
+             (uint64_t)groups * SLOTS * 20u * (uint64_t)iterations ||
+         result->profile.device_to_host_bytes !=
+             (uint64_t)groups * SLOTS * 8u * (uint64_t)iterations ||
+         result->profile.peak_device_bytes != (uint64_t)groups * SLOTS * 20u))
+        goto cleanup;
     result->regrets = (double *)calloc(groups * SLOTS, sizeof(double));
     result->averages = (double *)calloc(groups * SLOTS, sizeof(double));
     result->strategies = (float *)calloc(groups * ACTIONS, sizeof(float));
@@ -272,17 +295,55 @@ int main(int argc, char **argv)
                        "\"cuda_strategy_seconds\":%.9g,"
                        "\"max_regret_error\":%.9g,\"max_average_error\":%.9g,"
                        "\"max_strategy_error\":%.9g,"
-                       "\"update_transfer_bytes_estimate\":%zu,"
-                       "\"update_device_bytes_estimate\":%zu,"
-                       "\"kernel_seconds\":null,\"transfer_seconds\":null",
+                       "\"profile\":{\"updates\":%llu,\"host_to_device_bytes\":%llu,"
+                       "\"device_to_host_bytes\":%llu,\"peak_device_bytes\":%llu,"
+                       "\"host_to_device_ms\":%.9g,\"kernel_ms\":%.9g,"
+                       "\"device_to_host_ms\":%.9g}",
                        cuda.create_seconds, cuda.update_seconds, cuda.strategy_seconds,
                        regret_error, average_error, policy_error,
-                       groups * SLOTS * 28u * (size_t)iterations,
-                       groups * SLOTS * 20u);
+                       (unsigned long long)cuda.profile.updates,
+                       (unsigned long long)cuda.profile.host_to_device_bytes,
+                       (unsigned long long)cuda.profile.device_to_host_bytes,
+                       (unsigned long long)cuda.profile.peak_device_bytes,
+                       cuda.profile.host_to_device_ms, cuda.profile.kernel_ms,
+                       cuda.profile.device_to_host_ms);
             else
                 printf(",\"cuda_create_seconds\":null,\"cuda_update_seconds\":null,"
                        "\"cuda_strategy_seconds\":null,\"parity\":null,"
                        "\"reason\":\"CUDA context unavailable or probe failed\"");
+            if (cuda.available) {
+                pe_cuda_residency_probe_t probe;
+                if (pe_compute_cuda_residency_probe(groups * SLOTS, (uint32_t)iterations, &probe) != 0) {
+                    printf(",\"residency_probe\":null,\"residency_probe_error\":\"CUDA measurement failed\"");
+                    failed = 1;
+                } else {
+                    uint64_t slots = (uint64_t)groups * SLOTS;
+                    printf(",\"residency_probe\":{\"per_call\":");
+                    print_residency_mode(&probe.per_call);
+                    printf(",\"resident\":");
+                    print_residency_mode(&probe.resident);
+                    putchar('}');
+                    if (probe.per_call.host_to_device_bytes != slots * 20u * (uint64_t)iterations ||
+                        probe.per_call.device_to_host_bytes != slots * 8u * (uint64_t)iterations ||
+                        probe.resident.host_to_device_bytes != slots * (8u + 12u * (uint64_t)iterations) ||
+                        probe.resident.device_to_host_bytes != slots * 8u ||
+                        probe.per_call.peak_device_bytes != slots * 20u ||
+                        probe.resident.peak_device_bytes != slots * 20u ||
+                        probe.per_call.max_reference_error > 1e-5 || probe.resident.max_reference_error > 1e-5)
+                        failed = 1;
+                }
+            } else {
+                printf(",\"residency_probe\":null");
+            }
+            {
+                unsigned long long slots = (unsigned long long)groups * SLOTS;
+                /* Fixed dense batch, no host mutations or intermediate reads.
+                   This is a byte-count model, not a resident implementation. */
+                printf(",\"residency_byte_model\":{\"current_h2d\":%llu,\"current_d2h\":%llu,"
+                       "\"resident_h2d\":%llu,\"resident_d2h\":%llu}",
+                       slots * 20u * (unsigned)iterations, slots * 8u * (unsigned)iterations,
+                       slots * (8u + 12u * (unsigned)iterations), slots * 8u);
+            }
             putchar('}');
             release_result(&cpu);
             release_result(&cuda);

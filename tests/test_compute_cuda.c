@@ -11,7 +11,14 @@ int main(void)
     pe_compute_config_t cfg = {0};
     void *backend = (void *)1;
     char reason[160];
+    pe_cuda_update_profile_t profile = {0};
 
+    if (pe_compute_cuda_profile_enable(NULL) == 0 ||
+        pe_compute_cuda_profile_read(NULL, &profile) == 0)
+    {
+        fprintf(stderr, "CUDA profiling accepted a NULL context\n");
+        return 1;
+    }
     cfg.terminal_batch_size = 100000u;
     if (ops == NULL || ops->name == NULL || ops->create == NULL ||
         ops->terminal_eval_batch == NULL) {
@@ -56,6 +63,15 @@ int main(void)
         return 1;
     }
     if (ops->create(&backend, &cfg) == 0) {
+        if (pe_compute_cuda_profile_read(backend, &profile) == 0 ||
+            pe_compute_cuda_profile_enable(backend) != 0 ||
+            pe_compute_cuda_profile_read(backend, &profile) != 0 ||
+            profile.updates != 0u || profile.peak_device_bytes != 0u)
+        {
+            fprintf(stderr, "CUDA profiling initialization failed\n");
+            ops->destroy(backend);
+            return 1;
+        }
         ops->destroy(backend);
     } else if (backend != NULL) {
         fprintf(stderr, "CUDA create failed but returned a backend\n");
