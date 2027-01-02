@@ -216,6 +216,7 @@ def fetch(args):
             have = runs.get(raw["id"])
             if (have and have["run_attempt"] == raw["run_attempt"]
                     and have["status"] == "completed"):
+                have["pull_request_numbers"] = sorted({p["number"] for p in raw.get("pull_requests") or []})
                 continue
             run = pick(raw, RUN_FIELDS)
             run["pull_request_numbers"] = sorted({p["number"] for p in raw.get("pull_requests") or []})
