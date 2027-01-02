@@ -56,7 +56,8 @@ def plo8_low_score(private, board):
     return min(scores) if scores else None
 
 
-def showdown(deck, private, dead, boards, contributions, folded, button, variant, board_weights=None):
+def showdown(deck, private, dead, boards, contributions, folded, button, variant,
+             board_weights=None, pot_board_weights=None):
     """Settle a fully revealed hand. Contributions include any uncalled chips."""
     if variant not in ("nlhe", "plo4", "plo4_hilo8"):
         raise ModelError("only nlhe, plo4 and plo4_hilo8 are supported")
@@ -70,6 +71,15 @@ def showdown(deck, private, dead, boards, contributions, folded, button, variant
         if not isinstance(board_weights, (list, tuple)) or len(board_weights) != len(boards):
             raise ModelError("one weight per board required")
         allocate_boards(0, board_weights)
+    if pot_board_weights is not None:
+        if board_weights is not None or not isinstance(pot_board_weights, (list, tuple)) or not pot_board_weights:
+            raise ModelError("supply either common or per-pot board weights")
+        if len(pot_board_weights) > n - 1:
+            raise ModelError("too many pot board weights")
+        for row in pot_board_weights:
+            if not isinstance(row, (list, tuple)) or len(row) != len(boards):
+                raise ModelError("one weight per board required")
+            allocate_boards(0, row)
     if any(not isinstance(p, list) or len(p) != (2 if variant == "nlhe" else 4) for p in private):
         raise ModelError("incorrect private-card count")
     # Validate all cards, including folded seats, against the common deck.
@@ -121,6 +131,11 @@ def showdown(deck, private, dead, boards, contributions, folded, button, variant
             pots[-1]["amount"] += amount
         else:
             pots.append(pot)
+    if pot_board_weights is not None:
+        if len(pots) > len(pot_board_weights):
+            raise ModelError("insufficient pot board weights")
+        for pot, row in zip(pots, pot_board_weights):
+            pot["board_weights"] = list(row)
     settle = settle_hilo_pots if lows is not None else settle_pots
     awards = settle(n, button, 2, pots) if pots else [0] * n
     awards = [a + r for a, r in zip(awards, refunds)]
