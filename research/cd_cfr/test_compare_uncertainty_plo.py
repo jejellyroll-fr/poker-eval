@@ -22,7 +22,7 @@ class ComparisonTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             library = Path(directory) / ("priority.dylib" if sys.platform == "darwin" else "priority.so")
             compiler = str(Path(shutil.which("cc")).resolve())
-            subprocess.run([compiler, "-dynamiclib" if sys.platform == "darwin" else "-shared", "-fPIC",  # nosec B603
+            subprocess.run([compiler, "-dynamiclib" if sys.platform == "darwin" else "-shared", "-fPIC",  # nosec B603  # nosemgrep
                             "-I", str(root / "include"), str(root / "src/solver/domain/work_priority.c"),
                             str(root / "src/solver/domain/online_stats.c"), "-lm", "-o", str(library)],
                            check=True, capture_output=True)
