@@ -623,14 +623,23 @@ def analyze_set(runs, required=REQUIRED_CHECKS):
             else:
                 step_timing_complete = False
 
-    # A check name shared by different jobs cannot establish which check
-    # satisfied branch protection. Never choose a successful one by ID order.
+    # Resolve successive attempts of one job, while rejecting names shared
+    # by different runs or by multiple jobs in the same attempt.
     named_checks = collections.defaultdict(list)
     for _, job in jobs:
         if job["name"] in required:
             named_checks[job["name"]].append(job)
-    ambiguous = sorted(name for name, matches in named_checks.items() if len(matches) != 1)
-    checks = {name: matches[0] for name, matches in named_checks.items() if len(matches) == 1}
+    checks, ambiguous = {}, []
+    for name, matches in named_checks.items():
+        runs_for_name = {j.get("run_id") for j in matches}
+        attempts = collections.defaultdict(list)
+        for job in matches:
+            attempts[job.get("run_attempt") or 1].append(job)
+        if len(runs_for_name) != 1 or any(len(group) != 1 for group in attempts.values()):
+            ambiguous.append(name)
+        else:
+            checks[name] = attempts[max(attempts)][0]
+    ambiguous.sort()
     required_ok = (len(checks) == len(required) and all(
         j.get("conclusion") == "success" for j in checks.values()))
     ttr = last = last_queue = last_exec = None

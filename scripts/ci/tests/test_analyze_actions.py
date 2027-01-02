@@ -268,6 +268,16 @@ class HelperTest(unittest.TestCase):
         duplicate["conclusion"] = "failure"
         self.assertFalse(aa.analyze_set([run])["required_ok"])
         jobs.pop()
+        jobs[0]["conclusion"] = "failure"
+        retry = dict(jobs[0], id=97, run_attempt=2, conclusion="success",
+                     started_at=end, completed_at="2026-01-05T10:06:00Z")
+        jobs.append(retry)
+        self.assertTrue(aa.analyze_set([run])["required_ok"])
+        jobs.append(dict(jobs[0], id=96, runner_name="other"))
+        self.assertFalse(aa.analyze_set([run])["required_ok"])
+        jobs.pop()
+        jobs.pop()
+        jobs[0]["conclusion"] = "success"
         jobs.append({"id": 99, "name": "optional", "status": "completed",
                      "conclusion": "skipped", "run_id": 1, "run_attempt": 1})
         self.assertEqual(exclusions(), [])
