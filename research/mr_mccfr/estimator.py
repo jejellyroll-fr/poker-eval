@@ -16,7 +16,11 @@ def estimate(level, index, p, rng):
     """Sample one correction independently of the deal, after p is fixed."""
     probabilities(p)
     base = level(index, 0)
+    if not base or any(not math.isfinite(v) for v in base):
+        raise ValueError("invalid base values")
     z = rng.random()
+    if not math.isfinite(z) or not 0 <= z < 1:
+        raise ValueError("invalid random draw")
     selected = 1 if z < p[0] else 2 if z < sum(p) else 0
     if not selected:
         return base
@@ -24,7 +28,12 @@ def estimate(level, index, p, rng):
     high = level(index, selected)
     if len(base) != len(low) or len(base) != len(high):
         raise ValueError("action shape changed")
-    return [b + (h-l)/p[selected-1] for b,l,h in zip(base, low, high)]
+    if any(not math.isfinite(v) for v in (*low, *high)):
+        raise ValueError("nonfinite correction")
+    result = [b + (h-l)/p[selected-1] for b,l,h in zip(base, low, high)]
+    if any(not math.isfinite(v) for v in result):
+        raise ValueError("nonfinite estimate")
+    return result
 
 def moments(levels, p):
     """Exact finite-distribution moments for uniform deal sampling.
