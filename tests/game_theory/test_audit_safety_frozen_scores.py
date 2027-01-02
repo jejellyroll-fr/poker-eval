@@ -1,0 +1,42 @@
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "research/strategy_generalization"))
+
+import audit_safety_frozen_scores as audit
+
+REPORT = ROOT / "research/strategy_generalization/results/safety-semantic-holdout-v1/report.json"
+
+
+class FrozenSafetyAuditTest(unittest.TestCase):
+    def setUp(self):
+        self.report = json.loads(REPORT.read_text())
+
+    def test_archived_scores_and_certificates(self):
+        self.assertEqual(audit.audit(self.report)["constrained_scenarios"], 5)
+
+    def test_rejects_matrix_and_score_tampering(self):
+        broken = copy.deepcopy(self.report)
+        broken["training_ev"]["r0"][next(iter(broken["training_ev"]["r0"]))] += 1
+        with self.assertRaisesRegex(ValueError, "digest"):
+            audit.audit(broken)
+        broken = copy.deepcopy(self.report)
+        scenario = next(k for k, v in broken["heldout_scores"].items() if v is not None)
+        model = next(iter(broken["heldout_scores"][scenario]))
+        broken["heldout_scores"][scenario][model]["ev_chips"] = "999"
+        with self.assertRaisesRegex(ValueError, "score mismatch"):
+            audit.audit(broken)
+
+    def test_rejects_invalid_training_certificate(self):
+        solution = self.report["training_solutions"]["regret_1.5"]
+        solution["dual"]["upper_bound_chips"] = "999"
+        with self.assertRaisesRegex(ValueError, "duality gap"):
+            audit.audit(self.report)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -41,3 +41,16 @@ The output path must be new. To export additional joint policies needing native
 certification, pass `--export-dir /tmp/new-policy-directory`. Use the tree
 manifest and ordered ranges documented in [the semantic transfer experiment](hybrid_semantic_transfer.md).
 The certificate filename is the policy's SHA-256 without the `sha256:` prefix.
+
+## Audit the frozen arithmetic
+
+The following command checks the training matrix digest, exact constrained
+primal/dual certificates, infeasible scenarios and the held-out score arithmetic
+for all selections. It uses the frozen matrices and weights. It does not
+re-evaluate the source policies or native certificates.
+
+```sh
+python3 research/strategy_generalization/audit_safety_frozen_scores.py \
+  --report research/strategy_generalization/results/safety-semantic-holdout-v1/report.json
+python3 -m unittest discover -s tests/game_theory -p test_audit_safety_frozen_scores.py
+```
