@@ -92,6 +92,37 @@ static int check_ranked_settlement(void)
     return 0;
 }
 
+static int check_weighted_settlement(void)
+{
+    pe_mb_multi_rules_t rules = {3, 0, 2, {12, 7, 12}, 0, PE_MB_MULTI_NL};
+    pe_mb_multi_deal_t deal = {{0, 0, 0}, 1};
+    pe_mb_multi_ranks_t ranks = {0};
+    pe_mb_board_weights_t weights[2] = {{{3, 1, 0, 0}}, {{0, 1, 0, 0}}};
+    ranks.high[0][0] = 5; ranks.high[0][1] = 4; ranks.high[0][2] = 1;
+    ranks.high[1][0] = 1; ranks.high[1][1] = 4; ranks.high[1][2] = 5;
+    CHECK(!pe_mb_multi_create_ranked_weighted(&rules, &deal, &ranks, 1, 2, 0,
+                                               weights, 1, NULL, NULL));
+    weights[1].board[2] = 1;
+    CHECK(!pe_mb_multi_create_ranked_weighted(&rules, &deal, &ranks, 1, 2, 0,
+                                               weights, 2, NULL, NULL));
+    weights[1].board[2] = 0;
+    pe_mb_multi_context_t *ctx = pe_mb_multi_create_ranked_weighted(
+        &rules, &deal, &ranks, 1, 2, 0, weights, 2, NULL, NULL);
+    CHECK(ctx);
+    memset(weights, 0, sizeof(weights));
+    const pe_external_game_t *g = pe_mb_multi_game(ctx);
+    const void *s = g->apply_chance(g->root, 0, g->user);
+    s = g->apply_action(s, 0, g->user);
+    for (int i = 0; i < 3; ++i) s = g->apply_action(s, 1, g->user);
+    CHECK(g->is_terminal(s, g->user));
+    /* Main pot 21 splits 16/5; side pot 10 goes entirely to seat 2. */
+    CHECK(fabs(g->terminal_value(s, 0, g->user) - 4) < 1e-12);
+    CHECK(fabs(g->terminal_value(s, 1, g->user) + 7) < 1e-12);
+    CHECK(fabs(g->terminal_value(s, 2, g->user) - 3) < 1e-12);
+    pe_mb_multi_destroy(ctx);
+    return 0;
+}
+
 /* A simple independent settlement for rule-boundary tests. Each contribution
    layer goes to the first eligible seat, or back to its sole contributor. */
 static int layer_settle(size_t deal, const int64_t *c, uint32_t folded, double *awards, void *user)
@@ -191,6 +222,7 @@ int main(void)
     fixture_t f1 = {rows_1, sizeof(rows_1)/sizeof(rows_1[0]), 5};
     fixture_t f2 = {rows_2, sizeof(rows_2)/sizeof(rows_2[0]), 6};
     CHECK(!check_ranked_settlement());
+    CHECK(!check_weighted_settlement());
     CHECK(!check_single_settlement());
     CHECK(!check_rules());
     {

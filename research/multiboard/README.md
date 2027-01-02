@@ -62,9 +62,14 @@ The fixed-deal showdown and replay references accept a single `board_weights`
 vector for all pots. The native `pe_mb_settle_weighted` API accepts one
 weight vector per settled pot, in ascending contribution-level order after
 merging identical eligibility. Refunds remain unweighted. It uses the same
-largest-remainder rule and supports high/low settlement. Native solver
-adapters retain equal allocation until explicitly integrated with this API.
-The original `pe_mb_settle` contract remains unchanged.
+largest-remainder rule and supports high/low settlement. The ranked multiway
+constructors `pe_mb_multi_create_ranked_weighted` and
+`pe_mb_multi_create_streets_ranked_weighted_restricted` accept the same rows.
+Each terminal uses the prefix corresponding to its settled pots. Supply enough
+rows for every reachable terminal. Construction fails for invalid rows or an
+insufficient row count. The original constructors and `pe_mb_settle` retain
+equal allocation. The HU port accepts precomputed conditional net chips, so
+callers include the desired allocation when computing those values.
 
 ## High-only showdown and restricted actions
 
