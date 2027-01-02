@@ -124,10 +124,10 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         -Wextra
         -Wpedantic
         -Werror
-        -Wstrict-prototypes
-        -Wmissing-prototypes
+        "$<$<COMPILE_LANGUAGE:C>:-Wstrict-prototypes>"
+        "$<$<COMPILE_LANGUAGE:C>:-Wmissing-prototypes>"
         -Wmissing-declarations
-        -Wold-style-definition
+        "$<$<COMPILE_LANGUAGE:C>:-Wold-style-definition>"
         -Wformat=2
         -Wformat-security
         -Wnull-dereference
@@ -145,9 +145,9 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         -Wswitch-enum
         -Wunreachable-code
         -Wpointer-arith
-        -Wbad-function-cast
+        "$<$<COMPILE_LANGUAGE:C>:-Wbad-function-cast>"
         -Wno-strict-overflow
-        -Wnested-externs
+        "$<$<COMPILE_LANGUAGE:C>:-Wnested-externs>"
         -Wwrite-strings
         -Wno-unused-parameter
         -Wno-unused-function
@@ -176,7 +176,7 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
             -Wstack-usage=65536
             -Wduplicated-cond
             -Wrestrict
-            -Wjump-misses-init
+            "$<$<COMPILE_LANGUAGE:C>:-Wjump-misses-init>"
             -Wlogical-op
         )
     endif()
