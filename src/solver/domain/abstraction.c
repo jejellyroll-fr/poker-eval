@@ -1747,6 +1747,8 @@ int pe_abstraction_model_matches_options(const pe_abstraction_model_t *model,
         return -1;
     normalize_strength_options(&expected);
     if (expected.n_buckets > PE_SBK_MAX_BUCKETS) expected.n_buckets = PE_SBK_MAX_BUCKETS;
+    if (expected.opp_samples > PE_SBK_MAX_OPP_SAMPLES)
+        expected.opp_samples = PE_SBK_MAX_OPP_SAMPLES;
     if ((uint32_t)expected.n_buckets > model->training_hand_count)
         expected.n_buckets = (int)model->training_hand_count;
     actual = &model->strength_options;

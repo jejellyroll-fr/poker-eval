@@ -6,6 +6,7 @@
 #include <poker_eval/solver/pe_omaha_deals.h>
 #include <poker_eval/engine/solvers/cfr/abstraction_plo4_cert_adapter.h>
 #include <poker_eval/engine/solvers/cfr/cfr_core.h>
+#include <poker_eval/engine/solvers/cfr/strength_bucketing.h>
 
 #include <math.h>
 #include <stdio.h>
@@ -103,10 +104,15 @@ static int test_checked_strength_options(void)
     options.hole_cards = 2;
     options.seed = 123;
     options.max_iterations = 3;
+    options.max_samples = 2;
+    options.opp_samples = PE_SBK_MAX_OPP_SAMPLES + 1;
     if (!ops || !ctx || test_tmp_path(path, sizeof(path), "poker_strength_options.pe_abs")) goto done;
     if (pe_abstraction_train_plan(&model, ctx, board, hands, 2, &options, &plan) ||
         pe_abstraction_model_matches_options(model, ctx, board, 2, &plan, &options, NULL) ||
         ops->save(model, path)) goto done;
+    wrong = options;
+    wrong.opp_samples = PE_SBK_MAX_OPP_SAMPLES;
+    if (pe_abstraction_model_matches_options(model, ctx, board, 2, &plan, &wrong, NULL)) goto done;
     wrong = options;
     wrong.seed++;
     if (!pe_abstraction_model_matches_options(model, ctx, board, 2, &plan, &wrong, NULL) ||
