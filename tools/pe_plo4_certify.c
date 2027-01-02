@@ -15,6 +15,7 @@
  */
 
 #include <poker_eval/core/modern_cardmask.h>
+#include <poker_eval/core/time_compat.h>
 #include <poker_eval/solver/pe_omaha_deals.h>
 #include <poker_eval/solver/pe_plo4_certification.h>
 #include <poker_eval/solver/pe_plo4_tree_profile.h>
@@ -80,6 +81,7 @@ typedef struct
     int solve;
     int solve_delta_sweep;
     int probe_metrics;
+    int independent_br;
     int board_given;
     const char *tree_manifest;
     const char *strategy_path;
@@ -313,6 +315,61 @@ static int cert_strategy(void *user, uint16_t infoset, uint16_t action,
     return 0;
 }
 
+typedef struct
+{
+    double *probabilities;
+    size_t width;
+    unsigned seen;
+} frozen_policy_t;
+
+static int capture_frozen_policy(const pe_plo4_cert_average_strategy_row_t *row,
+                                 void *user)
+{
+    frozen_policy_t *policy = (frozen_policy_t *)user;
+    size_t key, combo;
+    if (!row || !policy || !policy->probabilities || row->infoset_key >= 4u ||
+        row->action_count != 2u || row->combo_count != policy->width ||
+        !row->action_probabilities || !row->combo_present)
+        return -1;
+    key = (size_t)row->infoset_key;
+    if (policy->seen & (1u << key)) return -1;
+    for (combo = 0u; combo < policy->width; ++combo)
+    {
+        double a = row->action_probabilities[combo];
+        double b = row->action_probabilities[policy->width + combo];
+        /* Missing storage rows have no learned policy. Match the solver's
+           uniform fallback and retain that behavior in the frozen profile. */
+        if (!row->combo_present[combo]) a = b = 0.5;
+        if (!(a >= 0.0 && b >= 0.0 && a <= 1.0 && b <= 1.0) ||
+            a + b < 1.0 - 1e-8 || a + b > 1.0 + 1e-8)
+            return -1;
+        policy->probabilities[(2u*key)*policy->width + combo] = a;
+        policy->probabilities[(2u*key+1u)*policy->width + combo] = b;
+    }
+    policy->seen |= 1u << key;
+    return 0;
+}
+
+static int frozen_strategy(void *user, uint16_t key, uint16_t action,
+                           pe_value_vec_t *out)
+{
+    const frozen_policy_t *policy = (const frozen_policy_t *)user;
+    size_t combo;
+    if (!policy || !policy->probabilities || policy->seen != 15u ||
+        key >= 4u || action >= 2u || !out || !out->v ||
+        out->n != policy->width) return -1;
+    for (combo = 0u; combo < out->n; ++combo)
+        out->v[combo] = policy->probabilities[(2u*key+action)*policy->width + combo];
+    return 0;
+}
+
+static double monotonic_seconds(void)
+{
+    struct timespec now;
+    if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) return -1.0;
+    return (double)now.tv_sec + (double)now.tv_nsec / 1e9;
+}
+
 static const char *path_name(pe_showdown_path_t path)
 {
     switch (path)
@@ -398,6 +455,7 @@ static void usage(const char *program)
             "  --probe-metrics      include runtime fields for issue probes\n"
             "  --solve              run the configured CFR solver instead of BR\n"
             "  --solve-delta-sweep  solve with incremental terminal updates\n"
+            "  --independent-br     freeze a solve and evaluate with the PLO4 certifier\n"
             "  --preset NAME        cfr_plus, dcfr, or hs_pcfr_plus_30\n"
             "  --weighted           give the generated range a deterministic\n"
             "                       weight pattern instead of uniform weight\n"
@@ -698,6 +756,11 @@ int main(int argc, char **argv)
             options.probe_metrics = 1;
             continue;
         }
+        if (strcmp(name, "--independent-br") == 0)
+        {
+            options.independent_br = 1;
+            continue;
+        }
         if (strcmp(name, "--solve") == 0)
         {
             options.solve = 1;
@@ -782,6 +845,9 @@ int main(int argc, char **argv)
         ++arg;
     }
 
+    if (options.independent_br && (!options.solve || options.tree_manifest ||
+        options.strategy_path || options.range_text[0] || options.range_text[1]))
+        return usage_error(argv[0]);
     if (options.tree_manifest || options.strategy_path ||
         options.range_text[0] || options.range_text[1])
     {
@@ -873,6 +939,9 @@ int main(int argc, char **argv)
         const pe_plo4_cert_delta_metrics_t *delta_metrics = NULL;
         pe_plo4_cert_solve_timing_t timing = {0};
         int delta_used = 0;
+        frozen_policy_t frozen = {NULL, 0u, 0u};
+        pe_plo4_cert_result_t independent;
+        double independent_seconds = 0.0;
 
         solver_config = pe_solver_config_default();
         solver_config.algorithm.preset = options.preset;
@@ -880,7 +949,32 @@ int main(int argc, char **argv)
         solver_config.execution.big_blind = spec.big_blind;
         solver_config.br_mode = PE_BR_EXACT;
         solver_config.exploitability_interval = options.max_iterations;
-        if (options.probe_metrics)
+        if (options.independent_br)
+        {
+            double started;
+            frozen.width = options.combos;
+            frozen.probabilities = (double *)calloc(8u * frozen.width, sizeof(double));
+            if (!frozen.probabilities) { fail("policy allocation failed"); goto cleanup; }
+            status = pe_plo4_cert_solve_timed_export(&spec, &solver_config,
+                options.solve_delta_sweep, capture_frozen_policy, &frozen,
+                &delta_solve_result, &timing);
+            measured = &delta_solve_result.solve;
+            delta_used = delta_solve_result.delta_sweep_used;
+            if (delta_used) delta_metrics = delta_solve_result.delta_sweep;
+            if (status == PE_SOLVER_OK && frozen.seen == 15u)
+            {
+                spec.strategy = frozen_strategy;
+                spec.strategy_user = &frozen;
+                started = monotonic_seconds();
+                status = pe_plo4_cert_evaluate(&spec, NULL, &independent);
+                independent_seconds = monotonic_seconds() - started;
+                if (started < 0.0 || independent_seconds < 0.0)
+                    status = PE_SOLVER_ERR_EXECUTION;
+            }
+            else if (status == PE_SOLVER_OK) status = PE_SOLVER_ERR_EXECUTION;
+            free(frozen.probabilities);
+        }
+        else if (options.probe_metrics)
         {
             status = pe_plo4_cert_solve_timed(&spec, &solver_config,
                 options.solve_delta_sweep, &delta_solve_result, &timing);
@@ -958,6 +1052,13 @@ int main(int argc, char **argv)
         printf("  \"solver_path\": \"%s\",\n",
                delta_used ? "delta_sweep_experimental" : "exact_sweep");
         printf("  \"exploitability_measurement\": \"exact_post_solve_best_response\",\n");
+        if (options.independent_br)
+            printf("  \"independent_br\": {\"verdict\": \"%s\", "
+                   "\"converged\": %s, \"exploitability_mbb_per_game\": %.17g, "
+                   "\"seconds\": %.17g},\n",
+                   pe_plo4_cert_verdict_name(independent.verdict),
+                   independent.converged ? "true" : "false",
+                   independent.exploitability_mbb_per_game, independent_seconds);
         printf("  \"certification\": \"not_claimed\"\n");
         printf("}\n");
         exit_code = 0;

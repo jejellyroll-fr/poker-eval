@@ -497,6 +497,16 @@ pe_solver_status_t pe_plo4_cert_solve_timed(
     int use_delta_sweep, pe_plo4_cert_delta_solve_result_t *out_result,
     pe_plo4_cert_solve_timing_t *timing);
 
+/* Export the completed fixed-bet river average policy from the same solve,
+ * with either terminal path. The synchronous callback has the same lifetime
+ * and failure semantics as pe_plo4_cert_solve_export. The caller can replay
+ * these rows through pe_plo4_cert_evaluate for independent measurement. */
+pe_solver_status_t pe_plo4_cert_solve_timed_export(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    int use_delta_sweep, pe_plo4_cert_average_strategy_fn on_average_strategy_row,
+    void *user, pe_plo4_cert_delta_solve_result_t *out_result,
+    pe_plo4_cert_solve_timing_t *timing);
+
 /*
  * Measure the fixed strategy against both best responses.
  *
