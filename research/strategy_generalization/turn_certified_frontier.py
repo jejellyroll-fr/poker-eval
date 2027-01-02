@@ -3,6 +3,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import math
 import os
 import platform
 import re
@@ -95,9 +96,39 @@ def verify_record(row, game):
             or report.get("progress", {}).get("complete") is not True
             or report.get("metrics", {}).get("br_mode") != "exact"):
         raise ValueError("native execution settings differ")
+    timing = report.get("timing", {})
+    values = [timing.get(k) for k in ("solve_seconds", "br_seconds", "elapsed_seconds")]
+    values += [row.get("process_seconds")]
+    if any(type(v) not in (int, float) or not math.isfinite(v) or v <= 0 for v in values):
+        raise ValueError("invalid timing measurement")
+    solve, br, elapsed, process = values
+    tolerance = 0.001 + 1e-6 * elapsed
+    if abs(solve + br - elapsed) > tolerance or elapsed > process + tolerance:
+        raise ValueError("inconsistent timing measurement")
     result = evaluate(policy)
     result["native_br_gap_absolute_errors"] = compare_report(policy, report, result)
     return result
+
+
+def verify_matched_ranges(records, games):
+    """Check actual exported weights and masks as well as native hash labels."""
+    for game in games:
+        for seed in SEEDS:
+            group = [r for r in records if r["spot"] == game["id"] and r["seed"] == seed]
+            identities = set()
+            for row in group:
+                ranges = row["policy"]["ranges"]
+                contents = []
+                for seat in ranges:
+                    combos = [(int(c["cards_mask"], 16), c["weight"]) for c in seat["combos"]]
+                    if (len({mask for mask, _ in combos}) != len(combos)
+                            or any(type(w) not in (int, float) or not math.isfinite(w) or w < 0
+                                   for _, w in combos)):
+                        raise ValueError("invalid exported range")
+                    contents.append(tuple(sorted(combos)))
+                identities.add((tuple(row["native_report"]["range_hashes"]), tuple(contents)))
+            if len(identities) != 1:
+                raise ValueError("unmatched ranges")
 
 
 def audit(campaign):
@@ -119,11 +150,7 @@ def audit(campaign):
             raise ValueError("archived oracle differs")
     if summarize(campaign["records"], games, config["seeds"], config["horizons"]) != campaign["targets"]:
         raise ValueError("target summary differs")
-    for game in games:
-        for seed in SEEDS:
-            group = [r for r in campaign["records"] if r["spot"] == game["id"] and r["seed"] == seed]
-            if len({tuple(r["native_report"]["range_hashes"]) for r in group}) != 1:
-                raise ValueError("unmatched ranges")
+    verify_matched_ranges(campaign["records"], games)
 
 
 def aggregate(targets, records):
@@ -222,11 +249,7 @@ def run(binary, output, source_commit=None, cpu_model=None):
     if sha(binary.read_bytes()) != binary_hash:
         raise ValueError("binary changed during campaign")
     # Range identities must match across methods and horizons for each seed.
-    for game in games:
-        for seed in SEEDS:
-            group = [r for r in records if r["spot"] == game["id"] and r["seed"] == seed]
-            if len({tuple(r["native_report"]["range_hashes"]) for r in group}) != 1:
-                raise ValueError("unmatched ranges")
+    verify_matched_ranges(records, games)
     campaign = {"schema": "pe-plo4-turn-certified-frontier/v1", "fixture_sha256": fixture_hash,
                 "fixture_hash_kind": FIXTURE_HASH_KIND,
                 "binary_sha256": binary_hash, "platform": platform.platform(),

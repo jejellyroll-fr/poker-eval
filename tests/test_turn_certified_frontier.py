@@ -1,4 +1,5 @@
 import sys
+import copy
 import gzip
 import json
 import tempfile
@@ -75,6 +76,32 @@ class CertifiedFrontierTest(unittest.TestCase):
         self.assertIsNone(resource["max_peak_rss_bytes"])
         self.assertEqual(resource["distributions"]["process_seconds"]["spread"], 2.)
         self.assertEqual(resource["stopping_reasons"]["iteration_limit"], 2)
+
+    def test_rejects_impossible_timings_before_oracle(self):
+        archive = ROOT / "benchmarks/solver/experiments/issue284_turn_certified_frontier_v1.json.gz"
+        with gzip.open(archive, "rt") as stream:
+            row = json.load(stream)["records"][0]
+        game = frontier.spots()[0][0]
+        for field, value in (("solve_seconds", float("nan")), ("br_seconds", -1),
+                             ("elapsed_seconds", 1000000)):
+            broken = copy.deepcopy(row)
+            broken["native_report"]["timing"][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "timing"):
+                frontier.verify_record(broken, game)
+        row["process_seconds"] = row["native_report"]["timing"]["elapsed_seconds"] / 2
+        with self.assertRaisesRegex(ValueError, "timing"):
+            frontier.verify_record(row, game)
+
+    def test_matched_ranges_check_contents_not_only_hashes(self):
+        seat = {"combos": [{"cards_mask": "0xf", "weight": 1}]}
+        row = {"spot": "test", "seed": 11, "policy": {"ranges": [seat, seat]},
+               "native_report": {"range_hashes": ["a", "b"]}}
+        other = copy.deepcopy(row)
+        with patch.object(frontier, "SEEDS", (11,)):
+            frontier.verify_matched_ranges([row, other], [{"id": "test"}])
+            other["policy"]["ranges"][0]["combos"][0]["weight"] = 0.5
+            with self.assertRaisesRegex(ValueError, "unmatched ranges"):
+                frontier.verify_matched_ranges([row, other], [{"id": "test"}])
 
 
 if __name__ == "__main__":

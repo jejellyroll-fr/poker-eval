@@ -45,7 +45,11 @@ python3 research/strategy_generalization/turn_certified_frontier.py --audit --su
 ```
 
 The audit reconstructs all 81 independent BR results and checks the paired
-target summary and range identities. The summary command also reports resource
+target summary and range identities. It compares exported combo masks and
+weights across matched runs in addition to the native hash labels. It rejects
+nonfinite or nonpositive solve, BR, elapsed and process durations, and checks
+that native elapsed time agrees with solve plus BR time and fits inside process
+wall time. The summary command also reports resource
 measurements from the archived native reports.
 
 Target fractions multiply the initial pot in chips. Exploitability is half
