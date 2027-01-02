@@ -1,0 +1,11 @@
+{
+  "counts": {
+    "heldout": 10,
+    "heldout_without_native_certificate": 0,
+    "native_certificates": 10,
+    "training": 40
+  },
+  "max_absolute_root_ev_error_chips": 0.0,
+  "schema": "pe-safety-root-ev-audit/v1",
+  "scope": "Reconstructed frozen policies and independent Python traversal; native checks where archived."
+}
