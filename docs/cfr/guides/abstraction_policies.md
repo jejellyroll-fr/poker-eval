@@ -155,10 +155,25 @@ inconsistent policy metadata. Existing raw
 `.pe_sbk` files remain loadable as legacy strength-only models; their missing
 deck/rules/training provenance is reported as unavailable.
 
-The port does not estimate peak training memory or implement arbitrary
-card/board/action combinations. Unsupported combinations are rejected by
-the plan resolver. Cross-variant mapping and strategy lifting remain subject
-to the restrictions documented by their respective APIs.
+The port does not implement arbitrary card/board/action combinations.
+Unsupported combinations are rejected by the plan resolver. Cross-variant
+mapping and strategy lifting remain subject to the restrictions documented
+by their respective APIs.
+
+## Training memory estimates
+
+Call `pe_abstraction_estimate_training` before training an explicit hand list.
+It returns upper bounds in bytes for the requested heap payload of the model
+and its training allocations. Strength training includes feature vectors,
+assignments, centroids and remapping work. Identity and suit policies use
+the input hand count as an upper bound on the number of buckets.
+
+The estimate excludes allocator overhead, stack space, caller-owned input,
+evaluator and C library internals and the cache populated by later lookups. It is not a
+process RSS bound. Policy, board, context and individual hand validity still
+need validation during training. Invalid shapes leave the output unchanged.
+After training, `pe_abstraction_model_info` reports resident payload and cache
+usage separately.
 
 ## Independent plans by street
 

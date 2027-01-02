@@ -118,6 +118,13 @@ int pe_strength_features(const EvalContext *ctx,
 
 typedef struct pe_strength_table_t pe_strength_table_t;
 
+/** Upper bounds on requested heap payload for explicit-hand training.
+ * Excludes allocator overhead, stack, evaluator internals and lookup cache.
+ * Returns -1 for invalid counts or output pointers. */
+int pe_strength_table_train_memory_estimate(size_t hand_count,
+    const pe_strength_cluster_opts_t *options, uint64_t *peak_bytes,
+    uint64_t *resident_bytes);
+
 /** Current resident-memory and assignment-cache metrics for one table. */
 typedef struct
 {
