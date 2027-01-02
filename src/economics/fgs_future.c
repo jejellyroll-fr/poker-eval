@@ -54,6 +54,15 @@ static scaled_mass mass_sum(scaled_mass a, scaled_mass b)
     return mass_normalize(a.fraction+scalbn(b.fraction,b.exponent-a.exponent),a.exponent);
 }
 
+/* Signed sums are needed for covariance, including cancellation between paths. */
+static scaled_mass mass_signed_sum(scaled_mass a, scaled_mass b)
+{
+    if (a.fraction == 0.) return b;
+    if (b.fraction == 0.) return a;
+    if (a.exponent < b.exponent) { scaled_mass tmp=a; a=b; b=tmp; }
+    return mass_normalize(a.fraction+scalbn(b.fraction,b.exponent-a.exponent),a.exponent);
+}
+
 static scaled_mass mass_ratio(scaled_mass a, scaled_mass b)
 {
     return mass_normalize(a.fraction/b.fraction,a.exponent-b.exponent);
@@ -73,12 +82,17 @@ static double mass_times(scaled_mass a, double value)
 }
 
 typedef struct {
+    scaled_mass path[PE_FUTURE_MAX_PLAYERS][PE_FUTURE_MAX_PLAYERS];
+    scaled_mass reward[PE_FUTURE_MAX_PLAYERS][PE_FUTURE_MAX_PLAYERS];
+} scaled_covariance;
+
+typedef struct {
     /* Payoffs are stored at half scale so prize + bounty need not fit in
        double. Deviations are stored as square roots of population variances. */
     double weight, mean[PE_FUTURE_MAX_PLAYERS], sd[PE_FUTURE_MAX_PLAYERS];
     double reward_sd[PE_FUTURE_MAX_PLAYERS];
     scaled_mass exact_weight;
-    pe_future_pool_covariance_t *covariance;
+    scaled_covariance *covariance;
     double pool_variance;
     size_t pool_size;
 } moment_accumulator;
@@ -90,20 +104,19 @@ static void add_pool_covariance(moment_accumulator *a, int n, scaled_mass old,
 {
     if (!a->covariance) return;
     scaled_mass cross=mass_root(mass_product(old,next));
-    double delta[PE_FUTURE_MAX_PLAYERS];
+    scaled_mass delta[PE_FUTURE_MAX_PLAYERS];
     for (int p=0;p<n;++p)
-        delta[p]=mass_times(cross,prize[p]*0.5+bounty[p]*0.5-a->mean[p]);
+        delta[p]=mass_product(cross,mass_normalize(prize[p]*0.5+bounty[p]*0.5-a->mean[p],0));
     for (int p=0;p<n;++p) for (int q=0;q<n;++q) {
         double kp=(double)s->pool_seat_draws[p], kq=(double)s->pool_seat_draws[q];
         double size=(double)a->pool_size;
         double factor=size>1 ? (p==q ? kp*(size-kp) : -kp*kq)/(size-1) : 0;
-        double *path=&a->covariance->path_covariance[p][q];
-        double *reward=&a->covariance->reward_covariance[p][q];
-        *path=mass_times(old,*path)+delta[p]*delta[q];
-        /* Scale the probability and draw factor before applying the variance.
-           The conditional variance can overflow even when its weighted value fits. */
+        scaled_mass *path=&a->covariance->path[p][q];
+        scaled_mass *reward=&a->covariance->reward[p][q];
+        *path=mass_signed_sum(mass_product(old,*path),mass_product(delta[p],delta[q]));
         scaled_mass weighted_factor=mass_product(next,mass_normalize(factor,0));
-        *reward=mass_times(old,*reward)+mass_times(weighted_factor,a->pool_variance);
+        *reward=mass_signed_sum(mass_product(old,*reward),
+            mass_product(weighted_factor,mass_normalize(a->pool_variance,0)));
     }
 }
 
@@ -542,7 +555,8 @@ static int mystery_moments_cov(const pe_future_config_t *c, const mystery_table 
 {
     moment_accumulator moments={0};
     pe_future_mystery_moments_t out={0};
-    moments.covariance=covariance;
+    scaled_covariance scaled={0};
+    moments.covariance=covariance ? &scaled : NULL;
     moments.pool_size=table->pool_size;
     moments.pool_variance=table->pool_variance;
     if (!result || evaluate(c,samples,seed,max_nodes,&out.result,table,&moments,policy) ||
@@ -557,6 +571,10 @@ static int mystery_moments_cov(const pe_future_config_t *c, const mystery_table 
         if (!pe_finite_double(out.path_variance[p]) ||
             !pe_finite_double(out.reward_variance[p]) || !pe_finite_double(out.total_variance[p]) ||
             !pe_finite_double(out.total_standard_error[p])) return -1;
+    }
+    if (covariance) for (int p=0;p<c->players;++p) for (int q=0;q<c->players;++q) {
+        covariance->path_covariance[p][q]=mass_times(scaled.path[p][q],1.);
+        covariance->reward_covariance[p][q]=mass_times(scaled.reward[p][q],1.);
     }
     *result=out;
     return 0;
