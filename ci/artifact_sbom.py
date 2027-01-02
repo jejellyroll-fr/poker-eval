@@ -216,7 +216,8 @@ def make_sbom(artifact, package_name=None, created=None, require_notices=False, 
             matches = [(name, content, kind) for name, content, kind, _ in entries
                        if PurePosixPath(name).name == required and
                        (notice_prefix is None or
-                        PurePosixPath(name).parts[-len(prefix.parts)-1:-1] == prefix.parts)]
+                        (PurePosixPath(name).parent == prefix if wheel_files is not None else
+                         PurePosixPath(name).parts[-len(prefix.parts)-1:-1] == prefix.parts))]
             if len(matches) != 1 or matches[0][2] is not None:
                 raise ValueError(f"artifact must contain exactly one regular notice: {required}")
             if notice_prefix is not None:
