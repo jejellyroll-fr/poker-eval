@@ -10,21 +10,33 @@ import time
 from pathlib import Path
 
 
-def measure(binary, backend, combos, iterations, invoke=subprocess.run):
+def measure(binary, backend, combos, iterations, invoke=subprocess.run, timeout=300):
     command = [str(binary), "--solve", "--probe-metrics", "--preset", "cfr+", "--combos", str(combos),
                "--max-iterations", str(iterations), "--update-backend", backend]
     started = time.perf_counter()
-    proc = invoke(command, capture_output=True, text=True, check=False)  # nosec B603  # nosemgrep
+    try:
+        proc = invoke(command, capture_output=True, text=True, check=False, timeout=timeout)  # nosec B603  # nosemgrep
+    except subprocess.TimeoutExpired:
+        return {"status": "failed", "reason": "timeout", "timeout_seconds": timeout,
+                "process_seconds": time.perf_counter() - started}
+    except OSError as error:
+        return {"status": "failed", "reason": "launch_error", "stderr": str(error),
+                "process_seconds": time.perf_counter() - started}
     wall = time.perf_counter() - started
     if proc.returncode:
-        return {"status": "failed", "exit_code": proc.returncode, "stderr": proc.stderr.strip(),
+        return {"status": "failed", "reason": "solver_exit", "exit_code": proc.returncode, "stderr": proc.stderr.strip(),
                 "process_seconds": wall}
-    report = json.loads(proc.stdout)
-    quality = report["exploitability_mbb_per_game"]
-    if (report["update_backend"] != {"cpu": "cpu_ref", "cuda": "cuda"}[backend]
-            or report["combos_per_range"] != combos or report["iterations"] != iterations
-            or not report["complete"] or not math.isfinite(quality) or quality < 0):
-        raise ValueError("solver returned an incomplete or mismatched workload")
+    try:
+        report = json.loads(proc.stdout)
+        quality = report["exploitability_mbb_per_game"]
+        if (report["update_backend"] != {"cpu": "cpu_ref", "cuda": "cuda"}[backend]
+                or report["combos_per_range"] != combos or report["iterations"] != iterations
+                or report["complete"] is not True or isinstance(quality, bool)
+                or not math.isfinite(quality) or quality < 0):
+            raise ValueError("solver returned an incomplete or mismatched workload")
+    except (ValueError, KeyError, TypeError) as error:
+        return {"status": "failed", "reason": "invalid_report", "stderr": str(error),
+                "process_seconds": wall}
     return {"status": "measured", "process_seconds": wall, "report": report}
 
 
@@ -52,7 +64,7 @@ def summarize(runs, budgets, target, tolerance):
             "first_observed_targets": summaries, "parity": parity}
 
 
-def campaign(binary, combos, budgets, repeats, target, tolerance):
+def campaign(binary, combos, budgets, repeats, target, tolerance, timeout=300):
     identity = hashlib.sha256(binary.read_bytes()).hexdigest()
     runs = []
     for repeat in range(repeats):
@@ -62,7 +74,7 @@ def campaign(binary, combos, budgets, repeats, target, tolerance):
             order = ("cpu", "cuda") if repeat % 2 == 0 else ("cuda", "cpu")
             point = {"iterations": budget}
             for backend in order:
-                point[backend] = measure(binary, backend, combos, budget)
+                point[backend] = measure(binary, backend, combos, budget, timeout=timeout)
             points.append(point)
         runs.append({"repeat": repeat, "points": points})
     if hashlib.sha256(binary.read_bytes()).hexdigest() != identity:
@@ -71,7 +83,7 @@ def campaign(binary, combos, budgets, repeats, target, tolerance):
     complete = all(p[b]["status"] == "measured" for r in runs for p in r["points"] for b in ("cpu", "cuda"))
     parity = complete and all(p["within_tolerance"] for p in summary["parity"])
     return {"schema": "pe-plo4-cuda-target-comparison/v1", "binary_sha256": identity,
-            "combos_per_range": combos, "preset": "cfr+", "complete": complete,
+            "combos_per_range": combos, "preset": "cfr+", "timeout_seconds": timeout, "complete": complete,
             "parity_passed": parity, "runs": runs, "summary": summary,
             "timing_scope": "Fresh process per budget, including setup, parity probe and post-solve BR. "
                             "First observed target is a checkpoint measurement, not continuous elapsed time."}
@@ -86,14 +98,18 @@ def main():
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--target-mbb", type=float, required=True)
     parser.add_argument("--parity-tolerance-mbb", type=float, default=0.01)
+    parser.add_argument("--timeout-seconds", type=float, default=300,
+                        help="Maximum wall time per solver process")
     args = parser.parse_args()
     if (args.combos < 1 or args.repeats < 1 or any(b < 1 for b in args.budgets)
             or len(set(args.budgets)) != len(args.budgets)
             or not math.isfinite(args.target_mbb) or args.target_mbb <= 0
             or not math.isfinite(args.parity_tolerance_mbb) or args.parity_tolerance_mbb < 0):
         parser.error("invalid workload, target or tolerance")
+    if not math.isfinite(args.timeout_seconds) or args.timeout_seconds <= 0:
+        parser.error("timeout must be finite and positive")
     report = campaign(args.binary.resolve(), args.combos, sorted(args.budgets), args.repeats,
-                      args.target_mbb, args.parity_tolerance_mbb)
+                      args.target_mbb, args.parity_tolerance_mbb, args.timeout_seconds)
     with args.output.open("x") as output:
         json.dump(report, output, indent=2, sort_keys=True, allow_nan=False)
         output.write("\n")

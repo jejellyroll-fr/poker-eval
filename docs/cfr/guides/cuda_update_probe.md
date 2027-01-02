@@ -62,7 +62,8 @@ budgets. Supply a target in milli-big-blinds per game and a new output file.
 ```sh
 python3 tools/bench_cuda_plo4_targets.py \
   --binary build/tools/pe-plo4-certify --output /tmp/plo4-targets.json \
-  --combos 64 --budgets 5 10 20 40 --repeats 3 --target-mbb 100
+  --combos 64 --budgets 5 10 20 40 --repeats 3 --target-mbb 100 \
+  --timeout-seconds 300
 ```
 
 The report retains each solver response, process wall time, first observed
@@ -74,3 +75,7 @@ tolerance explicitly for the experiment. The process time includes the CUDA
 parity probe and post-solve best response. Independent runs do not measure
 continuous time to target. The runner uses generated PLO4 river ranges and the
 solver's own best response, with the same limitations as the fixed-budget pilot.
+Each solver process has a configurable wall-time limit of 300 seconds by
+default. Timeouts, launch failures and invalid reports are retained as failed
+measurements, so the remaining checkpoints can still run. A failed campaign
+exits unsuccessfully.

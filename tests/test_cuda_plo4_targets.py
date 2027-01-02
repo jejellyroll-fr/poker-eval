@@ -17,11 +17,22 @@ class CudaTargetsTest(unittest.TestCase):
         report = result("cpu", 10)["report"]
         invoke = lambda *a, **k: subprocess.CompletedProcess(a, 0, json.dumps(report), "")
         self.assertEqual(bench.measure("binary", "cpu", 16, 5, invoke)["status"], "measured")
-        with self.assertRaisesRegex(ValueError, "mismatched"):
-            bench.measure("binary", "cuda", 16, 5, invoke)
+        self.assertEqual(bench.measure("binary", "cuda", 16, 5, invoke)["reason"], "invalid_report")
         report["exploitability_mbb_per_game"] = float("nan")
-        with self.assertRaises(ValueError):
-            bench.measure("binary", "cpu", 16, 5, invoke)
+        self.assertEqual(bench.measure("binary", "cpu", 16, 5, invoke)["reason"], "invalid_report")
+
+    def test_measure_records_timeout_launch_and_invalid_json(self):
+        def timeout(command, **kwargs):
+            self.assertEqual(kwargs["timeout"], 2)
+            raise subprocess.TimeoutExpired(command, 2)
+
+        def launch_error(*args, **kwargs):
+            raise FileNotFoundError("missing solver")
+
+        invalid_json = lambda *a, **k: subprocess.CompletedProcess(a, 0, "{", "")
+        self.assertEqual(bench.measure("binary", "cpu", 16, 5, timeout, 2)["reason"], "timeout")
+        self.assertEqual(bench.measure("binary", "cpu", 16, 5, launch_error)["reason"], "launch_error")
+        self.assertEqual(bench.measure("binary", "cpu", 16, 5, invalid_json)["reason"], "invalid_report")
 
     def test_failed_backend_is_not_a_censored_success(self):
         failed = {"status": "failed", "process_seconds": 0.1, "stderr": "unavailable"}
@@ -40,7 +51,7 @@ class CudaTargetsTest(unittest.TestCase):
         binary = Path(__file__)
         calls = []
 
-        def fake_measure(_binary, backend, combos, budget):
+        def fake_measure(_binary, backend, combos, budget, timeout):
             calls.append(backend)
             return result(backend, 1 if backend == "cpu" else 2, combos, budget)
 
