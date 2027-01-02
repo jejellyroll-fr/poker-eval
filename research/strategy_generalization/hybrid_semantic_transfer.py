@@ -5,11 +5,13 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import math
 from pathlib import Path
 from typing import Any
 
 from fixed_opponent_profile_eval import exhaustive_pair_policy_values
 from hybrid_oracle_independent import RANGES, load_inputs, traverse
+from independent_omaha_rank import omaha_rank
 from policy_interventions import _validate_policy_probabilities, validate_evaluation_context
 from solver_profile_rows import omaha_best_value, parse_weighted_range
 from solver_profiles import canonical_profile_hash
@@ -109,8 +111,8 @@ def evaluate(manifest, reference, hero, opponents, ranges):
         joint = joint_policy(reference, hero, opponent)
         validate_evaluation_context(manifest, joint, ranges)
         value = exhaustive_pair_policy_values(manifest, joint, ranges)[1]
-        independent = traverse(manifest, joint, ranges)[1]
-        if abs(value - independent) > 1e-8:
+        independent = traverse(manifest, joint, ranges, rank_hand=omaha_rank)[1]
+        if not math.isfinite(value) or not math.isfinite(independent) or abs(value - independent) > 1e-8:
             raise ValueError("independent traversal disagrees")
         values[name] = value
     return values
