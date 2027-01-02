@@ -150,6 +150,40 @@ static int number_text(const char *s,uint64_t *out)
     return 1;
 }
 
+/* Rows follow settled pots from the lowest contribution level upward.
+   The caller validates the row count against the reachable terminal pots. */
+static int parse_board_weights(const char *text, int boards, int players,
+                               pe_mb_board_weights_t *rows, size_t *count)
+{
+    char buffer[512], *p, *start;
+    size_t r=0;
+    if (!text || strlen(text)>=sizeof(buffer)) return 0;
+    strcpy(buffer,text);
+    p=buffer;
+    while (*p) {
+        int b=0;
+        if (r>=(size_t)(players-1)) return 0;
+        for (;;) {
+            char separator;
+            start=p;
+            while (*p && *p!=',' && *p!=';') ++p;
+            separator=*p; *p=0;
+            if (b>=boards || !number_text(start,&rows[r].board[b])) return 0;
+            ++b;
+            if (separator==',') { ++p; continue; }
+            if (b!=boards) return 0;
+            ++r;
+            if (!separator) break;
+            ++p;
+            if (!*p) return 0;
+            break;
+        }
+    }
+    if (!r || !pe_mb_board_weights_valid(rows,r,(size_t)players-1u,boards)) return 0;
+    *count=r;
+    return 1;
+}
+
 static int number(const document_t *d,int i,uint64_t *out)
 {
     if (i<0 || d->tokens[i].type!=JSMN_PRIMITIVE) return 0;
@@ -264,6 +298,9 @@ int main(int argc,char **argv)
 {
     /* Declared before the first goto: -Wjump-misses-init is an error in CI. */
     const char *path=NULL;
+    const char *board_spec=NULL;
+    pe_mb_board_weights_t board_weights[PE_MB_MULTI_MAX_PLAYERS-1]={0};
+    size_t pot_rows=0;
     uint64_t samples=64,seed=123,capacity=256,budget=10000000;
     uint64_t streets=1, fold_or_allin=0;
     document_t doc={0}; pe_mb_cards_t c={0}; pe_mb_multi_rules_t rules={0};
@@ -284,6 +321,7 @@ int main(int argc,char **argv)
         else if (!strcmp(argv[i],"--max-br-nodes")) { if (!number_text(argv[i+1],&budget)) goto usage; }
         else if (!strcmp(argv[i],"--streets")) { if (!number_text(argv[i+1],&streets)) goto usage; }
         else if (!strcmp(argv[i],"--fold-or-allin")) { if (!number_text(argv[i+1],&fold_or_allin)) goto usage; }
+        else if (!strcmp(argv[i],"--board-weights")) board_spec=argv[i+1];
         else goto usage;
     }
     if (!path || !samples || samples>PE_MB_MULTI_MAX_WEIGHT || !capacity ||
@@ -291,12 +329,26 @@ int main(int argc,char **argv)
     if (!load(path,&doc) || !fixture(&doc,&c,&rules)) {
         fprintf(stderr,"Invalid single-deal multiway smoke fixture\n"); goto done;
     }
+    if (board_spec && !parse_board_weights(board_spec,c.boards,c.players,board_weights,&pot_rows))
+        goto usage;
     for (int i=0;i<52;++i) deck[i]=(uint8_t)i;
     for (int round=0;round<2;++round) for (int b=0;b<c.boards;++b)
         schedule[round*c.boards+b]=(uint8_t)b;
     deals=calloc((size_t)capacity,sizeof(*deals));
     if (!deals) goto done;
-    if (fold_or_allin) {
+    if (board_spec) {
+        pe_mb_joint_game_options_t options={0};
+        options.sampled=1; options.streets=streets==3; options.budget=samples;
+        options.seed=seed; options.capacity=(size_t)capacity;
+        options.restrictions=fold_or_allin ? PE_MB_RESTRICT_FOLD_OR_ALLIN : 0u;
+        options.board_weights=board_weights; options.pot_rows=pot_rows;
+        if (streets==3)
+            ctx=pe_mb_multi_create_joint_street_boards(&rules,&c,deck,52,schedule,
+                (size_t)(2*c.boards),&options,deals,NULL,&count,NULL,NULL,NULL);
+        else
+            ctx=pe_mb_multi_create_joint_weighted(&rules,&c,deck,52,schedule,
+                (size_t)(2*c.boards),&options,deals,NULL,&count,NULL,NULL,NULL,NULL);
+    } else if (fold_or_allin) {
         pe_mb_joint_game_options_t options={0};
         pe_mb_board_weights_t equal[PE_MB_MULTI_MAX_PLAYERS-1]={0};
         options.sampled=1; options.streets=streets==3; options.budget=samples;
@@ -333,6 +385,16 @@ int main(int argc,char **argv)
            streets==3?"empirical three-street check/jam game":"empirical flop check/jam game",
            seed,samples,count,game->footprint_bytes(game->user));
     if (fold_or_allin) printf("\"fold_or_allin\":true,");
+    if (board_spec) {
+        printf("\"pot_board_weights\":[");
+        for (size_t r=0;r<pot_rows;++r) {
+            printf("%s[",r ? "," : "");
+            for (int b=0;b<c.boards;++b)
+                printf("%s%" PRIu64,b ? "," : "",board_weights[r].board[b]);
+            printf("]");
+        }
+        printf("],");
+    }
     printf("\"max_br_nodes\":%" PRIu64 ",\"streets\":%" PRIu64 ",\"variant\":\"%s\",\"policy\":\"uniform legal actions\","
            "\"chance_model\":\"seeded shared-deck samples\",\"limit\":\"%s\","
            "\"button\":%d,\"ante\":%" PRId64 ",\"stacks\":[",
@@ -381,6 +443,7 @@ done:
     return status;
 usage:
     fprintf(stderr,"Usage: pe-multiboard-sample --fixture FILE [--samples 1..4096] [--seed N] "
-                   "[--capacity 1..256] [--max-br-nodes N] [--streets 1|3] [--fold-or-allin 0|1]\n");
+                   "[--capacity 1..256] [--max-br-nodes N] [--streets 1|3] [--fold-or-allin 0|1] "
+                   "[--board-weights '3,1;1,3;...']\n");
     return 2;
 }
