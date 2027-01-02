@@ -14,6 +14,10 @@ import subprocess  # nosec B404
 import sys
 import time
 
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from research.cd_cfr.native_library import load_library
+
 KEYS = tuple((p, card, history) for p, histories in ((0, ("", "pb")), (1, ("p", "b")))
              for card in range(3) for history in histories)
 DEALS = tuple(itertools.permutations(range(3), 2))
@@ -51,7 +55,7 @@ class Best(C.Structure):
 
 
 def load_scheduler(path):
-    lib = C.CDLL(str(path))
+    lib = load_library(path)
     lib.pe_cd_cfr_schedule.argtypes = [C.POINTER(Candidate), C.c_size_t, C.POINTER(Snapshot),
                                        C.c_uint64, C.c_void_p, C.POINTER(Work), C.c_size_t, C.c_void_p]
     lib.pe_cd_cfr_best_snapshot_observe.argtypes = [C.POINTER(Best), C.POINTER(Snapshot),
