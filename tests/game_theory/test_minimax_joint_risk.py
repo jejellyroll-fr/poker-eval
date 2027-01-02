@@ -13,6 +13,30 @@ RESULTS = MODULE / "results"
 
 
 class JointRiskTest(unittest.TestCase):
+    def test_column_shifts_negative_values_and_near_degenerate_prior(self):
+        matrix = {"a": {"x": -4, "y": -1}, "b": {"x": -1, "y": -4}}
+        tiny = F(1, 10**12)
+        prior = {"x": tiny, "y": 1 - tiny}
+        weights = {"a": F(1, 2), "b": F(1, 2)}
+        shifted = {c: {"x": row["x"] + 17, "y": row["y"] - 23}
+                   for c, row in matrix.items()}
+        result = risk.joint_risk(matrix, weights, prior, 2, F(1, 4))
+        self.assertEqual(result, risk.joint_risk(shifted, weights, prior, 2, F(1, 4)))
+        self.assertEqual(result["joint"], {"mean": "3/2", "variance": "9/4",
+                                           "tail_mean": "3", "exceedance": "1/2"})
+
+    def test_multiple_equivalent_optima_and_invalid_probabilities(self):
+        matrix = {"a": {"x": 1, "y": 1}, "b": {"x": 1, "y": 1},
+                  "dominated": {"x": -1, "y": -1}}
+        prior = {"x": "1/3", "y": "2/3"}
+        first = risk.joint_risk(matrix, {"a": 1}, prior, 0, "1/2")
+        self.assertEqual(first, risk.joint_risk(matrix, {"a": "2/5", "b": "3/5"}, prior, 0, "1/2"))
+        for weights, model_prior in (({"a": -1, "b": 2}, prior),
+                                     ({"a": 1}, {"x": 1, "y": 1}),
+                                     ({"unknown": 1}, prior)):
+            with self.assertRaises(ValueError):
+                risk.joint_risk(matrix, weights, model_prior, 0, "1/2")
+
     def test_order_renaming_scaling_and_duplicate_candidates(self):
         matrix = {"a": {"x": -2, "y": 2}, "b": {"x": 2, "y": -2},
                   "dominated": {"x": -3, "y": -3}}
