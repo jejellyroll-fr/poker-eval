@@ -1,0 +1,297 @@
+{
+  "ranges": [
+    {
+      "maximum": {
+        "conditional_value_bb": "447/95",
+        "direct_scenarios": [
+          {
+            "facing_mass": "1",
+            "fold_rate": "4/5",
+            "root_value_bb": "447/95"
+          },
+          {
+            "facing_mass": "221/380",
+            "fold_rate": "4/5",
+            "root_value_bb": "771/190"
+          }
+        ],
+        "dual_certificate": {
+          "bound_bb": "447/95",
+          "multipliers": [
+            "-2",
+            "-80"
+          ],
+          "residual_bb": "0"
+        },
+        "policy": {
+          "(('2d', '2c'), 0)": [
+            "94/135",
+            "0",
+            "41/135"
+          ],
+          "(('2d', '2c'), 1)": [
+            "1",
+            "0",
+            "0"
+          ],
+          "(('2d', '3d'), 0)": [
+            "128/135",
+            "0",
+            "7/135"
+          ],
+          "(('2d', '3d'), 1)": [
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "root_value_bb": "447/95"
+      },
+      "minimum": {
+        "conditional_value_bb": "-16243/1615",
+        "direct_scenarios": [
+          {
+            "facing_mass": "1",
+            "fold_rate": "4/5",
+            "root_value_bb": "-16243/1615"
+          },
+          {
+            "facing_mass": "221/380",
+            "fold_rate": "4/5",
+            "root_value_bb": "-1928/323"
+          }
+        ],
+        "dual_certificate": {
+          "bound_bb": "-16243/1615",
+          "multipliers": [
+            "280/17",
+            "-960/17"
+          ],
+          "residual_bb": "0"
+        },
+        "policy": {
+          "(('2d', '2c'), 0)": [
+            "1",
+            "0",
+            "0"
+          ],
+          "(('2d', '2c'), 1)": [
+            "29/68",
+            "0",
+            "39/68"
+          ],
+          "(('2d', '3d'), 0)": [
+            "52/85",
+            "33/85",
+            "0"
+          ],
+          "(('2d', '3d'), 1)": [
+            "0",
+            "0",
+            "1"
+          ]
+        },
+        "root_value_bb": "-16243/1615"
+      },
+      "objective_scenario": 0
+    },
+    {
+      "maximum": {
+        "conditional_value_bb": "3245/663",
+        "direct_scenarios": [
+          {
+            "facing_mass": "1",
+            "fold_rate": "4/5",
+            "root_value_bb": "1327/285"
+          },
+          {
+            "facing_mass": "221/380",
+            "fold_rate": "4/5",
+            "root_value_bb": "232/57"
+          }
+        ],
+        "dual_certificate": {
+          "bound_bb": "3245/663",
+          "multipliers": [
+            "3800/221",
+            "-76000/663"
+          ],
+          "residual_bb": "0"
+        },
+        "policy": {
+          "(('2d', '2c'), 0)": [
+            "94/135",
+            "0",
+            "41/135"
+          ],
+          "(('2d', '2c'), 1)": [
+            "1",
+            "0",
+            "0"
+          ],
+          "(('2d', '3d'), 0)": [
+            "128/135",
+            "7/135",
+            "0"
+          ],
+          "(('2d', '3d'), 1)": [
+            "1",
+            "0",
+            "0"
+          ]
+        },
+        "root_value_bb": "232/57"
+      },
+      "minimum": {
+        "conditional_value_bb": "-47059/3757",
+        "direct_scenarios": [
+          {
+            "facing_mass": "1",
+            "fold_rate": "4/5",
+            "root_value_bb": "-15649/1615"
+          },
+          {
+            "facing_mass": "221/380",
+            "fold_rate": "4/5",
+            "root_value_bb": "-19577/3230"
+          }
+        ],
+        "dual_certificate": {
+          "bound_bb": "-47059/3757",
+          "multipliers": [
+            "34200/3757",
+            "-292600/3757"
+          ],
+          "residual_bb": "0"
+        },
+        "policy": {
+          "(('2d', '2c'), 0)": [
+            "1",
+            "0",
+            "0"
+          ],
+          "(('2d', '2c'), 1)": [
+            "29/68",
+            "0",
+            "39/68"
+          ],
+          "(('2d', '3d'), 0)": [
+            "52/85",
+            "0",
+            "33/85"
+          ],
+          "(('2d', '3d'), 1)": [
+            "0",
+            "0",
+            "1"
+          ]
+        },
+        "root_value_bb": "-19577/3230"
+      },
+      "objective_scenario": 1
+    }
+  ],
+  "schema": "conditional-fold-shared-ranges/v1",
+  "scope": "Each endpoint has its own shared feasible witness. Fixed upstream scenarios; root EV per initial opportunity in BB. No joint equilibrium claim.",
+  "specification": {
+    "board_exposures": [
+      1,
+      4
+    ],
+    "boards": [
+      [
+        "2d",
+        "3d"
+      ],
+      [
+        "2d",
+        "2c"
+      ]
+    ],
+    "flop": [
+      "Ks",
+      "9d",
+      "6d"
+    ],
+    "opponent": "pot then call raise",
+    "pot_bb": 10,
+    "rake": 0,
+    "ranges": [
+      [
+        [
+          [
+            "Kc",
+            "Kh",
+            "9c",
+            "9h"
+          ],
+          3
+        ],
+        [
+          [
+            "Qs",
+            "Js",
+            "Tc",
+            "8c"
+          ],
+          2
+        ]
+      ],
+      [
+        [
+          [
+            "Ah",
+            "Qc",
+            "Jd",
+            "Tc"
+          ],
+          3
+        ],
+        [
+          [
+            "As",
+            "Ad",
+            "Qd",
+            "Td"
+          ],
+          2
+        ]
+      ]
+    ],
+    "schema": "conditional-fold-plo4-weighted/v1",
+    "stack_behind_bb": 100,
+    "weight_definition": "board exposure times compatible private pair weight / board pair weight"
+  },
+  "specification_sha256": "353685517c7e01bcc7b216aab0b7d060da813c96f82b49391e84723b5a68abd8",
+  "target": "4/5",
+  "upstream": [
+    {
+      "bet": {
+        "(('2d', '2c'), 0)": "1",
+        "(('2d', '2c'), 1)": "1",
+        "(('2d', '3d'), 0)": "1",
+        "(('2d', '3d'), 1)": "1"
+      },
+      "check": {
+        "(('2d', '2c'), 0)": "1",
+        "(('2d', '2c'), 1)": "1",
+        "(('2d', '3d'), 0)": "1",
+        "(('2d', '3d'), 1)": "1"
+      }
+    },
+    {
+      "bet": {
+        "(('2d', '2c'), 0)": "1/3",
+        "(('2d', '2c'), 1)": "1",
+        "(('2d', '3d'), 0)": "1/3",
+        "(('2d', '3d'), 1)": "1"
+      },
+      "check": {
+        "(('2d', '2c'), 0)": "1",
+        "(('2d', '2c'), 1)": "1",
+        "(('2d', '3d'), 0)": "1/4",
+        "(('2d', '3d'), 1)": "1/4"
+      }
+    }
+  ]
+}
