@@ -8,6 +8,44 @@ from fractions import Fraction as F
 from .oracle import evaluate, solve_group, validate_rows
 
 
+def interval_bound(rows, fixed, lower, upper, *, maximize=True):
+    """Independent Lagrange bound for a feasible locked interval problem.
+
+    Maximize the signed utility. For positive multipliers the upper fold
+    bound is used, and for negative multipliers the lower bound is used.
+    The convex piecewise-linear bound reaches its minimum at zero or an
+    action intersection. Locked rows contribute their fixed utility and fold.
+    """
+    total = sum((r.weight for r in rows), F(0))
+    if total <= 0:
+        raise ValueError("positive facing-bet mass required")
+    sign = 1 if maximize else -1
+    locked_value = locked_fold = F(0)
+    free, multipliers = [], {F(0)}
+    for row in rows:
+        if row.key in fixed:
+            probs = fixed[row.key]
+            locked_value += row.weight * sum(p * sign * v for p, v in zip(probs, row.values))
+            if "fold" in row.actions:
+                locked_fold += row.weight * probs[row.actions.index("fold")]
+        else:
+            free.append(row)
+            if "fold" in row.actions:
+                fold_value = sign * row.values[row.actions.index("fold")]
+                multipliers.update(fold_value - sign * value for action, value in
+                                   zip(row.actions, row.values) if action != "fold")
+
+    def bound(multiplier):
+        target = upper if multiplier >= 0 else lower
+        return (locked_value + multiplier * (target * total - locked_fold) + sum(
+            row.weight * max(sign * value - multiplier * int(action == "fold")
+                             for action, value in zip(row.actions, row.values)) for row in free)) / total
+
+    multiplier = min(multipliers, key=lambda x: (bound(x), abs(x), x))
+    return {"multiplier": multiplier, "bound_bb": sign * bound(multiplier),
+            "bound_kind": "upper" if maximize else "lower"}
+
+
 def solve_locked(rows, lower, upper, locks=(), *, maximize=True):
     rows = validate_rows(rows)
     lower, upper = F(lower), F(upper)
@@ -48,8 +86,12 @@ def solve_locked(rows, lower, upper, locks=(), *, maximize=True):
     value, rate = evaluate(rows, policy)
     if not lower <= rate <= upper:
         raise AssertionError("inconsistent fold witness")
+    certificate = interval_bound(rows, fixed, lower, upper, maximize=maximize)
+    if certificate["bound_bb"] != value:
+        raise AssertionError("nonzero independent optimization gap")
     return {"status": "optimal", "policy": policy, "value_bb": value,
-            "fold_rate": rate, "feasibility_residual": F(0)}
+            "fold_rate": rate, "feasibility_residual": F(0),
+            "optimization_residual": F(0), "optimality_certificate": certificate}
 
 
 def report():
