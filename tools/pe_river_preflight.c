@@ -242,9 +242,29 @@ int main(int argc, char **argv)
         printf("],\"units\":\"bytes\",\"counts\":\"%s\","
                "\"allocation_basis\":\"%s\","
                "\"excluded\":[\"process RSS\",\"undeclared external allocations\","
-               "\"device driver overhead\",\"filesystem overhead\"]}\n",
+               "\"device driver overhead\",\"filesystem overhead\"],"
+               "\"supported_streets\":[\"river\"],"
+               "\"count_basis\":{\"public_tree\":\"%s\","
+               "\"infosets_and_slots\":\"%s\","
+               "\"blocker_reachability\":\"not enumerated\"},"
+               "\"estimate_kind\":\"%s\",\"device_availability_source\":\"caller declaration\","
+               "\"estimated_memory_bytes\":",
                report.nodes ? "exact bounded tree" : "unavailable",
-               report.estimate_hash[0] ? "rectangular estimate plus declared allocations" : "incomplete");
+               report.estimate_hash[0] ? "rectangular estimate plus declared allocations" : "incomplete",
+               report.nodes ? "exact bounded tree" : "unavailable",
+               report.nodes ? "upper bounds from declared range widths" : "unavailable",
+               report.estimate_hash[0] ? "allocation estimate; not an RSS bound" : "unknown");
+        if (report.estimate_hash[0])
+            printf("{\"host\":%llu,\"device\":%llu,\"budgeted_host\":%llu}",
+                   (unsigned long long)report.host_peak_bytes,
+                   (unsigned long long)report.device_peak_bytes,
+                   (unsigned long long)report.budgeted_host_bytes);
+        else
+            printf("null");
+        printf(",\"checkpoint_disk_bytes\":");
+        if (cfg.checkpoint_bytes == UINT64_MAX) printf("null");
+        else printf("%llu", (unsigned long long)cfg.checkpoint_bytes);
+        printf("}\n");
     }
     return report.verdict == PE_PREFLIGHT_FITS ? 0 : report.verdict == PE_PREFLIGHT_EXCEEDS ? 2 : 3;
 }

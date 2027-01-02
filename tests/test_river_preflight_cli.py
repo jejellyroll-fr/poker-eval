@@ -15,6 +15,31 @@ class RiverPreflightCliTests(unittest.TestCase):
                                 capture_output=True, check=False)
         return result, json.loads(result.stdout) if result.stdout else None
 
+    def test_report_distinguishes_counts_estimates_and_unknowns(self):
+        result, report = self.run_cli("--seat0-combos", 2, "--seat1-combos", 3)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(report["supported_streets"], ["river"])
+        self.assertEqual(report["count_basis"]["public_tree"], "exact bounded tree")
+        self.assertEqual(report["count_basis"]["infosets_and_slots"],
+                         "upper bounds from declared range widths")
+        self.assertIn("not an RSS bound", report["estimate_kind"])
+        self.assertEqual(report["estimated_memory_bytes"]["host"], report["host_bytes"])
+        self.assertEqual(report["estimated_memory_bytes"]["budgeted_host"],
+                         report["budgeted_host_bytes"])
+        self.assertEqual(report["checkpoint_disk_bytes"], 0)
+
+        result, unknown = self.run_cli("--traversal", "sampled",
+                                       "--checkpoint-bytes", 2**64 - 1)
+        self.assertEqual(result.returncode, 3)
+        self.assertIsNone(unknown["estimated_memory_bytes"])
+        self.assertIsNone(unknown["checkpoint_disk_bytes"])
+        self.assertEqual(unknown["estimate_kind"], "unknown")
+
+        result, refused = self.run_cli("--host-bytes", 1, "--checkpoint-bytes", 4096)
+        self.assertEqual(result.returncode, 2)
+        self.assertGreater(refused["estimated_memory_bytes"]["budgeted_host"], 1)
+        self.assertEqual(refused["checkpoint_disk_bytes"], 4096)
+
     def test_asymmetric_ranges_and_budget_boundary(self):
         result, report = self.run_cli("--model", "nlhe", "--seat0-combos", 2,
                                       "--seat1-combos", 3, "--precision", "f32")

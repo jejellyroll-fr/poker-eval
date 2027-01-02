@@ -90,6 +90,15 @@ Use `--traversal sampled` to obtain an indeterminate verdict for unknown
 sampled-tree growth. Mixed precision likewise remains indeterminate.
 The JSON records the requested axes and both range widths.
 
+`count_basis.public_tree` describes the bounded public river tree.
+`count_basis.infosets_and_slots` describes upper bounds computed from the
+declared range widths, before blocker reachability is considered.
+`estimated_memory_bytes` contains host, device and budgeted host estimates
+when available, and is null when the estimate is unknown. The older numeric
+component fields can be zero or partial on an indeterminate result. Consult
+the verdict and estimate availability before using them. Checkpoint disk
+bytes are reported separately and are null when declared unknown.
+
 The exit code is 0 for fits, 2 for exceeds, 3 for indeterminate and 1 for invalid
 arguments. The tests independently count two small trees, compare estimated
 storage with storage counters and print process peak RSS separately. RSS is a
