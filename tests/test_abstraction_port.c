@@ -86,6 +86,43 @@ done:
     return status;
 }
 
+static int test_checked_hand_multisets(void)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    EvalConfig cfg = eval_config_holdem();
+    EvalContext *ctx = eval_context_create(&cfg);
+    pe_abstraction_model_t *model = NULL, *loaded = NULL;
+    pe_abstraction_policy_plan_t plan = {PE_ABSTRACTION_PLAN_VERSION,
+        PE_ABSTRACTION_CARDS_IDENTITY, PE_ABSTRACTION_BOARD_EXACT,
+        PE_ABSTRACTION_ACTION_EXACT, PE_TEXTURE_FILTER_NONE};
+    mask_t board = card(8, 0) | card(9, 0) | card(10, 0);
+    mask_t a = hand(0, 1, 1, 1), equivalent = hand(0, 2, 1, 2);
+    mask_t b = hand(2, 0, 3, 0), c = hand(4, 0, 5, 0);
+    mask_t identity[] = {a, b}, reordered[] = {b, a}, changed[] = {a, c};
+    mask_t suit[] = {a, a, b}, same_orbits[] = {b, equivalent, a};
+    mask_t wrong_counts[] = {a, b, b};
+    char path[512] = {0};
+    int status = 1;
+    if (!ops || !ctx || test_tmp_path(path, sizeof(path), "poker_hand_support.pe_abs")) goto done;
+    if (pe_abstraction_train_plan(&model, ctx, board, identity, 2, NULL, &plan) ||
+        pe_abstraction_model_matches_hands(model, ctx, reordered, 2) ||
+        !pe_abstraction_model_matches_hands(model, ctx, changed, 2) ||
+        !pe_abstraction_model_matches_hands(model, ctx, suit, 3)) goto done;
+    ops->destroy(model); model = NULL;
+    plan.cards = PE_ABSTRACTION_CARDS_SUIT_ORBITS;
+    if (pe_abstraction_train_plan(&model, ctx, board, suit, 3, NULL, &plan) ||
+        pe_abstraction_model_matches_hands(model, ctx, same_orbits, 3) ||
+        !pe_abstraction_model_matches_hands(model, ctx, wrong_counts, 3) ||
+        ops->save(model, path) || ops->load(&loaded, path) ||
+        pe_abstraction_model_matches_hands(loaded, ctx, same_orbits, 3)) goto done;
+    status = 0;
+done:
+    if (ops) { ops->destroy(loaded); ops->destroy(model); }
+    eval_context_destroy(ctx);
+    if (*path) remove(path);
+    return status;
+}
+
 static int test_checked_strength_options(void)
 {
     const pe_abstraction_ops_t *ops = pe_abstraction_ops();
@@ -109,6 +146,7 @@ static int test_checked_strength_options(void)
     if (!ops || !ctx || test_tmp_path(path, sizeof(path), "poker_strength_options.pe_abs")) goto done;
     if (pe_abstraction_train_plan(&model, ctx, board, hands, 2, &options, &plan) ||
         pe_abstraction_model_matches_options(model, ctx, board, 2, &plan, &options, NULL) ||
+        !pe_abstraction_model_matches_hands(model, ctx, hands, 2) ||
         ops->save(model, path)) goto done;
     wrong = options;
     wrong.opp_samples = PE_SBK_MAX_OPP_SAMPLES;
@@ -872,6 +910,10 @@ int main(void)
         return 1;
     if (test_checked_strength_options() != 0) {
         fprintf(stderr, "checked strength options failed\n");
+        return 1;
+    }
+    if (test_checked_hand_multisets() != 0) {
+        fprintf(stderr, "FAIL: checked training hand multisets\n");
         return 1;
     }
     if (test_checked_model_load() != 0) {
