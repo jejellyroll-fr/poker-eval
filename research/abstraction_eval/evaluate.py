@@ -17,6 +17,7 @@ from open_spiel.python.algorithms import exploitability
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from research.common.fixture import load_game
 from research.abstraction_eval.local_gaps import local_action_gaps
+from research.abstraction_eval.continuation_coverage import continuation_coverage
 from research.abstraction_eval import kuhn_abstraction  # Register the optional finite control.
 
 
@@ -357,6 +358,8 @@ def main():
     parser.add_argument("--max-nodes", type=int, default=200000)
     parser.add_argument("--local-diagnostics", action="store_true",
                         help="report original-game frozen-continuation local action gaps")
+    parser.add_argument("--continuation-diagnostics", action="store_true",
+                        help="report reach and coverage after explicitly added original actions")
     parser.add_argument("--output", default="/output/abstraction-evaluation.json")
     args = parser.parse_args()
     if args.max_nodes <= 0:
@@ -410,6 +413,7 @@ def main():
         original_quality = _quality(original_game, original_policy)
         original_br_seconds = time.perf_counter() - started
         local_report = None
+        continuation_report = None
         local_seconds = 0.0
         if args.local_diagnostics:
             started = time.perf_counter()
@@ -419,6 +423,9 @@ def main():
             if any(abs(a - b) > 1e-9 for a, b in
                    zip(local_report["expected_returns"], original_value)):
                 raise ValueError("local diagnostic returns differ from original evaluation")
+        if args.continuation_diagnostics:
+            continuation_report = continuation_coverage(
+                original_game, original_policy, mapping, args.max_nodes)
     except (AttributeError, KeyError, OSError, TypeError, ValueError,
             RuntimeError, json.JSONDecodeError) as error:
         raise SystemExit(str(error)) from error
@@ -469,6 +476,8 @@ def main():
     if local_report is not None:
         report["original_local_action_gaps"] = local_report
         report["local_diagnostic_seconds"] = local_seconds
+    if continuation_report is not None:
+        report["original_added_action_coverage"] = continuation_report
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")

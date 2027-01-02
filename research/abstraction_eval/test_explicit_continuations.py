@@ -9,6 +9,7 @@ try:
     import pyspiel
     from research.abstraction_eval import evaluate
     from research.abstraction_eval.local_gaps import local_action_gaps
+    from research.abstraction_eval.continuation_coverage import continuation_coverage
 except ImportError:
     pyspiel = None
 
@@ -114,6 +115,13 @@ class ExplicitContinuationTests(unittest.TestCase):
         self.assertIsNone(row["abstract_information_state"])
         self.assertEqual(row["continuation_reason"], entry["continuation_reason"])
 
+    def test_identity_has_no_added_action_coverage(self):
+        mapping = self.load()
+        profile = evaluate._TabularPolicy(self.game, self.strategy)
+        result = continuation_coverage(self.game, profile, mapping, 200000)
+        self.assertEqual(result["added_actions"], [])
+        self.assertEqual(result["continuation_information_sets"], [])
+
     def test_unmapped_added_action_requires_explicit_zero_mass(self):
         # A synthetic extra original action exercises the translation contract.
         entry = self.payload["information_sets"][0]
@@ -195,3 +203,14 @@ class ExplicitContinuationTests(unittest.TestCase):
         self.assertEqual(evaluate._expected_returns(self.game, lifted, 200000)[0],
                          evaluate._expected_returns(self.game, direct, 200000)[0])
         self.assertEqual(evaluate._quality(self.game, lifted), evaluate._quality(self.game, direct))
+        coverage = continuation_coverage(self.game, lifted, mapping, 200000)
+        self.assertTrue(coverage["added_actions"])
+        rows = coverage["continuation_information_sets"]
+        self.assertTrue(rows)
+        self.assertTrue(all(r["player"] == 1 and r["fixed"] for r in rows))
+        self.assertEqual(sum(r["on_policy_reach"] for r in rows), 0.)
+        # Player 0 can enter the added bet branch in a unilateral deviation.
+        self.assertAlmostEqual(sum(r["counterfactual_reach"][0] for r in rows), 1.)
+        self.assertEqual(sum(r["counterfactual_reach"][1] for r in rows), 0.)
+        with self.assertRaisesRegex(ValueError, "node limit"):
+            continuation_coverage(self.game, lifted, mapping, 1)

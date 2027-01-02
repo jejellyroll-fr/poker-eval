@@ -79,6 +79,16 @@ the evaluated profile. Its strategic suitability and equivalence of the
 remaining game rules require separate validation. Version 2 mappings remain
 available for direct translations.
 
+Add `--continuation-diagnostics` to enumerate original-game information sets
+after actions explicitly absent from the source mapping. The report lists
+added actions, fixed continuations, profile reach and counterfactual reach
+for each player. Counterfactual reach excludes that player's own earlier
+action probabilities, so a branch with zero profile reach can still matter
+to a unilateral best response. Sums across information sets are not
+probabilities. The traversal uses the same `--max-nodes` limit as evaluation.
+This diagnostic depends on explicit `abstract_action: null` declarations and
+does not establish that the remaining game rules are equivalent.
+
 Run the finite restricted-tree control with
 
 ```sh
