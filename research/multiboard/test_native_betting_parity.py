@@ -1,5 +1,7 @@
 """Compare every reachable native betting branch with the Python reference."""
 
+from research.cd_cfr.native_library import load_library
+
 import ctypes as C
 import os
 import unittest
@@ -44,7 +46,7 @@ class Game(C.Structure):
 class BettingParityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.lib = C.CDLL(os.environ["PE_MULTIBOARD_SOLVER_LIB"])
+        cls.lib = load_library(os.environ["PE_MULTIBOARD_SOLVER_LIB"])
         cls.lib.pe_mb_multi_create_streets_restricted.argtypes = [
             C.POINTER(Rules), C.POINTER(Deal), C.POINTER(Runout), C.c_size_t,
             Settle, C.c_void_p, C.c_void_p, C.c_void_p, C.c_uint]
