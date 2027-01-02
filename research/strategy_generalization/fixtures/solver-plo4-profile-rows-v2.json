@@ -1,4 +1,5 @@
 {
+  "training_priors": "legacy-unweighted",
   "schema": "pe-strategy-generalization-solver-profile-fixture/v1",
   "tree_family": "plo4-river-mixed-sizes-v1",
   "profiles": [

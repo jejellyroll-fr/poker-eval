@@ -560,6 +560,15 @@ pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile(
     pe_plo4_tree_profile_t *out_profile,
     pe_plo4_cert_solve_result_t *out_result);
 
+/** Reproduce historical training without root priors. The certificate still
+ * uses the declared weighted ranges. New solves should use the default API. */
+pe_solver_status_t pe_plo4_cert_solve_observed_tree_profile_legacy_unweighted(
+    const pe_plo4_cert_spec_t *spec, const pe_solver_config_t *config,
+    const pe_plo4_cert_observer_t *observer,
+    const pe_plo4_weighted_range_t ranges[2], mask_t board,
+    pe_plo4_tree_profile_t *out_profile,
+    pe_plo4_cert_solve_result_t *out_result);
+
 /** As the observed tree-profile solve, with RAM adaptive usage diagnostics.
  * The requested precision must be ADAPTIVE. Counters are read before
  * destruction without flushing pending spans. */
