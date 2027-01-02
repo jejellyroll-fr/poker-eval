@@ -57,8 +57,8 @@ static scaled_mass mass_sum(scaled_mass a, scaled_mass b)
 /* Signed sums are needed for covariance, including cancellation between paths. */
 static scaled_mass mass_signed_sum(scaled_mass a, scaled_mass b)
 {
-    if (a.fraction == 0.) return b;
-    if (b.fraction == 0.) return a;
+    if (a.fraction <= 0. && a.fraction >= 0.) return b;
+    if (b.fraction <= 0. && b.fraction >= 0.) return a;
     if (a.exponent < b.exponent) { scaled_mass tmp=a; a=b; b=tmp; }
     return mass_normalize(a.fraction+scalbn(b.fraction,b.exponent-a.exponent),a.exponent);
 }
@@ -559,8 +559,8 @@ static int evaluate_qualification(const pe_future_config_t *c,int seats,
 {
     pe_future_config_t satellite;
     if (!c || seats < 1 || seats > c->players || c->players > PE_FUTURE_MAX_PLAYERS ||
-        c->bounty_mode || c->cash_fraction != 0.) return -1;
-    for (int p=0;p<c->players;++p) if (c->bounty[p] != 0.) return -1;
+        c->bounty_mode || !(c->cash_fraction >= 0. && c->cash_fraction <= 0.)) return -1;
+    for (int p=0;p<c->players;++p) if (!(c->bounty[p] >= 0. && c->bounty[p] <= 0.)) return -1;
     satellite=*c;
     satellite.payouts=seats;
     for (int p=0;p<PE_FUTURE_MAX_PLAYERS;++p) satellite.prize[p]=p<seats ? 1. : 0.;
