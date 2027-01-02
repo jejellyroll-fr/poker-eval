@@ -54,3 +54,19 @@ The default width is 32. Larger widths can be requested with `--width`
 subject to the native solver and certifier resource limits. The published
 campaign is a small weighted-tree study, and the 19,000-combo simple-tree
 measurements remain a separate experiment.
+
+## Audit of target hits
+
+`issue284_weighted_multisize/target_audit_v1.json` records the first observed
+checkpoint for each seed and target, later regressions and censored runs.
+The all-seed median is omitted if any seed is censored. The separate hit-only
+median describes successful runs only and cannot rank complete campaigns.
+Checkpoint runs start from zero, so their times do not establish a continuous
+first-crossing time. The audit checks the complete matched grid and declared
+certificate identities; it does not rerun the independent certifier.
+
+```sh
+python3 -m benchmarks.solver.plo4_weighted_target_audit \
+  benchmarks/solver/experiments/issue284_weighted_multisize/profiles.json.gz \
+  --output /tmp/issue284-target-audit.json
+```
