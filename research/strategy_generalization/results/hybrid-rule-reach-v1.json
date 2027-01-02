@@ -1,0 +1,160 @@
+{
+  "heldout": {
+    "certified_transfer": {
+      "reference": {
+        "changed_cell_reach": 0.0,
+        "changed_reach_fraction": 0.0,
+        "reach_weighted_action_tv": 0.0,
+        "seat_decision_reach": 1.3290321127557672
+      },
+      "selected": {
+        "changed_cell_reach": 0.0,
+        "changed_reach_fraction": 0.0,
+        "reach_weighted_action_tv": 0.0,
+        "seat_decision_reach": 1.3290321127557672
+      }
+    },
+    "target_solver": {
+      "reference": {
+        "changed_cell_reach": 0.0,
+        "changed_reach_fraction": 0.0,
+        "reach_weighted_action_tv": 0.0,
+        "seat_decision_reach": 1.972815602174699
+      },
+      "selected": {
+        "changed_cell_reach": 0.0,
+        "changed_reach_fraction": 0.0,
+        "reach_weighted_action_tv": 0.0,
+        "seat_decision_reach": 1.972815602174699
+      }
+    }
+  },
+  "rule": {
+    "actions": [
+      "fold",
+      "call",
+      "raise:0.5",
+      "all-in"
+    ],
+    "category": 5,
+    "from": "call",
+    "to": "fold"
+  },
+  "schema": "hybrid-rule-reach/v1",
+  "scope": "Unconditional expected seat decisions under each joint policy. A path can visit multiple decision nodes, so summed reach is not a probability of at least one intervention. Action TV is the per-cell total variation between reference and selected policies.",
+  "source_report_sha256": "9c476be07c575945bc09aa098a28c433b9d82aeb0eff6aaa73a100b94bedbc67",
+  "training": {
+    "certified_transfer_seat0": {
+      "reference": {
+        "changed_cell_reach": 0.16548588310357962,
+        "changed_reach_fraction": 0.11630491309309587,
+        "reach_weighted_action_tv": 0.10800465462809287,
+        "seat_decision_reach": 1.4228623598309815
+      },
+      "selected": {
+        "changed_cell_reach": 0.16548588310357962,
+        "changed_reach_fraction": 0.11654554286846575,
+        "reach_weighted_action_tv": 0.10800465462809287,
+        "seat_decision_reach": 1.4199245979775335
+      }
+    },
+    "check_call_passive_seat0": {
+      "reference": {
+        "changed_cell_reach": 0.0,
+        "changed_reach_fraction": 0.0,
+        "reach_weighted_action_tv": 0.0,
+        "seat_decision_reach": 0.9999999999999999
+      },
+      "selected": {
+        "changed_cell_reach": 0.0,
+        "changed_reach_fraction": 0.0,
+        "reach_weighted_action_tv": 0.0,
+        "seat_decision_reach": 0.9999999999999999
+      }
+    },
+    "overfold_stress_seat0": {
+      "reference": {
+        "changed_cell_reach": 0.11808532868196416,
+        "changed_reach_fraction": 0.07565416575577688,
+        "reach_weighted_action_tv": 0.07706859885418524,
+        "seat_decision_reach": 1.5608569270747297
+      },
+      "selected": {
+        "changed_cell_reach": 0.11808532868196416,
+        "changed_reach_fraction": 0.0757374500987361,
+        "reach_weighted_action_tv": 0.07706859885418524,
+        "seat_decision_reach": 1.559140537845157
+      }
+    },
+    "same_aggregate_different_combo_seat0": {
+      "reference": {
+        "changed_cell_reach": 0.11808532868196416,
+        "changed_reach_fraction": 0.07523356647443752,
+        "reach_weighted_action_tv": 0.07706859885418524,
+        "seat_decision_reach": 1.5695830227865988
+      },
+      "selected": {
+        "changed_cell_reach": 0.11808532868196416,
+        "changed_reach_fraction": 0.07531729396918536,
+        "reach_weighted_action_tv": 0.07706859885418524,
+        "seat_decision_reach": 1.567838174460656
+      }
+    },
+    "target_category_argmax_seat0": {
+      "reference": {
+        "changed_cell_reach": 0.16548588310357962,
+        "changed_reach_fraction": 0.11630491309309587,
+        "reach_weighted_action_tv": 0.10800465462809287,
+        "seat_decision_reach": 1.4228623598309815
+      },
+      "selected": {
+        "changed_cell_reach": 0.16548588310357962,
+        "changed_reach_fraction": 0.11654554286846575,
+        "reach_weighted_action_tv": 0.10800465462809287,
+        "seat_decision_reach": 1.4199245979775335
+      }
+    },
+    "target_mixed_fit_seat0": {
+      "reference": {
+        "changed_cell_reach": 0.11901162461180724,
+        "changed_reach_fraction": 0.07584564111406751,
+        "reach_weighted_action_tv": 0.0776731475329598,
+        "seat_decision_reach": 1.5691293904790198
+      },
+      "selected": {
+        "changed_cell_reach": 0.11901162461180724,
+        "changed_reach_fraction": 0.07592598823614713,
+        "reach_weighted_action_tv": 0.0776731475329598,
+        "seat_decision_reach": 1.5674688914374608
+      }
+    },
+    "target_solver_seat0": {
+      "reference": {
+        "changed_cell_reach": 0.11808532868196416,
+        "changed_reach_fraction": 0.07523356647443752,
+        "reach_weighted_action_tv": 0.07706859885418524,
+        "seat_decision_reach": 1.5695830227865988
+      },
+      "selected": {
+        "changed_cell_reach": 0.11808532868196416,
+        "changed_reach_fraction": 0.07531729396918536,
+        "reach_weighted_action_tv": 0.07706859885418524,
+        "seat_decision_reach": 1.567838174460656
+      }
+    },
+    "underfold_stress_seat0": {
+      "reference": {
+        "changed_cell_reach": 0.11808532868196416,
+        "changed_reach_fraction": 0.074135247506679,
+        "reach_weighted_action_tv": 0.07706859885418524,
+        "seat_decision_reach": 1.592836506970933
+      },
+      "selected": {
+        "changed_cell_reach": 0.11808532868196416,
+        "changed_reach_fraction": 0.07422145758167656,
+        "reach_weighted_action_tv": 0.07706859885418524,
+        "seat_decision_reach": 1.5909863876227148
+      }
+    }
+  }
+}

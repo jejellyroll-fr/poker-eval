@@ -1,5 +1,6 @@
 #include <poker_eval/economics/fgs_future.h>
 #include <math.h>
+#include <float.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -7,6 +8,84 @@
 #define NEAR(a,b) (fabs((a)-(b))<1e-8)
 
 static int stack_policy(const pe_future_policy_view_t *view, double *weights, void *user);
+
+static int pool_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)user;
+    for (int p=0;p<view->players;++p) weights[p]=(p==2);
+    return 0;
+}
+
+static int split_pool_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)user;
+    for (int p=0;p<view->players;++p) weights[p]=(p==(view->hand==0 ? 2 : 3));
+    return 0;
+}
+
+static int check_mystery_pool(void)
+{
+    pe_future_config_t c={0};
+    pe_future_mystery_moments_t exact={0}, mc={0}, saved;
+    const double tickets[]={0,0,20,20};
+    c.players=4; c.payouts=4; c.hands=2;
+    c.stacks[0]=10; c.stacks[1]=10; c.stacks[2]=30; c.stacks[3]=50;
+    c.prize[0]=60; c.prize[1]=30; c.prize[2]=10;
+    c.big_blind[0]=10; c.big_blind[1]=40;
+    for (int p=0;p<4;++p) c.winner_weight[p]=1;
+    CHECK(!pe_future_evaluate_mystery_pool_moments_policy(&c,pool_policy,NULL,tickets,4,0,0,3,&exact));
+    /* Seat 2 wins two tickets on hand 0 and one on hand 1. Sampling
+       three of four tickets gives mean 30 and variance 100. */
+    CHECK(NEAR(exact.result.bounty_ev[2],30));
+    CHECK(NEAR(exact.path_variance[2],0) && NEAR(exact.reward_variance[2],100));
+    CHECK(!pe_future_evaluate_mystery_pool_moments_policy(&c,pool_policy,NULL,tickets,4,100,123,300,&mc));
+    CHECK(NEAR(mc.reward_variance[2],100) && NEAR(mc.total_standard_error[2],1));
+    saved=exact;
+    CHECK(pe_future_evaluate_mystery_pool_moments_policy(&c,pool_policy,NULL,tickets,2,0,0,3,&exact)!=0);
+    CHECK(!memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(pe_future_evaluate_mystery_pool_moments_policy(&c,pool_policy,NULL,tickets,2,2,123,6,&exact)!=0);
+    CHECK(!memcmp(&saved,&exact,sizeof(saved)));
+    CHECK(pe_future_evaluate_mystery_pool_moments(&c,NULL,0,0,0,3,&exact)!=0);
+    CHECK(pe_future_evaluate_mystery_pool_moments_policy(&c,NULL,NULL,tickets,4,0,0,3,&exact)!=0);
+    CHECK(!pe_future_evaluate_mystery_pool_moments_policy(&c,pool_policy,NULL,tickets,3,0,0,3,&mc));
+    CHECK(NEAR(mc.result.bounty_ev[2],20) && NEAR(mc.reward_variance[2],0));
+    {
+        /* Enumerate physical ticket assignments independently. Seat 2 wins
+           two tickets on the first hand; seat 3 wins one on the second. */
+        const double varied[]={0,3,11,26};
+        double sum[4]={0}, squared[4]={0};
+        int assignments=0;
+        c.stacks[3]=70; c.big_blind[1]=60;
+        CHECK(!pe_future_evaluate_mystery_pool_moments_policy(
+            &c,split_pool_policy,NULL,varied,4,0,0,3,&mc));
+        for (int a=0;a<4;++a) for (int b=0;b<4;++b) if (b!=a)
+            for (int d=0;d<4;++d) if (d!=a && d!=b) {
+                double rewards[]={0,0,varied[a]+varied[b],varied[d]};
+                ++assignments;
+                for (int p=0;p<4;++p) {
+                    sum[p]+=rewards[p]; squared[p]+=rewards[p]*rewards[p];
+                }
+            }
+        for (int p=0;p<4;++p) {
+            double mean=sum[p]/assignments;
+            CHECK(NEAR(mc.result.bounty_ev[p],mean));
+            CHECK(NEAR(mc.reward_variance[p],squared[p]/assignments-mean*mean));
+        }
+        c.stacks[3]=50; c.big_blind[1]=40;
+    }
+    {
+        const double invalid[]={0,NAN};
+        CHECK(pe_future_evaluate_mystery_pool_moments(&c,invalid,2,0,0,100,&exact)!=0);
+        CHECK(!memcmp(&saved,&exact,sizeof(saved)));
+    }
+    CHECK(!pe_future_evaluate_mystery_pool_moments(&c,tickets,4,0,0,100,&exact));
+    CHECK(!pe_future_evaluate_mystery_pool_moments(&c,tickets,4,50000,123,150000,&mc));
+    for (int p=0;p<4;++p) {
+        CHECK(fabs(mc.result.total_ev[p]-exact.result.total_ev[p])<5*mc.total_standard_error[p]+1e-8);
+        CHECK(fabs(mc.reward_variance[p]-exact.reward_variance[p])<2);
+    }
+    return 0;
+}
 
 static int joint_path_policy(const pe_future_policy_view_t *view, double *weights, void *user)
 {
@@ -246,6 +325,35 @@ static int check_mystery_policy(void)
     return 0;
 }
 
+static int large_weight_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)user;
+    for (int p=0;p<view->players;++p)
+        weights[p]=(view->active_mask & (1u<<p)) ? DBL_MAX : 0.;
+    return 0;
+}
+
+static int check_weight_scaling(void)
+{
+    pe_future_config_t c={0};
+    pe_future_result_t reference={0}, scaled={0}, saved;
+    c.players=2; c.payouts=1; c.hands=1;
+    c.stacks[0]=10; c.stacks[1]=20; c.prize[0]=100;
+    c.big_blind[0]=10;
+    c.winner_weight[0]=c.winner_weight[1]=1;
+    CHECK(!pe_future_evaluate(&c,0,0,3,&reference));
+    /* A direct sum of these finite weights overflows. */
+    c.winner_weight[0]=c.winner_weight[1]=DBL_MAX;
+    CHECK(!pe_future_evaluate(&c,0,0,3,&scaled));
+    for (int p=0;p<2;++p) CHECK(NEAR(scaled.total_ev[p],reference.total_ev[p]));
+    CHECK(!pe_future_evaluate_policy(&c,large_weight_policy,NULL,0,0,3,&scaled));
+    for (int p=0;p<2;++p) CHECK(NEAR(scaled.total_ev[p],reference.total_ev[p]));
+    saved=scaled;
+    c.winner_weight[0]=DBL_MIN;
+    CHECK(pe_future_evaluate(&c,0,0,3,&scaled)!=0 && !memcmp(&saved,&scaled,sizeof(saved)));
+    return 0;
+}
+
 static int check_state_policy(void)
 {
     pe_future_config_t c={0};
@@ -326,9 +434,50 @@ static int check_mystery(void)
     return 0;
 }
 
+static int rare_winner_policy(const pe_future_policy_view_t *view, double *weights, void *user)
+{
+    (void)view; (void)user;
+    weights[0]=1; weights[1]=1e-100;
+    return 0;
+}
+
+static int check_sampled_mystery_coverage(void)
+{
+    pe_future_config_t c={0};
+    pe_future_result_t result={0}, saved;
+    pe_future_mystery_moments_t moments={0}, saved_moments;
+    const pe_bounty_outcome_t reward[]={{10,1}};
+    pe_bounty_conditional_distribution_t rows[]={
+        {pe_future_mystery_event(0,3,0,1),1,0,reward,1},
+        {pe_future_mystery_event(0,3,1,0),2,1,reward,1}
+    };
+    c.players=2; c.payouts=1; c.hands=1; c.big_blind[0]=10;
+    c.stacks[0]=c.stacks[1]=10; c.prize[0]=100;
+    c.winner_weight[0]=1; c.winner_weight[1]=1e-100;
+    CHECK(!pe_future_evaluate_mystery(&c,rows,2,2,123,4,&result));
+    saved=result;
+    /* The rare winner is almost certainly absent from both samples, but its
+       positive-probability event must still have a supplied distribution. */
+    CHECK(pe_future_evaluate_mystery(&c,rows,1,2,123,4,&result)!=0);
+    CHECK(!memcmp(&saved,&result,sizeof(saved)));
+    CHECK(!pe_future_evaluate_mystery_moments_policy(&c,rare_winner_policy,NULL,
+          rows,2,2,123,4,&moments));
+    saved_moments=moments;
+    CHECK(pe_future_evaluate_mystery_moments_policy(&c,rare_winner_policy,NULL,
+          rows,1,2,123,4,&moments)!=0);
+    CHECK(!memcmp(&saved_moments,&moments,sizeof(moments)));
+    /* Validation has its own bounded traversal, even for complete tables. */
+    CHECK(pe_future_evaluate_mystery(&c,rows,2,2,123,2,&result)!=0);
+    CHECK(!memcmp(&saved,&result,sizeof(saved)));
+    return 0;
+}
+
 int main(void)
 {
+    CHECK(!check_mystery_pool());
+    CHECK(!check_sampled_mystery_coverage());
     CHECK(!check_joint_mystery());
+    CHECK(!check_weight_scaling());
     CHECK(!check_state_policy());
     CHECK(!check_mystery_policy());
     CHECK(!check_mystery());

@@ -52,6 +52,13 @@ class StackAction(Action):
 
 
 @dataclass(frozen=True)
+class RoundedAction(Action):
+    """A pot fraction rounded down to an explicit integer chip increment."""
+
+    rounding_chip: int | None = None
+
+
+@dataclass(frozen=True)
 class Combo:
     id: str
     cards: tuple[str, ...]
@@ -233,6 +240,17 @@ def _port_action(action: Action) -> None:
                 "all_in" if kind.startswith("all_in") else kind)
     if expected != action.kind:
         raise ValueError("projection action kind differs from port descriptor")
+    if isinstance(action, RoundedAction):
+        if (type(action.rounding_chip) is not int or action.rounding_chip <= 0 or
+                kind not in ("bet", "raise_by") or not descriptor.endswith("pot")):
+            raise ValueError("rounding requires a pot bet or raise-by and a positive integer chip step")
+
+    def pot_size(size, base):
+        amount = Fraction(size[:-3]) * base
+        if isinstance(action, RoundedAction):
+            step = action.rounding_chip
+            amount = (amount // step) * step
+        return amount
     if kind.startswith("all_in"):
         if not isinstance(action, StackAction):
             raise ValueError("all-in port sizing requires an explicit stack contract")
@@ -263,7 +281,7 @@ def _port_action(action: Action) -> None:
     if kind == "bet":
         size = descriptor.split(":", 1)[1]
         if size.endswith("pot"):
-            expected_amount = Fraction(size[:-3]) * (action.pot_before or 0)
+            expected_amount = pot_size(size, action.pot_before or 0)
         elif size.endswith("chips"):
             expected_amount = Fraction(size[:-5])
         else:
@@ -272,12 +290,17 @@ def _port_action(action: Action) -> None:
             raise ValueError("projection bet amount differs from port descriptor")
     if kind in ("raise_to", "raise_by"):
         size = descriptor.split(":", 1)[1]
-        if not size.endswith("chips") or action.amount is None:
+        pot_raise = kind == "raise_by" and size.endswith("pot")
+        if (not size.endswith("chips") and not pot_raise) or action.amount is None:
             raise ValueError("raise projection requires an exact chip descriptor")
         if action.to_call <= 0 or action.committed < 0 or action.amount <= action.to_call:
             raise ValueError("invalid raise projection amounts")
         actual = action.amount + action.committed if kind == "raise_to" else action.amount - action.to_call
-        if Fraction(size[:-5]) != actual:
+        if pot_raise and (type(action.pot_before) is not int or action.pot_before <= 0):
+            raise ValueError("pot raise requires a positive pre-action pot")
+        expected_size = (pot_size(size, action.pot_before + action.to_call)
+                         if pot_raise else Fraction(size[:-5]))
+        if expected_size != actual:
             raise ValueError("projection raise amount differs from port descriptor")
 
 
@@ -473,6 +496,8 @@ def _validate(snapshot: Snapshot, selection: Selection) -> set[str]:
         raise ValueError("texture mode requires texture IDs and only texture mode accepts them")
     if any(type(t) is not int or t < 0 for t in selection.textures):
         raise ValueError("invalid texture ID")
+    if any(not isinstance(combo, str) or not combo for combo in selection.combo_ids):
+        raise ValueError("invalid combo ID")
     if len(set(selection.runouts)) != len(selection.runouts) or len(set(selection.combo_ids)) != len(selection.combo_ids):
         raise ValueError("duplicate runout or combo ID")
     if (any(not isinstance(b, str) or not b for b in selection.accepted_buckets)
@@ -582,6 +607,9 @@ def resolve(snapshot: Snapshot, selection: Selection,
                 reasons["combo"] += 1
             else:
                 selected.add(i)
+    # An explicit list must never silently apply only its recognized subset.
+    # Match before bucket expansion so acceptance cannot hide a missing ID.
+    unmatched_combo_ids = sorted(set(selection.combo_ids) - {all_rows[i][1].id for i in selected})
     structural_count = len(structural)
     buckets = {all_rows[i][0].bucket for i in selected} - {None}
     extra = {i for i, (d, _) in enumerate(all_rows) if d.bucket in buckets} - selected
@@ -597,7 +625,8 @@ def resolve(snapshot: Snapshot, selection: Selection,
     if set(selection.accepted_buckets) - bucket_actions.keys():
         raise ValueError("accepted bucket is absent from snapshot")
     accepted = buckets if selection.whole_buckets else set(selection.accepted_buckets)
-    refused = bool(extra and (collisions and set(collisions) - accepted or blocked_bucket_rows))
+    refused = bool(unmatched_combo_ids or
+                   extra and (collisions and set(collisions) - accepted or blocked_bucket_rows))
     if refused:
         selected = set()
     elif extra:
@@ -641,8 +670,8 @@ def resolve(snapshot: Snapshot, selection: Selection,
             "additional_mass": (math.fsum(all_rows[i][1].weight for i in additional)
                                 if weight_known else None),
         })
-    # The detached v3 backend locks an entire infoset. Preview any shared
-    # slots that would also affect unselected combos or public occurrences.
+    # Partial native locks leave unselected combo columns free. A shared
+    # combo slot must still be selected at every public occurrence.
     pairs = {(r["infoset"], r["combo"]) for r in rows}
     names = {name for name, _ in pairs}
     selected_occurrences = {(r["turn"], r["river"], r["actor"], canonical_digest(r["history"]),
@@ -664,7 +693,7 @@ def resolve(snapshot: Snapshot, selection: Selection,
                   "unselected_occurrences": sorted(slot["unselected_occurrences"],
                                                    key=canonical_digest)}
                  for name, slot in sorted(slots.items())
-                 if slot["missing_combos"] or slot["unselected_occurrences"]]
+                 if slot["unselected_occurrences"]]
     return {
         "schema": SCHEMA, "selector_version": VERSION, "mode": "dry_run",
         "request_digest": request_hash, "resolved_digest": resolution_hash,
@@ -687,11 +716,16 @@ def resolve(snapshot: Snapshot, selection: Selection,
                      "unrepresented_runouts": len(unrepresented),
                      "unrepresented_digest": canonical_digest(sorted(unrepresented)),
                      "tree_completeness": "unverified"},
-        "excluded_reasons": reasons, "bucket_collisions": collisions,
+        "excluded_reasons": reasons, "unmatched_combo_ids": unmatched_combo_ids,
+        "bucket_collisions": collisions,
         "bucket_collision_details": collision_details,
         "detached_native_preview": {"eligible": bool(rows) and not conflicts and not refused,
-                                    "slot_conflicts": conflicts},
-        "abstention_reasons": (["blocked_abstract_bucket"] if refused and blocked_bucket_rows else
+                                    "slot_conflicts": conflicts,
+                                    "free_combos": {name: sorted(slot["missing_combos"])
+                                                    for name, slot in sorted(slots.items())
+                                                    if slot["missing_combos"]}},
+        "abstention_reasons": (["unmatched_combo_ids"] if unmatched_combo_ids else
+                               ["blocked_abstract_bucket"] if refused and blocked_bucket_rows else
                                ["partial_abstract_bucket"] if refused else
                                ["no_matching_decisions"] if not selected else []),
         "rows": rows,

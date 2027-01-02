@@ -14,8 +14,10 @@ membership, correct card/suit projections and reach weights. A projection does
 not certify the completeness of a production tree.
 
 The native store writes to independently owned v3 storage using the existing
-locked-value and infoset-flag contracts. It validates complete infosets and
-publishes a staged copy atomically. A fixed per-combo policy or an explicit
+locked-value and infoset-flag contracts. It validates selected combo columns and
+publishes a staged copy atomically. Unselected columns use the native `-1`
+sentinel with `PE_INFOSET_PARTIAL_LOCKED`; complete infosets use
+`PE_INFOSET_LOCKED`. A fixed per-combo policy or an explicit
 node policy with uniform residual can be compiled. Aggregate constraints and
 observations cannot be compiled into a policy. Unbound snapshots require the
 explicit `allow_synthetic=True` testing option. Detached storage is not
@@ -47,13 +49,19 @@ The existing `whole_buckets=True` accepts all colliding buckets. Neither
 option permits blocked cards. Unknown bucket IDs are rejected.
 
 The dry run reports additional rows, blocked rows and supplied mass per
-colliding bucket. Its `detached_native_preview` identifies shared infosets
-and missing combo slots that the native flag cannot isolate. A successful
-selection can therefore still be ineligible for native compilation.
+colliding bucket. Its `detached_native_preview` lists free combo columns and
+identifies shared slots occurring at unselected public decisions. A shared
+slot can still make a selection ineligible for native compilation.
 
 The compact audit retains the mass scope, per-bucket collision details and
 detached-native preview. An ineligible preview cannot be paired with a receipt
-claiming applied locks. Run the focused checks with
+claiming applied locks. Receipt counts must fit the selected infosets and their
+combo capacities. Pass `policy_digest` to `audit_manifest` to compare the
+receipt against a separately pinned explicit policy digest. Receipts also
+require a valid digest, policy identity, supported backend and revision.
+The audit also rejects duplicate public occurrences and inconsistent native
+slot identities, even when the supplied row digest has been recomputed.
+Run the focused checks with
 `python3 -m unittest tests.test_runout_audit_preview tests.test_wave2_runout_manifest`.
 
 Port binding resolves the reachable states once per distinct ordered history
@@ -77,6 +85,14 @@ Supported descriptors are `all_in_call` and chip-sized `all_in_bet`,
 `all_in_raise_to` and `all_in_raise_by` with a reopening suffix. Short
 all-ins must use `no_reopen` when the increment is below the minimum raise.
 Unbound all-in actions are rejected.
+
+For integer-chip pot sizes that require rounding, use `RoundedAction` with
+an explicit positive `rounding_chip`. Pot bets round the fraction of the
+pre-action pot down to that increment. Pot `raise_by` sizes use the pot
+after calling as the base and round the raise increment down. Ordinary
+`Action` sizes remain exact. The native river verifier also requires the
+declared increment to match the manifest's `rounding_chip`. Stack caps and
+short all-ins require the separate `StackAction` contract.
 
 Pass `native_bindings={state: NativeRiverBinding(manifest, seats, digest)}` to
 `snapshot_from_port` to require a binding for every projected state. The
@@ -103,3 +119,9 @@ included in the tree identity. No mapping is inferred from board texture.
 
 CTest `test_runout_native_projection` obtains its manifest from the native
 tree builder and checks history, action order, sizes and identity mutations.
+
+When `Selection.combo_ids` is supplied, every requested ID must match at
+least one compatible decision in the selected runouts, history and actor.
+An unmatched ID makes the entire selection abstain, including when other IDs
+match. The dry run and audit list the unmatched IDs. Bucket expansion cannot
+hide a missing ID, and a batch containing such a request publishes nothing.

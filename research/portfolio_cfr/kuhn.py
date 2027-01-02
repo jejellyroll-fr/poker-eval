@@ -231,6 +231,9 @@ class Campaign:
         return obj
 
 def run(mode, horizon, ante, bet, target, interval):
+    if (type(interval) is not int or interval < 1 or type(target) not in (int, float) or
+            not math.isfinite(target) or target <= 0):
+        raise ValueError("positive finite target and positive integer interval required")
     c = Campaign(mode, horizon, ante, bet)
     start = time.perf_counter()
     checkpoints = []
@@ -252,6 +255,8 @@ def run(mode, horizon, ante, bet, target, interval):
 
 def equal_time(mode, horizon, ante, bet, seconds):
     """Fixed solve-time budget; score the final policy outside that budget."""
+    if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0:
+        raise ValueError("positive finite time budget required")
     c = Campaign(mode, horizon, ante, bet)
     start = time.perf_counter()
     while c.rounds < horizon and time.perf_counter() - start < seconds:

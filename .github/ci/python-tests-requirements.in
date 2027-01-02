@@ -4,3 +4,6 @@
 pytest==9.2.0
 pyyaml==6.0.3
 jsonschema==4.25.1
+# Research tests evaluate lifted strategies with the numerical LP oracle.
+numpy
+scipy

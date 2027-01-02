@@ -44,6 +44,29 @@ def exact_values(hero, strength, opponents, opponent_strength, reach, dead, pot)
 
 
 class RationalDeltaTests(unittest.TestCase):
+    def test_rebuild_budget_scales_with_accumulation_length(self):
+        lib = bind_library(LIBRARY)
+        bounds = []
+        for count in (1, 2048):
+            state, config = ctypes.c_void_p(), DeltaConfig(1.0)
+            reach = [1.0 / count] * count
+            check_status(lib.pe_showdown_delta_create(
+                ctypes.byref(state), (U64 * 1)(0b1111), (I64 * 1)(2), 1,
+                (U64 * count)(*([0b11110000] * count)), (I64 * count)(*([1] * count)),
+                count, (F64 * count)(*reach), 0, 3.17, 4, ctypes.byref(config)), "create")
+            try:
+                shares, masses, metrics = (F64 * 1)(), (F64 * 1)(), DeltaMetrics()
+                check_status(lib.pe_showdown_delta_snapshot(
+                    state, shares, 1, masses, 1, ctypes.byref(metrics)), "snapshot")
+                self.assertLessEqual(abs(Fraction.from_float(masses[0]) - 1),
+                                     Fraction.from_float(metrics.max_mass_error_bound))
+                self.assertLessEqual(abs(Fraction.from_float(shares[0]) - Fraction.from_float(3.17)),
+                                     Fraction.from_float(metrics.max_share_error_bound))
+                bounds.append(metrics.max_mass_error_bound)
+            finally:
+                lib.pe_showdown_delta_destroy(state)
+        self.assertGreater(bounds[1], bounds[0])
+
     def test_canonical_restart_continues_identically(self):
         lib = bind_library(LIBRARY)
         lib.pe_showdown_delta_rebuild.argtypes = [ctypes.c_void_p]

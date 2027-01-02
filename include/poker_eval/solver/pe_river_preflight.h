@@ -41,7 +41,11 @@ typedef struct {
     char tree_hash[72];
     size_t nodes, decisions, terminals;
     uint64_t actions, slots; /* exact for the bounded betting tree */
+    /* Public decisions and private-range upper bounds per seat. Counts use
+       the declared range widths; blockers can reduce reachable infosets. */
+    uint64_t seat_decisions[2], seat_infosets[2], seat_slots[2];
     pe_estimate_t plan; /* rectangular storage/scratch estimate, not an RSS bound */
+    /* Host peak includes nodes * sizeof(pe_plo4_river_tree_node_t). */
     uint64_t host_peak_bytes, device_peak_bytes, shared_bytes, checkpoint_bytes;
     uint64_t thread_scratch_bytes, locked_bytes, terminal_bytes;
     uint64_t budgeted_host_bytes; /* union of allocations on unified memory */
@@ -59,8 +63,10 @@ int pe_river_preflight(const pe_river_preflight_config_t *config,
                        pe_river_preflight_report_t *out);
 
 /* Account for the PLO4 lane A vector traversal, optional blocker cache and
-   optional frozen profile. The tree must have been built by the river tree
-   builder. This shares the lane's allocation model with dry-run callers. */
+   optional frozen profile. The tree must be an unmodified result of the
+   river tree builder. It is borrowed for the call and remains owned by the
+   caller. Invalid or modified trees return -1. This shares the lane's
+   allocation model with dry-run callers. */
 int pe_plo4_lane_river_preflight(const pe_plo4_river_tree_t *tree,
     const uint32_t combos[2], const pe_execution_plan_t *plan,
     uint64_t host_budget_bytes, int cached_blockers, int frozen_profile, int device_available,

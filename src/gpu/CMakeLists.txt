@@ -247,6 +247,7 @@ here instead of silently skipping it.")
         foreach(gpu_archive IN LISTS GPU_LIBRARIES)
             set_target_properties(${gpu_archive} PROPERTIES POSITION_INDEPENDENT_CODE ON)
         endforeach()
+
         target_include_directories(poker_gpu_unified PUBLIC ${GPU_INCLUDE_DIRS})
 
         # eval_batched_cuda.c includes CUDA's cuda_runtime.h; its driver_types.h

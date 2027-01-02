@@ -46,8 +46,12 @@ class FetchSafetyTest(unittest.TestCase):
                 aa.check_selection(Path(tmp), args)
 
     def test_pull_requests_on_one_commit_stay_apart(self):
-        runs = [{"head_sha": "s", "event": "pull_request", "head_branch": b}
-                for b in ("one", "two")]
+        runs = [{"id": i, "head_sha": "s", "event": "pull_request", "head_branch": "same",
+                 "pull_request_numbers": [i]} for i in (1, 2)]
+        self.assertEqual(len(aa.group_sets(runs)), 2)
+        runs[1]["pull_request_numbers"] = [1]
+        self.assertEqual(len(aa.group_sets(runs)), 1)
+        runs[1]["pull_request_numbers"] = [1, 2]
         self.assertEqual(len(aa.group_sets(runs)), 2)
 
     def test_a_dropped_job_ends_the_set_without_costing_compute(self):
@@ -149,6 +153,12 @@ class AnalyzeFixtureTest(unittest.TestCase):
         self.assertFalse(self.sets["b"]["required_ok"])
         self.assertIsNone(self.sets["b"]["time_to_required_s"])
 
+    def test_comparison_cohort_excludes_incomplete_sets(self):
+        cohort = self.report["groups"]["pull_request/observed_complete_first_attempt"]
+        self.assertEqual(cohort["n_sets"], 1)
+        self.assertEqual(self.sets["a"]["comparison_exclusions"], [])
+        self.assertIn("run_not_successful", self.sets["b"]["comparison_exclusions"])
+
     def test_step_categories_and_unclassified_total(self):
         steps = self.sets["a"]["step_s"]
         self.assertEqual(steps["build"], (3 + 10) * 60)
@@ -193,6 +203,55 @@ class AnalyzeFixtureTest(unittest.TestCase):
 
 
 class HelperTest(unittest.TestCase):
+    def test_invalid_intervals_and_empty_cohort_are_explicit(self):
+        self.assertIsNone(aa.seconds("2026-01-05T10:05:00Z", "2026-01-05T10:00:00Z"))
+        self.assertIsNone(aa.seconds("invalid", "2026-01-05T10:00:00Z"))
+        report = load_report()
+        report["groups"]["pull_request/observed_complete_first_attempt"] = {"n_sets": 0}
+        self.assertIn("No comparable observations.", aa.to_markdown(report))
+
+    def test_comparison_requires_measured_successful_first_attempt(self):
+        start, end = "2026-01-05T10:00:00Z", "2026-01-05T10:05:00Z"
+        jobs = [{"id": i, "name": name, "status": "completed",
+                 "conclusion": "success", "runner_id": i + 1,
+                 "run_id": 1, "run_attempt": 1, "created_at": start,
+                 "started_at": start, "completed_at": end,
+                 "steps": [{"name": "Build", "conclusion": "success", "started_at": start,
+                            "completed_at": end}]}
+                for i, name in enumerate(aa.REQUIRED_CHECKS)]
+        run = {"id": 1, "head_sha": "a", "event": "pull_request",
+               "created_at": start, "status": "completed", "conclusion": "success",
+               "run_attempt": 1, "pull_request_numbers": [1], "jobs": jobs}
+
+        def exclusions():
+            return aa.comparison_exclusions([run], aa.analyze_set([run]))
+
+        self.assertEqual(exclusions(), [])
+        jobs.append({"id": 99, "name": "optional", "status": "completed",
+                     "conclusion": "skipped", "run_id": 1, "run_attempt": 1})
+        self.assertEqual(exclusions(), [])
+        jobs[-1].update(conclusion="cancelled", runner_id=0)
+        self.assertIn("job_not_successfully_run", exclusions())
+        self.assertIn("invalid_execution_timing", exclusions())
+        jobs[-1].update(conclusion="success", runner_id=1, started_at=end,
+                        completed_at=start)
+        self.assertIn("invalid_execution_timing", exclusions())
+        jobs.pop()
+        run["run_attempt"] = 2
+        self.assertIn("rerun", exclusions())
+        run["run_attempt"] = 1
+        jobs[0]["run_attempt"] = 2
+        self.assertIn("job_attempt_mismatch", exclusions())
+        jobs[0]["run_attempt"] = 1
+        jobs[0]["created_at"] = end
+        jobs[0]["started_at"] = start
+        self.assertIn("invalid_queue_timing", exclusions())
+        jobs[0]["created_at"] = start
+        jobs[0]["steps"][0]["completed_at"] = None
+        self.assertIn("invalid_step_timing", exclusions())
+        jobs[0]["completed_at"] = None
+        self.assertIn("invalid_execution_timing", exclusions())
+
     def test_partial_rerun_copies_are_counted_once(self):
         job = {"id": 1, "name": "j", "conclusion": "success", "runner_id": 3,
                "runner_name": "r", "run_attempt": 1,
@@ -203,7 +262,7 @@ class HelperTest(unittest.TestCase):
 
     def test_superseded_revisions_of_a_fetched_branch(self):
         def run(sha, created, updated):
-            return {"head_sha": sha, "event": "pull_request",
+            return {"id": int(sha), "head_sha": sha, "event": "pull_request", "pull_request_numbers": [1],
                     "head_branch": "topic/x",
                     "created_at": f"2026-01-05T{created}:00Z",
                     "updated_at": f"2026-01-05T{updated}:00Z"}
@@ -213,6 +272,13 @@ class HelperTest(unittest.TestCase):
         row = aa.superseded(runs, sample)[0]
         self.assertEqual((row["revisions"], row["still_live_when_replaced"]),
                          (3, 1))
+
+    def test_superseded_workflows_on_same_revision_are_not_replacements(self):
+        runs = [{"id": i, "head_sha": "abc", "event": "pull_request",
+                 "head_branch": "topic/x", "created_at": f"2026-01-05T10:0{i}:00Z",
+                 "updated_at": f"2026-01-05T10:1{i}:00Z"} for i in (1, 2, 3)]
+        row = aa.superseded(runs, {"abc:pull_request": "branch:topic/x"})[0]
+        self.assertEqual((row["revisions"], row["runs"], row["still_live_when_replaced"]), (1, 3, 0))
 
     def test_unnamed_matrix_leg_names_are_shortened(self):
         self.assertEqual(aa.job_name("gui-build (windows-2022, cmake -S . x)"),

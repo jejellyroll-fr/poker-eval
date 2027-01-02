@@ -66,7 +66,7 @@ jobs:
           for o in eval_cuda_kernel.cu.o eval_cuda_tables.cu.o eval_cuda.c.o \
                    eval_generic_kernel.cu.o eval_low_kernel.cu.o eval_omaha_kernel.cu.o \
                    eval_cuda_generic.c.o gpu_cfr_kernels.cu.o gpu_cfr_cuda.cu.o \
-                   gpu_combinatorics.cu.o eval_holdem_batch.cu.o eval_batched_cuda.c.o \
+                   gpu_combinatorics.cu.o kernels_regret_cuda.cu.o eval_holdem_batch.cu.o eval_batched_cuda.c.o \
                    eval_multi_gpu.c.o; do
             find build -name "*${o}" | grep . >/dev/null || { echo "missing object: $o"; exit 1; }
           done
@@ -81,3 +81,10 @@ jobs:
         run: |
           cmake --build build --target poker_gpu_link_check -j2
           find build -name 'poker_gpu_link_check' -type f | grep .
+
+      - name: Link and smoke-test the CUDA residency benchmark
+        run: |
+          cmake --build build --target pe-cuda-cfr-bench -j2
+          build/tools/pe-cuda-cfr-bench --quick > cuda-bench.json
+          grep -q '"schema":"pe-cuda-cfr-bench/v1"' cuda-bench.json
+          grep -q '"residency_probe":' cuda-bench.json

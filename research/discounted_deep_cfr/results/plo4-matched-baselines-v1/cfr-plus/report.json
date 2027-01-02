@@ -1,0 +1,172 @@
+{
+  "bet_units": 1.0,
+  "checkpoints": [
+    {
+      "certification_seconds": 0.007400000002235174,
+      "elapsed_seconds": 0.033454583026468754,
+      "exploitability": 0.33928571428571425,
+      "export_seconds": 0.0001962080132216215,
+      "independent_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 28,
+        "openspiel_exploitability": 0.3392857142857143,
+        "profile_value_player_0": 0.26785714285714285,
+        "sequence_form_exploitability": 0.33928571428571425
+      },
+      "iteration": 1,
+      "policy_sha256": "a784b51fc5dba499d23f426d51024454cc0fb7643db8f1c93a1b94a858c6c0c9",
+      "pot_normalized_exploitability": 0.16964285714285712,
+      "solve_seconds": 0.025745542021468282,
+      "training_seconds": 0.0005666670040227473
+    },
+    {
+      "certification_seconds": 0.0021372499759308994,
+      "elapsed_seconds": 0.037136083003133535,
+      "exploitability": 0.022619047619047594,
+      "export_seconds": 0.0001792090479284525,
+      "independent_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 28,
+        "openspiel_exploitability": 0.02261904761904765,
+        "profile_value_player_0": 0.2956349206349206,
+        "sequence_form_exploitability": 0.022619047619047594
+      },
+      "iteration": 5,
+      "policy_sha256": "7f4725cec92a515f02b2c57ff04d3ded13dd0b09ac5c41c98e7976802feba017",
+      "pot_normalized_exploitability": 0.011309523809523797,
+      "solve_seconds": 0.027106207970064133,
+      "training_seconds": 0.001927332952618599
+    },
+    {
+      "certification_seconds": 0.0019460829789750278,
+      "elapsed_seconds": 0.04090187500696629,
+      "exploitability": 0.006168831168831157,
+      "export_seconds": 0.0001522079692222178,
+      "independent_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 28,
+        "openspiel_exploitability": 0.006168831168831157,
+        "profile_value_player_0": 0.2885773317591499,
+        "sequence_form_exploitability": 0.006168831168831157
+      },
+      "iteration": 10,
+      "policy_sha256": "135f8f69d0a32a77944093c1f91b930662ebf10400914d87a44e03983bc29025",
+      "pot_normalized_exploitability": 0.0030844155844155785,
+      "solve_seconds": 0.02876728994306177,
+      "training_seconds": 0.0035884149256162345
+    },
+    {
+      "certification_seconds": 0.0019413339905440807,
+      "elapsed_seconds": 0.04618425003718585,
+      "exploitability": 0.0016156462585034115,
+      "export_seconds": 0.00014387501869350672,
+      "independent_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 28,
+        "openspiel_exploitability": 0.0016156462585033837,
+        "profile_value_player_0": 0.2864755425979916,
+        "sequence_form_exploitability": 0.0016156462585034115
+      },
+      "iteration": 20,
+      "policy_sha256": "3d1dd617495a13b31e4be90b46f07ef8942cfd1c0b39c8ac83b27e64c674e201",
+      "pot_normalized_exploitability": 0.0008078231292517057,
+      "solve_seconds": 0.03196074994048104,
+      "training_seconds": 0.0067818749230355024
+    }
+  ],
+  "config": {
+    "checkpoints": [
+      1,
+      5,
+      10,
+      20
+    ],
+    "dcfr_parameters": null,
+    "iterations": 20,
+    "max_flow_cells": 10000000,
+    "max_nodes": 200000,
+    "targets": [
+      0.15,
+      0.1,
+      0.05,
+      0.001,
+      0.0005,
+      0.0001
+    ]
+  },
+  "environment": {
+    "machine": "arm64",
+    "numpy": "2.4.6",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python": "3.11.15"
+  },
+  "fixture_id": "weighted_plo4_showdown_v1",
+  "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+  "initial_pot_units": 2.0,
+  "peak_rss_native": 87982080,
+  "peak_rss_unit": "bytes",
+  "schema": "tabular-plo4-time-to-target/v1",
+  "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+  "setup_seconds": 0.025178875017445534,
+  "solver": "cfr-plus",
+  "targets": {
+    "0.0001": {
+      "elapsed_seconds": null,
+      "first_observed_iteration": null,
+      "last_observed_iteration": 20,
+      "solve_seconds": null,
+      "status": "censored"
+    },
+    "0.0005": {
+      "elapsed_seconds": null,
+      "first_observed_iteration": null,
+      "last_observed_iteration": 20,
+      "solve_seconds": null,
+      "status": "censored"
+    },
+    "0.001": {
+      "elapsed_seconds": 0.04618425003718585,
+      "first_observed_iteration": 20,
+      "last_observed_iteration": 20,
+      "solve_seconds": 0.03196074994048104,
+      "status": "reached"
+    },
+    "0.05": {
+      "elapsed_seconds": 0.037136083003133535,
+      "first_observed_iteration": 5,
+      "last_observed_iteration": 20,
+      "solve_seconds": 0.027106207970064133,
+      "status": "reached"
+    },
+    "0.1": {
+      "elapsed_seconds": 0.037136083003133535,
+      "first_observed_iteration": 5,
+      "last_observed_iteration": 20,
+      "solve_seconds": 0.027106207970064133,
+      "status": "reached"
+    },
+    "0.15": {
+      "elapsed_seconds": 0.037136083003133535,
+      "first_observed_iteration": 5,
+      "last_observed_iteration": 20,
+      "solve_seconds": 0.027106207970064133,
+      "status": "reached"
+    }
+  }
+}

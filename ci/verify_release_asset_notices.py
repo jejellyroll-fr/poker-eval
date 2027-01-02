@@ -30,10 +30,15 @@ def find_assets(paths):
     return sorted(assets)
 
 
-def verify_assets(paths):
+def verify_assets(paths, notice_root=None):
     assets = find_assets(paths)
     for asset in assets:
-        make_sbom(asset, require_notices=True)
+        # Wheels use their own dist-info/licenses directory. Native release
+        # packages place project notices under share/licenses/poker-eval.
+        prefix = ("share/licenses/poker-eval"
+                  if notice_root is not None and asset.suffix.lower() != ".whl" else None)
+        make_sbom(asset, require_notices=True, notice_root=notice_root,
+                  notice_prefix=prefix, normalize_notice_newlines=notice_root is not None)
         print(f"Verified required license and notice files in {asset}")
     return assets
 
@@ -41,8 +46,10 @@ def verify_assets(paths):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="+", type=Path, help="release files or directories to inspect")
+    parser.add_argument("--notice-root", type=Path,
+                        help="compare project notices with the reference files in this directory")
     args = parser.parse_args()
-    verify_assets(args.paths)
+    verify_assets(args.paths, args.notice_root)
 
 
 if __name__ == "__main__":

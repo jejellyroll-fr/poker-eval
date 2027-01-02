@@ -4,6 +4,8 @@ import argparse
 import hashlib
 import json
 import math
+import os
+import tempfile
 import statistics
 from pathlib import Path
 
@@ -152,12 +154,30 @@ def build(root=ROOT):
                             "The gate never authorizes production integration automatically."]}
 
 
+
+def publish_report(output, report):
+    """Publish a complete report without replacing any existing evidence."""
+    fd, temporary = tempfile.mkstemp(prefix=".gate-", dir=output.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(report, stream, indent=2, sort_keys=True, allow_nan=False)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(temporary, output)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(build(), indent=2, sort_keys=True, allow_nan=False) + "\n")
+    try:
+        publish_report(args.output, build())
+    except (OSError, ValueError) as error:
+        parser.error(f"cannot publish report to a fresh path: {error}")
 
 
 if __name__ == "__main__":

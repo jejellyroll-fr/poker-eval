@@ -1,6 +1,13 @@
 {
   "comment": "Exceptions only. A Python test file that is not listed here runs by itself (scripts/ci/python_tests.py), or through CTest when add_test() gives it built artefacts.",
   "entries": [
+    {"path": "research/discounted_deep_cfr/test_native_plo4_comparison.py", "owner": "standalone", "allow_skips": 1, "skip_match": ["native executable not supplied"], "reason": "The native integration case runs when PE_PLO4_LOCK_SOLVE is supplied; remaining cases run without a built solver."},
+    {"path": "tests/plo4_weighted_full_compare.py", "owner": "excluded", "reason": "Report comparison CLI imported by test_plo4_weighted_full_compare.py."},
+    {"path": "tests/plo4_weighted_raised_compare.py", "owner": "excluded", "reason": "Report comparison CLI exercised by test_plo4_weighted_raised_compare.py."},
+    {"path": "tests/plo4_weighted_solve_oracle.py", "owner": "excluded", "reason": "Generates the checked-in native oracle header and requires an explicit output or check argument."},
+    {"path": "tests/studio_audit_runner.py", "owner": "excluded", "reason": "Studio driver CLI requires an explicit native binary and audit directory."},
+    {"path": "tests/studio_report_mutations.py", "owner": "excluded", "reason": "Manual mutation runner requires a configured Unix Makefiles build directory."},
+    {"path": "tests/studio_river_oracle.py", "owner": "excluded", "reason": "Standalone reference calculator CLI requires a native report input."},
     {
       "path": "tests/multiway_extended_fixture.py",
       "owner": "excluded",

@@ -1,6 +1,6 @@
 """Selective counterfactual updates on bounded PLO4 river games.
 
-Priority uses the last observed local gain as a heuristic. The scheduler
+CD-CFR priority uses the last observed local gain as a heuristic. The scheduler
 receives a conservative current local interval, and global quality is measured
 by an independent rational best-response oracle.
 """
@@ -19,6 +19,7 @@ import time
 from . import plo_river_campaign as river
 from .kuhn_campaign import Best, Candidate, Certificate, ScheduleConfig, Work, certificate, load_scheduler
 from .response_oracle import best_response_gap
+from .uncertainty_priority import GapPriority
 
 
 def index_pairs(game):
@@ -58,10 +59,24 @@ def selected_delta(game, policy, index, keys):
     return result
 
 
+def service_wait_bound(count, batch, minimum_visits, overdue_threshold):
+    """Conservative round bound for current local certificates and fixed capacity.
+
+    Initial coverage can consume up to ceil(count * minimum_visits / batch)
+    rounds. Thereafter overdue items are served oldest first, at most count
+    items ahead of any one item. The threshold alone is not a service bound.
+    """
+    if any(type(x) is not int or x < 1 for x in (count, batch, minimum_visits, overdue_threshold)) or batch > count:
+        raise ValueError("invalid service bound configuration")
+    coverage_rounds = (count * minimum_visits + batch - 1) // batch
+    overdue_rounds = (count + batch - 1) // batch
+    return coverage_rounds + overdue_threshold + overdue_rounds
+
+
 def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
         priority_model="observed", cost_model="pairs", minimum_visits=1,
         max_wait_epochs=8, stale_evidence=False):
-    if mode not in ("uniform", "selective") or min(rounds, batch, interval) < 1:
+    if mode not in ("uniform", "selective", "uncertainty") or min(rounds, batch, interval) < 1:
         raise ValueError("invalid run configuration")
     if seconds is not None and (not math.isfinite(seconds) or seconds <= 0):
         raise ValueError("invalid time budget")
@@ -70,15 +85,15 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
             or type(max_wait_epochs) is not int or not 1 <= max_wait_epochs < 2**64
             or type(stale_evidence) is not bool):
         raise ValueError("invalid scheduling configuration")
-    if mode == "uniform" and (priority_model != "observed" or cost_model != "pairs" or
+    if mode != "selective" and (priority_model != "observed" or cost_model != "pairs" or
                               minimum_visits != 1 or max_wait_epochs != 8 or stale_evidence):
-        raise ValueError("scheduling ablations require selective mode")
+        raise ValueError("CD-CFR scheduling ablations require selective mode")
     n = game["hands"]
     count = 4 * n
     if batch > count:
         raise ValueError("batch exceeds information sets")
     start = time.perf_counter()
-    index = index_pairs(game) if mode == "selective" else None
+    index = index_pairs(game) if mode != "uniform" else None
     costs = None
     if index is not None:
         costs = [1. + len(pairs) for pairs in index] if cost_model == "pairs" else [1.] * count
@@ -95,17 +110,32 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
     regrets = [[0., 0.] for _ in range(count)]
     averages = [[0., 0.] for _ in range(count)]
     visits, last, priority = [0] * count, [0] * count, [1.] * count
+    gap_priority = GapPriority(lib) if mode == "uncertainty" else None
     best, best_policy, best_gap, best_id = Best(), None, None, None
     checkpoints = []
     timing = dict(setup=0., traversal=0., scheduling=0., certification=0., averaging=0.)
     pair_visits = updates = recertifications = max_observed_wait = 0
+    first_full_coverage = None
+    wait_bound = service_wait_bound(count, batch, minimum_visits, max_wait_epochs) if mode == "selective" else None
     previous_cert = None
     timing["setup"] = time.perf_counter() - start
     for iteration in range(1, rounds + 1):
         policy = [b / (a + b) if a + b else 0.5
                   for a, b in ((max(0., row[0]), max(0., row[1])) for row in regrets)]
         chosen = list(range(count))
-        if mode == "selective":
+        current_delta = None
+        if mode == "uncertainty":
+            # The gap scheduler requires observations for the current policy.
+            # Measure every local gap before ordering and reuse selected values.
+            tick = time.perf_counter()
+            current_delta = selected_delta(game, policy, index, range(count))
+            pair_visits += sum(len(pairs) for pairs in index)
+            timing["traversal"] += time.perf_counter() - tick
+            tick = time.perf_counter()
+            chosen = gap_priority.order([abs(current_delta[k]) for k in range(count)],
+                                        visits, last, iteration)[:batch]
+            timing["scheduling"] += time.perf_counter() - tick
+        elif mode == "selective":
             tick = time.perf_counter()
             sid = river.snapshot(game, policy, iteration)
             cert = Certificate(sid, 1, 0, 0., upper, 0., 0)
@@ -134,6 +164,8 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
                 raise RuntimeError("scheduler rejected current bounded evidence")
             previous_cert = cert
             max_observed_wait = max(max_observed_wait, max(item.waited_epochs for item in work))
+            if max_observed_wait > wait_bound:
+                raise RuntimeError("selective scheduler exceeded conservative service bound")
             chosen = [item.candidate_index for item in work[:batch]]
             timing["scheduling"] += time.perf_counter() - tick
         tick = time.perf_counter()
@@ -141,6 +173,8 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
             values = river.traversal(game, policy)
             delta = dict(enumerate(values))
             pair_visits += len(game["pairs"])
+        elif mode == "uncertainty":
+            delta = {k: current_delta[k] for k in chosen}
         else:
             delta = selected_delta(game, policy, index, chosen)
             pair_visits += sum(len(index[k]) for k in chosen)
@@ -159,6 +193,8 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
             visits[k] += 1
             last[k] = iteration
         updates += len(chosen)
+        if mode == "selective" and first_full_coverage is None and min(visits) >= minimum_visits:
+            first_full_coverage = iteration
         timeout = seconds is not None and time.perf_counter() - start >= seconds
         if iteration % interval == 0 or iteration == rounds or timeout:
             tick = time.perf_counter()
@@ -194,6 +230,9 @@ def run(lib, game, mode, rounds=80, batch=8, interval=20, seconds=None, *,
                                 minimum_visits=minimum_visits, max_wait_epochs=max_wait_epochs,
                                 stale_evidence=stale_evidence),
                 recertifications=recertifications, max_observed_wait_epochs=max_observed_wait,
+                fairness={"service_wait_bound_epochs": wait_bound,
+                          "first_full_coverage_epoch": first_full_coverage,
+                          "minimum_observed_visits": min(visits)} if mode == "selective" else None,
                 updates=updates, visits=visits, pair_visits=pair_visits, seconds=timing,
                 total_seconds=time.perf_counter() - start, checkpoints=checkpoints, targets=targets,
                 best_policy=best_policy, best_nashconv=str(best_gap), best_snapshot=best_id)

@@ -34,6 +34,17 @@ static double seconds(void)
     return (double)t.tv_sec + (double)t.tv_nsec * 1e-9;
 }
 
+static void print_residency_mode(const pe_cuda_residency_mode_t *mode)
+{
+    printf("{\"host_to_device_bytes\":%llu,\"device_to_host_bytes\":%llu,"
+           "\"peak_device_bytes\":%llu,\"host_to_device_ms\":%.9g,\"kernel_ms\":%.9g,"
+           "\"device_to_host_ms\":%.9g,\"max_reference_error\":%.9g}",
+           (unsigned long long)mode->host_to_device_bytes,
+           (unsigned long long)mode->device_to_host_bytes,
+           (unsigned long long)mode->peak_device_bytes, mode->host_to_device_ms,
+           mode->kernel_ms, mode->device_to_host_ms, mode->max_reference_error);
+}
+
 static void release_result(result_t *result)
 {
     free(result->regrets);
@@ -226,8 +237,8 @@ static double strategy_error(const float *a, const float *b, size_t count)
 int main(int argc, char **argv)
 {
     const size_t sizes[] = {1u, 16u, 128u};
-    int quick = 0, require_cuda = 0, iterations, mode, failed = 0, cuda_seen = 0;
-    size_t index, size_count;
+    int quick = 0, require_cuda = 0, iterations, mode, failed = 0;
+    size_t index, size_count, cuda_cases = 0u;
     int arg;
     for (arg = 1; arg < argc; ++arg)
     {
@@ -260,7 +271,7 @@ int main(int argc, char **argv)
                 failed = 1;
             if (cpu.available && cuda.available)
             {
-                cuda_seen = 1;
+                ++cuda_cases;
                 regret_error = max_error(cpu.regrets, cuda.regrets, groups * SLOTS);
                 average_error = max_error(cpu.averages, cuda.averages, groups * SLOTS);
                 policy_error = strategy_error(cpu.strategies, cuda.strategies, groups * ACTIONS);
@@ -300,13 +311,50 @@ int main(int argc, char **argv)
                 printf(",\"cuda_create_seconds\":null,\"cuda_update_seconds\":null,"
                        "\"cuda_strategy_seconds\":null,\"parity\":null,"
                        "\"reason\":\"CUDA context unavailable or probe failed\"");
+            if (cuda.available) {
+                pe_cuda_residency_probe_t probe;
+                if (pe_compute_cuda_residency_probe(groups * SLOTS, (uint32_t)iterations, &probe) != 0) {
+                    printf(",\"residency_probe\":null,\"residency_probe_error\":\"CUDA measurement failed\"");
+                    failed = 1;
+                } else {
+                    uint64_t slots = (uint64_t)groups * SLOTS;
+                    printf(",\"residency_probe\":{\"per_call\":");
+                    print_residency_mode(&probe.per_call);
+                    printf(",\"resident\":");
+                    print_residency_mode(&probe.resident);
+                    putchar('}');
+                    if (probe.per_call.host_to_device_bytes != slots * 20u * (uint64_t)iterations ||
+                        probe.per_call.device_to_host_bytes != slots * 8u * (uint64_t)iterations ||
+                        probe.resident.host_to_device_bytes != slots * (8u + 12u * (uint64_t)iterations) ||
+                        probe.resident.device_to_host_bytes != slots * 8u ||
+                        probe.per_call.peak_device_bytes != slots * 20u ||
+                        probe.resident.peak_device_bytes != slots * 20u ||
+                        probe.per_call.max_reference_error > 1e-5 || probe.resident.max_reference_error > 1e-5)
+                        failed = 1;
+                }
+            } else {
+                printf(",\"residency_probe\":null");
+            }
+            {
+                unsigned long long slots = (unsigned long long)groups * SLOTS;
+                /* Fixed dense batch, no host mutations or intermediate reads.
+                   This is a byte-count model, not a resident implementation. */
+                printf(",\"residency_byte_model\":{\"current_h2d\":%llu,\"current_d2h\":%llu,"
+                       "\"resident_h2d\":%llu,\"resident_d2h\":%llu}",
+                       slots * 20u * (unsigned)iterations, slots * 8u * (unsigned)iterations,
+                       slots * (8u + 12u * (unsigned)iterations), slots * 8u);
+            }
             putchar('}');
             release_result(&cpu);
             release_result(&cuda);
         }
     }
     puts("]}");
-    if (require_cuda && !cuda_seen)
+    if (require_cuda && cuda_cases != 2u * size_count)
+    {
+        fprintf(stderr, "CUDA parity completed for %zu of %zu cases\n",
+                cuda_cases, 2u * size_count);
         failed = 1;
+    }
     return failed ? 1 : 0;
 }

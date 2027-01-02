@@ -25,10 +25,10 @@ class AuditPreviewTests(unittest.TestCase):
 
     def test_ineligible_receipt_is_rejected(self):
         resolution = resolve(self.snapshot, self.selection)
-        receipt = {"schema": "pe-runout-lock-transaction/v1", "backend": "test",
+        receipt = {"schema": "pe-runout-lock-transaction/v1", "backend": "pe-storage-f64-detached/v1",
                    "request_digest": resolution["request_digest"],
                    "resolved_digest": resolution["resolved_digest"],
-                   "policy_digest": "test", "policy_identity": "test", "revision": 1,
+                   "policy_digest": "sha256:" + "a" * 64, "policy_identity": "test", "revision": 1,
                    "applied_infosets": 1, "applied_combos": 1, "live_cfr": False}
         with self.assertRaisesRegex(ValueError, "ineligible"):
             audit_manifest(resolution, receipt)
@@ -42,3 +42,11 @@ class AuditPreviewTests(unittest.TestCase):
         self.assertEqual(manifest["bucket_collision_details"], resolution["bucket_collision_details"])
         self.assertEqual(manifest["bucket_collision_details"][0]["additional_rows"], len(second.combos))
         self.assertFalse(manifest["bucket_collision_details"][0]["accepted"])
+
+    def test_missing_explicit_combo_is_preserved_in_audit(self):
+        selection = replace(self.selection, combo_ids=("missing",))
+        resolution = resolve(self.snapshot, selection)
+        manifest = audit_manifest(resolution)
+        self.assertEqual(manifest["unmatched_combo_ids"], ["missing"])
+        self.assertEqual(manifest["abstention_reasons"], ["unmatched_combo_ids"])
+        self.assertTrue(verify_manifest(manifest))

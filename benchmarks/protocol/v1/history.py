@@ -8,6 +8,7 @@ maintain a second database or alter source artifacts.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import hashlib
 import json
 import os
@@ -266,16 +267,15 @@ def compare_group(
 
 
 def build_history(entries: list[dict[str, Any]], baseline_commit: str) -> dict[str, Any]:
-    seen_run_ids: set[str] = set()
+    run_id_counts = Counter(entry["report"]["run_id"] for entry in entries)
     grouped: dict[str, list[dict[str, Any]]] = {}
-    excluded = []
+    excluded = [{"run_id": run_id, "reason": "duplicate run_id"}
+                for run_id, count in sorted(run_id_counts.items()) if count > 1]
     for entry in entries:
         report = entry["report"]
         run_id = report["run_id"]
-        if run_id in seen_run_ids:
-            excluded.append({"run_id": run_id, "reason": "duplicate run_id"})
+        if run_id_counts[run_id] > 1:
             continue
-        seen_run_ids.add(run_id)
         key = digest(identity(entry))
         grouped.setdefault(key, []).append(entry)
     comparisons = []

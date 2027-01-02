@@ -245,6 +245,20 @@ int main(int argc, char **argv)
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0);
     CHECK(report.verdict == PE_PREFLIGHT_FITS);
     CHECK(report.nodes == 9 && report.decisions == 4 && report.terminals == 5);
+    CHECK(report.seat_decisions[0] == 2 && report.seat_decisions[1] == 2);
+    CHECK(report.seat_infosets[0] == 4 && report.seat_infosets[1] == 6);
+    CHECK(report.seat_slots[0] == 8 && report.seat_slots[1] == 12 && report.slots == 20);
+    CHECK(report.host_peak_bytes == report.nodes * sizeof(pe_plo4_river_tree_node_t) + report.plan.host_bytes);
+    {
+        uint64_t without_tree = report.plan.host_bytes;
+        cfg.host_budget_bytes = without_tree;
+        CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_EXCEEDS);
+        cfg.host_budget_bytes = 0;
+        cfg.thread_scratch_bytes = UINT64_MAX - without_tree;
+        CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_INDETERMINATE);
+        cfg.thread_scratch_bytes = 0;
+        CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_FITS);
+    }
     CHECK(report.actions == 8 && report.slots == 20 && report.tree_hash[0]);
     {
         const uint16_t actions[] = {2, 2, 2, 2};
@@ -256,6 +270,14 @@ int main(int argc, char **argv)
     CHECK(estimate_hash[0] != 0);
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
           strcmp(estimate_hash, report.estimate_hash) == 0);
+    {
+        double big_blind = cfg.betting.big_blind;
+        cfg.betting.big_blind = big_blind * 2;
+        CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+              report.verdict == PE_PREFLIGHT_FITS && strcmp(plo_hash, report.tree_hash) == 0 &&
+              strcmp(estimate_hash, report.estimate_hash) != 0);
+        cfg.betting.big_blind = big_blind;
+    }
     {
         pe_plo4_river_tree_t tree={0};
         pe_river_preflight_report_t plain, cached, frozen, bounded;
@@ -280,6 +302,18 @@ int main(int argc, char **argv)
                   bounded.verdict==PE_PREFLIGHT_INDETERMINATE);
             CHECK(pe_plo4_lane_river_preflight(&tree,widths,&gpu_plan,0,1,1,1,&bounded)==0 &&
                   bounded.verdict==PE_PREFLIGHT_FITS && bounded.device_peak_bytes>0);
+            pe_river_preflight_config_t direct = cfg;
+            direct.combos[0] = widths[0]; direct.combos[1] = widths[1];
+            direct.max_nodes = PE_PLO4_RIVER_TREE_MAX_NODES;
+            CHECK(pe_river_preflight(&direct, &plan, &bounded) == 0 &&
+                  strcmp(plain.tree_hash, bounded.tree_hash) == 0 &&
+                  plain.nodes == bounded.nodes && plain.slots == bounded.slots);
+            CHECK(tree.nodes && tree.nodes[0].action_count > 0);
+            tree.nodes[0].actions[0].commitment += 1;
+            CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,0,0,0,&bounded) == -1);
+            tree.nodes[0].actions[0].commitment -= 1;
+            CHECK(pe_plo4_lane_river_preflight(&tree,widths,&plan,0,0,0,0,&bounded) == 0);
+
         }
         pe_plo4_river_tree_free(&tree);
     }
@@ -315,6 +349,7 @@ int main(int argc, char **argv)
     cfg.betting.bet_fractions[1] = 1.0;
     CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_FITS);
     CHECK(report.nodes == 15 && report.decisions == 6 && report.terminals == 9);
+    CHECK(report.host_peak_bytes == report.nodes * sizeof(pe_plo4_river_tree_node_t) + report.plan.host_bytes);
     CHECK(report.actions == 14 && report.slots == 35 && strcmp(plo_hash, report.tree_hash) != 0);
     {
         const uint16_t actions[] = {3, 3, 2, 2, 2, 2};

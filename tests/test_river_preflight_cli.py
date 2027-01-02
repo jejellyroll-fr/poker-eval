@@ -21,6 +21,9 @@ class RiverPreflightCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(report["combos"], [2, 3])
         self.assertEqual(report["slots"], 20)
+        self.assertEqual(report["seat_decisions"], [2, 2])
+        self.assertEqual(report["seat_infosets"], [4, 6])
+        self.assertEqual(report["seat_slots"], [8, 12])
         self.assertEqual(report["precision"], "f32")
         peak = report["budgeted_host_bytes"]
         self.assertEqual(self.run_cli("--seat0-combos", 2, "--seat1-combos", 3,
@@ -42,6 +45,18 @@ class RiverPreflightCliTests(unittest.TestCase):
             self.assertEqual(base["tree_hash"], changed["tree_hash"])
             self.assertNotEqual(base["estimate_hash"], changed["estimate_hash"])
 
+    def test_streamed_tree_hashes_match_existing_canonical_format(self):
+        hashes = {
+            "plo4": "sha256:2c4b891048a76b755c98620a80f1776eb5103b97b3eefe43bce6171a26186b02",
+            "nlhe": "sha256:38b48740434af4c12525a46f17fdf8557b8d8276779fd90845ac925bc78dc4bc",
+        }
+        for model, expected in hashes.items():
+            with self.subTest(model=model):
+                result, report = self.run_cli("--model", model, "--combos", 32,
+                                              "--bet", 0.5, "--raise", 0.5)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(report["tree_hash"], expected)
+
     def test_report_separates_exact_counts_and_peak_estimates(self):
         result, report = self.run_cli("--seat0-combos", 2, "--seat1-combos", 3,
                                       "--precision", "f32", "--bet", 0.5, "--raise", 0.5)
@@ -55,8 +70,10 @@ class RiverPreflightCliTests(unittest.TestCase):
         self.assertGreater(report["span_peak_bytes"], 0)
         self.assertLessEqual(report["span_retained_bytes"], report["span_peak_bytes"])
         self.assertEqual(report["host_bytes"], sum(report[k] for k in (
-            "storage_bytes", "scratch_bytes", "span_peak_bytes", "thread_bytes",
+            "tree_bytes", "storage_bytes", "scratch_bytes", "span_peak_bytes", "thread_bytes",
             "locked_bytes", "terminal_bytes")))
+        self.assertGreater(report["tree_bytes"], 0)
+        self.assertEqual(report["tree_bytes"] % report["nodes"], 0)
         self.assertIn("process RSS", report["excluded"])
 
     def test_declared_device_allocation_requires_available_device(self):
@@ -150,6 +167,19 @@ class RiverPreflightCliTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 1)
                     self.assertIsNone(report)
             self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_refused_valid_dry_runs_create_no_solver_artifacts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cases = (("exceeds", 2, ("--host-bytes", 1)),
+                     ("exceeds", 2, ("--checkpoint-bytes", 4096, "--checkpoint-budget-bytes", 4095)),
+                     ("indeterminate", 3, ("--traversal", "sampled")),
+                     ("indeterminate", 3, ("--device", "metal")))
+            for verdict, code, args in cases:
+                with self.subTest(args=args):
+                    result, report = self.run_cli(*args, cwd=directory)
+                    self.assertEqual(result.returncode, code, result.stderr)
+                    self.assertEqual(report["verdict"], verdict)
+                    self.assertEqual(list(Path(directory).iterdir()), [])
 
 
 if __name__ == "__main__":

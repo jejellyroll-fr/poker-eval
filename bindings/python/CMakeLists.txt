@@ -34,6 +34,11 @@ if(Python3_FOUND)
         C_STANDARD_REQUIRED ON
     )
 
+    # Keep the Python wrapper beside the extension in single- and multi-config builds.
+    add_custom_command(TARGET pypokereval POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${CMAKE_CURRENT_SOURCE_DIR}/pokereval.py $<TARGET_FILE_DIR:pypokereval>/pokereval.py)
+
     # Platform-specific settings
     if(WIN32)
         set_target_properties(pypokereval PROPERTIES SUFFIX ".pyd")
@@ -66,6 +71,15 @@ if(Python3_FOUND)
 
     # Add test for Python binding
     if(BUILD_TESTS)
+        add_test(NAME test_python_bounded_omaha
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_bounded_omaha.py)
+        add_test(NAME test_python_multiway_oracle
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_multiway_oracle.py)
+        add_test(NAME test_python_omaha56_routes
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_omaha56_routes.py)
+        set_tests_properties(test_python_bounded_omaha test_python_multiway_oracle test_python_omaha56_routes PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>" TIMEOUT 180)
+
         add_test(NAME test_python_binding
             COMMAND ${Python3_EXECUTABLE} -c
                     "import pypokereval; from pokereval import PokerEval; print('Python binding loaded successfully', PokerEval)"
@@ -115,6 +129,11 @@ if(Python3_FOUND)
         set_tests_properties(test_python_rng_seed PROPERTIES
             ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>"
         )
+
+        add_test(NAME test_python_pineapple
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_python_pineapple.py)
+        set_tests_properties(test_python_pineapple PROPERTIES
+            ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:pypokereval>;POKER_PYTHON_WRAPPER=${CMAKE_CURRENT_SOURCE_DIR}")
 
         add_test(NAME test_python_draw_games
             COMMAND ${Python3_EXECUTABLE}

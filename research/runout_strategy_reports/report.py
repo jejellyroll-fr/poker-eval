@@ -79,7 +79,9 @@ def _valid(row):
     if not isfinite(row.reach) or not 0 <= row.reach <= 1:
         return "invalid_reach"
     if row.frequencies is None:
-        return "missing_policy"
+        # A known zero reach has no conditional policy to estimate. Preserve
+        # the null policy while accounting for the observed target mass.
+        return None if row.reach == 0 and row.ev is None else "missing_policy"
     if (len(row.frequencies) != len(identity.actions) or
             any(not isfinite(x) or x < 0 for x in row.frequencies) or
             abs(fsum(row.frequencies) - 1) > 1e-9):
@@ -130,7 +132,7 @@ def _aggregate(targets, records, semantics, tree=None, generation=None):
     local.sort(key=lambda row: row["id"])
     actions = semantics[5]
     frequencies = None if exposure == 0 else tuple(
-        fsum(row["exposure"] * row["frequencies"][i] for row in local) / exposure
+        fsum(row["exposure"] * row["frequencies"][i] for row in local if row["exposure"] > 0) / exposure
         for i in range(len(actions)))
     ev = None
     if exposure and all(row["ev"] is not None for row in local if row["exposure"] > 0):

@@ -182,6 +182,28 @@ const pe_compute_ops_t *pe_compute_cuda_ops(void);
  * Byte counts cover requested device allocations and copies, excluding runtime overhead.
  */
 
+/** Fixed dense-batch transfer experiment. Times are CUDA event milliseconds. */
+typedef struct
+{
+    uint64_t host_to_device_bytes;
+    uint64_t device_to_host_bytes;
+    uint64_t peak_device_bytes;
+    double host_to_device_ms;
+    double kernel_ms;
+    double device_to_host_ms;
+    double max_reference_error;
+} pe_cuda_residency_mode_t;
+
+typedef struct
+{
+    pe_cuda_residency_mode_t per_call;
+    pe_cuda_residency_mode_t resident;
+} pe_cuda_residency_probe_t;
+
+/** Compare per-call copies with device-resident values using the same update kernel. */
+int pe_compute_cuda_residency_probe(size_t values, uint32_t iterations,
+                                    pe_cuda_residency_probe_t *out);
+
 /** Enable profiling on a context created by pe_compute_cuda_ops(). */
 int pe_compute_cuda_profile_enable(void *context);
 /** Read cumulative metrics; fails if profiling was unavailable or failed. */

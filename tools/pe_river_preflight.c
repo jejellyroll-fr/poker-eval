@@ -159,7 +159,7 @@ int main(int argc, char **argv)
            "\"precision\":\"%s\",\"traversal\":\"%s\",\"update_device\":\"%s\","
            "\"combos\":[%u,%u],\"unified\":%d,\"shared_bytes\":%llu,\"budgeted_host_bytes\":%llu,"
            "\"nodes\":%zu,\"decisions\":%zu,\"terminals\":%zu,\"actions\":%llu,\"slots\":%llu,"
-           "\"bytes_per_slot\":%u,\"value_arrays\":%u,\"storage_bytes\":%llu,"
+           "\"bytes_per_slot\":%u,\"value_arrays\":%u,\"tree_bytes\":%llu,\"storage_bytes\":%llu,"
            "\"scratch_bytes\":%llu,\"thread_bytes\":%llu,\"locked_bytes\":%llu,"
            "\"terminal_bytes\":%llu,\"host_bytes\":%llu,\"device_bytes\":%llu,"
            "\"checkpoint_bytes\":%llu,\"checkpoint_budget_bytes\":%llu",
@@ -171,6 +171,7 @@ int main(int argc, char **argv)
            report.nodes, report.decisions, report.terminals,
            (unsigned long long)report.actions, (unsigned long long)report.slots,
            report.plan.bytes_per_slot, report.plan.value_arrays,
+           (unsigned long long)report.nodes * sizeof(pe_plo4_river_tree_node_t),
            (unsigned long long)report.plan.storage_bytes, (unsigned long long)report.plan.scratch_bytes,
            (unsigned long long)report.thread_scratch_bytes, (unsigned long long)report.locked_bytes,
            (unsigned long long)report.terminal_bytes, (unsigned long long)report.host_peak_bytes,
@@ -181,6 +182,10 @@ int main(int argc, char **argv)
         if (report.plan.host_bytes >= report.plan.storage_bytes &&
             report.plan.host_bytes - report.plan.storage_bytes >= report.plan.scratch_bytes)
             span_peak = report.plan.host_bytes - report.plan.storage_bytes - report.plan.scratch_bytes;
+        printf(",\"seat_decisions\":[%llu,%llu],\"seat_infosets\":[%llu,%llu],\"seat_slots\":[%llu,%llu]",
+               (unsigned long long)report.seat_decisions[0], (unsigned long long)report.seat_decisions[1],
+               (unsigned long long)report.seat_infosets[0], (unsigned long long)report.seat_infosets[1],
+               (unsigned long long)report.seat_slots[0], (unsigned long long)report.seat_slots[1]);
         printf(",\"span_peak_bytes\":%llu,\"span_retained_bytes\":%llu,"
                "\"rectangular_slots\":%llu,\"host_budget_bytes\":%llu,\"device_budget_bytes\":%llu,"
                "\"max_nodes\":%zu,\"raise_cap\":%u,\"bet_fractions\":[",

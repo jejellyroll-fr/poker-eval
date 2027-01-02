@@ -1,0 +1,1772 @@
+{
+  "audit_source_sha256": "4f65d5744988628c9129cc3a5f2814716a4157b8a529cf841d9179040a941d98",
+  "fixture_sha256": "840720cba3f617bfacd508570b6451ebedabf6c1193ef7c234d0f1879347cdd2",
+  "issue": 732,
+  "limitations": [
+    "Bounds allow any shared per-hand call probability in [0,1] at the same history.",
+    "Bounds use pre-removal mass and do not measure actual frozen opponent responses.",
+    "Equal exact ranks imply equal category strength and within-category rank under a shared board reference.",
+    "No native response, policy EV, causal effect or prospective transfer was measured."
+  ],
+  "negative_control_ids": [
+    "development-negative-control-1",
+    "development-negative-control-2",
+    "final_test-negative-control-1",
+    "final_test-negative-control-2",
+    "validation-negative-control-1",
+    "validation-negative-control-2"
+  ],
+  "pairs": {
+    "development-bluff_and_bluff_catcher-family-1": {
+      "high": "development-bluff_and_bluff_catcher-family-1-high_blocker",
+      "low": "development-bluff_and_bluff_catcher-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "3/16",
+          "minimum": "-1/8"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-bluff_and_bluff_catcher-family-2": {
+      "high": "development-bluff_and_bluff_catcher-family-2-high_blocker",
+      "low": "development-bluff_and_bluff_catcher-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "5/48",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "5/48",
+          "minimum": "-1/16"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-medium_showdown-family-1": {
+      "high": "development-medium_showdown-family-1-high_blocker",
+      "low": "development-medium_showdown-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "1/12",
+          "minimum": "-5/48"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/12",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-medium_showdown-family-2": {
+      "high": "development-medium_showdown-family-2-high_blocker",
+      "low": "development-medium_showdown-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "7/48",
+          "minimum": "-1/48"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "11/48",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-non_nut_flush-family-1": {
+      "high": "development-non_nut_flush-family-1-high_blocker",
+      "low": "development-non_nut_flush-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "5/16",
+          "minimum": "-1/48"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-non_nut_flush-family-2": {
+      "high": "development-non_nut_flush-family-2-high_blocker",
+      "low": "development-non_nut_flush-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "1/16",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "11/48",
+          "minimum": "-1/48"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-non_nut_full_house-family-1": {
+      "high": "development-non_nut_full_house-family-1-high_blocker",
+      "low": "development-non_nut_full_house-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "13/48",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-non_nut_full_house-family-2": {
+      "high": "development-non_nut_full_house-family-2-high_blocker",
+      "low": "development-non_nut_full_house-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "7/24",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-non_nut_straight-family-1": {
+      "high": "development-non_nut_straight-family-1-high_blocker",
+      "low": "development-non_nut_straight-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": true,
+          "maximum": "1/16",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "17/48",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-non_nut_straight-family-2": {
+      "high": "development-non_nut_straight-family-2-high_blocker",
+      "low": "development-non_nut_straight-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "1/24",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": true,
+          "maximum": "5/24",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/12",
+          "minimum": "-1/24"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-nut_flush-family-1": {
+      "high": "development-nut_flush-family-1-high_blocker",
+      "low": "development-nut_flush-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "3/8",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-nut_flush-family-2": {
+      "high": "development-nut_flush-family-2-high_blocker",
+      "low": "development-nut_flush-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "19/48",
+          "minimum": "-1/24"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-nut_full_house-family-1": {
+      "high": "development-nut_full_house-family-1-high_blocker",
+      "low": "development-nut_full_house-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/16",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-nut_full_house-family-2": {
+      "high": "development-nut_full_house-family-2-high_blocker",
+      "low": "development-nut_full_house-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "13/48",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-nut_straight-family-1": {
+      "high": "development-nut_straight-family-1-high_blocker",
+      "low": "development-nut_straight-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": true,
+          "maximum": "1/16",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/4",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-nut_straight-family-2": {
+      "high": "development-nut_straight-family-2-high_blocker",
+      "low": "development-nut_straight-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "17/48",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-quads_high_call_removal-family-1": {
+      "high": "development-quads_high_call_removal-family-1-high_blocker",
+      "low": "development-quads_high_call_removal-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/4",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-quads_high_call_removal-family-2": {
+      "high": "development-quads_high_call_removal-family-2-high_blocker",
+      "low": "development-quads_high_call_removal-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "5/16",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-quads_low_call_removal-family-1": {
+      "high": "development-quads_low_call_removal-family-1-high_blocker",
+      "low": "development-quads_low_call_removal-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "3/8",
+          "minimum": "-1/24"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-quads_low_call_removal-family-2": {
+      "high": "development-quads_low_call_removal-family-2-high_blocker",
+      "low": "development-quads_low_call_removal-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "7/24",
+          "minimum": "-1/48"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-straight_flush-family-1": {
+      "high": "development-straight_flush-family-1-high_blocker",
+      "low": "development-straight_flush-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/3",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-straight_flush-family-2": {
+      "high": "development-straight_flush-family-2-high_blocker",
+      "low": "development-straight_flush-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "13/48",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-strong_non_nut-family-1": {
+      "high": "development-strong_non_nut-family-1-high_blocker",
+      "low": "development-strong_non_nut-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "17/48",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "development-strong_non_nut-family-2": {
+      "high": "development-strong_non_nut-family-2-high_blocker",
+      "low": "development-strong_non_nut-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "1/24",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": true,
+          "maximum": "0",
+          "minimum": "-1/16"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "3/16",
+          "minimum": "-1/12"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "development"
+    },
+    "final_test-bluff_and_bluff_catcher-family-1": {
+      "high": "final_test-bluff_and_bluff_catcher-family-1-high_blocker",
+      "low": "final_test-bluff_and_bluff_catcher-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "7/48",
+          "minimum": "-1/16"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-bluff_and_bluff_catcher-family-2": {
+      "high": "final_test-bluff_and_bluff_catcher-family-2-high_blocker",
+      "low": "final_test-bluff_and_bluff_catcher-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "3/16",
+          "minimum": "-1/16"
+        },
+        "tie": {
+          "can_differ": true,
+          "maximum": "1/24",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "0",
+          "minimum": "-1/48"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-medium_showdown-family-1": {
+      "high": "final_test-medium_showdown-family-1-high_blocker",
+      "low": "final_test-medium_showdown-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "1/12",
+          "minimum": "-1/24"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/16",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-medium_showdown-family-2": {
+      "high": "final_test-medium_showdown-family-2-high_blocker",
+      "low": "final_test-medium_showdown-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "5/24",
+          "minimum": "-1/16"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/24",
+          "minimum": "-1/48"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-non_nut_flush-family-1": {
+      "high": "final_test-non_nut_flush-family-1-high_blocker",
+      "low": "final_test-non_nut_flush-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "3/8",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-non_nut_flush-family-2": {
+      "high": "final_test-non_nut_flush-family-2-high_blocker",
+      "low": "final_test-non_nut_flush-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "1/16",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "11/48",
+          "minimum": "-1/48"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-non_nut_full_house-family-1": {
+      "high": "final_test-non_nut_full_house-family-1-high_blocker",
+      "low": "final_test-non_nut_full_house-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "13/48",
+          "minimum": "-1/48"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-non_nut_full_house-family-2": {
+      "high": "final_test-non_nut_full_house-family-2-high_blocker",
+      "low": "final_test-non_nut_full_house-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "17/48",
+          "minimum": "-1/48"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-non_nut_straight-family-1": {
+      "high": "final_test-non_nut_straight-family-1-high_blocker",
+      "low": "final_test-non_nut_straight-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "1/16",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": true,
+          "maximum": "1/16",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/8",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-non_nut_straight-family-2": {
+      "high": "final_test-non_nut_straight-family-2-high_blocker",
+      "low": "final_test-non_nut_straight-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": true,
+          "maximum": "1/16",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "5/24",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-nut_flush-family-1": {
+      "high": "final_test-nut_flush-family-1-high_blocker",
+      "low": "final_test-nut_flush-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/4",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-nut_flush-family-2": {
+      "high": "final_test-nut_flush-family-2-high_blocker",
+      "low": "final_test-nut_flush-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "3/8",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-nut_full_house-family-1": {
+      "high": "final_test-nut_full_house-family-1-high_blocker",
+      "low": "final_test-nut_full_house-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "11/48",
+          "minimum": "-5/48"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-nut_full_house-family-2": {
+      "high": "final_test-nut_full_house-family-2-high_blocker",
+      "low": "final_test-nut_full_house-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "3/8",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-nut_straight-family-1": {
+      "high": "final_test-nut_straight-family-1-high_blocker",
+      "low": "final_test-nut_straight-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "19/48",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-nut_straight-family-2": {
+      "high": "final_test-nut_straight-family-2-high_blocker",
+      "low": "final_test-nut_straight-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "7/24",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-quads_high_call_removal-family-1": {
+      "high": "final_test-quads_high_call_removal-family-1-high_blocker",
+      "low": "final_test-quads_high_call_removal-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "5/16",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-quads_high_call_removal-family-2": {
+      "high": "final_test-quads_high_call_removal-family-2-high_blocker",
+      "low": "final_test-quads_high_call_removal-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "13/48",
+          "minimum": "-1/12"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-quads_low_call_removal-family-1": {
+      "high": "final_test-quads_low_call_removal-family-1-high_blocker",
+      "low": "final_test-quads_low_call_removal-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/3",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-quads_low_call_removal-family-2": {
+      "high": "final_test-quads_low_call_removal-family-2-high_blocker",
+      "low": "final_test-quads_low_call_removal-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "11/48",
+          "minimum": "-1/24"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-straight_flush-family-1": {
+      "high": "final_test-straight_flush-family-1-high_blocker",
+      "low": "final_test-straight_flush-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "5/16",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-straight_flush-family-2": {
+      "high": "final_test-straight_flush-family-2-high_blocker",
+      "low": "final_test-straight_flush-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "3/8",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-strong_non_nut-family-1": {
+      "high": "final_test-strong_non_nut-family-1-high_blocker",
+      "low": "final_test-strong_non_nut-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "3/16",
+          "minimum": "-1/24"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "final_test-strong_non_nut-family-2": {
+      "high": "final_test-strong_non_nut-family-2-high_blocker",
+      "low": "final_test-strong_non_nut-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "7/48",
+          "minimum": "-1/24"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "5/48",
+          "minimum": "-1/8"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "final_test"
+    },
+    "validation-bluff_and_bluff_catcher-family-1": {
+      "high": "validation-bluff_and_bluff_catcher-family-1-high_blocker",
+      "low": "validation-bluff_and_bluff_catcher-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "1/6",
+          "minimum": "-1/12"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-bluff_and_bluff_catcher-family-2": {
+      "high": "validation-bluff_and_bluff_catcher-family-2-high_blocker",
+      "low": "validation-bluff_and_bluff_catcher-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "7/48",
+          "minimum": "-1/16"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/16",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-medium_showdown-family-1": {
+      "high": "validation-medium_showdown-family-1-high_blocker",
+      "low": "validation-medium_showdown-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "3/16",
+          "minimum": "-1/24"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/24",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-medium_showdown-family-2": {
+      "high": "validation-medium_showdown-family-2-high_blocker",
+      "low": "validation-medium_showdown-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "5/48",
+          "minimum": "-1/16"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/16",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-non_nut_flush-family-1": {
+      "high": "validation-non_nut_flush-family-1-high_blocker",
+      "low": "validation-non_nut_flush-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/3",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-non_nut_flush-family-2": {
+      "high": "validation-non_nut_flush-family-2-high_blocker",
+      "low": "validation-non_nut_flush-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "5/24",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/6",
+          "minimum": "-1/48"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-non_nut_full_house-family-1": {
+      "high": "validation-non_nut_full_house-family-1-high_blocker",
+      "low": "validation-non_nut_full_house-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "7/24",
+          "minimum": "-1/48"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-non_nut_full_house-family-2": {
+      "high": "validation-non_nut_full_house-family-2-high_blocker",
+      "low": "validation-non_nut_full_house-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "17/48",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-non_nut_straight-family-1": {
+      "high": "validation-non_nut_straight-family-1-high_blocker",
+      "low": "validation-non_nut_straight-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "5/48",
+          "minimum": "-1/24"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-non_nut_straight-family-2": {
+      "high": "validation-non_nut_straight-family-2-high_blocker",
+      "low": "validation-non_nut_straight-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "1/12",
+          "minimum": "-1/24"
+        },
+        "tie": {
+          "can_differ": true,
+          "maximum": "1/16",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/16",
+          "minimum": "-1/24"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-nut_flush-family-1": {
+      "high": "validation-nut_flush-family-1-high_blocker",
+      "low": "validation-nut_flush-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "5/16",
+          "minimum": "-1/48"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-nut_flush-family-2": {
+      "high": "validation-nut_flush-family-2-high_blocker",
+      "low": "validation-nut_flush-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "19/48",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-nut_full_house-family-1": {
+      "high": "validation-nut_full_house-family-1-high_blocker",
+      "low": "validation-nut_full_house-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "5/16",
+          "minimum": "-1/48"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-nut_full_house-family-2": {
+      "high": "validation-nut_full_house-family-2-high_blocker",
+      "low": "validation-nut_full_house-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "5/16",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-nut_straight-family-1": {
+      "high": "validation-nut_straight-family-1-high_blocker",
+      "low": "validation-nut_straight-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/3",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-nut_straight-family-2": {
+      "high": "validation-nut_straight-family-2-high_blocker",
+      "low": "validation-nut_straight-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "13/48",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-quads_high_call_removal-family-1": {
+      "high": "validation-quads_high_call_removal-family-1-high_blocker",
+      "low": "validation-quads_high_call_removal-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "13/48",
+          "minimum": "-1/16"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-quads_high_call_removal-family-2": {
+      "high": "validation-quads_high_call_removal-family-2-high_blocker",
+      "low": "validation-quads_high_call_removal-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "7/24",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-quads_low_call_removal-family-1": {
+      "high": "validation-quads_low_call_removal-family-1-high_blocker",
+      "low": "validation-quads_low_call_removal-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "7/24",
+          "minimum": "-1/8"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-quads_low_call_removal-family-2": {
+      "high": "validation-quads_low_call_removal-family-2-high_blocker",
+      "low": "validation-quads_low_call_removal-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "11/48",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-straight_flush-family-1": {
+      "high": "validation-straight_flush-family-1-high_blocker",
+      "low": "validation-straight_flush-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "7/24",
+          "minimum": "0"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-straight_flush-family-2": {
+      "high": "validation-straight_flush-family-2-high_blocker",
+      "low": "validation-straight_flush-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/3",
+          "minimum": "-1/24"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-strong_non_nut-family-1": {
+      "high": "validation-strong_non_nut-family-1-high_blocker",
+      "low": "validation-strong_non_nut-family-1-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": true,
+          "maximum": "1/16",
+          "minimum": "-1/16"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "1/8",
+          "minimum": "-1/16"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    },
+    "validation-strong_non_nut-family-2": {
+      "high": "validation-strong_non_nut-family-2-high_blocker",
+      "low": "validation-strong_non_nut-family-2-low_blocker",
+      "matched_exact_rank": true,
+      "removed_call_mass_difference_bounds": {
+        "stronger": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "tie": {
+          "can_differ": false,
+          "maximum": "0",
+          "minimum": "0"
+        },
+        "weaker": {
+          "can_differ": true,
+          "maximum": "13/48",
+          "minimum": "-5/48"
+        }
+      },
+      "shared_unconditioned_call_frequency_can_differ": false,
+      "split": "validation"
+    }
+  },
+  "rank_oracle_sha256": "5bf0f48b0cfedbfd40e6eba8c52fd1a86582468d2458929aa1eedb138143e821",
+  "schema": "pe-factorial-feature-bounds/v1",
+  "scope": "Outcome-blind feature identifiability for matched single-combo contexts.",
+  "summary": {
+    "development": {
+      "pairs": 24,
+      "stronger_can_differ": 7,
+      "tie_can_differ": 4,
+      "weaker_can_differ": 23
+    },
+    "final_test": {
+      "pairs": 24,
+      "stronger_can_differ": 7,
+      "tie_can_differ": 3,
+      "weaker_can_differ": 23
+    },
+    "validation": {
+      "pairs": 24,
+      "stronger_can_differ": 7,
+      "tie_can_differ": 1,
+      "weaker_can_differ": 23
+    }
+  }
+}

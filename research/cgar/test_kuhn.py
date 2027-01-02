@@ -59,6 +59,12 @@ class CgarTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             solve(self.mapping, 1e308, 1e308, 1)
 
+    def test_invalid_target_rejected_before_solving(self):
+        with patch("research.cgar.kuhn.solve", side_effect=AssertionError):
+            for target in (-1., float("nan"), float("inf"), True, "0.1"):
+                with self.subTest(target=target), self.assertRaisesRegex(ValueError, "target"):
+                    run(1., 1., 5, "witness", target=target)
+
     def test_reproducibility_and_rollback(self):
         a = run(1.,1.,50,"witness")
         b = run(1.,1.,50,"witness")

@@ -1,0 +1,124 @@
+{
+  "baseline": "learned",
+  "bet_units": 1.0,
+  "checkpoints": [
+    {
+      "average_training_seconds": 0.02199816599022597,
+      "certification_seconds": 0.005090791964903474,
+      "elapsed_seconds": 0.9009385419776663,
+      "exploitability": 0.17941690788475168,
+      "game_setup_seconds": 0.5836117909639142,
+      "independent_check": {
+        "information_states": [
+          4,
+          4
+        ],
+        "lp_agreement_tolerance": 1e-06,
+        "nodes": 28,
+        "openspiel_exploitability": 0.17941690788475173,
+        "profile_value_player_0": 0.35821885933566994,
+        "sequence_form_exploitability": 0.17941690788475168
+      },
+      "iteration": 5,
+      "policy_export_seconds": 0.0005021670367568731,
+      "policy_forward_seconds": 0.00029324996285140514,
+      "policy_sha256": "baf5c5933986deeedbe409277175ff9c2ff79af0a1dbd695b27e3a8399023af3",
+      "pot_normalized_exploitability": 0.08970845394237584,
+      "sampled_terminal_evaluations": 400,
+      "solve_seconds": 0.8576305819442496,
+      "strategy_samples_retained": 400,
+      "strategy_samples_seen": 400,
+      "training_profile": {
+        "model_parameter_bytes": 290160,
+        "replay_write_seconds": 0.00034316815435886383,
+        "sampling_seconds": 0.10326312499819323,
+        "strategy_replay_estimated_bytes": 4312576,
+        "value_replay_estimated_bytes": 75936,
+        "value_samples_seen": 810
+      },
+      "training_seconds": 0.25202062499010935
+    }
+  ],
+  "config": {
+    "alpha": 2.0,
+    "average_steps": 30,
+    "batch_size": 8,
+    "capacity": 10000,
+    "checkpoint_iterations": [
+      5
+    ],
+    "epsilon": 0.2,
+    "gamma": 2.0,
+    "hidden_size": 32,
+    "iterations": 5,
+    "learning_rate": 0.001,
+    "targets": [
+      0.001,
+      0.0005,
+      0.0001
+    ],
+    "train_steps": 3,
+    "traversals": 40,
+    "value_steps": 3
+  },
+  "device": "cpu",
+  "environment": {
+    "machine": "arm64",
+    "numpy": "2.4.6",
+    "precision": "float32",
+    "processor": "arm",
+    "python": "3.11.15",
+    "torch_threads": 1
+  },
+  "fixture_id": "weighted_plo4_showdown_v1",
+  "fixture_setup_seconds": 0.041508874972350895,
+  "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+  "initial_pot_units": 2.0,
+  "peak_rss_native": 378503168,
+  "peak_rss_unit": "bytes",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "schema": "neural-plo4-time-to-target/v1",
+  "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+  "seed": 1,
+  "street": "river",
+  "targets": {
+    "0.0001": {
+      "elapsed_seconds": null,
+      "first_observed_iteration": null,
+      "last_observed_iteration": 5,
+      "solve_seconds": null,
+      "status": "censored"
+    },
+    "0.0005": {
+      "elapsed_seconds": null,
+      "first_observed_iteration": null,
+      "last_observed_iteration": 5,
+      "solve_seconds": null,
+      "status": "censored"
+    },
+    "0.001": {
+      "elapsed_seconds": null,
+      "first_observed_iteration": null,
+      "last_observed_iteration": 5,
+      "solve_seconds": null,
+      "status": "censored"
+    }
+  },
+  "torch": "2.16.0",
+  "training": {
+    "advantage_samples_seen": 410,
+    "checkpoint_seconds": 0.06524320901371539,
+    "history_count": 12,
+    "strategy_samples_retained": 400,
+    "strategy_samples_seen": 400,
+    "training_profile": {
+      "model_parameter_bytes": 290160,
+      "replay_write_seconds": 0.00034316815435886383,
+      "sampling_seconds": 0.10326312499819323,
+      "value_samples_seen": 810
+    },
+    "training_seconds": 0.2520211659721099,
+    "value_samples_retained": 810
+  },
+  "variant": "predictive"
+}

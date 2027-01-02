@@ -15,8 +15,8 @@ build/tools/pe-cuda-cfr-bench --require-cuda > cuda-update-probe.json
 The quick mode uses two sizes and three iterations. The full mode uses three
 sizes and 20 iterations. Update time is the sum of all calls, including the
 first call. Strategy time is one call after the updates. Without a CUDA
-context, CUDA timings and parity are null. `--require-cuda` fails if CUDA
-cannot be exercised. The CPU reference still runs on a CPU-only build.
+context, CUDA timings and parity are null. `--require-cuda` fails unless CUDA
+parity is exercised for every requested batch size and regret mode. The CPU reference still runs on a CPU-only build.
 
 With a CUDA context, the update probe now records CUDA stream events for
 host-to-device copies, the update kernel and device-to-host copies. The
@@ -30,6 +30,21 @@ The adapter applies effective update deltas prepared on the host and uses
 float32 device storage. The CPU reference updates in float64. The support
 check rejects modes outside vanilla, CFR+ and DCFR with regret matching and
 the supported averaging modes.
+
+The fixed-batch benchmark reports `residency_probe` when CUDA is available.
+It runs the production update kernel in two modes on identical dense batches.
+The per-call mode transfers the regret and average arrays on every update.
+The resident mode uploads them once and reads them back after the last update.
+Both modes upload slots and deltas for every update. The report includes
+transfer bytes, CUDA event transfer and kernel times, peak requested device
+bytes, and error against a float32 CPU reference. A measurement failure or
+reference mismatch makes the benchmark fail.
+
+Both modes allocate device buffers once to isolate transfer behavior. Event
+timings include synchronization and may be affected by pageable host memory.
+The production adapter still performs per-call transfers. The experiment
+does not measure end-to-end solver speedup. On hosts without CUDA the probe
+is null. The `residency_byte_model` remains available as a count cross-check.
 
 ## Matched PLO4 solves
 

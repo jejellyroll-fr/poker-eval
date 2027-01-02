@@ -4,11 +4,31 @@ import copy
 import unittest
 
 from compare_preflop_sampled_reach import compare
-from preflop_transfer_active_multiway import exact_range_conditioned_reach, MissingStrategyRows
-from preflop_transfer_sampled_reach import sampled_range_reach, sampled_transfer_metrics
+from preflop_transfer_active_multiway import (
+    exact_range_conditioned_reach, MissingStrategyRows, reach_sampling_family_size,
+)
+from preflop_transfer_sampled_reach import case_confidence, sampled_range_reach, sampled_transfer_metrics
 
 
 class SampledReachTests(unittest.TestCase):
+    def test_campaign_confidence_allocates_error_across_targets_and_seeds(self):
+        manifest = {"scenarios": [
+            {"variant": variant, "limper_count": count, "stack_sweep_bb": stacks}
+            for variant, stacks in (("holdem", [20, 40]), ("plo4", [30, 60, 100]))
+            for count in (0, 1, 1, 2)
+        ]}
+        self.assertEqual(reach_sampling_family_size(manifest, 2), 30)
+        local = case_confidence(.95, 30)
+        self.assertLessEqual((1 - local) * 30, 1 - .95)
+        self.assertEqual(case_confidence(.95, 1), .95)
+        ordinary = sampled_range_reach(self.profiles, self.history, draws=1000, seed=1)
+        adjusted = sampled_range_reach(self.profiles, self.history, draws=1000, seed=1, confidence=local)
+        self.assertLessEqual(adjusted["history_reach_interval"][0], ordinary["history_reach_interval"][0])
+        self.assertGreaterEqual(adjusted["history_reach_interval"][1], ordinary["history_reach_interval"][1])
+        for confidence, size in ((math.nan, 2), (1, 2), (True, 2), (.95, 0), (.95, True), (.95, 10**20)):
+            with self.assertRaises(ValueError):
+                case_confidence(confidence, size)
+
     def setUp(self):
         hands = [("AsKd",), ("AsQc", "AhQh"), ("2c3c",), ("4c5c",),
                  ("6c7c",), ("8c9c", "TcJc", "QcQd")]
@@ -60,7 +80,8 @@ class SampledReachTests(unittest.TestCase):
         row = dict(variant="holdem", case_id="one", stack_bb=20, hand="8c9c",
                    source_tree_sha256="a", target_tree_sha256="b", source_action_ev_sha256="c",
                    target_action_ev_sha256="d", mapping_hash="e", range_profile_provenance=[])
-        summary = dict(variant="holdem", case_id="one", stack_bb=20, decision_row_coverage={},
+        summary = dict(variant="holdem", case_id="one", stack_bb=20, decision_row_coverage={
+                           "expected_combo_count": 1, "comparable_rows": 1, "assessment_error_count": 0},
                        frozen_inputs={"tree": "a"},
                        sampled_reach_estimate={"history_reach_interval": [0.1, 0.3]})
         sampled = dict(schema="v2", solver={}, results=[row], range_weighted_summaries=[summary])

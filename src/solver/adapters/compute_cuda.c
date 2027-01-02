@@ -276,6 +276,19 @@ int pe_compute_cuda_profile_read(void *self, pe_cuda_update_profile_t *out)
 #endif
 }
 
+int pe_compute_cuda_residency_probe(size_t values, uint32_t iterations,
+                                    pe_cuda_residency_probe_t *out)
+{
+#if defined(PE_COMPUTE_CUDA_AVAILABLE)
+    return pe_regret_cuda_residency_probe(values, iterations, out);
+#else
+    (void)values;
+    (void)iterations;
+    (void)out;
+    return -1;
+#endif
+}
+
 const pe_compute_ops_t *pe_compute_cuda_ops(void)
 {
     static const pe_compute_ops_t ops = {

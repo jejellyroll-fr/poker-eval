@@ -51,6 +51,7 @@ endif()
 option(BUILD_EXAMPLES "Build example programs" ON)
 option(BUILD_TESTS "Build test programs" ON)
 option(BUILD_BINDINGS "Build language bindings" ON)
+option(BUILD_FPDB_CYTHON "Build the optional FPDB Cython exact-equity adapter" OFF)
 option(BUILD_GPU "Build GPU acceleration support" ON)
 option(BUILD_DOCUMENTATION "Build documentation" OFF)
 option(ENABLE_LTO "Enable Link Time Optimization" ON)
@@ -614,6 +615,9 @@ endif()
 # Language bindings
 if(BUILD_BINDINGS)
     add_subdirectory(bindings)
+endif()
+if(BUILD_FPDB_CYTHON)
+    add_subdirectory(bindings/cython/fpdb3)
 endif()
 
 # Documentation

@@ -1,6 +1,7 @@
 import copy
 import json
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from research.abstraction_eval import matched_turn_quality as matched
@@ -12,7 +13,11 @@ class MatchedTurnTests(unittest.TestCase):
         report = json.loads(path.read_text())
         self.assertEqual(len(report["runs"]), 12)
         for run in report["runs"]:
-            self.assertEqual(run["fixture_sha256"], matched.digest(matched.specification(run["size"])))
+            # The archived runs predate the optional Windows RSS import. Preserve
+            # their original source identity while checking the current game specification.
+            spec = matched.specification(run["size"])
+            spec["fixture_source_sha256"] = "9a0a6f688d1f6803ccfd1de4a0a00dfc1aabf5e09d88dccf6cba0023a0bc2c71"
+            self.assertEqual(run["fixture_sha256"], matched.digest(spec))
             self.assertEqual(len(run["repetitions"]), report["repeats"])
             for repetition in run["repetitions"]:
                 self.assertEqual(repetition["fixture_sha256"], run["fixture_sha256"])
@@ -43,6 +48,11 @@ class MatchedTurnTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             matched.comparisons([base, candidate])
 
+    def test_missing_rss_support_refuses_measurement(self):
+        with patch.object(matched, "resource", None), self.assertRaisesRegex(RuntimeError, "peak RSS"):
+            matched.isolated(4, "identity", (1,))
+
+    @unittest.skipIf(matched.resource is None, "peak RSS requires resource")
     def test_real_worker_and_invalid_configuration(self):
         result = matched.isolated(4, "identity", (1, 2))
         for row in result["checkpoints"]:

@@ -120,6 +120,16 @@ the reference exposure and must recompute it after upstream changes. These
 witnesses do not define a two-player equilibrium or a frozen policy for an
 aggregate target.
 
+Each optimal result includes an independently checkable bound and an
+optimization residual. Let `s` be 1 for maximization and -1 for minimization,
+`M` the total exposure, and `lambda` the reported multiplier. Set `t` to the
+upper fold bound when `lambda >= 0`, or the lower bound otherwise. Start the
+signed bound with `lambda * t * M`. For each free row add its weight times
+`max_action(s * value - lambda * is_fold)`. For a locked row use the
+distribution-weighted mean of the same adjusted values instead of the maximum.
+Divide by `M` and multiply by `s` to recover `bound_bb`. Equality with the
+feasible policy value certifies optimality under the supplied exposure.
+
 ## Portable economics for the weighted fixture
 
 [weighted_economics_v1.json](weighted_economics_v1.json) contains the game

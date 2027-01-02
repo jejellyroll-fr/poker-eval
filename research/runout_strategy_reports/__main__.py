@@ -64,7 +64,9 @@ def resolve_rows(data, manifest_path, workers):
         path = Path(manifest_path).resolve().parent / spec["path"]
         projected, binding = load_policy_decision(
             path, identity(row["identity"]), spec["context_hash"], spec["action_ids"],
-            spec["total_weight"], spec.get("policy", "source"))
+            spec["total_weight"], spec.get("policy", "source"),
+            hand_card_count=spec.get("hand_card_count", 4), export_sha256=spec.get("export_sha256"),
+            dead_cards=data["dead"] if data["mode"] in ("next_card", "ordered_runout") else ())
         return (key, projected), {"id": key, **binding}
 
     if workers == 1:
@@ -93,6 +95,14 @@ def main():
                 data["mode"] not in ("next_card", "ordered_runout") or
                 any(key in data for key in ("chance_weights", "turn_weights", "river_weights"))):
             raise ValueError("joint deals require a card mode without separate chance weights")
+        if "joint_hand_card_count" in data and joint is None:
+            raise ValueError("joint_hand_card_count requires joint deals")
+        if joint is not None:
+            deals = joint_deals(joint, data["mode"] == "ordered_runout")
+            if deals and deals[0].pockets and any(
+                    b["hand_card_count"] != len(deals[0].pockets[0]) for b in bindings):
+                raise ValueError("native policy and joint deals use different private-card widths")
+            native_keys = {b["id"] for b in bindings}
         if data["mode"] == "next_card":
             weights = data.get("chance_weights")
             if weights is not None:
@@ -100,7 +110,8 @@ def main():
             if joint is not None:
                 from .joint_chance import next_card_joint_report
                 report = next_card_joint_report(data["board"], data["dead"], template, rows,
-                                                joint_deals(joint, False))
+                                                deals, hand_card_count=data.get("joint_hand_card_count"),
+                                                native_keys=native_keys)
             else:
                 report = next_card_report(data["board"], data["dead"], template, rows, weights)
         elif data["mode"] == "ordered_runout":
@@ -114,7 +125,8 @@ def main():
             if joint is not None:
                 from .joint_chance import ordered_runout_joint_report
                 report = ordered_runout_joint_report(data["board"], data["dead"], template, rows,
-                                                     joint_deals(joint, True))
+                                                     deals, hand_card_count=data.get("joint_hand_card_count"),
+                                                     native_keys=native_keys)
             else:
                 report = ordered_runout_report(data["board"], data["dead"], template, rows, turns, rivers)
         elif data["mode"] == "flop_jobs":

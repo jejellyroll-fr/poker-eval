@@ -14,11 +14,22 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNNER = ROOT / "benchmarks/protocol/v1/run.py"
 
 
+def source_commit():
+    # The report identifies the source by commit. Do not attribute local
+    # modifications or untracked source files to that commit.
+    # nosemgrep
+    status = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=normal"],
+                                     cwd=ROOT, text=True)  # nosec B603 B607
+    if status.strip():
+        raise ValueError("benchmark source tree must be clean")
+    # nosemgrep
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()  # nosec B603 B607
+
+
 def collect(output, cpu):
+    commit = source_commit()
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
-    # nosemgrep
-    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()  # nosec B603 B607
     environment = {"cpu": cpu, "os": platform.platform(), "python": platform.python_version(),
                    "threads": 1, "source_commit": commit}
     env_hash = hashlib.sha256(json.dumps(environment, sort_keys=True).encode()).hexdigest()

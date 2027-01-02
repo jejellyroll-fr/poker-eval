@@ -69,14 +69,12 @@ def _validate_matrix(candidate_evs: Mapping[str, Mapping[str, float]],
         row: list[float] = []
         for model in model_ids:
             value = values[model]
-            if isinstance(value, bool) or not isinstance(value, (int, float)):
+            if isinstance(value, bool) or not isinstance(value, (int, float, Fraction)):
                 raise TypeError("all candidate/model EVs must be finite real numbers")
             try:
-                converted = float(value)
-            except OverflowError as error:
+                converted = Fraction(value)
+            except (OverflowError, ValueError) as error:
                 raise ValueError("all candidate/model EVs must be finite real numbers") from error
-            if not math.isfinite(converted):
-                raise ValueError("all candidate/model EVs must be finite real numbers")
             row.append(converted)
         rows.append(row)
     return candidates, model_ids, rows
@@ -113,7 +111,8 @@ def _active_set_vertex(constraints: Sequence[Sequence[int]], size: int,
 
 
 def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
-                               models: Sequence[str] | None = None) -> dict[str, Any]:
+                               models: Sequence[str] | None = None, *,
+                               exact_certificate: bool = False) -> dict[str, Any]:
     """Solve finite pure-candidate minimax regret and its distribution dual.
 
     Primal: minimize R over candidate mixture q, with
@@ -186,7 +185,7 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
     primal_value = max(expected_regret)
     if primal_value != dual_value:
         raise ValueError("strong duality failed: primal and dual optima differ")
-    return {
+    result = {
         "candidates": candidates,
         "models": model_ids,
         "candidate_weights": {name: float(value) for name, value in zip(candidates, weights)},
@@ -206,3 +205,10 @@ def independent_minimax_regret(candidate_evs: Mapping[str, Mapping[str, float]],
         "simplex_residual": {"candidate": float(sum(weights) - 1),
                              "model": float(sum(model_weights) - 1)},
     }
+    if exact_certificate:
+        result["exact_certificate"] = {
+            "dual_model_weights": {name: str(value) for name, value in zip(model_ids, model_weights)},
+            "regret_chips": str(primal_value),
+            "gap_chips": str(primal_value - dual_value),
+        }
+    return result

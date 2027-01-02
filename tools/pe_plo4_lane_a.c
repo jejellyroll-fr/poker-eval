@@ -1233,7 +1233,7 @@ static void lane_preflight_print(const pe_river_preflight_report_t *r)
            "\"street\":\"river\",\"verdict\":\"%s\",\"reason\":\"%s\","
            "\"tree_hash\":\"%s\",\"estimate_hash\":\"%s\",\"nodes\":%zu,\"decisions\":%zu,"
            "\"actions\":%llu,\"slots\":%llu,\"bytes_per_slot\":%u,"
-           "\"storage_bytes\":%llu,\"scratch_bytes\":%llu,"
+           "\"tree_bytes\":%llu,\"storage_bytes\":%llu,\"scratch_bytes\":%llu,"
            "\"span_peak_bytes\":%llu,"
            "\"thread_scratch_bytes\":%llu,\"profile_bytes\":%llu,"
            "\"terminal_bytes\":%llu,\"host_peak_bytes\":%llu,"
@@ -1242,7 +1242,8 @@ static void lane_preflight_print(const pe_river_preflight_report_t *r)
            r->verdict == PE_PREFLIGHT_EXCEEDS ? "exceeds" : "indeterminate",
            r->reason, r->tree_hash, r->estimate_hash, r->nodes, r->decisions,
            (unsigned long long)r->actions, (unsigned long long)r->slots,
-           r->plan.bytes_per_slot, (unsigned long long)r->plan.storage_bytes,
+           r->plan.bytes_per_slot, (unsigned long long)r->nodes * sizeof(pe_plo4_river_tree_node_t),
+           (unsigned long long)r->plan.storage_bytes,
            (unsigned long long)r->plan.scratch_bytes,
            (unsigned long long)span_peak,
            (unsigned long long)r->thread_scratch_bytes,

@@ -1,0 +1,4672 @@
+{
+  "bounds_sha256": "8700da9073043397f985f5c133ea5971b766adf24ee9ae6fcd495b73e7a92fab",
+  "fixture_sha256": "840720cba3f617bfacd508570b6451ebedabf6c1193ef7c234d0f1879347cdd2",
+  "pairs": {
+    "development-bluff_and_bluff_catcher-family-1": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2c8h9hJh": "1",
+            "2s6h6s9h": "1",
+            "3d7h8cAs": "1",
+            "4d4s8hTd": "1",
+            "4s6dJsKs": "1",
+            "4s6h8hJd": "1",
+            "5h7hAcTd": "1",
+            "5hAcJhKh": "2/3",
+            "6s9cJsTd": "1",
+            "6sAcAhKh": "1",
+            "7c7hAsJs": "1",
+            "7cJdQcQh": "1",
+            "8h9cAsKh": "1"
+          },
+          "contrast_chips": "15228/665",
+          "dual_rate_price": "-7776/665"
+        },
+        "minimum": {
+          "calls": {
+            "2c3sKdKh": "1",
+            "2c9sKdQs": "1",
+            "2h3c5c8d": "1",
+            "2h4c7dQd": "1",
+            "2s5hAcKh": "1",
+            "3d4h5dTs": "1",
+            "3d7cQcQs": "1",
+            "4c5d7d9s": "1",
+            "4cKhQcTc": "1",
+            "5c7sAcJh": "1",
+            "5h7d8sTs": "1",
+            "5hAcJhKh": "1/3"
+          },
+          "contrast_chips": "-15228/665",
+          "dual_rate_price": "-7776/665"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2c8h9hJh": "1",
+            "2s6h6s9h": "1",
+            "3d7h8cAs": "1",
+            "4d4s8hTd": "1",
+            "4s6dJsKs": "1",
+            "4s6h8hJd": "1",
+            "5h7hAcTd": "1",
+            "5hAcJhKh": "2/3",
+            "6s9cJsTd": "1",
+            "6sAcAhKh": "1",
+            "7c7hAsJs": "1",
+            "7cJdQcQh": "1",
+            "8h9cAsKh": "1"
+          },
+          "contrast_chips": "11421/665",
+          "dual_rate_price": "-5832/665"
+        },
+        "minimum": {
+          "calls": {
+            "2c3sKdKh": "1",
+            "2c9sKdQs": "1",
+            "2h3c5c8d": "1",
+            "2h4c7dQd": "1",
+            "2s5hAcKh": "1",
+            "3d4h5dTs": "1",
+            "3d7cQcQs": "1",
+            "4c5d7d9s": "1",
+            "4cKhQcTc": "1",
+            "5c7sAcJh": "1",
+            "5h7d8sTs": "1",
+            "5hAcJhKh": "1/3"
+          },
+          "contrast_chips": "-11421/665",
+          "dual_rate_price": "-5832/665"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2c8h9hJh": "1",
+            "2s6h6s9h": "1",
+            "3d7h8cAs": "1",
+            "4d4s8hTd": "1",
+            "4s6dJsKs": "1",
+            "4s6h8hJd": "1",
+            "5h7hAcTd": "1",
+            "5hAcJhKh": "2/3",
+            "6s9cJsTd": "1",
+            "6sAcAhKh": "1",
+            "7c7hAsJs": "1",
+            "7cJdQcQh": "1",
+            "8h9cAsKh": "1"
+          },
+          "contrast_chips": "3807/266",
+          "dual_rate_price": "-972/133"
+        },
+        "minimum": {
+          "calls": {
+            "2c3sKdKh": "1",
+            "2c9sKdQs": "1",
+            "2h3c5c8d": "1",
+            "2h4c7dQd": "1",
+            "2s5hAcKh": "1",
+            "3d4h5dTs": "1",
+            "3d7cQcQs": "1",
+            "4c5d7d9s": "1",
+            "4cKhQcTc": "1",
+            "5c7sAcJh": "1",
+            "5h7d8sTs": "1",
+            "5hAcJhKh": "1/3"
+          },
+          "contrast_chips": "-3807/266",
+          "dual_rate_price": "-972/133"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2c8h9hJh": "1",
+            "2s6h6s9h": "1",
+            "3d7h8cAs": "1",
+            "4d4s8hTd": "1",
+            "4s6dJsKs": "1",
+            "4s6h8hJd": "1",
+            "5h7hAcTd": "1",
+            "5hAcJhKh": "2/3",
+            "6s9cJsTd": "1",
+            "6sAcAhKh": "1",
+            "7c7hAsJs": "1",
+            "7cJdQcQh": "1",
+            "8h9cAsKh": "1"
+          },
+          "contrast_chips": "3807/190",
+          "dual_rate_price": "-972/95"
+        },
+        "minimum": {
+          "calls": {
+            "2c3sKdKh": "1",
+            "2c9sKdQs": "1",
+            "2h3c5c8d": "1",
+            "2h4c7dQd": "1",
+            "2s5hAcKh": "1",
+            "3d4h5dTs": "1",
+            "3d7cQcQs": "1",
+            "4c5d7d9s": "1",
+            "4cKhQcTc": "1",
+            "5c7sAcJh": "1",
+            "5h7d8sTs": "1",
+            "5hAcJhKh": "1/3"
+          },
+          "contrast_chips": "-3807/190",
+          "dual_rate_price": "-972/95"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2c8h9hJh": "1",
+            "2s6h6s9h": "1",
+            "3d7h8cAs": "1",
+            "4d4s8hTd": "1",
+            "4s6dJsKs": "1",
+            "4s6h8hJd": "1",
+            "5h7hAcTd": "1",
+            "5hAcJhKh": "2/3",
+            "6s9cJsTd": "1",
+            "6sAcAhKh": "1",
+            "7c7hAsJs": "1",
+            "7cJdQcQh": "1",
+            "8h9cAsKh": "1"
+          },
+          "contrast_chips": "3807/250",
+          "dual_rate_price": "-972/125"
+        },
+        "minimum": {
+          "calls": {
+            "2c3sKdKh": "1",
+            "2c9sKdQs": "1",
+            "2h3c5c8d": "1",
+            "2h4c7dQd": "1",
+            "2s5hAcKh": "1",
+            "3d4h5dTs": "1",
+            "3d7cQcQs": "1",
+            "4c5d7d9s": "1",
+            "4cKhQcTc": "1",
+            "5c7sAcJh": "1",
+            "5h7d8sTs": "1",
+            "5hAcJhKh": "1/3"
+          },
+          "contrast_chips": "-3807/250",
+          "dual_rate_price": "-972/125"
+        }
+      }
+    },
+    "development-bluff_and_bluff_catcher-family-2": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2c4s5d6s": "1",
+            "2d5h6h9c": "1",
+            "2h3h4d8c": "1",
+            "2s6d6h8c": "1",
+            "3d4s5h7s": "1",
+            "3s4cAcJh": "1",
+            "4s5h6d8h": "1",
+            "4s6c6hJd": "1",
+            "5c6d9cKd": "1",
+            "9hAsJsKh": "1",
+            "AsJdQcQh": "1"
+          },
+          "contrast_chips": "7520/387",
+          "dual_rate_price": "-3584/129"
+        },
+        "minimum": {
+          "calls": {
+            "2h2s3h7d": "1",
+            "3d3h8c8h": "1",
+            "3d4s8dKs": "1",
+            "3h3s6dJd": "1",
+            "3h8cJdQs": "1",
+            "3s7dAcAh": "1",
+            "4c6d8dQd": "1",
+            "5s6cAhTc": "1",
+            "5sJsKdQd": "1",
+            "6c7cAhKd": "1",
+            "6c8d8h9h": "1",
+            "6d7d8dJc": "1",
+            "7d8dAsQd": "1"
+          },
+          "contrast_chips": "-7328/387",
+          "dual_rate_price": "-3584/129"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2c4s5d6s": "1",
+            "2d5h6h9c": "1",
+            "2h3h4d8c": "1",
+            "2s6d6h8c": "1",
+            "3d4s5h7s": "1",
+            "3s4cAcJh": "1",
+            "4s5h6d8h": "1",
+            "4s6c6hJd": "1",
+            "5c6d9cKd": "1",
+            "9hAsJsKh": "1",
+            "AsJdQcQh": "1"
+          },
+          "contrast_chips": "536/43",
+          "dual_rate_price": "-896/43"
+        },
+        "minimum": {
+          "calls": {
+            "2h2s3h7d": "1",
+            "3d3h8c8h": "1",
+            "3d4s8dKs": "1",
+            "3h3s6dJd": "1",
+            "3h8cJdQs": "1",
+            "3s7dAcAh": "1",
+            "4c6d8dQd": "1",
+            "5s6cAhTc": "1",
+            "5sJsKdQd": "1",
+            "6c7cAhKd": "1",
+            "6c8d8h9h": "1",
+            "6d7d8dJc": "1",
+            "7d8dAsQd": "1"
+          },
+          "contrast_chips": "-536/43",
+          "dual_rate_price": "-896/43"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2c4s5d6s": "1",
+            "2d5h6h9c": "1",
+            "2h3h4d8c": "1",
+            "2s6d6h8c": "1",
+            "3d4s5h7s": "1",
+            "3s4cAcJh": "1",
+            "4s5h6d8h": "1",
+            "4s6c6hJd": "1",
+            "5c6d9cKd": "1",
+            "9hAsJsKh": "1",
+            "AsJdQcQh": "1"
+          },
+          "contrast_chips": "3476/387",
+          "dual_rate_price": "-2240/129"
+        },
+        "minimum": {
+          "calls": {
+            "2h2s3h7d": "1",
+            "3d3h8c8h": "1",
+            "3d4s8dKs": "1",
+            "3h3s6dJd": "1",
+            "3h8cJdQs": "1",
+            "3s7dAcAh": "1",
+            "4c6d8dQd": "1",
+            "5s6cAhTc": "1",
+            "5sJsKdQd": "1",
+            "6c7cAhKd": "1",
+            "6c8d8h9h": "1",
+            "6d7d8dJc": "1",
+            "7d8dAsQd": "1"
+          },
+          "contrast_chips": "-3572/387",
+          "dual_rate_price": "-2240/129"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2c4s5d6s": "1",
+            "2d5h6h9c": "1",
+            "2h3h4d8c": "1",
+            "2s6d6h8c": "1",
+            "3d4s5h7s": "1",
+            "3s4cAcJh": "1",
+            "4s5h6d8h": "1",
+            "4s6c6hJd": "1",
+            "5c6d9cKd": "1",
+            "9hAsJsKh": "1",
+            "AsJdQcQh": "1"
+          },
+          "contrast_chips": "6172/387",
+          "dual_rate_price": "-3136/129"
+        },
+        "minimum": {
+          "calls": {
+            "2h2s3h7d": "1",
+            "3d3h8c8h": "1",
+            "3d4s8dKs": "1",
+            "3h3s6dJd": "1",
+            "3h8cJdQs": "1",
+            "3s7dAcAh": "1",
+            "4c6d8dQd": "1",
+            "5s6cAhTc": "1",
+            "5sJsKdQd": "1",
+            "6c7cAhKd": "1",
+            "6c8d8h9h": "1",
+            "6d7d8dJc": "1",
+            "7d8dAsQd": "1"
+          },
+          "contrast_chips": "-6076/387",
+          "dual_rate_price": "-3136/129"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2c4s5d6s": "1",
+            "2d5h6h9c": "1",
+            "2h3h4d8c": "1",
+            "2s6d6h8c": "1",
+            "3d4s5h7s": "1",
+            "3s4cAcJh": "1",
+            "4s5h6d8h": "1",
+            "4s6c6hJd": "1",
+            "5c6d9cKd": "1",
+            "9hAsJsKh": "1",
+            "AsJdQcQh": "1"
+          },
+          "contrast_chips": "97684/9675",
+          "dual_rate_price": "-59584/3225"
+        },
+        "minimum": {
+          "calls": {
+            "2h2s3h7d": "1",
+            "3d3h8c8h": "1",
+            "3d4s8dKs": "1",
+            "3h3s6dJd": "1",
+            "3h8cJdQs": "1",
+            "3s7dAcAh": "1",
+            "4c6d8dQd": "1",
+            "5s6cAhTc": "1",
+            "5sJsKdQd": "1",
+            "6c7cAhKd": "1",
+            "6c8d8h9h": "1",
+            "6d7d8dJc": "1",
+            "7d8dAsQd": "1"
+          },
+          "contrast_chips": "-99316/9675",
+          "dual_rate_price": "-59584/3225"
+        }
+      }
+    },
+    "development-medium_showdown-family-1": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "3h4cJhQh": "1",
+            "4d7sKdQc": "1",
+            "4s6d7hTh": "1",
+            "4s6sJcQs": "1",
+            "4s7c8cQh": "1",
+            "5c7h8dAh": "1",
+            "5s7d8cQs": "1",
+            "6cJdJsTh": "1",
+            "7h7s9dTh": "1",
+            "7s9c9hKh": "1",
+            "7s9c9sQc": "1",
+            "JhQdQhTs": "1"
+          },
+          "contrast_chips": "59/3",
+          "dual_rate_price": "-944/55"
+        },
+        "minimum": {
+          "calls": {
+            "2h6c6h8s": "1",
+            "3d3s6hKh": "1",
+            "3h3s9dKd": "1",
+            "3h6dAcAh": "1",
+            "3s5h6hKs": "1",
+            "4c4d5sQs": "1",
+            "5d6h8h8s": "1",
+            "5d7c7s9h": "1",
+            "6c8c8dJs": "1",
+            "6d7h8sKs": "1",
+            "6h7h9cJs": "1",
+            "8h9cQcTs": "1"
+          },
+          "contrast_chips": "-1711/66",
+          "dual_rate_price": "-944/55"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "3h4cJhQh": "1",
+            "4d7sKdQc": "1",
+            "4s6d7hTh": "1",
+            "4s6sJcQs": "1",
+            "4s7c8cQh": "1",
+            "5c7h8dAh": "1",
+            "5s7d8cQs": "1",
+            "6cJdJsTh": "1",
+            "7h7s9dTh": "1",
+            "7s9c9hKh": "1",
+            "7s9c9sQc": "1",
+            "JhQdQhTs": "1"
+          },
+          "contrast_chips": "177/11",
+          "dual_rate_price": "-708/55"
+        },
+        "minimum": {
+          "calls": {
+            "2h6c6h8s": "1",
+            "3d3s6hKh": "1",
+            "3h3s9dKd": "1",
+            "3h6dAcAh": "1",
+            "3s5h6hKs": "1",
+            "4c4d5sQs": "1",
+            "5d6h8h8s": "1",
+            "5d7c7s9h": "1",
+            "6c8c8dJs": "1",
+            "6d7h8sKs": "1",
+            "6h7h9cJs": "1",
+            "8h9cQcTs": "1"
+          },
+          "contrast_chips": "-177/11",
+          "dual_rate_price": "-708/55"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "3h4cJhQh": "1",
+            "4d7sKdQc": "1",
+            "4s6d7hTh": "1",
+            "4s6sJcQs": "1",
+            "4s7c8cQh": "1",
+            "5c7h8dAh": "1",
+            "5s7d8cQs": "1",
+            "6cJdJsTh": "1",
+            "7h7s9dTh": "1",
+            "7s9c9hKh": "1",
+            "7s9c9sQc": "1",
+            "JhQdQhTs": "1"
+          },
+          "contrast_chips": "472/33",
+          "dual_rate_price": "-118/11"
+        },
+        "minimum": {
+          "calls": {
+            "2h6c6h8s": "1",
+            "3d3s6hKh": "1",
+            "3h3s9dKd": "1",
+            "3h6dAcAh": "1",
+            "3s5h6hKs": "1",
+            "4c4d5sQs": "1",
+            "5d6h8h8s": "1",
+            "5d7c7s9h": "1",
+            "6c8c8dJs": "1",
+            "6d7h8sKs": "1",
+            "6h7h9cJs": "1",
+            "8h9cQcTs": "1"
+          },
+          "contrast_chips": "-1475/132",
+          "dual_rate_price": "-118/11"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "3h4cJhQh": "1",
+            "4d7sKdQc": "1",
+            "4s6d7hTh": "1",
+            "4s6sJcQs": "1",
+            "4s7c8cQh": "1",
+            "5c7h8dAh": "1",
+            "5s7d8cQs": "1",
+            "6cJdJsTh": "1",
+            "7h7s9dTh": "1",
+            "7s9c9hKh": "1",
+            "7s9c9sQc": "1",
+            "JhQdQhTs": "1"
+          },
+          "contrast_chips": "590/33",
+          "dual_rate_price": "-826/55"
+        },
+        "minimum": {
+          "calls": {
+            "2h6c6h8s": "1",
+            "3d3s6hKh": "1",
+            "3h3s9dKd": "1",
+            "3h6dAcAh": "1",
+            "3s5h6hKs": "1",
+            "4c4d5sQs": "1",
+            "5d6h8h8s": "1",
+            "5d7c7s9h": "1",
+            "6c8c8dJs": "1",
+            "6d7h8sKs": "1",
+            "6h7h9cJs": "1",
+            "8h9cQcTs": "1"
+          },
+          "contrast_chips": "-2773/132",
+          "dual_rate_price": "-826/55"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "3h4cJhQh": "1",
+            "4d7sKdQc": "1",
+            "4s6d7hTh": "1",
+            "4s6sJcQs": "1",
+            "4s7c8cQh": "1",
+            "5c7h8dAh": "1",
+            "5s7d8cQs": "1",
+            "6cJdJsTh": "1",
+            "7h7s9dTh": "1",
+            "7s9c9hKh": "1",
+            "7s9c9sQc": "1",
+            "JhQdQhTs": "1"
+          },
+          "contrast_chips": "12272/825",
+          "dual_rate_price": "-15694/1375"
+        },
+        "minimum": {
+          "calls": {
+            "2h6c6h8s": "1",
+            "3d3s6hKh": "1",
+            "3h3s9dKd": "1",
+            "3h6dAcAh": "1",
+            "3s5h6hKs": "1",
+            "4c4d5sQs": "1",
+            "5d6h8h8s": "1",
+            "5d7c7s9h": "1",
+            "6c8c8dJs": "1",
+            "6d7h8sKs": "1",
+            "6h7h9cJs": "1",
+            "8h9cQcTs": "1"
+          },
+          "contrast_chips": "-42067/3300",
+          "dual_rate_price": "-15694/1375"
+        }
+      }
+    },
+    "development-medium_showdown-family-2": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2c5hJcTd": "1",
+            "2h5c8c9h": "1",
+            "2h7hAdAh": "1",
+            "2s4cJdQs": "1",
+            "2s5dAcJh": "1",
+            "3c9dQhTd": "1",
+            "3s9dAsTs": "1",
+            "4hAsKhQh": "1",
+            "5d6cJhJs": "1",
+            "6d9dAhJs": "1",
+            "6s8dJcQd": "1",
+            "7h9dJhJs": "1",
+            "8hAhJsQs": "1"
+          },
+          "contrast_chips": "69/2",
+          "dual_rate_price": "-828/11"
+        },
+        "minimum": {
+          "calls": {
+            "2c5h8h9h": "1",
+            "2c7cJsQc": "1",
+            "2c7d8sKs": "1",
+            "2h7hJdQd": "1",
+            "2s4c5h7d": "1",
+            "2s5h6s7c": "1",
+            "2sJcJsQd": "1",
+            "3h4h7dTs": "1",
+            "4s5d8sJc": "1",
+            "6d8cAhAs": "1",
+            "6s8hQsTh": "1"
+          },
+          "contrast_chips": "-368/9",
+          "dual_rate_price": "-828/11"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2c5hJcTd": "1",
+            "2h5c8c9h": "1",
+            "2h7hAdAh": "1",
+            "2s4cJdQs": "1",
+            "2s5dAcJh": "1",
+            "3c9dQhTd": "1",
+            "3s9dAsTs": "1",
+            "4hAsKhQh": "1",
+            "5d6cJhJs": "1",
+            "6d9dAhJs": "1",
+            "6s8dJcQd": "1",
+            "7h9dJhJs": "1",
+            "8hAhJsQs": "1"
+          },
+          "contrast_chips": "20539/792",
+          "dual_rate_price": "-414/11"
+        },
+        "minimum": {
+          "calls": {
+            "2c5h8h9h": "1",
+            "2c7cJsQc": "1",
+            "2c7d8sKs": "1",
+            "2h7hJdQd": "1",
+            "2s4c5h7d": "1",
+            "2s5h6s7c": "1",
+            "2sJcJsQd": "1",
+            "3h4h7dTs": "1",
+            "4s5d8sJc": "1",
+            "6d8cAhAs": "1",
+            "6s8hQsTh": "1"
+          },
+          "contrast_chips": "-20539/792",
+          "dual_rate_price": "-414/11"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2c5hJcTd": "1",
+            "2h5c8c9h": "1",
+            "2h7hAdAh": "1",
+            "2s4cJdQs": "1",
+            "2s5dAcJh": "1",
+            "3c9dQhTd": "1",
+            "3s9dAsTs": "1",
+            "4hAsKhQh": "1",
+            "5d6cJhJs": "1",
+            "6d9dAhJs": "1",
+            "6s8dJcQd": "1",
+            "7h9dJhJs": "1",
+            "8hAhJsQs": "1"
+          },
+          "contrast_chips": "11431/528",
+          "dual_rate_price": "-207/11"
+        },
+        "minimum": {
+          "calls": {
+            "2c5h8h9h": "1",
+            "2c7cJsQc": "1",
+            "2c7d8sKs": "1",
+            "2h7hJdQd": "1",
+            "2s4c5h7d": "1",
+            "2s5h6s7c": "1",
+            "2sJcJsQd": "1",
+            "3h4h7dTs": "1",
+            "4s5d8sJc": "1",
+            "6d8cAhAs": "1",
+            "6s8hQsTh": "1"
+          },
+          "contrast_chips": "-29233/1584",
+          "dual_rate_price": "-207/11"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2c5hJcTd": "1",
+            "2h5c8c9h": "1",
+            "2h7hAdAh": "1",
+            "2s4cJdQs": "1",
+            "2s5dAcJh": "1",
+            "3c9dQhTd": "1",
+            "3s9dAsTs": "1",
+            "4hAsKhQh": "1",
+            "5d6cJhJs": "1",
+            "6d9dAhJs": "1",
+            "6s8dJcQd": "1",
+            "7h9dJhJs": "1",
+            "8hAhJsQs": "1"
+          },
+          "contrast_chips": "47863/1584",
+          "dual_rate_price": "-621/11"
+        },
+        "minimum": {
+          "calls": {
+            "2c5h8h9h": "1",
+            "2c7cJsQc": "1",
+            "2c7d8sKs": "1",
+            "2h7hJdQd": "1",
+            "2s4c5h7d": "1",
+            "2s5h6s7c": "1",
+            "2sJcJsQd": "1",
+            "3h4h7dTs": "1",
+            "4s5d8sJc": "1",
+            "6d8cAhAs": "1",
+            "6s8hQsTh": "1"
+          },
+          "contrast_chips": "-17641/528",
+          "dual_rate_price": "-621/11"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2c5hJcTd": "1",
+            "2h5c8c9h": "1",
+            "2h7hAdAh": "1",
+            "2s4cJdQs": "1",
+            "2s5dAcJh": "1",
+            "3c9dQhTd": "1",
+            "3s9dAsTs": "1",
+            "4hAsKhQh": "1",
+            "5d6cJhJs": "1",
+            "6d9dAhJs": "1",
+            "6s8dJcQd": "1",
+            "7h9dJhJs": "1",
+            "8hAhJsQs": "1"
+          },
+          "contrast_chips": "182321/7920",
+          "dual_rate_price": "-621/25"
+        },
+        "minimum": {
+          "calls": {
+            "2c5h8h9h": "1",
+            "2c7cJsQc": "1",
+            "2c7d8sKs": "1",
+            "2h7hJdQd": "1",
+            "2s4c5h7d": "1",
+            "2s5h6s7c": "1",
+            "2sJcJsQd": "1",
+            "3h4h7dTs": "1",
+            "4s5d8sJc": "1",
+            "6d8cAhAs": "1",
+            "6s8hQsTh": "1"
+          },
+          "contrast_chips": "-55039/2640",
+          "dual_rate_price": "-621/25"
+        }
+      }
+    },
+    "development-non_nut_flush-family-1": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2d5h6c8c": "1/2",
+            "2s9sJhTs": "1",
+            "3d6c6sKs": "1",
+            "3h4d6sAd": "1",
+            "3h4s5sKc": "1",
+            "3s7h8cTd": "1",
+            "3s8sKsTd": "1",
+            "4c6hAdJs": "1",
+            "5s7hAdTd": "1",
+            "6cJhQdTs": "1",
+            "7h8c8dKh": "1",
+            "9cAdJcQc": "1"
+          },
+          "contrast_chips": "39/2",
+          "dual_rate_price": "36"
+        },
+        "minimum": {
+          "calls": {
+            "2c3d9cJc": "1",
+            "2d4dTcTd": "1",
+            "2d4h5sQs": "1",
+            "2d5h6c8c": "1/2",
+            "2h3s4sAd": "1",
+            "2h6c7hAh": "1",
+            "3d5h7hQs": "1",
+            "3d7d7sQs": "1",
+            "3h6hAhKs": "1",
+            "5h5sJdKh": "1",
+            "7cJdKhTd": "1",
+            "7d7sJdJh": "1",
+            "7s8cKsQs": "1"
+          },
+          "contrast_chips": "-39/2",
+          "dual_rate_price": "36"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2d5h6c8c": "1/2",
+            "2s9sJhTs": "1",
+            "3d6c6sKs": "1",
+            "3h4d6sAd": "1",
+            "3h4s5sKc": "1",
+            "3s7h8cTd": "1",
+            "3s8sKsTd": "1",
+            "4c6hAdJs": "1",
+            "5s7hAdTd": "1",
+            "6cJhQdTs": "1",
+            "7h8c8dKh": "1",
+            "9cAdJcQc": "1"
+          },
+          "contrast_chips": "39/4",
+          "dual_rate_price": "18"
+        },
+        "minimum": {
+          "calls": {
+            "2c3d9cJc": "1",
+            "2d4dTcTd": "1",
+            "2d4h5sQs": "1",
+            "2d5h6c8c": "1/2",
+            "2h3s4sAd": "1",
+            "2h6c7hAh": "1",
+            "3d5h7hQs": "1",
+            "3d7d7sQs": "1",
+            "3h6hAhKs": "1",
+            "5h5sJdKh": "1",
+            "7cJdKhTd": "1",
+            "7d7sJdJh": "1",
+            "7s8cKsQs": "1"
+          },
+          "contrast_chips": "-39/4",
+          "dual_rate_price": "18"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2d5h6c8c": "1/2",
+            "2s9sJhTs": "1",
+            "3d6c6sKs": "1",
+            "3h4d6sAd": "1",
+            "3h4s5sKc": "1",
+            "3s7h8cTd": "1",
+            "3s8sKsTd": "1",
+            "4c6hAdJs": "1",
+            "5s7hAdTd": "1",
+            "6cJhQdTs": "1",
+            "7h8c8dKh": "1",
+            "9cAdJcQc": "1"
+          },
+          "contrast_chips": "39/8",
+          "dual_rate_price": "9"
+        },
+        "minimum": {
+          "calls": {
+            "2c3d9cJc": "1",
+            "2d4dTcTd": "1",
+            "2d4h5sQs": "1",
+            "2d5h6c8c": "1/2",
+            "2h3s4sAd": "1",
+            "2h6c7hAh": "1",
+            "3d5h7hQs": "1",
+            "3d7d7sQs": "1",
+            "3h6hAhKs": "1",
+            "5h5sJdKh": "1",
+            "7cJdKhTd": "1",
+            "7d7sJdJh": "1",
+            "7s8cKsQs": "1"
+          },
+          "contrast_chips": "-39/8",
+          "dual_rate_price": "9"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2d5h6c8c": "1/2",
+            "2s9sJhTs": "1",
+            "3d6c6sKs": "1",
+            "3h4d6sAd": "1",
+            "3h4s5sKc": "1",
+            "3s7h8cTd": "1",
+            "3s8sKsTd": "1",
+            "4c6hAdJs": "1",
+            "5s7hAdTd": "1",
+            "6cJhQdTs": "1",
+            "7h8c8dKh": "1",
+            "9cAdJcQc": "1"
+          },
+          "contrast_chips": "117/8",
+          "dual_rate_price": "27"
+        },
+        "minimum": {
+          "calls": {
+            "2c3d9cJc": "1",
+            "2d4dTcTd": "1",
+            "2d4h5sQs": "1",
+            "2d5h6c8c": "1/2",
+            "2h3s4sAd": "1",
+            "2h6c7hAh": "1",
+            "3d5h7hQs": "1",
+            "3d7d7sQs": "1",
+            "3h6hAhKs": "1",
+            "5h5sJdKh": "1",
+            "7cJdKhTd": "1",
+            "7d7sJdJh": "1",
+            "7s8cKsQs": "1"
+          },
+          "contrast_chips": "-117/8",
+          "dual_rate_price": "27"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2d5h6c8c": "1/2",
+            "2s9sJhTs": "1",
+            "3d6c6sKs": "1",
+            "3h4d6sAd": "1",
+            "3h4s5sKc": "1",
+            "3s7h8cTd": "1",
+            "3s8sKsTd": "1",
+            "4c6hAdJs": "1",
+            "5s7hAdTd": "1",
+            "6cJhQdTs": "1",
+            "7h8c8dKh": "1",
+            "9cAdJcQc": "1"
+          },
+          "contrast_chips": "1287/200",
+          "dual_rate_price": "297/25"
+        },
+        "minimum": {
+          "calls": {
+            "2c3d9cJc": "1",
+            "2d4dTcTd": "1",
+            "2d4h5sQs": "1",
+            "2d5h6c8c": "1/2",
+            "2h3s4sAd": "1",
+            "2h6c7hAh": "1",
+            "3d5h7hQs": "1",
+            "3d7d7sQs": "1",
+            "3h6hAhKs": "1",
+            "5h5sJdKh": "1",
+            "7cJdKhTd": "1",
+            "7d7sJdJh": "1",
+            "7s8cKsQs": "1"
+          },
+          "contrast_chips": "-1287/200",
+          "dual_rate_price": "297/25"
+        }
+      }
+    },
+    "development-non_nut_flush-family-2": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2c8sJcJs": "1",
+            "2h4s6sAs": "1",
+            "2s7hAdKs": "1",
+            "3c5h9hKh": "1",
+            "3h7cAhKh": "1",
+            "3s6d7sJs": "1",
+            "4h5c9cAd": "1",
+            "4s5s8c8s": "1",
+            "5s7hJhTd": "1",
+            "6d8c9cQc": "1",
+            "6h7c7h8h": "1",
+            "9c9sQhTd": "1"
+          },
+          "contrast_chips": "68/3",
+          "dual_rate_price": "32"
+        },
+        "minimum": {
+          "calls": {
+            "2s4cAhJd": "1",
+            "2s5h6h9s": "1",
+            "3h5d6cQh": "1",
+            "4s9sAdAs": "1",
+            "5d5s8s9s": "1",
+            "5dAcJsQc": "1",
+            "5s6c9d9h": "1",
+            "6d8s9sQs": "1",
+            "7d7sAdTd": "1",
+            "7d9c9hKd": "1",
+            "8sKhQcQh": "1",
+            "9dAdQcTd": "1"
+          },
+          "contrast_chips": "-22",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2c8sJcJs": "1",
+            "2h4s6sAs": "1",
+            "2s7hAdKs": "1",
+            "3c5h9hKh": "1",
+            "3h7cAhKh": "1",
+            "3s6d7sJs": "1",
+            "4h5c9cAd": "1",
+            "4s5s8c8s": "1",
+            "5s7hJhTd": "1",
+            "6d8c9cQc": "1",
+            "6h7c7h8h": "1",
+            "9c9sQhTd": "1"
+          },
+          "contrast_chips": "13",
+          "dual_rate_price": "16"
+        },
+        "minimum": {
+          "calls": {
+            "2s4cAhJd": "1",
+            "2s5h6h9s": "1",
+            "3h5d6cQh": "1",
+            "4s9sAdAs": "1",
+            "5d5s8s9s": "1",
+            "5dAcJsQc": "1",
+            "5s6c9d9h": "1",
+            "6d8s9sQs": "1",
+            "7d7sAdTd": "1",
+            "7d9c9hKd": "1",
+            "8sKhQcQh": "1",
+            "9dAdQcTd": "1"
+          },
+          "contrast_chips": "-13",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2c8sJcJs": "1",
+            "2h4s6sAs": "1",
+            "2s7hAdKs": "1",
+            "3c5h9hKh": "1",
+            "3h7cAhKh": "1",
+            "3s6d7sJs": "1",
+            "4h5c9cAd": "1",
+            "4s5s8c8s": "1",
+            "5s7hJhTd": "1",
+            "6d8c9cQc": "1",
+            "6h7c7h8h": "1",
+            "9c9sQhTd": "1"
+          },
+          "contrast_chips": "49/6",
+          "dual_rate_price": "8"
+        },
+        "minimum": {
+          "calls": {
+            "2s4cAhJd": "1",
+            "2s5h6h9s": "1",
+            "3h5d6cQh": "1",
+            "4s9sAdAs": "1",
+            "5d5s8s9s": "1",
+            "5dAcJsQc": "1",
+            "5s6c9d9h": "1",
+            "6d8s9sQs": "1",
+            "7d7sAdTd": "1",
+            "7d9c9hKd": "1",
+            "8sKhQcQh": "1",
+            "9dAdQcTd": "1"
+          },
+          "contrast_chips": "-17/2",
+          "dual_rate_price": "0"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2c8sJcJs": "1",
+            "2h4s6sAs": "1",
+            "2s7hAdKs": "1",
+            "3c5h9hKh": "1",
+            "3h7cAhKh": "1",
+            "3s6d7sJs": "1",
+            "4h5c9cAd": "1",
+            "4s5s8c8s": "1",
+            "5s7hJhTd": "1",
+            "6d8c9cQc": "1",
+            "6h7c7h8h": "1",
+            "9c9sQhTd": "1"
+          },
+          "contrast_chips": "107/6",
+          "dual_rate_price": "24"
+        },
+        "minimum": {
+          "calls": {
+            "2s4cAhJd": "1",
+            "2s5h6h9s": "1",
+            "3h5d6cQh": "1",
+            "4s9sAdAs": "1",
+            "5d5s8s9s": "1",
+            "5dAcJsQc": "1",
+            "5s6c9d9h": "1",
+            "6d8s9sQs": "1",
+            "7d7sAdTd": "1",
+            "7d9c9hKd": "1",
+            "8sKhQcQh": "1",
+            "9dAdQcTd": "1"
+          },
+          "contrast_chips": "-35/2",
+          "dual_rate_price": "0"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2c8sJcJs": "1",
+            "2h4s6sAs": "1",
+            "2s7hAdKs": "1",
+            "3c5h9hKh": "1",
+            "3h7cAhKh": "1",
+            "3s6d7sJs": "1",
+            "4h5c9cAd": "1",
+            "4s5s8c8s": "1",
+            "5s7hJhTd": "1",
+            "6d8c9cQc": "1",
+            "6h7c7h8h": "1",
+            "9c9sQhTd": "1"
+          },
+          "contrast_chips": "1457/150",
+          "dual_rate_price": "264/25"
+        },
+        "minimum": {
+          "calls": {
+            "2s4cAhJd": "1",
+            "2s5h6h9s": "1",
+            "3h5d6cQh": "1",
+            "4s9sAdAs": "1",
+            "5d5s8s9s": "1",
+            "5dAcJsQc": "1",
+            "5s6c9d9h": "1",
+            "6d8s9sQs": "1",
+            "7d7sAdTd": "1",
+            "7d9c9hKd": "1",
+            "8sKhQcQh": "1",
+            "9dAdQcTd": "1"
+          },
+          "contrast_chips": "-497/50",
+          "dual_rate_price": "0"
+        }
+      }
+    },
+    "development-non_nut_full_house-family-1": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2s5s9sJd": "1/3",
+            "2s7d8dTh": "1",
+            "3s5sJhQc": "1",
+            "5cAsKhQc": "1",
+            "5d9hJcKc": "1",
+            "5h7cKcQs": "1",
+            "5h8cKsQh": "1",
+            "5h8d8h8s": "1",
+            "5s7c7sJs": "1",
+            "6s8cJcJh": "1",
+            "6sJhKsTh": "1",
+            "7sAdJhKc": "1"
+          },
+          "contrast_chips": "507/40",
+          "dual_rate_price": "338/15"
+        },
+        "minimum": {
+          "calls": {
+            "2d5c9cQc": "1",
+            "2h3dJdQc": "1",
+            "2h4s5d7s": "1",
+            "2h6c7d7s": "1",
+            "2h9hAhKs": "1",
+            "2s3cJhJs": "1",
+            "2s5s9sJd": "2/3",
+            "4h6sJsQd": "1",
+            "4s5dAdAh": "1",
+            "5d6d7h9s": "1",
+            "5s6d6sQh": "1",
+            "6c8sTcTh": "1",
+            "6d8h9hAs": "1"
+          },
+          "contrast_chips": "-169/12",
+          "dual_rate_price": "338/15"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2s5s9sJd": "1/3",
+            "2s7d8dTh": "1",
+            "3s5sJhQc": "1",
+            "5cAsKhQc": "1",
+            "5d9hJcKc": "1",
+            "5h7cKcQs": "1",
+            "5h8cKsQh": "1",
+            "5h8d8h8s": "1",
+            "5s7c7sJs": "1",
+            "6s8cJcJh": "1",
+            "6sJhKsTh": "1",
+            "7sAdJhKc": "1"
+          },
+          "contrast_chips": "169/24",
+          "dual_rate_price": "169/15"
+        },
+        "minimum": {
+          "calls": {
+            "2d5c9cQc": "1",
+            "2h3dJdQc": "1",
+            "2h4s5d7s": "1",
+            "2h6c7d7s": "1",
+            "2h9hAhKs": "1",
+            "2s3cJhJs": "1",
+            "2s5s9sJd": "2/3",
+            "4h6sJsQd": "1",
+            "4s5dAdAh": "1",
+            "5d6d7h9s": "1",
+            "5s6d6sQh": "1",
+            "6c8sTcTh": "1",
+            "6d8h9hAs": "1"
+          },
+          "contrast_chips": "-169/24",
+          "dual_rate_price": "169/15"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2s5s9sJd": "1/3",
+            "2s7d8dTh": "1",
+            "3s5sJhQc": "1",
+            "5cAsKhQc": "1",
+            "5d9hJcKc": "1",
+            "5h7cKcQs": "1",
+            "5h8cKsQh": "1",
+            "5h8d8h8s": "1",
+            "5s7c7sJs": "1",
+            "6s8cJcJh": "1",
+            "6sJhKsTh": "1",
+            "7sAdJhKc": "1"
+          },
+          "contrast_chips": "169/40",
+          "dual_rate_price": "169/30"
+        },
+        "minimum": {
+          "calls": {
+            "2d5c9cQc": "1",
+            "2h3dJdQc": "1",
+            "2h4s5d7s": "1",
+            "2h6c7d7s": "1",
+            "2h9hAhKs": "1",
+            "2s3cJhJs": "1",
+            "2s5s9sJd": "2/3",
+            "4h6sJsQd": "1",
+            "4s5dAdAh": "1",
+            "5d6d7h9s": "1",
+            "5s6d6sQh": "1",
+            "6c8sTcTh": "1",
+            "6d8h9hAs": "1"
+          },
+          "contrast_chips": "-169/48",
+          "dual_rate_price": "169/30"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2s5s9sJd": "1/3",
+            "2s7d8dTh": "1",
+            "3s5sJhQc": "1",
+            "5cAsKhQc": "1",
+            "5d9hJcKc": "1",
+            "5h7cKcQs": "1",
+            "5h8cKsQh": "1",
+            "5h8d8h8s": "1",
+            "5s7c7sJs": "1",
+            "6s8cJcJh": "1",
+            "6sJhKsTh": "1",
+            "7sAdJhKc": "1"
+          },
+          "contrast_chips": "1183/120",
+          "dual_rate_price": "169/10"
+        },
+        "minimum": {
+          "calls": {
+            "2d5c9cQc": "1",
+            "2h3dJdQc": "1",
+            "2h4s5d7s": "1",
+            "2h6c7d7s": "1",
+            "2h9hAhKs": "1",
+            "2s3cJhJs": "1",
+            "2s5s9sJd": "2/3",
+            "4h6sJsQd": "1",
+            "4s5dAdAh": "1",
+            "5d6d7h9s": "1",
+            "5s6d6sQh": "1",
+            "6c8sTcTh": "1",
+            "6d8h9hAs": "1"
+          },
+          "contrast_chips": "-169/16",
+          "dual_rate_price": "169/10"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2s5s9sJd": "1/3",
+            "2s7d8dTh": "1",
+            "3s5sJhQc": "1",
+            "5cAsKhQc": "1",
+            "5d9hJcKc": "1",
+            "5h7cKcQs": "1",
+            "5h8cKsQh": "1",
+            "5h8d8h8s": "1",
+            "5s7c7sJs": "1",
+            "6s8cJcJh": "1",
+            "6sJhKsTh": "1",
+            "7sAdJhKc": "1"
+          },
+          "contrast_chips": "15379/3000",
+          "dual_rate_price": "1859/250"
+        },
+        "minimum": {
+          "calls": {
+            "2d5c9cQc": "1",
+            "2h3dJdQc": "1",
+            "2h4s5d7s": "1",
+            "2h6c7d7s": "1",
+            "2h9hAhKs": "1",
+            "2s3cJhJs": "1",
+            "2s5s9sJd": "2/3",
+            "4h6sJsQd": "1",
+            "4s5dAdAh": "1",
+            "5d6d7h9s": "1",
+            "5s6d6sQh": "1",
+            "6c8sTcTh": "1",
+            "6d8h9hAs": "1"
+          },
+          "contrast_chips": "-1859/400",
+          "dual_rate_price": "1859/250"
+        }
+      }
+    },
+    "development-non_nut_full_house-family-2": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2h5s7c9d": "1",
+            "2h8s9cKh": "1",
+            "3c7c9sQs": "1",
+            "3h5sJhKc": "1",
+            "3h6s8sQh": "1",
+            "3s5d7h9d": "1",
+            "4d9dQsTc": "1",
+            "5d7h8dKc": "1",
+            "5h7d7sJh": "1",
+            "5s7h9c9s": "1",
+            "8c8s9d9h": "1",
+            "8hJhTcTs": "1"
+          },
+          "contrast_chips": "5425/368",
+          "dual_rate_price": "651/23"
+        },
+        "minimum": {
+          "calls": {
+            "2d2h8dJd": "1",
+            "2d6hQdTd": "1",
+            "2d8s9hQc": "1",
+            "2dKsQdTd": "1",
+            "2h5c7sQh": "1",
+            "3h3sJdTs": "1",
+            "4h6h7cKc": "1",
+            "5c7cJdKc": "1",
+            "7s9dJcKs": "1",
+            "8d9dJcKs": "1",
+            "8hAdKcTc": "1",
+            "9c9sJcKc": "1"
+          },
+          "contrast_chips": "-2821/184",
+          "dual_rate_price": "651/23"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2h5s7c9d": "1",
+            "2h8s9cKh": "1",
+            "3c7c9sQs": "1",
+            "3h5sJhKc": "1",
+            "3h6s8sQh": "1",
+            "3s5d7h9d": "1",
+            "4d9dQsTc": "1",
+            "5d7h8dKc": "1",
+            "5h7d7sJh": "1",
+            "5s7h9c9s": "1",
+            "8c8s9d9h": "1",
+            "8hJhTcTs": "1"
+          },
+          "contrast_chips": "2821/368",
+          "dual_rate_price": "651/46"
+        },
+        "minimum": {
+          "calls": {
+            "2d2h8dJd": "1",
+            "2d6hQdTd": "1",
+            "2d8s9hQc": "1",
+            "2dKsQdTd": "1",
+            "2h5c7sQh": "1",
+            "3h3sJdTs": "1",
+            "4h6h7cKc": "1",
+            "5c7cJdKc": "1",
+            "7s9dJcKs": "1",
+            "8d9dJcKs": "1",
+            "8hAdKcTc": "1",
+            "9c9sJcKc": "1"
+          },
+          "contrast_chips": "-2821/368",
+          "dual_rate_price": "651/46"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2h5s7c9d": "1",
+            "2h8s9cKh": "1",
+            "3c7c9sQs": "1",
+            "3h5sJhKc": "1",
+            "3h6s8sQh": "1",
+            "3s5d7h9d": "1",
+            "4d9dQsTc": "1",
+            "5d7h8dKc": "1",
+            "5h7d7sJh": "1",
+            "5s7h9c9s": "1",
+            "8c8s9d9h": "1",
+            "8hJhTcTs": "1"
+          },
+          "contrast_chips": "1519/368",
+          "dual_rate_price": "651/92"
+        },
+        "minimum": {
+          "calls": {
+            "2d2h8dJd": "1",
+            "2d6hQdTd": "1",
+            "2d8s9hQc": "1",
+            "2dKsQdTd": "1",
+            "2h5c7sQh": "1",
+            "3h3sJdTs": "1",
+            "4h6h7cKc": "1",
+            "5c7cJdKc": "1",
+            "7s9dJcKs": "1",
+            "8d9dJcKs": "1",
+            "8hAdKcTc": "1",
+            "9c9sJcKc": "1"
+          },
+          "contrast_chips": "-2821/736",
+          "dual_rate_price": "651/92"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2h5s7c9d": "1",
+            "2h8s9cKh": "1",
+            "3c7c9sQs": "1",
+            "3h5sJhKc": "1",
+            "3h6s8sQh": "1",
+            "3s5d7h9d": "1",
+            "4d9dQsTc": "1",
+            "5d7h8dKc": "1",
+            "5h7d7sJh": "1",
+            "5s7h9c9s": "1",
+            "8c8s9d9h": "1",
+            "8hJhTcTs": "1"
+          },
+          "contrast_chips": "4123/368",
+          "dual_rate_price": "1953/92"
+        },
+        "minimum": {
+          "calls": {
+            "2d2h8dJd": "1",
+            "2d6hQdTd": "1",
+            "2d8s9hQc": "1",
+            "2dKsQdTd": "1",
+            "2h5c7sQh": "1",
+            "3h3sJdTs": "1",
+            "4h6h7cKc": "1",
+            "5c7cJdKc": "1",
+            "7s9dJcKs": "1",
+            "8d9dJcKs": "1",
+            "8hAdKcTc": "1",
+            "9c9sJcKc": "1"
+          },
+          "contrast_chips": "-8463/736",
+          "dual_rate_price": "1953/92"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2h5s7c9d": "1",
+            "2h8s9cKh": "1",
+            "3c7c9sQs": "1",
+            "3h5sJhKc": "1",
+            "3h6s8sQh": "1",
+            "3s5d7h9d": "1",
+            "4d9dQsTc": "1",
+            "5d7h8dKc": "1",
+            "5h7d7sJh": "1",
+            "5s7h9c9s": "1",
+            "8c8s9d9h": "1",
+            "8hJhTcTs": "1"
+          },
+          "contrast_chips": "48391/9200",
+          "dual_rate_price": "21483/2300"
+        },
+        "minimum": {
+          "calls": {
+            "2d2h8dJd": "1",
+            "2d6hQdTd": "1",
+            "2d8s9hQc": "1",
+            "2dKsQdTd": "1",
+            "2h5c7sQh": "1",
+            "3h3sJdTs": "1",
+            "4h6h7cKc": "1",
+            "5c7cJdKc": "1",
+            "7s9dJcKs": "1",
+            "8d9dJcKs": "1",
+            "8hAdKcTc": "1",
+            "9c9sJcKc": "1"
+          },
+          "contrast_chips": "-93093/18400",
+          "dual_rate_price": "21483/2300"
+        }
+      }
+    },
+    "development-non_nut_straight-family-1": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2c4h5c6s": "1",
+            "2h5h6hKh": "1",
+            "2sAdJcQh": "1",
+            "3d3s7hQd": "1",
+            "3h4h8hKc": "1",
+            "4c4s6dQs": "1",
+            "4d5c8s9h": "1",
+            "4h5hJhQd": "1",
+            "4hAcKdKh": "1",
+            "6d7hKcKd": "1",
+            "6dKdKsQh": "1",
+            "7hAcAhJs": "1",
+            "9cKdQdTh": "1"
+          },
+          "contrast_chips": "21730/989",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c3c8hQs": "1",
+            "2h4d6sTh": "1",
+            "2s3h4d8c": "1",
+            "3c3d8dQs": "1",
+            "3c3s7sAh": "1",
+            "3cJdKhKs": "1",
+            "4c4dQsTs": "1",
+            "4d4hAhKd": "1",
+            "4d6d9cQs": "1",
+            "6h7s8cQd": "1",
+            "7s8cKdKh": "1"
+          },
+          "contrast_chips": "-1961/86",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2c4h5c6s": "1",
+            "2h5h6hKh": "1",
+            "2sAdJcQh": "1",
+            "3d3s7hQd": "1",
+            "3h4h8hKc": "1",
+            "4c4s6dQs": "1",
+            "4d5c8s9h": "1",
+            "4h5hJhQd": "1",
+            "4hAcKdKh": "1",
+            "6d7hKcKd": "1",
+            "6dKdKsQh": "1",
+            "7hAcAhJs": "1",
+            "9cKdQdTh": "1"
+          },
+          "contrast_chips": "530/43",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c3c8hQs": "1",
+            "2h4d6sTh": "1",
+            "2s3h4d8c": "1",
+            "3c3d8dQs": "1",
+            "3c3s7sAh": "1",
+            "3cJdKhKs": "1",
+            "4c4dQsTs": "1",
+            "4d4hAhKd": "1",
+            "4d6d9cQs": "1",
+            "6h7s8cQd": "1",
+            "7s8cKdKh": "1"
+          },
+          "contrast_chips": "-530/43",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2c4h5c6s": "1",
+            "2h5h6hKh": "1",
+            "2sAdJcQh": "1",
+            "3d3s7hQd": "1",
+            "3h4h8hKc": "1",
+            "4c4s6dQs": "1",
+            "4d5c8s9h": "1",
+            "4h5hJhQd": "1",
+            "4hAcKdKh": "1",
+            "6d7hKcKd": "1",
+            "6dKdKsQh": "1",
+            "7hAcAhJs": "1",
+            "9cKdQdTh": "1"
+          },
+          "contrast_chips": "7420/989",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c3c8hQs": "1",
+            "2h4d6sTh": "1",
+            "2s3h4d8c": "1",
+            "3c3d8dQs": "1",
+            "3c3s7sAh": "1",
+            "3cJdKhKs": "1",
+            "4c4dQsTs": "1",
+            "4d4hAhKd": "1",
+            "4d6d9cQs": "1",
+            "6h7s8cQd": "1",
+            "7s8cKdKh": "1"
+          },
+          "contrast_chips": "-1219/172",
+          "dual_rate_price": "0"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2c4h5c6s": "1",
+            "2h5h6hKh": "1",
+            "2sAdJcQh": "1",
+            "3d3s7hQd": "1",
+            "3h4h8hKc": "1",
+            "4c4s6dQs": "1",
+            "4d5c8s9h": "1",
+            "4h5hJhQd": "1",
+            "4hAcKdKh": "1",
+            "6d7hKcKd": "1",
+            "6dKdKsQh": "1",
+            "7hAcAhJs": "1",
+            "9cKdQdTh": "1"
+          },
+          "contrast_chips": "16960/989",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c3c8hQs": "1",
+            "2h4d6sTh": "1",
+            "2s3h4d8c": "1",
+            "3c3d8dQs": "1",
+            "3c3s7sAh": "1",
+            "3cJdKhKs": "1",
+            "4c4dQsTs": "1",
+            "4d4hAhKd": "1",
+            "4d6d9cQs": "1",
+            "6h7s8cQd": "1",
+            "7s8cKdKh": "1"
+          },
+          "contrast_chips": "-3021/172",
+          "dual_rate_price": "0"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2c4h5c6s": "1",
+            "2h5h6hKh": "1",
+            "2sAdJcQh": "1",
+            "3d3s7hQd": "1",
+            "3h4h8hKc": "1",
+            "4c4s6dQs": "1",
+            "4d5c8s9h": "1",
+            "4h5hJhQd": "1",
+            "4hAcKdKh": "1",
+            "6d7hKcKd": "1",
+            "6dKdKsQh": "1",
+            "7hAcAhJs": "1",
+            "9cKdQdTh": "1"
+          },
+          "contrast_chips": "44732/4945",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c3c8hQs": "1",
+            "2h4d6sTh": "1",
+            "2s3h4d8c": "1",
+            "3c3d8dQs": "1",
+            "3c3s7sAh": "1",
+            "3cJdKhKs": "1",
+            "4c4dQsTs": "1",
+            "4d4hAhKd": "1",
+            "4d6d9cQs": "1",
+            "6h7s8cQd": "1",
+            "7s8cKdKh": "1"
+          },
+          "contrast_chips": "-37683/4300",
+          "dual_rate_price": "0"
+        }
+      }
+    },
+    "development-non_nut_straight-family-2": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2d4h7s9h": "2/3",
+            "2d4sAhKh": "1",
+            "2h4d5h9c": "1",
+            "2h4d6hQh": "1",
+            "3d3h4cTc": "1",
+            "3d5cQcTd": "1",
+            "3h7hAcTs": "1",
+            "3hAcQhTc": "1",
+            "4h6d8dJh": "1",
+            "4h6d9cJc": "1",
+            "4s7hKdQs": "1",
+            "5h6d7hQc": "1"
+          },
+          "contrast_chips": "8883/520",
+          "dual_rate_price": "2646/65"
+        },
+        "minimum": {
+          "calls": {
+            "2c2d7sQc": "1",
+            "2c4dAdTd": "1",
+            "2d2h9sJh": "1",
+            "2d3s5h8d": "1",
+            "2d4c8dTd": "1",
+            "2d4h6c7s": "1",
+            "2d4h7s9h": "1/3",
+            "3c8d9cTs": "1",
+            "3h3s5sKc": "1",
+            "5h6d8dQc": "1",
+            "6c6h7hQs": "1",
+            "6c8s9cAd": "1",
+            "6c9cJhJs": "1"
+          },
+          "contrast_chips": "-315/52",
+          "dual_rate_price": "2646/65"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2d4c8dTd": "1",
+            "2d4sAhKh": "1",
+            "3c8d9cTs": "1",
+            "3h7hAcTs": "2/3",
+            "3hAcQhTc": "1",
+            "4h6d8dJh": "1",
+            "4h6d9cJc": "1",
+            "4s7hKdQs": "1",
+            "5h6d7hQc": "1",
+            "5h6d8dQc": "1",
+            "6c8s9cAd": "1"
+          },
+          "contrast_chips": "1071/130",
+          "dual_rate_price": "1323/65"
+        },
+        "minimum": {
+          "calls": {
+            "2c2d7sQc": "1",
+            "2c4dAdTd": "1",
+            "2d2h9sJh": "1",
+            "2d3s5h8d": "1",
+            "2d4h6c7s": "1",
+            "2d4h7s9h": "1",
+            "2h4d5h9c": "1",
+            "2h4d6hQh": "1",
+            "3d3h4cTc": "1",
+            "3d5cQcTd": "1",
+            "3h3s5sKc": "1",
+            "3h7hAcTs": "1/3",
+            "6c6h7hQs": "1",
+            "6c9cJhJs": "1"
+          },
+          "contrast_chips": "-1071/130",
+          "dual_rate_price": "1323/65"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2d4c8dTd": "1",
+            "2d4sAhKh": "1",
+            "3c8d9cTs": "1",
+            "3h7hAcTs": "2/3",
+            "3hAcQhTc": "1",
+            "4h6d8dJh": "1",
+            "4h6d9cJc": "1",
+            "4s7hKdQs": "1",
+            "5h6d7hQc": "1",
+            "5h6d8dQc": "1",
+            "6c8s9cAd": "1"
+          },
+          "contrast_chips": "1071/260",
+          "dual_rate_price": "1323/130"
+        },
+        "minimum": {
+          "calls": {
+            "2c2d7sQc": "1",
+            "2c4dAdTd": "1",
+            "2d2h9sJh": "1",
+            "2d3s5h8d": "1",
+            "2d4h6c7s": "1",
+            "2d4h7s9h": "1",
+            "2h4d5h9c": "1",
+            "2h4d6hQh": "1",
+            "3d3h4cTc": "1",
+            "3d5cQcTd": "1",
+            "3h3s5sKc": "1",
+            "3h7hAcTs": "1/3",
+            "6c6h7hQs": "1",
+            "6c9cJhJs": "1"
+          },
+          "contrast_chips": "-10017/1040",
+          "dual_rate_price": "1323/130"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2d4c8dTd": "1",
+            "2d4sAhKh": "1",
+            "3c8d9cTs": "1",
+            "3h7hAcTs": "2/3",
+            "3hAcQhTc": "1",
+            "4h6d8dJh": "1",
+            "4h6d9cJc": "1",
+            "4s7hKdQs": "1",
+            "5h6d7hQc": "1",
+            "5h6d8dQc": "1",
+            "6c8s9cAd": "1"
+          },
+          "contrast_chips": "3213/260",
+          "dual_rate_price": "3969/130"
+        },
+        "minimum": {
+          "calls": {
+            "2c2d7sQc": "1",
+            "2c4dAdTd": "1",
+            "2d2h9sJh": "1",
+            "2d3s5h8d": "1",
+            "2d4h6c7s": "1",
+            "2d4h7s9h": "1",
+            "2h4d5h9c": "1",
+            "2h4d6hQh": "1",
+            "3d3h4cTc": "1",
+            "3d5cQcTd": "1",
+            "3h3s5sKc": "1",
+            "3h7hAcTs": "1/3",
+            "6c6h7hQs": "1",
+            "6c9cJhJs": "1"
+          },
+          "contrast_chips": "-7119/1040",
+          "dual_rate_price": "3969/130"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2d4c8dTd": "1",
+            "2d4sAhKh": "1",
+            "3c8d9cTs": "1",
+            "3h7hAcTs": "2/3",
+            "3hAcQhTc": "1",
+            "4h6d8dJh": "1",
+            "4h6d9cJc": "1",
+            "4s7hKdQs": "1",
+            "5h6d7hQc": "1",
+            "5h6d8dQc": "1",
+            "6c8s9cAd": "1"
+          },
+          "contrast_chips": "35343/6500",
+          "dual_rate_price": "43659/3250"
+        },
+        "minimum": {
+          "calls": {
+            "2c2d7sQc": "1",
+            "2c4dAdTd": "1",
+            "2d2h9sJh": "1",
+            "2d3s5h8d": "1",
+            "2d4h6c7s": "1",
+            "2d4h7s9h": "1",
+            "2h4d5h9c": "1",
+            "2h4d6hQh": "1",
+            "3d3h4cTc": "1",
+            "3d5cQcTd": "1",
+            "3h3s5sKc": "1",
+            "3h7hAcTs": "1/3",
+            "6c6h7hQs": "1",
+            "6c9cJhJs": "1"
+          },
+          "contrast_chips": "-238833/26000",
+          "dual_rate_price": "43659/3250"
+        }
+      }
+    },
+    "development-nut_flush-family-1": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2c6s7hAd": "1",
+            "2d8dAdJs": "1",
+            "2d8h8sQc": "1",
+            "2hAdJsTs": "1",
+            "2s3c6d7h": "1",
+            "2sAdJsTc": "1",
+            "5h5sAdTs": "1",
+            "6d6hJdQc": "1",
+            "6h9c9dQd": "1",
+            "6h9sQcTc": "1",
+            "7hJcQhTc": "1/2",
+            "8c9dTcTs": "1",
+            "8s9cAdQd": "1"
+          },
+          "contrast_chips": "1224/41",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5s9sKc": "1",
+            "2c6sKdTc": "1",
+            "3c9dJcKc": "1",
+            "3cKsQhTs": "1",
+            "3hAcKcTh": "1",
+            "5d6sKdTh": "1",
+            "5s9cAhKs": "1",
+            "6dJhKdTs": "1",
+            "6sAcAhJc": "1",
+            "7h7sKdTh": "1",
+            "7hJcQhTc": "1/2",
+            "9dAcAsKc": "1"
+          },
+          "contrast_chips": "-1224/41",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2c6s7hAd": "1",
+            "2d8dAdJs": "1",
+            "2d8h8sQc": "1",
+            "2hAdJsTs": "1",
+            "2s3c6d7h": "1",
+            "2sAdJsTc": "1",
+            "5h5sAdTs": "1",
+            "6d6hJdQc": "1",
+            "6h9c9dQd": "1",
+            "6h9sQcTc": "1",
+            "7hJcQhTc": "1/2",
+            "8c9dTcTs": "1",
+            "8s9cAdQd": "1"
+          },
+          "contrast_chips": "612/41",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5s9sKc": "1",
+            "2c6sKdTc": "1",
+            "3c9dJcKc": "1",
+            "3cKsQhTs": "1",
+            "3hAcKcTh": "1",
+            "5d6sKdTh": "1",
+            "5s9cAhKs": "1",
+            "6dJhKdTs": "1",
+            "6sAcAhJc": "1",
+            "7h7sKdTh": "1",
+            "7hJcQhTc": "1/2",
+            "9dAcAsKc": "1"
+          },
+          "contrast_chips": "-612/41",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2c6s7hAd": "1",
+            "2d8dAdJs": "1",
+            "2d8h8sQc": "1",
+            "2hAdJsTs": "1",
+            "2s3c6d7h": "1",
+            "2sAdJsTc": "1",
+            "5h5sAdTs": "1",
+            "6d6hJdQc": "1",
+            "6h9c9dQd": "1",
+            "6h9sQcTc": "1",
+            "7hJcQhTc": "1/2",
+            "8c9dTcTs": "1",
+            "8s9cAdQd": "1"
+          },
+          "contrast_chips": "306/41",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5s9sKc": "1",
+            "2c6sKdTc": "1",
+            "3c9dJcKc": "1",
+            "3cKsQhTs": "1",
+            "3hAcKcTh": "1",
+            "5d6sKdTh": "1",
+            "5s9cAhKs": "1",
+            "6dJhKdTs": "1",
+            "6sAcAhJc": "1",
+            "7h7sKdTh": "1",
+            "7hJcQhTc": "1/2",
+            "9dAcAsKc": "1"
+          },
+          "contrast_chips": "-306/41",
+          "dual_rate_price": "0"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2c6s7hAd": "1",
+            "2d8dAdJs": "1",
+            "2d8h8sQc": "1",
+            "2hAdJsTs": "1",
+            "2s3c6d7h": "1",
+            "2sAdJsTc": "1",
+            "5h5sAdTs": "1",
+            "6d6hJdQc": "1",
+            "6h9c9dQd": "1",
+            "6h9sQcTc": "1",
+            "7hJcQhTc": "1/2",
+            "8c9dTcTs": "1",
+            "8s9cAdQd": "1"
+          },
+          "contrast_chips": "918/41",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5s9sKc": "1",
+            "2c6sKdTc": "1",
+            "3c9dJcKc": "1",
+            "3cKsQhTs": "1",
+            "3hAcKcTh": "1",
+            "5d6sKdTh": "1",
+            "5s9cAhKs": "1",
+            "6dJhKdTs": "1",
+            "6sAcAhJc": "1",
+            "7h7sKdTh": "1",
+            "7hJcQhTc": "1/2",
+            "9dAcAsKc": "1"
+          },
+          "contrast_chips": "-918/41",
+          "dual_rate_price": "0"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2c6s7hAd": "1",
+            "2d8dAdJs": "1",
+            "2d8h8sQc": "1",
+            "2hAdJsTs": "1",
+            "2s3c6d7h": "1",
+            "2sAdJsTc": "1",
+            "5h5sAdTs": "1",
+            "6d6hJdQc": "1",
+            "6h9c9dQd": "1",
+            "6h9sQcTc": "1",
+            "7hJcQhTc": "1/2",
+            "8c9dTcTs": "1",
+            "8s9cAdQd": "1"
+          },
+          "contrast_chips": "10098/1025",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5s9sKc": "1",
+            "2c6sKdTc": "1",
+            "3c9dJcKc": "1",
+            "3cKsQhTs": "1",
+            "3hAcKcTh": "1",
+            "5d6sKdTh": "1",
+            "5s9cAhKs": "1",
+            "6dJhKdTs": "1",
+            "6sAcAhJc": "1",
+            "7h7sKdTh": "1",
+            "7hJcQhTc": "1/2",
+            "9dAcAsKc": "1"
+          },
+          "contrast_chips": "-10098/1025",
+          "dual_rate_price": "0"
+        }
+      }
+    },
+    "development-nut_flush-family-2": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2d4c8d8s": "1",
+            "2d6sQdTh": "1",
+            "2h5c7dKd": "1",
+            "3c4d9cAs": "1",
+            "3c5s6c9s": "1",
+            "3c9hJsKd": "1",
+            "3d3h9sJc": "1",
+            "3h4s7hJh": "1",
+            "4d6c7hQd": "1",
+            "5c6cAcQd": "1/2",
+            "5c7cJhTd": "1",
+            "5cAcAhKh": "1",
+            "5cAcKdQd": "1",
+            "5s6c7dJd": "1"
+          },
+          "contrast_chips": "1083/35",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2h4h5c8h": "1",
+            "2h8dAcKs": "1",
+            "3c4h9hAd": "1",
+            "3s5h5sJs": "1",
+            "4c4d4h6d": "1",
+            "4h8hKhTd": "1",
+            "4s9sAcQc": "1",
+            "5c6cAcQd": "1/2",
+            "5h6c8d8h": "1",
+            "5h7d8sJh": "1",
+            "5h8hAdJd": "1"
+          },
+          "contrast_chips": "-1083/35",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2d4c8d8s": "1",
+            "2d6sQdTh": "1",
+            "2h5c7dKd": "1",
+            "3c4d9cAs": "1",
+            "3c5s6c9s": "1",
+            "3c9hJsKd": "1",
+            "3d3h9sJc": "1",
+            "3h4s7hJh": "1",
+            "4d6c7hQd": "1",
+            "5c6cAcQd": "1/2",
+            "5c7cJhTd": "1",
+            "5cAcAhKh": "1",
+            "5cAcKdQd": "1",
+            "5s6c7dJd": "1"
+          },
+          "contrast_chips": "1083/70",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2h4h5c8h": "1",
+            "2h8dAcKs": "1",
+            "3c4h9hAd": "1",
+            "3s5h5sJs": "1",
+            "4c4d4h6d": "1",
+            "4h8hKhTd": "1",
+            "4s9sAcQc": "1",
+            "5c6cAcQd": "1/2",
+            "5h6c8d8h": "1",
+            "5h7d8sJh": "1",
+            "5h8hAdJd": "1"
+          },
+          "contrast_chips": "-1083/70",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2d4c8d8s": "1",
+            "2d6sQdTh": "1",
+            "2h5c7dKd": "1",
+            "3c4d9cAs": "1",
+            "3c5s6c9s": "1",
+            "3c9hJsKd": "1",
+            "3d3h9sJc": "1",
+            "3h4s7hJh": "1",
+            "4d6c7hQd": "1",
+            "5c6cAcQd": "1/2",
+            "5c7cJhTd": "1",
+            "5cAcAhKh": "1",
+            "5cAcKdQd": "1",
+            "5s6c7dJd": "1"
+          },
+          "contrast_chips": "1083/140",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2h4h5c8h": "1",
+            "2h8dAcKs": "1",
+            "3c4h9hAd": "1",
+            "3s5h5sJs": "1",
+            "4c4d4h6d": "1",
+            "4h8hKhTd": "1",
+            "4s9sAcQc": "1",
+            "5c6cAcQd": "1/2",
+            "5h6c8d8h": "1",
+            "5h7d8sJh": "1",
+            "5h8hAdJd": "1"
+          },
+          "contrast_chips": "-1083/140",
+          "dual_rate_price": "0"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2d4c8d8s": "1",
+            "2d6sQdTh": "1",
+            "2h5c7dKd": "1",
+            "3c4d9cAs": "1",
+            "3c5s6c9s": "1",
+            "3c9hJsKd": "1",
+            "3d3h9sJc": "1",
+            "3h4s7hJh": "1",
+            "4d6c7hQd": "1",
+            "5c6cAcQd": "1/2",
+            "5c7cJhTd": "1",
+            "5cAcAhKh": "1",
+            "5cAcKdQd": "1",
+            "5s6c7dJd": "1"
+          },
+          "contrast_chips": "3249/140",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2h4h5c8h": "1",
+            "2h8dAcKs": "1",
+            "3c4h9hAd": "1",
+            "3s5h5sJs": "1",
+            "4c4d4h6d": "1",
+            "4h8hKhTd": "1",
+            "4s9sAcQc": "1",
+            "5c6cAcQd": "1/2",
+            "5h6c8d8h": "1",
+            "5h7d8sJh": "1",
+            "5h8hAdJd": "1"
+          },
+          "contrast_chips": "-3249/140",
+          "dual_rate_price": "0"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2d4c8d8s": "1",
+            "2d6sQdTh": "1",
+            "2h5c7dKd": "1",
+            "3c4d9cAs": "1",
+            "3c5s6c9s": "1",
+            "3c9hJsKd": "1",
+            "3d3h9sJc": "1",
+            "3h4s7hJh": "1",
+            "4d6c7hQd": "1",
+            "5c6cAcQd": "1/2",
+            "5c7cJhTd": "1",
+            "5cAcAhKh": "1",
+            "5cAcKdQd": "1",
+            "5s6c7dJd": "1"
+          },
+          "contrast_chips": "35739/3500",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2h4h5c8h": "1",
+            "2h8dAcKs": "1",
+            "3c4h9hAd": "1",
+            "3s5h5sJs": "1",
+            "4c4d4h6d": "1",
+            "4h8hKhTd": "1",
+            "4s9sAcQc": "1",
+            "5c6cAcQd": "1/2",
+            "5h6c8d8h": "1",
+            "5h7d8sJh": "1",
+            "5h8hAdJd": "1"
+          },
+          "contrast_chips": "-35739/3500",
+          "dual_rate_price": "0"
+        }
+      }
+    },
+    "development-nut_full_house-family-1": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2d5c5hJs": "1",
+            "2d8c9dAd": "1",
+            "2s4s9sQh": "1",
+            "3c4s6cTh": "1",
+            "3c6d7d9d": "1",
+            "3h4h8sKh": "1",
+            "3s5c6cTs": "1",
+            "4d6d8dQh": "1",
+            "5c5s8cQh": "1",
+            "5h8sJhJs": "1",
+            "6d9dJsTc": "1",
+            "6h8cKhTd": "1",
+            "7hJdQhQs": "1"
+          },
+          "contrast_chips": "76/15",
+          "dual_rate_price": "152/15"
+        },
+        "minimum": {
+          "calls": {
+            "2c2s9sJc": "1",
+            "2c8cJcJd": "1",
+            "2d3h4dKc": "1",
+            "3d3s5hKc": "1",
+            "3h5d8sAc": "1",
+            "4h9hKcTh": "1",
+            "4s5sJcKs": "1",
+            "5h9d9sKc": "1",
+            "6d9cKcTs": "1",
+            "6h7sKcTd": "1",
+            "7h8cAcJs": "1"
+          },
+          "contrast_chips": "-76/15",
+          "dual_rate_price": "152/15"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2d5c5hJs": "1",
+            "2d8c9dAd": "1",
+            "2s4s9sQh": "1",
+            "3c4s6cTh": "1",
+            "3c6d7d9d": "1",
+            "3h4h8sKh": "1",
+            "3s5c6cTs": "1",
+            "4d6d8dQh": "1",
+            "5c5s8cQh": "1",
+            "5h8sJhJs": "1",
+            "6d9dJsTc": "1",
+            "6h8cKhTd": "1",
+            "7hJdQhQs": "1"
+          },
+          "contrast_chips": "38/15",
+          "dual_rate_price": "76/15"
+        },
+        "minimum": {
+          "calls": {
+            "2c2s9sJc": "1",
+            "2c8cJcJd": "1",
+            "2d3h4dKc": "1",
+            "3d3s5hKc": "1",
+            "3h5d8sAc": "1",
+            "4h9hKcTh": "1",
+            "4s5sJcKs": "1",
+            "5h9d9sKc": "1",
+            "6d9cKcTs": "1",
+            "6h7sKcTd": "1",
+            "7h8cAcJs": "1"
+          },
+          "contrast_chips": "-38/15",
+          "dual_rate_price": "76/15"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2d5c5hJs": "1",
+            "2d8c9dAd": "1",
+            "2s4s9sQh": "1",
+            "3c4s6cTh": "1",
+            "3c6d7d9d": "1",
+            "3h4h8sKh": "1",
+            "3s5c6cTs": "1",
+            "4d6d8dQh": "1",
+            "5c5s8cQh": "1",
+            "5h8sJhJs": "1",
+            "6d9dJsTc": "1",
+            "6h8cKhTd": "1",
+            "7hJdQhQs": "1"
+          },
+          "contrast_chips": "19/15",
+          "dual_rate_price": "38/15"
+        },
+        "minimum": {
+          "calls": {
+            "2c2s9sJc": "1",
+            "2c8cJcJd": "1",
+            "2d3h4dKc": "1",
+            "3d3s5hKc": "1",
+            "3h5d8sAc": "1",
+            "4h9hKcTh": "1",
+            "4s5sJcKs": "1",
+            "5h9d9sKc": "1",
+            "6d9cKcTs": "1",
+            "6h7sKcTd": "1",
+            "7h8cAcJs": "1"
+          },
+          "contrast_chips": "-19/15",
+          "dual_rate_price": "38/15"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2d5c5hJs": "1",
+            "2d8c9dAd": "1",
+            "2s4s9sQh": "1",
+            "3c4s6cTh": "1",
+            "3c6d7d9d": "1",
+            "3h4h8sKh": "1",
+            "3s5c6cTs": "1",
+            "4d6d8dQh": "1",
+            "5c5s8cQh": "1",
+            "5h8sJhJs": "1",
+            "6d9dJsTc": "1",
+            "6h8cKhTd": "1",
+            "7hJdQhQs": "1"
+          },
+          "contrast_chips": "19/5",
+          "dual_rate_price": "38/5"
+        },
+        "minimum": {
+          "calls": {
+            "2c2s9sJc": "1",
+            "2c8cJcJd": "1",
+            "2d3h4dKc": "1",
+            "3d3s5hKc": "1",
+            "3h5d8sAc": "1",
+            "4h9hKcTh": "1",
+            "4s5sJcKs": "1",
+            "5h9d9sKc": "1",
+            "6d9cKcTs": "1",
+            "6h7sKcTd": "1",
+            "7h8cAcJs": "1"
+          },
+          "contrast_chips": "-19/5",
+          "dual_rate_price": "38/5"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2d5c5hJs": "1",
+            "2d8c9dAd": "1",
+            "2s4s9sQh": "1",
+            "3c4s6cTh": "1",
+            "3c6d7d9d": "1",
+            "3h4h8sKh": "1",
+            "3s5c6cTs": "1",
+            "4d6d8dQh": "1",
+            "5c5s8cQh": "1",
+            "5h8sJhJs": "1",
+            "6d9dJsTc": "1",
+            "6h8cKhTd": "1",
+            "7hJdQhQs": "1"
+          },
+          "contrast_chips": "209/125",
+          "dual_rate_price": "418/125"
+        },
+        "minimum": {
+          "calls": {
+            "2c2s9sJc": "1",
+            "2c8cJcJd": "1",
+            "2d3h4dKc": "1",
+            "3d3s5hKc": "1",
+            "3h5d8sAc": "1",
+            "4h9hKcTh": "1",
+            "4s5sJcKs": "1",
+            "5h9d9sKc": "1",
+            "6d9cKcTs": "1",
+            "6h7sKcTd": "1",
+            "7h8cAcJs": "1"
+          },
+          "contrast_chips": "-209/125",
+          "dual_rate_price": "418/125"
+        }
+      }
+    },
+    "development-nut_full_house-family-2": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2d3cAsKs": "1",
+            "2dJhKhTs": "1",
+            "2h3h4sKh": "1",
+            "2s4d8sJs": "1",
+            "3c3d5hJs": "1",
+            "3h4c5c5h": "1",
+            "3s5c5sJc": "1",
+            "4c7c7hJd": "1",
+            "5d7s8cAd": "1",
+            "5sAhJcJs": "1",
+            "6c6d9sKc": "1",
+            "6c7h7sKc": "1",
+            "AdKdKhKs": "1"
+          },
+          "contrast_chips": "1675/78",
+          "dual_rate_price": "536/13"
+        },
+        "minimum": {
+          "calls": {
+            "2c4c9dAh": "1",
+            "2d3s4h7d": "1",
+            "2d7dKsTd": "1",
+            "2s3s6hJd": "1",
+            "3c3h6hQd": "1",
+            "3c7dAhQd": "1",
+            "3d3hKdTd": "1",
+            "3d4s5c6h": "1",
+            "3d5s6c7d": "1",
+            "4c4d9sTs": "1",
+            "8c9dAdKh": "1"
+          },
+          "contrast_chips": "-67/3",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2d3cAsKs": "1",
+            "2dJhKhTs": "1",
+            "2h3h4sKh": "1",
+            "2s4d8sJs": "1",
+            "3c3d5hJs": "1",
+            "3h4c5c5h": "1",
+            "3s5c5sJc": "1",
+            "4c7c7hJd": "1",
+            "5d7s8cAd": "1",
+            "5sAhJcJs": "1",
+            "6c6d9sKc": "1",
+            "6c7h7sKc": "1",
+            "AdKdKhKs": "1"
+          },
+          "contrast_chips": "67/6",
+          "dual_rate_price": "268/13"
+        },
+        "minimum": {
+          "calls": {
+            "2c4c9dAh": "1",
+            "2d3s4h7d": "1",
+            "2d7dKsTd": "1",
+            "2s3s6hJd": "1",
+            "3c3h6hQd": "1",
+            "3c7dAhQd": "1",
+            "3d3hKdTd": "1",
+            "3d4s5c6h": "1",
+            "3d5s6c7d": "1",
+            "4c4d9sTs": "1",
+            "8c9dAdKh": "1"
+          },
+          "contrast_chips": "-67/6",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2d3cAsKs": "1",
+            "2dJhKhTs": "1",
+            "2h3h4sKh": "1",
+            "2s4d8sJs": "1",
+            "3c3d5hJs": "1",
+            "3h4c5c5h": "1",
+            "3s5c5sJc": "1",
+            "4c7c7hJd": "1",
+            "5d7s8cAd": "1",
+            "5sAhJcJs": "1",
+            "6c6d9sKc": "1",
+            "6c7h7sKc": "1",
+            "AdKdKhKs": "1"
+          },
+          "contrast_chips": "469/78",
+          "dual_rate_price": "134/13"
+        },
+        "minimum": {
+          "calls": {
+            "2c4c9dAh": "1",
+            "2d3s4h7d": "1",
+            "2d7dKsTd": "1",
+            "2s3s6hJd": "1",
+            "3c3h6hQd": "1",
+            "3c7dAhQd": "1",
+            "3d3hKdTd": "1",
+            "3d4s5c6h": "1",
+            "3d5s6c7d": "1",
+            "4c4d9sTs": "1",
+            "8c9dAdKh": "1"
+          },
+          "contrast_chips": "-67/12",
+          "dual_rate_price": "0"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2d3cAsKs": "1",
+            "2dJhKhTs": "1",
+            "2h3h4sKh": "1",
+            "2s4d8sJs": "1",
+            "3c3d5hJs": "1",
+            "3h4c5c5h": "1",
+            "3s5c5sJc": "1",
+            "4c7c7hJd": "1",
+            "5d7s8cAd": "1",
+            "5sAhJcJs": "1",
+            "6c6d9sKc": "1",
+            "6c7h7sKc": "1",
+            "AdKdKhKs": "1"
+          },
+          "contrast_chips": "1273/78",
+          "dual_rate_price": "402/13"
+        },
+        "minimum": {
+          "calls": {
+            "2c4c9dAh": "1",
+            "2d3s4h7d": "1",
+            "2d7dKsTd": "1",
+            "2s3s6hJd": "1",
+            "3c3h6hQd": "1",
+            "3c7dAhQd": "1",
+            "3d3hKdTd": "1",
+            "3d4s5c6h": "1",
+            "3d5s6c7d": "1",
+            "4c4d9sTs": "1",
+            "8c9dAdKh": "1"
+          },
+          "contrast_chips": "-67/4",
+          "dual_rate_price": "0"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2d3cAsKs": "1",
+            "2dJhKhTs": "1",
+            "2h3h4sKh": "1",
+            "2s4d8sJs": "1",
+            "3c3d5hJs": "1",
+            "3h4c5c5h": "1",
+            "3s5c5sJc": "1",
+            "4c7c7hJd": "1",
+            "5d7s8cAd": "1",
+            "5sAhJcJs": "1",
+            "6c6d9sKc": "1",
+            "6c7h7sKc": "1",
+            "AdKdKhKs": "1"
+          },
+          "contrast_chips": "14941/1950",
+          "dual_rate_price": "4422/325"
+        },
+        "minimum": {
+          "calls": {
+            "2c4c9dAh": "1",
+            "2d3s4h7d": "1",
+            "2d7dKsTd": "1",
+            "2s3s6hJd": "1",
+            "3c3h6hQd": "1",
+            "3c7dAhQd": "1",
+            "3d3hKdTd": "1",
+            "3d4s5c6h": "1",
+            "3d5s6c7d": "1",
+            "4c4d9sTs": "1",
+            "8c9dAdKh": "1"
+          },
+          "contrast_chips": "-737/100",
+          "dual_rate_price": "0"
+        }
+      }
+    },
+    "development-nut_straight-family-1": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2c4dAsQh": "1",
+            "2h3c6h7s": "1",
+            "2s3s5h5s": "1",
+            "3c8d8sAc": "1",
+            "3s4c4dQd": "1",
+            "3sAcJcTs": "1",
+            "4c4d8cQs": "1",
+            "4d6s8sJc": "1",
+            "6hAcAsTs": "1",
+            "6s7h9dTs": "1",
+            "7cAcJdQh": "1",
+            "7dAcTdTs": "1",
+            "AcJdKhTh": "1"
+          },
+          "contrast_chips": "9309/533",
+          "dual_rate_price": "20880/533"
+        },
+        "minimum": {
+          "calls": {
+            "2c2h5d7c": "1",
+            "2d7sJhQs": "1",
+            "2s3s9cJd": "1",
+            "2s6c7s9c": "1",
+            "3sJhQcQs": "1",
+            "4c9cKcKs": "1",
+            "4s9d9hQc": "1",
+            "5s7cAsJh": "1",
+            "6s8dJdJh": "1",
+            "8h9cAcJh": "1",
+            "JhKsQdTd": "1"
+          },
+          "contrast_chips": "-8178/533",
+          "dual_rate_price": "20880/533"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2s3s5h5s": "1",
+            "3c8d8sAc": "1",
+            "3s4c4dQd": "1",
+            "3sAcJcTs": "1",
+            "4c4d8cQs": "1",
+            "4d6s8sJc": "1",
+            "6hAcAsTs": "1",
+            "6s7h9dTs": "1",
+            "7cAcJdQh": "1",
+            "7dAcTdTs": "1",
+            "AcJdKhTh": "1",
+            "JhKsQdTd": "1"
+          },
+          "contrast_chips": "9135/1066",
+          "dual_rate_price": "10440/533"
+        },
+        "minimum": {
+          "calls": {
+            "2c2h5d7c": "1",
+            "2c4dAsQh": "1",
+            "2d7sJhQs": "1",
+            "2h3c6h7s": "1",
+            "2s3s9cJd": "1",
+            "2s6c7s9c": "1",
+            "3sJhQcQs": "1",
+            "4c9cKcKs": "1",
+            "4s9d9hQc": "1",
+            "5s7cAsJh": "1",
+            "6s8dJdJh": "1",
+            "8h9cAcJh": "1"
+          },
+          "contrast_chips": "-9135/1066",
+          "dual_rate_price": "10440/533"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2s3s5h5s": "1",
+            "3c8d8sAc": "1",
+            "3s4c4dQd": "1",
+            "3sAcJcTs": "1",
+            "4c4d8cQs": "1",
+            "4d6s8sJc": "1",
+            "6hAcAsTs": "1",
+            "6s7h9dTs": "1",
+            "7cAcJdQh": "1",
+            "7dAcTdTs": "1",
+            "AcJdKhTh": "1",
+            "JhKsQdTd": "1"
+          },
+          "contrast_chips": "9135/2132",
+          "dual_rate_price": "5220/533"
+        },
+        "minimum": {
+          "calls": {
+            "2c2h5d7c": "1",
+            "2c4dAsQh": "1",
+            "2d7sJhQs": "1",
+            "2h3c6h7s": "1",
+            "2s3s9cJd": "1",
+            "2s6c7s9c": "1",
+            "3sJhQcQs": "1",
+            "4c9cKcKs": "1",
+            "4s9d9hQc": "1",
+            "5s7cAsJh": "1",
+            "6s8dJdJh": "1",
+            "8h9cAcJh": "1"
+          },
+          "contrast_chips": "-11397/2132",
+          "dual_rate_price": "5220/533"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2s3s5h5s": "1",
+            "3c8d8sAc": "1",
+            "3s4c4dQd": "1",
+            "3sAcJcTs": "1",
+            "4c4d8cQs": "1",
+            "4d6s8sJc": "1",
+            "6hAcAsTs": "1",
+            "6s7h9dTs": "1",
+            "7cAcJdQh": "1",
+            "7dAcTdTs": "1",
+            "AcJdKhTh": "1",
+            "JhKsQdTd": "1"
+          },
+          "contrast_chips": "27405/2132",
+          "dual_rate_price": "15660/533"
+        },
+        "minimum": {
+          "calls": {
+            "2c2h5d7c": "1",
+            "2c4dAsQh": "1",
+            "2d7sJhQs": "1",
+            "2h3c6h7s": "1",
+            "2s3s9cJd": "1",
+            "2s6c7s9c": "1",
+            "3sJhQcQs": "1",
+            "4c9cKcKs": "1",
+            "4s9d9hQc": "1",
+            "5s7cAsJh": "1",
+            "6s8dJdJh": "1",
+            "8h9cAcJh": "1"
+          },
+          "contrast_chips": "-25143/2132",
+          "dual_rate_price": "15660/533"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2s3s5h5s": "1",
+            "3c8d8sAc": "1",
+            "3s4c4dQd": "1",
+            "3sAcJcTs": "1",
+            "4c4d8cQs": "1",
+            "4d6s8sJc": "1",
+            "6hAcAsTs": "1",
+            "6s7h9dTs": "1",
+            "7cAcJdQh": "1",
+            "7dAcTdTs": "1",
+            "AcJdKhTh": "1",
+            "JhKsQdTd": "1"
+          },
+          "contrast_chips": "60291/10660",
+          "dual_rate_price": "34452/2665"
+        },
+        "minimum": {
+          "calls": {
+            "2c2h5d7c": "1",
+            "2c4dAsQh": "1",
+            "2d7sJhQs": "1",
+            "2h3c6h7s": "1",
+            "2s3s9cJd": "1",
+            "2s6c7s9c": "1",
+            "3sJhQcQs": "1",
+            "4c9cKcKs": "1",
+            "4s9d9hQc": "1",
+            "5s7cAsJh": "1",
+            "6s8dJdJh": "1",
+            "8h9cAcJh": "1"
+          },
+          "contrast_chips": "-339909/53300",
+          "dual_rate_price": "34452/2665"
+        }
+      }
+    },
+    "development-nut_straight-family-2": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "3h4s9sKs": "2/3",
+            "3s4c6sQc": "1",
+            "3s4c7sQh": "1",
+            "3s4s8cJh": "1",
+            "4d4s6sTs": "1",
+            "4d6cAhQc": "1",
+            "4d7c8dJd": "1",
+            "4d7dQcTs": "1",
+            "4s6d6hAh": "1",
+            "5c8hAhQc": "1",
+            "5h6s7cJh": "1",
+            "6d8cQhQs": "1"
+          },
+          "contrast_chips": "4624/175",
+          "dual_rate_price": "9248/175"
+        },
+        "minimum": {
+          "calls": {
+            "2d2s8s9c": "1",
+            "3d9dJcQs": "1",
+            "3h4s9sKs": "1/3",
+            "3h7d9cQs": "1",
+            "4c4s6hJc": "1",
+            "4c8s9cKc": "1",
+            "4h5h7sJd": "1",
+            "4s9c9sAd": "1",
+            "5h9cQcQs": "1",
+            "6h9cQcTs": "1",
+            "7s9sJcTc": "1",
+            "8d9cAdJs": "1",
+            "AcJcQdQh": "1"
+          },
+          "contrast_chips": "-4624/175",
+          "dual_rate_price": "9248/175"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "3h4s9sKs": "2/3",
+            "3s4c6sQc": "1",
+            "3s4c7sQh": "1",
+            "3s4s8cJh": "1",
+            "4d4s6sTs": "1",
+            "4d6cAhQc": "1",
+            "4d7c8dJd": "1",
+            "4d7dQcTs": "1",
+            "4s6d6hAh": "1",
+            "5c8hAhQc": "1",
+            "5h6s7cJh": "1",
+            "6d8cQhQs": "1"
+          },
+          "contrast_chips": "2312/175",
+          "dual_rate_price": "4624/175"
+        },
+        "minimum": {
+          "calls": {
+            "2d2s8s9c": "1",
+            "3d9dJcQs": "1",
+            "3h4s9sKs": "1/3",
+            "3h7d9cQs": "1",
+            "4c4s6hJc": "1",
+            "4c8s9cKc": "1",
+            "4h5h7sJd": "1",
+            "4s9c9sAd": "1",
+            "5h9cQcQs": "1",
+            "6h9cQcTs": "1",
+            "7s9sJcTc": "1",
+            "8d9cAdJs": "1",
+            "AcJcQdQh": "1"
+          },
+          "contrast_chips": "-2312/175",
+          "dual_rate_price": "4624/175"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "3h4s9sKs": "2/3",
+            "3s4c6sQc": "1",
+            "3s4c7sQh": "1",
+            "3s4s8cJh": "1",
+            "4d4s6sTs": "1",
+            "4d6cAhQc": "1",
+            "4d7c8dJd": "1",
+            "4d7dQcTs": "1",
+            "4s6d6hAh": "1",
+            "5c8hAhQc": "1",
+            "5h6s7cJh": "1",
+            "6d8cQhQs": "1"
+          },
+          "contrast_chips": "1156/175",
+          "dual_rate_price": "2312/175"
+        },
+        "minimum": {
+          "calls": {
+            "2d2s8s9c": "1",
+            "3d9dJcQs": "1",
+            "3h4s9sKs": "1/3",
+            "3h7d9cQs": "1",
+            "4c4s6hJc": "1",
+            "4c8s9cKc": "1",
+            "4h5h7sJd": "1",
+            "4s9c9sAd": "1",
+            "5h9cQcQs": "1",
+            "6h9cQcTs": "1",
+            "7s9sJcTc": "1",
+            "8d9cAdJs": "1",
+            "AcJcQdQh": "1"
+          },
+          "contrast_chips": "-1156/175",
+          "dual_rate_price": "2312/175"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "3h4s9sKs": "2/3",
+            "3s4c6sQc": "1",
+            "3s4c7sQh": "1",
+            "3s4s8cJh": "1",
+            "4d4s6sTs": "1",
+            "4d6cAhQc": "1",
+            "4d7c8dJd": "1",
+            "4d7dQcTs": "1",
+            "4s6d6hAh": "1",
+            "5c8hAhQc": "1",
+            "5h6s7cJh": "1",
+            "6d8cQhQs": "1"
+          },
+          "contrast_chips": "3468/175",
+          "dual_rate_price": "6936/175"
+        },
+        "minimum": {
+          "calls": {
+            "2d2s8s9c": "1",
+            "3d9dJcQs": "1",
+            "3h4s9sKs": "1/3",
+            "3h7d9cQs": "1",
+            "4c4s6hJc": "1",
+            "4c8s9cKc": "1",
+            "4h5h7sJd": "1",
+            "4s9c9sAd": "1",
+            "5h9cQcQs": "1",
+            "6h9cQcTs": "1",
+            "7s9sJcTc": "1",
+            "8d9cAdJs": "1",
+            "AcJcQdQh": "1"
+          },
+          "contrast_chips": "-3468/175",
+          "dual_rate_price": "6936/175"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "3h4s9sKs": "2/3",
+            "3s4c6sQc": "1",
+            "3s4c7sQh": "1",
+            "3s4s8cJh": "1",
+            "4d4s6sTs": "1",
+            "4d6cAhQc": "1",
+            "4d7c8dJd": "1",
+            "4d7dQcTs": "1",
+            "4s6d6hAh": "1",
+            "5c8hAhQc": "1",
+            "5h6s7cJh": "1",
+            "6d8cQhQs": "1"
+          },
+          "contrast_chips": "38148/4375",
+          "dual_rate_price": "76296/4375"
+        },
+        "minimum": {
+          "calls": {
+            "2d2s8s9c": "1",
+            "3d9dJcQs": "1",
+            "3h4s9sKs": "1/3",
+            "3h7d9cQs": "1",
+            "4c4s6hJc": "1",
+            "4c8s9cKc": "1",
+            "4h5h7sJd": "1",
+            "4s9c9sAd": "1",
+            "5h9cQcQs": "1",
+            "6h9cQcTs": "1",
+            "7s9sJcTc": "1",
+            "8d9cAdJs": "1",
+            "AcJcQdQh": "1"
+          },
+          "contrast_chips": "-38148/4375",
+          "dual_rate_price": "76296/4375"
+        }
+      }
+    },
+    "development-quads_high_call_removal-family-1": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2h4h7hAd": "1",
+            "2h5h7d7h": "1",
+            "3d5d7s8h": "1",
+            "3s4h7cAd": "1",
+            "4d4s7s8h": "1",
+            "5d7d8c9c": "1",
+            "5d8sAcTh": "1",
+            "5hJdKcTh": "1",
+            "5s7h9hJs": "1",
+            "6c7d9sAs": "1",
+            "6s8s9dJs": "1",
+            "8h9sAcQs": "1"
+          },
+          "contrast_chips": "402/17",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2h4cAcJd": "1",
+            "2h8c9cQs": "1",
+            "2s3h4cTc": "1",
+            "3h4c4dJs": "1",
+            "3hAcJsKh": "1",
+            "3s9d9sTd": "1",
+            "4c5c8cQs": "1",
+            "4c7h9hAh": "1",
+            "5c5d9hKh": "1",
+            "5c5hJcQs": "1",
+            "6d8c9dTd": "1",
+            "6s7hJcQs": "1"
+          },
+          "contrast_chips": "-402/17",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2h4h7hAd": "1",
+            "2h5h7d7h": "1",
+            "3d5d7s8h": "1",
+            "3s4h7cAd": "1",
+            "4d4s7s8h": "1",
+            "5d7d8c9c": "1",
+            "5d8sAcTh": "1",
+            "5hJdKcTh": "1",
+            "5s7h9hJs": "1",
+            "6c7d9sAs": "1",
+            "6s8s9dJs": "1",
+            "8h9sAcQs": "1"
+          },
+          "contrast_chips": "201/17",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2h4cAcJd": "1",
+            "2h8c9cQs": "1",
+            "2s3h4cTc": "1",
+            "3h4c4dJs": "1",
+            "3hAcJsKh": "1",
+            "3s9d9sTd": "1",
+            "4c5c8cQs": "1",
+            "4c7h9hAh": "1",
+            "5c5d9hKh": "1",
+            "5c5hJcQs": "1",
+            "6d8c9dTd": "1",
+            "6s7hJcQs": "1"
+          },
+          "contrast_chips": "-201/17",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2h4h7hAd": "1",
+            "2h5h7d7h": "1",
+            "3d5d7s8h": "1",
+            "3s4h7cAd": "1",
+            "4d4s7s8h": "1",
+            "5d7d8c9c": "1",
+            "5d8sAcTh": "1",
+            "5hJdKcTh": "1",
+            "5s7h9hJs": "1",
+            "6c7d9sAs": "1",
+            "6s8s9dJs": "1",
+            "8h9sAcQs": "1"
+          },
+          "contrast_chips": "201/34",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2h4cAcJd": "1",
+            "2h8c9cQs": "1",
+            "2s3h4cTc": "1",
+            "3h4c4dJs": "1",
+            "3hAcJsKh": "1",
+            "3s9d9sTd": "1",
+            "4c5c8cQs": "1",
+            "4c7h9hAh": "1",
+            "5c5d9hKh": "1",
+            "5c5hJcQs": "1",
+            "6d8c9dTd": "1",
+            "6s7hJcQs": "1"
+          },
+          "contrast_chips": "-201/34",
+          "dual_rate_price": "0"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2h4h7hAd": "1",
+            "2h5h7d7h": "1",
+            "3d5d7s8h": "1",
+            "3s4h7cAd": "1",
+            "4d4s7s8h": "1",
+            "5d7d8c9c": "1",
+            "5d8sAcTh": "1",
+            "5hJdKcTh": "1",
+            "5s7h9hJs": "1",
+            "6c7d9sAs": "1",
+            "6s8s9dJs": "1",
+            "8h9sAcQs": "1"
+          },
+          "contrast_chips": "603/34",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2h4cAcJd": "1",
+            "2h8c9cQs": "1",
+            "2s3h4cTc": "1",
+            "3h4c4dJs": "1",
+            "3hAcJsKh": "1",
+            "3s9d9sTd": "1",
+            "4c5c8cQs": "1",
+            "4c7h9hAh": "1",
+            "5c5d9hKh": "1",
+            "5c5hJcQs": "1",
+            "6d8c9dTd": "1",
+            "6s7hJcQs": "1"
+          },
+          "contrast_chips": "-603/34",
+          "dual_rate_price": "0"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2h4h7hAd": "1",
+            "2h5h7d7h": "1",
+            "3d5d7s8h": "1",
+            "3s4h7cAd": "1",
+            "4d4s7s8h": "1",
+            "5d7d8c9c": "1",
+            "5d8sAcTh": "1",
+            "5hJdKcTh": "1",
+            "5s7h9hJs": "1",
+            "6c7d9sAs": "1",
+            "6s8s9dJs": "1",
+            "8h9sAcQs": "1"
+          },
+          "contrast_chips": "6633/850",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2h4cAcJd": "1",
+            "2h8c9cQs": "1",
+            "2s3h4cTc": "1",
+            "3h4c4dJs": "1",
+            "3hAcJsKh": "1",
+            "3s9d9sTd": "1",
+            "4c5c8cQs": "1",
+            "4c7h9hAh": "1",
+            "5c5d9hKh": "1",
+            "5c5hJcQs": "1",
+            "6d8c9dTd": "1",
+            "6s7hJcQs": "1"
+          },
+          "contrast_chips": "-6633/850",
+          "dual_rate_price": "0"
+        }
+      }
+    },
+    "development-quads_high_call_removal-family-2": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "3c8c9c9h": "1",
+            "3d5c5h5s": "1",
+            "3h9cKcTd": "1",
+            "3s7cQsTs": "1",
+            "4c9sTdTh": "1",
+            "4d9hJdTs": "1",
+            "4h5s6h7h": "1",
+            "5c5sJsTs": "1",
+            "6d6h7c9d": "1",
+            "7c7d8cJh": "1",
+            "7c8dJsQc": "1",
+            "7c9dKhQd": "1"
+          },
+          "contrast_chips": "160/9",
+          "dual_rate_price": "320/9"
+        },
+        "minimum": {
+          "calls": {
+            "2s3s6sJh": "1",
+            "2s5c6h8c": "1",
+            "2s6s8sJd": "1",
+            "2s7d7hKh": "1",
+            "2s8h9dQs": "1",
+            "4c8hJhQd": "1",
+            "4cJsKdKs": "1",
+            "4d7dAsKh": "1",
+            "4s6h6sKh": "1",
+            "6d6s8cKh": "1",
+            "6h7cAsJd": "1",
+            "7h8hJdTh": "1"
+          },
+          "contrast_chips": "-160/9",
+          "dual_rate_price": "320/9"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "3c8c9c9h": "1",
+            "3d5c5h5s": "1",
+            "3h9cKcTd": "1",
+            "3s7cQsTs": "1",
+            "4c9sTdTh": "1",
+            "4d9hJdTs": "1",
+            "4h5s6h7h": "1",
+            "5c5sJsTs": "1",
+            "6d6h7c9d": "1",
+            "7c7d8cJh": "1",
+            "7c8dJsQc": "1",
+            "7c9dKhQd": "1"
+          },
+          "contrast_chips": "80/9",
+          "dual_rate_price": "160/9"
+        },
+        "minimum": {
+          "calls": {
+            "2s3s6sJh": "1",
+            "2s5c6h8c": "1",
+            "2s6s8sJd": "1",
+            "2s7d7hKh": "1",
+            "2s8h9dQs": "1",
+            "4c8hJhQd": "1",
+            "4cJsKdKs": "1",
+            "4d7dAsKh": "1",
+            "4s6h6sKh": "1",
+            "6d6s8cKh": "1",
+            "6h7cAsJd": "1",
+            "7h8hJdTh": "1"
+          },
+          "contrast_chips": "-80/9",
+          "dual_rate_price": "160/9"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "3c8c9c9h": "1",
+            "3d5c5h5s": "1",
+            "3h9cKcTd": "1",
+            "3s7cQsTs": "1",
+            "4c9sTdTh": "1",
+            "4d9hJdTs": "1",
+            "4h5s6h7h": "1",
+            "5c5sJsTs": "1",
+            "6d6h7c9d": "1",
+            "7c7d8cJh": "1",
+            "7c8dJsQc": "1",
+            "7c9dKhQd": "1"
+          },
+          "contrast_chips": "40/9",
+          "dual_rate_price": "80/9"
+        },
+        "minimum": {
+          "calls": {
+            "2s3s6sJh": "1",
+            "2s5c6h8c": "1",
+            "2s6s8sJd": "1",
+            "2s7d7hKh": "1",
+            "2s8h9dQs": "1",
+            "4c8hJhQd": "1",
+            "4cJsKdKs": "1",
+            "4d7dAsKh": "1",
+            "4s6h6sKh": "1",
+            "6d6s8cKh": "1",
+            "6h7cAsJd": "1",
+            "7h8hJdTh": "1"
+          },
+          "contrast_chips": "-40/9",
+          "dual_rate_price": "80/9"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "3c8c9c9h": "1",
+            "3d5c5h5s": "1",
+            "3h9cKcTd": "1",
+            "3s7cQsTs": "1",
+            "4c9sTdTh": "1",
+            "4d9hJdTs": "1",
+            "4h5s6h7h": "1",
+            "5c5sJsTs": "1",
+            "6d6h7c9d": "1",
+            "7c7d8cJh": "1",
+            "7c8dJsQc": "1",
+            "7c9dKhQd": "1"
+          },
+          "contrast_chips": "40/3",
+          "dual_rate_price": "80/3"
+        },
+        "minimum": {
+          "calls": {
+            "2s3s6sJh": "1",
+            "2s5c6h8c": "1",
+            "2s6s8sJd": "1",
+            "2s7d7hKh": "1",
+            "2s8h9dQs": "1",
+            "4c8hJhQd": "1",
+            "4cJsKdKs": "1",
+            "4d7dAsKh": "1",
+            "4s6h6sKh": "1",
+            "6d6s8cKh": "1",
+            "6h7cAsJd": "1",
+            "7h8hJdTh": "1"
+          },
+          "contrast_chips": "-40/3",
+          "dual_rate_price": "80/3"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "3c8c9c9h": "1",
+            "3d5c5h5s": "1",
+            "3h9cKcTd": "1",
+            "3s7cQsTs": "1",
+            "4c9sTdTh": "1",
+            "4d9hJdTs": "1",
+            "4h5s6h7h": "1",
+            "5c5sJsTs": "1",
+            "6d6h7c9d": "1",
+            "7c7d8cJh": "1",
+            "7c8dJsQc": "1",
+            "7c9dKhQd": "1"
+          },
+          "contrast_chips": "88/15",
+          "dual_rate_price": "176/15"
+        },
+        "minimum": {
+          "calls": {
+            "2s3s6sJh": "1",
+            "2s5c6h8c": "1",
+            "2s6s8sJd": "1",
+            "2s7d7hKh": "1",
+            "2s8h9dQs": "1",
+            "4c8hJhQd": "1",
+            "4cJsKdKs": "1",
+            "4d7dAsKh": "1",
+            "4s6h6sKh": "1",
+            "6d6s8cKh": "1",
+            "6h7cAsJd": "1",
+            "7h8hJdTh": "1"
+          },
+          "contrast_chips": "-88/15",
+          "dual_rate_price": "176/15"
+        }
+      }
+    },
+    "development-quads_low_call_removal-family-1": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2h3c4d6s": "1",
+            "2s4h6h8s": "1",
+            "2s4h7sQd": "1",
+            "3c3d4s6s": "1",
+            "3c6c8c8d": "1",
+            "3d5d8sJc": "1",
+            "4h5h6c9d": "1",
+            "4h5h8s9s": "1",
+            "4sJsKsQd": "1",
+            "5d6c7sKc": "1",
+            "6h9c9dAs": "1",
+            "8h8sAdJh": "1"
+          },
+          "contrast_chips": "27404/1305",
+          "dual_rate_price": "15872/435"
+        },
+        "minimum": {
+          "calls": {
+            "2c6c8dQh": "1",
+            "2cJcJdQh": "1",
+            "2d2s6s8c": "1",
+            "3c3h3s6d": "1",
+            "5h6c9hJd": "1",
+            "5h6d7h9h": "1",
+            "5h6d7hJc": "1",
+            "5s6hJdKc": "1",
+            "6d7s9dAh": "1",
+            "7hJdJhJs": "1",
+            "8d9dJdTs": "1",
+            "AdJcJdQd": "1"
+          },
+          "contrast_chips": "-27404/1305",
+          "dual_rate_price": "15872/435"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2h3c4d6s": "1",
+            "2s4h6h8s": "1",
+            "2s4h7sQd": "1",
+            "3c3d4s6s": "1",
+            "3c6c8c8d": "1",
+            "3d5d8sJc": "1",
+            "4h5h6c9d": "1",
+            "4h5h8s9s": "1",
+            "4sJsKsQd": "1",
+            "5d6c7sKc": "1",
+            "6h9c9dAs": "1",
+            "8h8sAdJh": "1"
+          },
+          "contrast_chips": "13702/1305",
+          "dual_rate_price": "7936/435"
+        },
+        "minimum": {
+          "calls": {
+            "2c6c8dQh": "1",
+            "2cJcJdQh": "1",
+            "2d2s6s8c": "1",
+            "3c3h3s6d": "1",
+            "5h6c9hJd": "1",
+            "5h6d7h9h": "1",
+            "5h6d7hJc": "1",
+            "5s6hJdKc": "1",
+            "6d7s9dAh": "1",
+            "7hJdJhJs": "1",
+            "8d9dJdTs": "1",
+            "AdJcJdQd": "1"
+          },
+          "contrast_chips": "-13702/1305",
+          "dual_rate_price": "7936/435"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2h3c4d6s": "1",
+            "2s4h6h8s": "1",
+            "2s4h7sQd": "1",
+            "3c3d4s6s": "1",
+            "3c6c8c8d": "1",
+            "3d5d8sJc": "1",
+            "4h5h6c9d": "1",
+            "4h5h8s9s": "1",
+            "4sJsKsQd": "1",
+            "5d6c7sKc": "1",
+            "6h9c9dAs": "1",
+            "8h8sAdJh": "1"
+          },
+          "contrast_chips": "6851/1305",
+          "dual_rate_price": "3968/435"
+        },
+        "minimum": {
+          "calls": {
+            "2c6c8dQh": "1",
+            "2cJcJdQh": "1",
+            "2d2s6s8c": "1",
+            "3c3h3s6d": "1",
+            "5h6c9hJd": "1",
+            "5h6d7h9h": "1",
+            "5h6d7hJc": "1",
+            "5s6hJdKc": "1",
+            "6d7s9dAh": "1",
+            "7hJdJhJs": "1",
+            "8d9dJdTs": "1",
+            "AdJcJdQd": "1"
+          },
+          "contrast_chips": "-6851/1305",
+          "dual_rate_price": "3968/435"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2h3c4d6s": "1",
+            "2s4h6h8s": "1",
+            "2s4h7sQd": "1",
+            "3c3d4s6s": "1",
+            "3c6c8c8d": "1",
+            "3d5d8sJc": "1",
+            "4h5h6c9d": "1",
+            "4h5h8s9s": "1",
+            "4sJsKsQd": "1",
+            "5d6c7sKc": "1",
+            "6h9c9dAs": "1",
+            "8h8sAdJh": "1"
+          },
+          "contrast_chips": "6851/435",
+          "dual_rate_price": "3968/145"
+        },
+        "minimum": {
+          "calls": {
+            "2c6c8dQh": "1",
+            "2cJcJdQh": "1",
+            "2d2s6s8c": "1",
+            "3c3h3s6d": "1",
+            "5h6c9hJd": "1",
+            "5h6d7h9h": "1",
+            "5h6d7hJc": "1",
+            "5s6hJdKc": "1",
+            "6d7s9dAh": "1",
+            "7hJdJhJs": "1",
+            "8d9dJdTs": "1",
+            "AdJcJdQd": "1"
+          },
+          "contrast_chips": "-6851/435",
+          "dual_rate_price": "3968/145"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2h3c4d6s": "1",
+            "2s4h6h8s": "1",
+            "2s4h7sQd": "1",
+            "3c3d4s6s": "1",
+            "3c6c8c8d": "1",
+            "3d5d8sJc": "1",
+            "4h5h6c9d": "1",
+            "4h5h8s9s": "1",
+            "4sJsKsQd": "1",
+            "5d6c7sKc": "1",
+            "6h9c9dAs": "1",
+            "8h8sAdJh": "1"
+          },
+          "contrast_chips": "75361/10875",
+          "dual_rate_price": "43648/3625"
+        },
+        "minimum": {
+          "calls": {
+            "2c6c8dQh": "1",
+            "2cJcJdQh": "1",
+            "2d2s6s8c": "1",
+            "3c3h3s6d": "1",
+            "5h6c9hJd": "1",
+            "5h6d7h9h": "1",
+            "5h6d7hJc": "1",
+            "5s6hJdKc": "1",
+            "6d7s9dAh": "1",
+            "7hJdJhJs": "1",
+            "8d9dJdTs": "1",
+            "AdJcJdQd": "1"
+          },
+          "contrast_chips": "-75361/10875",
+          "dual_rate_price": "43648/3625"
+        }
+      }
+    },
+    "development-quads_low_call_removal-family-2": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2h6h6s7c": "1/2",
+            "3c5d9d9h": "1",
+            "3d7dAcTs": "1",
+            "3h5s8sJh": "1",
+            "4hAdKhTc": "1",
+            "5c6s8cTs": "1",
+            "5c7s8cJc": "1",
+            "5s8hAcJc": "1",
+            "6c6sAsKs": "1",
+            "6c7c8d8s": "1",
+            "6c9sAhAs": "1",
+            "6h7cAcJs": "1",
+            "7d8s9cTc": "1",
+            "8c9hAdTs": "1"
+          },
+          "contrast_chips": "6120/287",
+          "dual_rate_price": "11232/287"
+        },
+        "minimum": {
+          "calls": {
+            "2c8d8sKc": "1",
+            "2d3d8hKs": "1",
+            "2h3d4sTh": "1",
+            "2h3sJcTh": "1",
+            "2h6h6s7c": "1/2",
+            "3s5h7cAd": "1",
+            "3s5h7sKh": "1",
+            "3s6h9cAs": "1",
+            "5h8sAsTh": "1",
+            "6c9dAdQs": "1",
+            "7h8dJsTd": "1"
+          },
+          "contrast_chips": "-6120/287",
+          "dual_rate_price": "11232/287"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2h6h6s7c": "1/2",
+            "3c5d9d9h": "1",
+            "3d7dAcTs": "1",
+            "3h5s8sJh": "1",
+            "4hAdKhTc": "1",
+            "5c6s8cTs": "1",
+            "5c7s8cJc": "1",
+            "5s8hAcJc": "1",
+            "6c6sAsKs": "1",
+            "6c7c8d8s": "1",
+            "6c9sAhAs": "1",
+            "6h7cAcJs": "1",
+            "7d8s9cTc": "1",
+            "8c9hAdTs": "1"
+          },
+          "contrast_chips": "3060/287",
+          "dual_rate_price": "5616/287"
+        },
+        "minimum": {
+          "calls": {
+            "2c8d8sKc": "1",
+            "2d3d8hKs": "1",
+            "2h3d4sTh": "1",
+            "2h3sJcTh": "1",
+            "2h6h6s7c": "1/2",
+            "3s5h7cAd": "1",
+            "3s5h7sKh": "1",
+            "3s6h9cAs": "1",
+            "5h8sAsTh": "1",
+            "6c9dAdQs": "1",
+            "7h8dJsTd": "1"
+          },
+          "contrast_chips": "-3060/287",
+          "dual_rate_price": "5616/287"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2h6h6s7c": "1/2",
+            "3c5d9d9h": "1",
+            "3d7dAcTs": "1",
+            "3h5s8sJh": "1",
+            "4hAdKhTc": "1",
+            "5c6s8cTs": "1",
+            "5c7s8cJc": "1",
+            "5s8hAcJc": "1",
+            "6c6sAsKs": "1",
+            "6c7c8d8s": "1",
+            "6c9sAhAs": "1",
+            "6h7cAcJs": "1",
+            "7d8s9cTc": "1",
+            "8c9hAdTs": "1"
+          },
+          "contrast_chips": "1530/287",
+          "dual_rate_price": "2808/287"
+        },
+        "minimum": {
+          "calls": {
+            "2c8d8sKc": "1",
+            "2d3d8hKs": "1",
+            "2h3d4sTh": "1",
+            "2h3sJcTh": "1",
+            "2h6h6s7c": "1/2",
+            "3s5h7cAd": "1",
+            "3s5h7sKh": "1",
+            "3s6h9cAs": "1",
+            "5h8sAsTh": "1",
+            "6c9dAdQs": "1",
+            "7h8dJsTd": "1"
+          },
+          "contrast_chips": "-1530/287",
+          "dual_rate_price": "2808/287"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2h6h6s7c": "1/2",
+            "3c5d9d9h": "1",
+            "3d7dAcTs": "1",
+            "3h5s8sJh": "1",
+            "4hAdKhTc": "1",
+            "5c6s8cTs": "1",
+            "5c7s8cJc": "1",
+            "5s8hAcJc": "1",
+            "6c6sAsKs": "1",
+            "6c7c8d8s": "1",
+            "6c9sAhAs": "1",
+            "6h7cAcJs": "1",
+            "7d8s9cTc": "1",
+            "8c9hAdTs": "1"
+          },
+          "contrast_chips": "4590/287",
+          "dual_rate_price": "8424/287"
+        },
+        "minimum": {
+          "calls": {
+            "2c8d8sKc": "1",
+            "2d3d8hKs": "1",
+            "2h3d4sTh": "1",
+            "2h3sJcTh": "1",
+            "2h6h6s7c": "1/2",
+            "3s5h7cAd": "1",
+            "3s5h7sKh": "1",
+            "3s6h9cAs": "1",
+            "5h8sAsTh": "1",
+            "6c9dAdQs": "1",
+            "7h8dJsTd": "1"
+          },
+          "contrast_chips": "-4590/287",
+          "dual_rate_price": "8424/287"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2h6h6s7c": "1/2",
+            "3c5d9d9h": "1",
+            "3d7dAcTs": "1",
+            "3h5s8sJh": "1",
+            "4hAdKhTc": "1",
+            "5c6s8cTs": "1",
+            "5c7s8cJc": "1",
+            "5s8hAcJc": "1",
+            "6c6sAsKs": "1",
+            "6c7c8d8s": "1",
+            "6c9sAhAs": "1",
+            "6h7cAcJs": "1",
+            "7d8s9cTc": "1",
+            "8c9hAdTs": "1"
+          },
+          "contrast_chips": "10098/1435",
+          "dual_rate_price": "92664/7175"
+        },
+        "minimum": {
+          "calls": {
+            "2c8d8sKc": "1",
+            "2d3d8hKs": "1",
+            "2h3d4sTh": "1",
+            "2h3sJcTh": "1",
+            "2h6h6s7c": "1/2",
+            "3s5h7cAd": "1",
+            "3s5h7sKh": "1",
+            "3s6h9cAs": "1",
+            "5h8sAsTh": "1",
+            "6c9dAdQs": "1",
+            "7h8dJsTd": "1"
+          },
+          "contrast_chips": "-10098/1435",
+          "dual_rate_price": "92664/7175"
+        }
+      }
+    },
+    "development-straight_flush-family-1": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2d2s6sAh": "1",
+            "2s5d6dAd": "1",
+            "2s5h6hJh": "1",
+            "2s6cQcQd": "1",
+            "3s4hKhQc": "1",
+            "5c6d7dAd": "1",
+            "5c8dJdJh": "1",
+            "5dJdQdQh": "1",
+            "5s6h9hJh": "1",
+            "6s7s9dKh": "1",
+            "8c8dAdTh": "1",
+            "8dJhKhQs": "2/3"
+          },
+          "contrast_chips": "552/19",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5c7cKh": "1",
+            "2d3h6dJc": "1",
+            "2d9hAhJc": "1",
+            "2s5d6hQs": "1",
+            "2s8d9dKs": "1",
+            "3h5d7cAc": "1",
+            "4d4s5hJc": "1",
+            "4h7cKcKd": "1",
+            "6cQhQsTc": "1",
+            "6dAcAsKs": "1",
+            "6s7c8hQd": "1",
+            "8dJhKhQs": "1/3",
+            "9dJcQcTd": "1"
+          },
+          "contrast_chips": "-552/19",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2d2s6sAh": "1",
+            "2s5d6dAd": "1",
+            "2s5h6hJh": "1",
+            "2s6cQcQd": "1",
+            "3s4hKhQc": "1",
+            "5c6d7dAd": "1",
+            "5c8dJdJh": "1",
+            "5dJdQdQh": "1",
+            "5s6h9hJh": "1",
+            "6s7s9dKh": "1",
+            "8c8dAdTh": "1",
+            "8dJhKhQs": "2/3"
+          },
+          "contrast_chips": "276/19",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5c7cKh": "1",
+            "2d3h6dJc": "1",
+            "2d9hAhJc": "1",
+            "2s5d6hQs": "1",
+            "2s8d9dKs": "1",
+            "3h5d7cAc": "1",
+            "4d4s5hJc": "1",
+            "4h7cKcKd": "1",
+            "6cQhQsTc": "1",
+            "6dAcAsKs": "1",
+            "6s7c8hQd": "1",
+            "8dJhKhQs": "1/3",
+            "9dJcQcTd": "1"
+          },
+          "contrast_chips": "-276/19",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2d2s6sAh": "1",
+            "2s5d6dAd": "1",
+            "2s5h6hJh": "1",
+            "2s6cQcQd": "1",
+            "3s4hKhQc": "1",
+            "5c6d7dAd": "1",
+            "5c8dJdJh": "1",
+            "5dJdQdQh": "1",
+            "5s6h9hJh": "1",
+            "6s7s9dKh": "1",
+            "8c8dAdTh": "1",
+            "8dJhKhQs": "2/3"
+          },
+          "contrast_chips": "138/19",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5c7cKh": "1",
+            "2d3h6dJc": "1",
+            "2d9hAhJc": "1",
+            "2s5d6hQs": "1",
+            "2s8d9dKs": "1",
+            "3h5d7cAc": "1",
+            "4d4s5hJc": "1",
+            "4h7cKcKd": "1",
+            "6cQhQsTc": "1",
+            "6dAcAsKs": "1",
+            "6s7c8hQd": "1",
+            "8dJhKhQs": "1/3",
+            "9dJcQcTd": "1"
+          },
+          "contrast_chips": "-138/19",
+          "dual_rate_price": "0"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2d2s6sAh": "1",
+            "2s5d6dAd": "1",
+            "2s5h6hJh": "1",
+            "2s6cQcQd": "1",
+            "3s4hKhQc": "1",
+            "5c6d7dAd": "1",
+            "5c8dJdJh": "1",
+            "5dJdQdQh": "1",
+            "5s6h9hJh": "1",
+            "6s7s9dKh": "1",
+            "8c8dAdTh": "1",
+            "8dJhKhQs": "2/3"
+          },
+          "contrast_chips": "414/19",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5c7cKh": "1",
+            "2d3h6dJc": "1",
+            "2d9hAhJc": "1",
+            "2s5d6hQs": "1",
+            "2s8d9dKs": "1",
+            "3h5d7cAc": "1",
+            "4d4s5hJc": "1",
+            "4h7cKcKd": "1",
+            "6cQhQsTc": "1",
+            "6dAcAsKs": "1",
+            "6s7c8hQd": "1",
+            "8dJhKhQs": "1/3",
+            "9dJcQcTd": "1"
+          },
+          "contrast_chips": "-414/19",
+          "dual_rate_price": "0"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2d2s6sAh": "1",
+            "2s5d6dAd": "1",
+            "2s5h6hJh": "1",
+            "2s6cQcQd": "1",
+            "3s4hKhQc": "1",
+            "5c6d7dAd": "1",
+            "5c8dJdJh": "1",
+            "5dJdQdQh": "1",
+            "5s6h9hJh": "1",
+            "6s7s9dKh": "1",
+            "8c8dAdTh": "1",
+            "8dJhKhQs": "2/3"
+          },
+          "contrast_chips": "4554/475",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5c7cKh": "1",
+            "2d3h6dJc": "1",
+            "2d9hAhJc": "1",
+            "2s5d6hQs": "1",
+            "2s8d9dKs": "1",
+            "3h5d7cAc": "1",
+            "4d4s5hJc": "1",
+            "4h7cKcKd": "1",
+            "6cQhQsTc": "1",
+            "6dAcAsKs": "1",
+            "6s7c8hQd": "1",
+            "8dJhKhQs": "1/3",
+            "9dJcQcTd": "1"
+          },
+          "contrast_chips": "-4554/475",
+          "dual_rate_price": "0"
+        }
+      }
+    },
+    "development-straight_flush-family-2": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2c2d5cTc": "1/2",
+            "2c2h4sTc": "1",
+            "2c8sAsJc": "1",
+            "2d3s4d6d": "1",
+            "2d8c8hAs": "1",
+            "2h4h5hTc": "1",
+            "2s4s9cAc": "1",
+            "2s8d9dKc": "1",
+            "3c7c9hJh": "1",
+            "3s5c5hTh": "1",
+            "3s7c7sKc": "1",
+            "5d9dAcTc": "1",
+            "5s6c7c9s": "1",
+            "6h7h8sJh": "1"
+          },
+          "contrast_chips": "9048/475",
+          "dual_rate_price": "18096/475"
+        },
+        "minimum": {
+          "calls": {
+            "2c2d5cTc": "1/2",
+            "2d3c3h9c": "1",
+            "2h2sKdTs": "1",
+            "2h3h5s8c": "1",
+            "2s3d3h6s": "1",
+            "2s3h5s9d": "1",
+            "3d6cTcTh": "1",
+            "3d6d8sJh": "1",
+            "3s7h8sKd": "1",
+            "4h6hAdTs": "1",
+            "5c5s9hKd": "1"
+          },
+          "contrast_chips": "-9048/475",
+          "dual_rate_price": "18096/475"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2c2d5cTc": "1/2",
+            "2c2h4sTc": "1",
+            "2c8sAsJc": "1",
+            "2d3s4d6d": "1",
+            "2d8c8hAs": "1",
+            "2h4h5hTc": "1",
+            "2s4s9cAc": "1",
+            "2s8d9dKc": "1",
+            "3c7c9hJh": "1",
+            "3s5c5hTh": "1",
+            "3s7c7sKc": "1",
+            "5d9dAcTc": "1",
+            "5s6c7c9s": "1",
+            "6h7h8sJh": "1"
+          },
+          "contrast_chips": "4524/475",
+          "dual_rate_price": "9048/475"
+        },
+        "minimum": {
+          "calls": {
+            "2c2d5cTc": "1/2",
+            "2d3c3h9c": "1",
+            "2h2sKdTs": "1",
+            "2h3h5s8c": "1",
+            "2s3d3h6s": "1",
+            "2s3h5s9d": "1",
+            "3d6cTcTh": "1",
+            "3d6d8sJh": "1",
+            "3s7h8sKd": "1",
+            "4h6hAdTs": "1",
+            "5c5s9hKd": "1"
+          },
+          "contrast_chips": "-4524/475",
+          "dual_rate_price": "9048/475"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2c2d5cTc": "1/2",
+            "2c2h4sTc": "1",
+            "2c8sAsJc": "1",
+            "2d3s4d6d": "1",
+            "2d8c8hAs": "1",
+            "2h4h5hTc": "1",
+            "2s4s9cAc": "1",
+            "2s8d9dKc": "1",
+            "3c7c9hJh": "1",
+            "3s5c5hTh": "1",
+            "3s7c7sKc": "1",
+            "5d9dAcTc": "1",
+            "5s6c7c9s": "1",
+            "6h7h8sJh": "1"
+          },
+          "contrast_chips": "2262/475",
+          "dual_rate_price": "4524/475"
+        },
+        "minimum": {
+          "calls": {
+            "2c2d5cTc": "1/2",
+            "2d3c3h9c": "1",
+            "2h2sKdTs": "1",
+            "2h3h5s8c": "1",
+            "2s3d3h6s": "1",
+            "2s3h5s9d": "1",
+            "3d6cTcTh": "1",
+            "3d6d8sJh": "1",
+            "3s7h8sKd": "1",
+            "4h6hAdTs": "1",
+            "5c5s9hKd": "1"
+          },
+          "contrast_chips": "-2262/475",
+          "dual_rate_price": "4524/475"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2c2d5cTc": "1/2",
+            "2c2h4sTc": "1",
+            "2c8sAsJc": "1",
+            "2d3s4d6d": "1",
+            "2d8c8hAs": "1",
+            "2h4h5hTc": "1",
+            "2s4s9cAc": "1",
+            "2s8d9dKc": "1",
+            "3c7c9hJh": "1",
+            "3s5c5hTh": "1",
+            "3s7c7sKc": "1",
+            "5d9dAcTc": "1",
+            "5s6c7c9s": "1",
+            "6h7h8sJh": "1"
+          },
+          "contrast_chips": "6786/475",
+          "dual_rate_price": "13572/475"
+        },
+        "minimum": {
+          "calls": {
+            "2c2d5cTc": "1/2",
+            "2d3c3h9c": "1",
+            "2h2sKdTs": "1",
+            "2h3h5s8c": "1",
+            "2s3d3h6s": "1",
+            "2s3h5s9d": "1",
+            "3d6cTcTh": "1",
+            "3d6d8sJh": "1",
+            "3s7h8sKd": "1",
+            "4h6hAdTs": "1",
+            "5c5s9hKd": "1"
+          },
+          "contrast_chips": "-6786/475",
+          "dual_rate_price": "13572/475"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2c2d5cTc": "1/2",
+            "2c2h4sTc": "1",
+            "2c8sAsJc": "1",
+            "2d3s4d6d": "1",
+            "2d8c8hAs": "1",
+            "2h4h5hTc": "1",
+            "2s4s9cAc": "1",
+            "2s8d9dKc": "1",
+            "3c7c9hJh": "1",
+            "3s5c5hTh": "1",
+            "3s7c7sKc": "1",
+            "5d9dAcTc": "1",
+            "5s6c7c9s": "1",
+            "6h7h8sJh": "1"
+          },
+          "contrast_chips": "74646/11875",
+          "dual_rate_price": "149292/11875"
+        },
+        "minimum": {
+          "calls": {
+            "2c2d5cTc": "1/2",
+            "2d3c3h9c": "1",
+            "2h2sKdTs": "1",
+            "2h3h5s8c": "1",
+            "2s3d3h6s": "1",
+            "2s3h5s9d": "1",
+            "3d6cTcTh": "1",
+            "3d6d8sJh": "1",
+            "3s7h8sKd": "1",
+            "4h6hAdTs": "1",
+            "5c5s9hKd": "1"
+          },
+          "contrast_chips": "-74646/11875",
+          "dual_rate_price": "149292/11875"
+        }
+      }
+    },
+    "development-strong_non_nut-family-1": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2c2h3hJc": "1",
+            "3c3s9sAs": "1",
+            "3c7d8hTd": "1",
+            "3s5d7sTd": "1",
+            "3sAhQdQs": "1/2",
+            "4dKdQcTc": "1",
+            "5c5d5h8c": "1",
+            "5c5h7h7s": "1",
+            "5d6c6dQh": "1",
+            "8c9cJcTd": "1",
+            "8cJdKcQd": "1",
+            "8d8hJsQs": "1",
+            "8s9dJcKh": "1",
+            "JsKsQcQs": "1"
+          },
+          "contrast_chips": "136/5",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5s9c9h": "1",
+            "2cJdQdTh": "1",
+            "3c6s9hTs": "1",
+            "3d5cAcTc": "1",
+            "3d6cJsTh": "1",
+            "3d6s9dAc": "1",
+            "3s8s9hTc": "1",
+            "3sAhQdQs": "1/2",
+            "5d6sKcTh": "1",
+            "8hJcKdTh": "1",
+            "9hAsKsTd": "1"
+          },
+          "contrast_chips": "-136/5",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2c2h3hJc": "1",
+            "3c3s9sAs": "1",
+            "3c7d8hTd": "1",
+            "3s5d7sTd": "1",
+            "3sAhQdQs": "1/2",
+            "4dKdQcTc": "1",
+            "5c5d5h8c": "1",
+            "5c5h7h7s": "1",
+            "5d6c6dQh": "1",
+            "8c9cJcTd": "1",
+            "8cJdKcQd": "1",
+            "8d8hJsQs": "1",
+            "8s9dJcKh": "1",
+            "JsKsQcQs": "1"
+          },
+          "contrast_chips": "68/5",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5s9c9h": "1",
+            "2cJdQdTh": "1",
+            "3c6s9hTs": "1",
+            "3d5cAcTc": "1",
+            "3d6cJsTh": "1",
+            "3d6s9dAc": "1",
+            "3s8s9hTc": "1",
+            "3sAhQdQs": "1/2",
+            "5d6sKcTh": "1",
+            "8hJcKdTh": "1",
+            "9hAsKsTd": "1"
+          },
+          "contrast_chips": "-68/5",
+          "dual_rate_price": "0"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2c2h3hJc": "1",
+            "3c3s9sAs": "1",
+            "3c7d8hTd": "1",
+            "3s5d7sTd": "1",
+            "3sAhQdQs": "1/2",
+            "4dKdQcTc": "1",
+            "5c5d5h8c": "1",
+            "5c5h7h7s": "1",
+            "5d6c6dQh": "1",
+            "8c9cJcTd": "1",
+            "8cJdKcQd": "1",
+            "8d8hJsQs": "1",
+            "8s9dJcKh": "1",
+            "JsKsQcQs": "1"
+          },
+          "contrast_chips": "34/5",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5s9c9h": "1",
+            "2cJdQdTh": "1",
+            "3c6s9hTs": "1",
+            "3d5cAcTc": "1",
+            "3d6cJsTh": "1",
+            "3d6s9dAc": "1",
+            "3s8s9hTc": "1",
+            "3sAhQdQs": "1/2",
+            "5d6sKcTh": "1",
+            "8hJcKdTh": "1",
+            "9hAsKsTd": "1"
+          },
+          "contrast_chips": "-34/5",
+          "dual_rate_price": "0"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2c2h3hJc": "1",
+            "3c3s9sAs": "1",
+            "3c7d8hTd": "1",
+            "3s5d7sTd": "1",
+            "3sAhQdQs": "1/2",
+            "4dKdQcTc": "1",
+            "5c5d5h8c": "1",
+            "5c5h7h7s": "1",
+            "5d6c6dQh": "1",
+            "8c9cJcTd": "1",
+            "8cJdKcQd": "1",
+            "8d8hJsQs": "1",
+            "8s9dJcKh": "1",
+            "JsKsQcQs": "1"
+          },
+          "contrast_chips": "102/5",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5s9c9h": "1",
+            "2cJdQdTh": "1",
+            "3c6s9hTs": "1",
+            "3d5cAcTc": "1",
+            "3d6cJsTh": "1",
+            "3d6s9dAc": "1",
+            "3s8s9hTc": "1",
+            "3sAhQdQs": "1/2",
+            "5d6sKcTh": "1",
+            "8hJcKdTh": "1",
+            "9hAsKsTd": "1"
+          },
+          "contrast_chips": "-102/5",
+          "dual_rate_price": "0"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2c2h3hJc": "1",
+            "3c3s9sAs": "1",
+            "3c7d8hTd": "1",
+            "3s5d7sTd": "1",
+            "3sAhQdQs": "1/2",
+            "4dKdQcTc": "1",
+            "5c5d5h8c": "1",
+            "5c5h7h7s": "1",
+            "5d6c6dQh": "1",
+            "8c9cJcTd": "1",
+            "8cJdKcQd": "1",
+            "8d8hJsQs": "1",
+            "8s9dJcKh": "1",
+            "JsKsQcQs": "1"
+          },
+          "contrast_chips": "1122/125",
+          "dual_rate_price": "0"
+        },
+        "minimum": {
+          "calls": {
+            "2c5s9c9h": "1",
+            "2cJdQdTh": "1",
+            "3c6s9hTs": "1",
+            "3d5cAcTc": "1",
+            "3d6cJsTh": "1",
+            "3d6s9dAc": "1",
+            "3s8s9hTc": "1",
+            "3sAhQdQs": "1/2",
+            "5d6sKcTh": "1",
+            "8hJcKdTh": "1",
+            "9hAsKsTd": "1"
+          },
+          "contrast_chips": "-1122/125",
+          "dual_rate_price": "0"
+        }
+      }
+    },
+    "development-strong_non_nut-family-2": {
+      "1": {
+        "maximum": {
+          "calls": {
+            "2c2h6d7s": "1",
+            "2dAdJcQc": "1",
+            "3d4c4d8s": "1",
+            "3d6h9cJd": "1",
+            "3h4s9dTs": "1",
+            "3h5c5s9d": "1",
+            "3h7h8c8h": "1",
+            "3s4h8cQc": "1",
+            "4h7s8cTs": "1",
+            "5c6dAcKd": "1",
+            "5s6c8sKs": "1",
+            "7h8h9dJd": "1"
+          },
+          "contrast_chips": "36199/2442",
+          "dual_rate_price": "3392/407"
+        },
+        "minimum": {
+          "calls": {
+            "2c4h5sKh": "1",
+            "2c4s8dTh": "1",
+            "3c5s8dQc": "1",
+            "3c7c9sQc": "1",
+            "3cJdTdTs": "1",
+            "3d3h5s7h": "1",
+            "3s9dAdJh": "1",
+            "4h8cAdJh": "1",
+            "5c5s6dKc": "1",
+            "5h6c6dKc": "1",
+            "6c7hAdTd": "1",
+            "6c8cKdTc": "1"
+          },
+          "contrast_chips": "-17543/1221",
+          "dual_rate_price": "3392/407"
+        }
+      },
+      "1/2": {
+        "maximum": {
+          "calls": {
+            "2c2h6d7s": "1",
+            "2dAdJcQc": "1",
+            "3d4c4d8s": "1",
+            "3d6h9cJd": "1",
+            "3h4s9dTs": "1",
+            "3h5c5s9d": "1",
+            "3h7h8c8h": "1",
+            "3s4h8cQc": "1",
+            "4h7s8cTs": "1",
+            "5c6dAcKd": "1",
+            "5s6c8sKs": "1",
+            "7h8h9dJd": "1"
+          },
+          "contrast_chips": "21041/2442",
+          "dual_rate_price": "1696/407"
+        },
+        "minimum": {
+          "calls": {
+            "2c4h5sKh": "1",
+            "2c4s8dTh": "1",
+            "3c5s8dQc": "1",
+            "3c7c9sQc": "1",
+            "3cJdTdTs": "1",
+            "3d3h5s7h": "1",
+            "3s9dAdJh": "1",
+            "4h8cAdJh": "1",
+            "5c5s6dKc": "1",
+            "5h6c6dKc": "1",
+            "6c7hAdTd": "1",
+            "6c8cKdTc": "1"
+          },
+          "contrast_chips": "-21041/2442",
+          "dual_rate_price": "1696/407"
+        }
+      },
+      "1/4": {
+        "maximum": {
+          "calls": {
+            "2c2h6d7s": "1",
+            "2dAdJcQc": "1",
+            "3d4c4d8s": "1",
+            "3d6h9cJd": "1",
+            "3h4s9dTs": "1",
+            "3h5c5s9d": "1",
+            "3h7h8c8h": "1",
+            "3s4h8cQc": "1",
+            "4h7s8cTs": "1",
+            "5c6dAcKd": "1",
+            "5s6c8sKs": "1",
+            "7h8h9dJd": "1"
+          },
+          "contrast_chips": "6731/1221",
+          "dual_rate_price": "848/407"
+        },
+        "minimum": {
+          "calls": {
+            "2c4h5sKh": "1",
+            "2c4s8dTh": "1",
+            "3c5s8dQc": "1",
+            "3c7c9sQc": "1",
+            "3cJdTdTs": "1",
+            "3d3h5s7h": "1",
+            "3s9dAdJh": "1",
+            "4h8cAdJh": "1",
+            "5c5s6dKc": "1",
+            "5h6c6dKc": "1",
+            "6c7hAdTd": "1",
+            "6c8cKdTc": "1"
+          },
+          "contrast_chips": "-28037/4884",
+          "dual_rate_price": "848/407"
+        }
+      },
+      "3/4": {
+        "maximum": {
+          "calls": {
+            "2c2h6d7s": "1",
+            "2dAdJcQc": "1",
+            "3d4c4d8s": "1",
+            "3d6h9cJd": "1",
+            "3h4s9dTs": "1",
+            "3h5c5s9d": "1",
+            "3h7h8c8h": "1",
+            "3s4h8cQc": "1",
+            "4h7s8cTs": "1",
+            "5c6dAcKd": "1",
+            "5s6c8sKs": "1",
+            "7h8h9dJd": "1"
+          },
+          "contrast_chips": "4770/407",
+          "dual_rate_price": "2544/407"
+        },
+        "minimum": {
+          "calls": {
+            "2c4h5sKh": "1",
+            "2c4s8dTh": "1",
+            "3c5s8dQc": "1",
+            "3c7c9sQc": "1",
+            "3cJdTdTs": "1",
+            "3d3h5s7h": "1",
+            "3s9dAdJh": "1",
+            "4h8cAdJh": "1",
+            "5c5s6dKc": "1",
+            "5h6c6dKc": "1",
+            "6c7hAdTd": "1",
+            "6c8cKdTc": "1"
+          },
+          "contrast_chips": "-18709/1628",
+          "dual_rate_price": "2544/407"
+        }
+      },
+      "33/100": {
+        "maximum": {
+          "calls": {
+            "2c2h6d7s": "1",
+            "2dAdJcQc": "1",
+            "3d4c4d8s": "1",
+            "3d6h9cJd": "1",
+            "3h4s9dTs": "1",
+            "3h5c5s9d": "1",
+            "3h7h8c8h": "1",
+            "3s4h8cQc": "1",
+            "4h7s8cTs": "1",
+            "5c6dAcKd": "1",
+            "5s6c8sKs": "1",
+            "7h8h9dJd": "1"
+          },
+          "contrast_chips": "66197/10175",
+          "dual_rate_price": "2544/925"
+        },
+        "minimum": {
+          "calls": {
+            "2c4h5sKh": "1",
+            "2c4s8dTh": "1",
+            "3c5s8dQc": "1",
+            "3c7c9sQc": "1",
+            "3cJdTdTs": "1",
+            "3d3h5s7h": "1",
+            "3s9dAdJh": "1",
+            "4h8cAdJh": "1",
+            "5c5s6dKc": "1",
+            "5h6c6dKc": "1",
+            "6c7hAdTd": "1",
+            "6c8cKdTc": "1"
+          },
+          "contrast_chips": "-4929/740",
+          "dual_rate_price": "2544/925"
+        }
+      }
+    }
+  },
+  "raw_call_rate": "1/2",
+  "schema": "pe-factorial-economic-witnesses/v1",
+  "scope": "Development-only hypothetical fold/call policies. Each endpoint has a per-hand primal response and exact dual price. Policies are independent across sizes and pairs."
+}

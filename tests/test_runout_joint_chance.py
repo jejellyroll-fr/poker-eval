@@ -70,6 +70,24 @@ class JointChanceTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 next_card_distribution(self.board, (), invalid)
 
+    def test_private_width_is_consistent_across_deals_and_declared_binding(self):
+        holdem = self.deal(((3, 4), (5, 6)), 1, lambda c: 1)
+        omaha = self.deal(((3, 4, 7, 8), (5, 6, 9, 10)), 0, lambda c: 1)
+        with self.assertRaisesRegex(ValueError, "private-card width"):
+            next_card_distribution(self.board, (), [holdem, omaha])
+        with self.assertRaisesRegex(ValueError, "private-card width"):
+            next_card_distribution(self.board, (), [holdem], hand_card_count=4)
+        with self.assertRaisesRegex(ValueError, "declared private-card width"):
+            next_card_distribution(self.board, (), [holdem], hand_card_count=True)
+        dead = tuple(range(15, 52))
+        ordered = []
+        for deal in (holdem, omaha):
+            remaining = set(range(3, 15)) - set(deal.pockets[0] + deal.pockets[1])
+            ordered.append(OrderedJointDeal(deal.pockets, deal.weight,
+                {pair: 1 for pair in permutations(remaining, 2)}))
+        with self.assertRaisesRegex(ValueError, "private-card width"):
+            ordered_runout_distribution(self.board, dead, ordered)
+
     def test_ordered_joint_deals_against_reduced_deck_oracle(self):
         dead = tuple(range(13, 52))
         deals = []
@@ -137,6 +155,7 @@ class JointChanceTests(unittest.TestCase):
                 entries = [[card, "1/2"] for card in legal]
             manifest = {"schema": "pe-reach-input/v1", "mode": mode, "board": self.board,
                         "dead": dead, "template": asdict(template),
+                        "joint_hand_card_count": 2,
                         "rows": [{"id": key, "decision": asdict(row)} for key, row in rows],
                         "joint_deals": [{"pockets": pockets, "weight": 1, "reach": entries}]}
             with tempfile.TemporaryDirectory() as directory:
@@ -145,6 +164,12 @@ class JointChanceTests(unittest.TestCase):
                 command = [sys.executable, "-m", "research.runout_strategy_reports", str(path)]
                 result = subprocess.run(command, capture_output=True, text=True, check=True)
                 self.assertEqual(json.loads(result.stdout), json.loads(report_json(expected)))
+                manifest["joint_hand_card_count"] = 4
+                path.write_text(json.dumps(manifest), encoding="utf-8")
+                result = subprocess.run(command, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+                manifest["joint_hand_card_count"] = 2
                 manifest["joint_deals"][0]["reach"].append(entries[0])
                 path.write_text(json.dumps(manifest), encoding="utf-8")
                 result = subprocess.run(command, capture_output=True, text=True)

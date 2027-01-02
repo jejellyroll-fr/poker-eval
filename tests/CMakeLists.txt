@@ -1,4 +1,8 @@
 # Ensure OpenMP flag is honored for test gating
+add_executable(test_cuda_residency_probe_mock test_cuda_residency_probe_mock.cpp)
+target_include_directories(test_cuda_residency_probe_mock PRIVATE ${PROJECT_SOURCE_DIR}/include)
+add_test(NAME test_cuda_residency_probe_mock COMMAND test_cuda_residency_probe_mock)
+
 if(NOT ENABLE_OPENMP)
     set(OpenMP_FOUND FALSE)
 endif()
@@ -865,11 +869,31 @@ if(Python3_Interpreter_FOUND)
         COMMAND Python3::Interpreter -m unittest research.abstraction_eval.test_plo_local_gaps)
     set_tests_properties(pe_plo_original_local_gaps PROPERTIES
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue346" TIMEOUT 60)
+    add_test(NAME pe_frozen_turn_policy_audit
+        COMMAND Python3::Interpreter -m unittest research.abstraction_eval.test_frozen_turn_audit)
+    set_tests_properties(pe_frozen_turn_policy_audit PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue346" TIMEOUT 120)
 
     add_test(NAME pe_selective_plo_replay
         COMMAND Python3::Interpreter -m unittest research.cd_cfr.test_replay_selective_plo)
     set_tests_properties(pe_selective_plo_replay PROPERTIES
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue356" TIMEOUT 60)
+    add_test(NAME pe_uncertainty_plo_replay
+        COMMAND Python3::Interpreter -m unittest research.cd_cfr.test_replay_uncertainty_plo)
+    set_tests_properties(pe_uncertainty_plo_replay PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue356" TIMEOUT 180)
+    add_test(NAME pe_compare_uncertainty_plo
+        COMMAND Python3::Interpreter -m unittest research.cd_cfr.test_compare_uncertainty_plo)
+    set_tests_properties(pe_compare_uncertainty_plo PROPERTIES
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "solver;research;issue356" TIMEOUT 180)
+    if(TARGET poker_solver)
+        get_target_property(_solver_type poker_solver TYPE)
+        if(_solver_type STREQUAL "SHARED_LIBRARY")
+            get_filename_component(_uncertainty_compiler_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
+            set_tests_properties(pe_compare_uncertainty_plo PROPERTIES
+                ENVIRONMENT "PE_CD_CFR_LIBRARY=$<TARGET_FILE:poker_solver>;POKER_EVAL_DLL_ROOT=${PROJECT_BINARY_DIR}/src;POKER_EVAL_COMPILER_BIN=${_uncertainty_compiler_bin}")
+        endif()
+    endif()
 
     add_test(NAME pe_multiboard_reference
         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/research/multiboard/test_settlement.py)
@@ -1721,10 +1745,11 @@ if(TARGET pe-cuda-cfr-bench)
     set_tests_properties(test_cuda_cfr_bench_smoke PROPERTIES
         LABELS "solver;solver-v3;gpu;iss239")
     if(TARGET pe-plo4-certify)
-        add_test(NAME test_cuda_plo4_cpu_selection COMMAND pe-plo4-certify
-            --solve --probe-metrics --combos 4 --max-iterations 2 --update-backend cpu)
+        add_test(NAME test_cuda_plo4_cpu_selection COMMAND ${CMAKE_COMMAND}
+            -DPROGRAM=$<TARGET_FILE:pe-plo4-certify>
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/check_cuda_plo4_cpu_selection.cmake)
         set_tests_properties(test_cuda_plo4_cpu_selection PROPERTIES
-            LABELS "solver;gpu;iss239" PASS_REGULAR_EXPRESSION "cpu_ref")
+            LABELS "solver;gpu;iss239")
         add_test(NAME test_cuda_plo4_invalid_selection COMMAND pe-plo4-certify
             --solve --update-backend invalid)
         set_tests_properties(test_cuda_plo4_invalid_selection PROPERTIES

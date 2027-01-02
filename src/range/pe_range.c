@@ -87,6 +87,9 @@ static int pe_range_add_combo(pe_range_t *range, StdDeck_CardMask hand, double w
  * expansion deduplicates. */
 
 #define PLO_PATTERN_MAX_COMBOS 500000u
+#define PINEAPPLE_RANGE_MAX_COMBOS 500000u
+
+enum { FIXED_INVALID = 0, FIXED_OK = 1, FIXED_OOM = -1, FIXED_LIMIT = -2 };
 
 static int plo_streq_ci(const char *lhs, const char *rhs)
 {
@@ -308,7 +311,7 @@ static int plo_rank_pattern_parse(const char *compact, size_t expected_cards,
     }
     /* All wildcards is the complete range; callers handle that spelling
      * separately because it must not be materialised. */
-    return out->required_count > 0u;
+    return out->required_count > 0u || (expected_cards == 3u && out->wildcards == 3u);
 }
 
 static int mask_compare_qsort(const void *a, const void *b)
@@ -325,7 +328,7 @@ typedef struct {
     StdDeck_CardMask dead;
     const plo_rank_pattern_t *pattern;
     const pe_suit_shape_t *shape;   /* NULL when unconstrained */
-    int overflow;
+    int failure;
 } plo_expand_ctx_t;
 
 static int plo_expand_emit(plo_expand_ctx_t *ctx, StdDeck_CardMask hand)
@@ -344,14 +347,16 @@ static int plo_expand_emit(plo_expand_ctx_t *ctx, StdDeck_CardMask hand)
         StdDeck_CardMask *bigger;
         if (grown > PLO_PATTERN_MAX_COMBOS) {
             if (ctx->capacity >= PLO_PATTERN_MAX_COMBOS) {
-                ctx->overflow = 1;
+                ctx->failure = FIXED_LIMIT;
                 return 0;
             }
             grown = PLO_PATTERN_MAX_COMBOS;
         }
         bigger = realloc(ctx->hands, grown * sizeof(*bigger));
-        if (!bigger)
+        if (!bigger) {
+            ctx->failure = FIXED_OOM;
             return 0;
+        }
         ctx->hands = bigger;
         ctx->capacity = grown;
     }
@@ -394,14 +399,12 @@ static int plo_expand_required(plo_expand_ctx_t *ctx, StdDeck_CardMask hand,
     return 1;
 }
 
-/* Expand one pattern into `range`, deduplicated.  Returns 0 on failure and
- * sets *out_overflow when the pattern is simply too wide to materialise. */
+/* Expand one pattern into range, deduplicated. Empty expansions are valid. */
 static int plo_rank_pattern_expand(pe_range_t *range,
                                    const plo_rank_pattern_t *pattern,
                                    StdDeck_CardMask dead_cards, double weight,
                                    size_t expected_cards,
-                                   const pe_suit_shape_t *shape,
-                                   int *out_overflow)
+                                   const pe_suit_shape_t *shape)
 {
     plo_expand_ctx_t ctx;
     int ok = 1;
@@ -410,7 +413,6 @@ static int plo_rank_pattern_expand(pe_range_t *range,
     ctx.dead = dead_cards;
     ctx.pattern = pattern;
     ctx.shape = shape;
-    *out_overflow = 0;
 
     if (pattern->required_count + pattern->wildcards != expected_cards)
         return 0;
@@ -421,9 +423,9 @@ static int plo_rank_pattern_expand(pe_range_t *range,
         if (!plo_expand_required(&ctx, empty, 0u))
             ok = 0;
     }
-    if (ctx.overflow) {
-        *out_overflow = 1;
-        ok = 0;
+    if (!ok) {
+        free(ctx.hands);
+        return ctx.failure ? ctx.failure : FIXED_INVALID;
     }
     if (ok && ctx.count > 0u) {
         /* "At least" semantics let one hand arise from several splits. */
@@ -431,13 +433,15 @@ static int plo_rank_pattern_expand(pe_range_t *range,
         for (size_t i = 0u; i < ctx.count; ++i) {
             if (i > 0u && StdDeck_CardMask_EQUAL(ctx.hands[i], ctx.hands[i - 1u]))
                 continue;
+            if (expected_cards == 3u && range->count >= PINEAPPLE_RANGE_MAX_COMBOS) {
+                free(ctx.hands);
+                return FIXED_LIMIT;
+            }
             if (!pe_range_add_combo(range, ctx.hands[i], weight)) {
-                ok = 0;
-                break;
+                free(ctx.hands);
+                return FIXED_OOM;
             }
         }
-    } else if (ok) {
-        ok = 0;   /* every instance was blocked by dead cards */
     }
     free(ctx.hands);
     return ok;
@@ -498,15 +502,12 @@ static int plo_has_suit_suffix(const char *compact)
                             compact[length - 1u] == 'R');
 }
 
-/* ARP's Omaha grammar is intentionally four-card oriented.  The product
- * parser also needs a lossless path for concrete PLO4/PLO5/PLO6 hands, so
- * keep the small exact-hand tokenizer here rather than allowing a concrete
- * card spelling to be expanded as a rank pattern.  Pattern expansion remains
- * delegated to ARP for the historical PLO4 grammar and to the PLO5/PLO6 path
- * below. */
-static int parse_fixed_omaha_token(pe_range_t *range, char *token,
+/* Parse a fixed number of private cards. Concrete cards and rank patterns
+ * have distinct widths. Pineapple and wider Omaha share this grammar;
+ * historical PLO4 patterns continue to use ARP. */
+static int parse_fixed_card_token(pe_range_t *range, char *token,
                                    StdDeck_CardMask dead_cards,
-                                   size_t expected_cards, double default_weight)
+                                   size_t expected_cards, double default_weight, int allow_weights)
 {
     char compact[32];
     pe_suit_shape_t shape;
@@ -514,15 +515,18 @@ static int parse_fixed_omaha_token(pe_range_t *range, char *token,
     char *weight_text;
     size_t length = 0u;
     size_t cards;
+    int blocked = 0;
     double weight = default_weight;
     StdDeck_CardMask hand;
 
-    if (!range || !token || expected_cards < 4u || expected_cards > 6u)
+    if (!range || !token || expected_cards < 3u || expected_cards > 6u)
         return 0;
 
     weight_text = strchr(token, ':');
     if (weight_text) {
         char *end = NULL;
+        if (!allow_weights)
+            return FIXED_INVALID;
         *weight_text++ = '\0';
         weight = strtod(weight_text, &end);
         if (end == weight_text || *end != '\0' ||
@@ -530,7 +534,12 @@ static int parse_fixed_omaha_token(pe_range_t *range, char *token,
             return 0;
     }
 
+    int in_shape = 0;
     for (size_t i = 0u; token[i] != '\0'; ++i) {
+        if (token[i] == '[') in_shape = 1;
+        if (in_shape && isspace((unsigned char)token[i]))
+            return FIXED_INVALID;
+        if (token[i] == ']') in_shape = 0;
         if (!isspace((unsigned char)token[i])) {
             if (length + 1u >= sizeof(compact))
                 return 0;
@@ -550,13 +559,12 @@ static int parse_fixed_omaha_token(pe_range_t *range, char *token,
      * Checked before the concrete-hand form, which is twice as long. */
     if (length == expected_cards) {
         plo_rank_pattern_t pattern;
-        int overflow = 0;
         if (plo_has_suit_suffix(compact))
             return 0;
         if (plo_rank_pattern_parse(compact, expected_cards, &pattern))
             return plo_rank_pattern_expand(range, &pattern, dead_cards, weight,
                                            expected_cards,
-                                           has_shape ? &shape : NULL, &overflow);
+                                           has_shape ? &shape : NULL);
         return 0;
     }
     if (length != expected_cards * 2u)
@@ -571,9 +579,14 @@ static int parse_fixed_omaha_token(pe_range_t *range, char *token,
         if (rank < 0 || suit < 0)
             return 0;
         card = StdDeck_MAKE_CARD(rank, suit);
-        if (StdDeck_CardMask_CARD_IS_SET(hand, card) ||
-            StdDeck_CardMask_CARD_IS_SET(dead_cards, card))
+        if (StdDeck_CardMask_CARD_IS_SET(hand, card))
             return 0;
+        if (StdDeck_CardMask_CARD_IS_SET(dead_cards, card))
+        {
+            if (expected_cards != 3u)
+                return 0;
+            blocked = 1;
+        }
         StdDeck_CardMask_SET(hand, card);
         ++cards;
     }
@@ -588,7 +601,10 @@ static int parse_fixed_omaha_token(pe_range_t *range, char *token,
             !pe_suit_shape_equal(&actual, &shape))
             return 0;
     }
-    return pe_range_add_combo(range, hand, weight);
+    if (blocked) return FIXED_OK;
+    if (expected_cards == 3u && range->count >= PINEAPPLE_RANGE_MAX_COMBOS)
+        return FIXED_LIMIT;
+    return pe_range_add_combo(range, hand, weight) ? FIXED_OK : FIXED_OOM;
 }
 
 static pe_status_t parse_fixed_omaha_range(enum_game_t variant,
@@ -611,12 +627,14 @@ static pe_status_t parse_fixed_omaha_range(enum_game_t variant,
         return PE_STATUS_OUT_OF_MEMORY;
     token = strtok(copy, ",");
     while (token) {
+        int result;
         while (isspace((unsigned char)*token))
             ++token;
-        if (!*token || !parse_fixed_omaha_token(range, token, dead_cards,
-                                                expected_cards, default_weight)) {
+        result = *token ? parse_fixed_card_token(range, token, dead_cards,
+                        expected_cards, default_weight, !opts || opts->allow_weights) : FIXED_INVALID;
+        if (result != FIXED_OK) {
             free(copy);
-            return PE_STATUS_PARSE_ERROR;
+            return result == FIXED_OOM ? PE_STATUS_OUT_OF_MEMORY : PE_STATUS_PARSE_ERROR;
         }
         token = strtok(NULL, ",");
     }
@@ -938,56 +956,13 @@ static int parse_holdem_token(pe_range_t *range, char *token, StdDeck_CardMask d
     return 0; /* Failed to parse */
 }
 
-/* Parse a single concrete 3-card Pineapple token like "AsKsQs". Used by the
- * 3-card games (game_pineapple, game_pineapple8), which share the hold'em
- * helpers above. Percentage expansion is intentionally not supported here:
- * there is no ranked table for 3-card hands, so N% would be wrong. */
-static int parse_pineapple_token(pe_range_t *range, char *token, StdDeck_CardMask dead_cards, double default_weight) {
-    /* Check for weight override ":weight" */
-    double weight = default_weight;
-    char *w_ptr = strchr(token, ':');
-    if (w_ptr) {
-        *w_ptr = '\0';
-        weight = atof(w_ptr + 1);
-    }
-
-    /* Percentage unsupported for 3-card hands */
-    if (strchr(token, '%')) {
-        return 0;
-    }
-
-    /* Specific 3-card hand: AsKsQs (len 6) */
-    if (strnlen(token, 16) == 6 &&
-        char_to_suit(token[1]) != -1 && char_to_suit(token[3]) != -1 && char_to_suit(token[5]) != -1) {
-        int r1 = char_to_rank(token[0]);
-        int s1 = char_to_suit(token[1]);
-        int r2 = char_to_rank(token[2]);
-        int s2 = char_to_suit(token[3]);
-        int r3 = char_to_rank(token[4]);
-        int s3 = char_to_suit(token[5]);
-        if (r1 >= 0 && s1 >= 0 && r2 >= 0 && s2 >= 0 && r3 >= 0 && s3 >= 0) {
-            /* Reject duplicate cards within the hand */
-            if ((r1 == r2 && s1 == s2) || (r1 == r3 && s1 == s3) || (r2 == r3 && s2 == s3)) {
-                return 0;
-            }
-            StdDeck_CardMask hand;
-            StdDeck_CardMask_RESET(hand);
-            StdDeck_CardMask c1 = StdDeck_MASK(StdDeck_MAKE_CARD(r1, s1));
-            StdDeck_CardMask c2 = StdDeck_MASK(StdDeck_MAKE_CARD(r2, s2));
-            StdDeck_CardMask c3 = StdDeck_MASK(StdDeck_MAKE_CARD(r3, s3));
-            StdDeck_CardMask_OR(hand, hand, c1);
-            StdDeck_CardMask_OR(hand, hand, c2);
-            StdDeck_CardMask_OR(hand, hand, c3);
-            if (!StdDeck_CardMask_ANY_SET(hand, dead_cards)) {
-                pe_range_add_combo(range, hand, weight);
-            }
-            return 1; /* Hand valid even if dead, effectively added 0 */
-        }
-    }
-
-    return 0; /* Failed to parse */
+/* Pineapple uses the same fixed-width rank and suit-shape grammar as
+ * wider Omaha, with three private cards. No ranked percentage is implied. */
+static int parse_pineapple_token(pe_range_t *range, char *token,
+                                 StdDeck_CardMask dead_cards, double default_weight, int allow_weights)
+{
+    return parse_fixed_card_token(range, token, dead_cards, 3u, default_weight, allow_weights);
 }
-
 
 /* --- Public API Implementation --- */
 
@@ -1053,9 +1028,6 @@ pe_status_t pe_range_parse(
         }
     }
 
-    /* For Pineapple variants (3 hole cards), use the local 3-card tokenizer.
-     * ARP has no 3-card support (its specific-hand token and ranked tables are
-     * 2- and 4-card only), so concrete hands are handled here. */
     if (variant == game_pineapple || variant == game_pineapple8 ||
         variant == game_pineapple_crazy || variant == game_pineapple_lazy) {
         char *str_copy = strdup(range_str);
@@ -1072,11 +1044,14 @@ pe_status_t pe_range_parse(
             while(end > token && isspace(*end)) *end-- = '\0';
 
             if (*token) {
-                if (!parse_pineapple_token(range, token, dead_cards, opts ? opts->default_weight : 1.0)) {
+                double weight = opts ? opts->default_weight : 1.0;
+                int result = (!(weight >= 0.0) || weight > DBL_MAX) ? FIXED_INVALID :
+                    parse_pineapple_token(range, token, dead_cards, weight, !opts || opts->allow_weights);
+                if (result != FIXED_OK) {
                     free(str_copy);
                     pe_range_free(range);
                     *out_range = NULL;
-                    return PE_STATUS_PARSE_ERROR;
+                    return result == FIXED_OOM ? PE_STATUS_OUT_OF_MEMORY : PE_STATUS_PARSE_ERROR;
                 }
             }
             token = strtok(NULL, ",");
@@ -1099,7 +1074,7 @@ pe_status_t pe_range_parse(
         if (fixed_status != PE_STATUS_OK) {
             pe_range_free(range);
             *out_range = NULL;
-            return PE_STATUS_PARSE_ERROR;
+            return fixed_status;
         }
         *out_range = range;
         return PE_STATUS_OK;
@@ -1115,7 +1090,7 @@ pe_status_t pe_range_parse(
         if (fixed_status != PE_STATUS_OK) {
             pe_range_free(range);
             *out_range = NULL;
-            return PE_STATUS_PARSE_ERROR;
+            return fixed_status;
         }
         *out_range = range;
         return PE_STATUS_OK;

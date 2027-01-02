@@ -397,3 +397,15 @@ def test_corrected_generation_supersedes_without_rewriting_the_frozen_one(
     for row in new["native_certificates"]["certificates"]:
         certificate = row["certificate_path"]
         assert (new_dir / certificate).read_bytes() == (old_dir / certificate).read_bytes()
+
+def test_ev_equivalence_groups_are_disjoint_and_order_independent():
+    from research.strategy_generalization.hybrid_policy_discovery import summarize_candidate_economics
+
+    matrix = {"A": {"m": 0.0}, "B": {"m": 0.75}, "C": {"m": 1.5}}
+    _, groups = summarize_candidate_economics(matrix, ("m",), tolerance=1.0)
+    _, reversed_groups = summarize_candidate_economics(dict(reversed(list(matrix.items()))),
+                                                       ("m",), tolerance=1.0)
+    assert groups == reversed_groups == [["A", "B"]]
+    for tolerance in (-1.0, float("nan"), float("inf")):
+        with pytest.raises(ValueError):
+            summarize_candidate_economics(matrix, ("m",), tolerance=tolerance)

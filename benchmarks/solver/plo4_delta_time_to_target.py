@@ -5,6 +5,7 @@ Each checkpoint is a fresh solve from iteration zero. Solve, best-response
 and process wall times are reported separately. No crossing is interpolated.
 """
 import argparse
+from functools import partial
 import hashlib
 import json
 import math
@@ -16,7 +17,8 @@ import sys
 from plo4_cfr_delta_sweep_probe import run_one, parse_items
 
 
-def campaign(solver, presets, combos, checkpoints, targets, repeats, runner=run_one):
+def campaign(solver, presets, combos, checkpoints, targets, repeats, runner=run_one,
+             independent=False):
     if (repeats < 1 or not checkpoints or sorted(set(checkpoints)) != checkpoints
             or min(checkpoints) < 1 or not targets
             or any(not math.isfinite(t) or t <= 0 for t in targets)):
@@ -35,16 +37,28 @@ def campaign(solver, presets, combos, checkpoints, targets, repeats, runner=run_
                                   else (True, False)):
                         run = runner(solver, preset, count, iterations, delta)
                         report = run["report"]
-                        quality = float(report["exploitability_mbb_per_game"])
+                        certificate = report.get("independent_br") if independent else None
+                        if independent and (not certificate or
+                                certificate.get("verdict") != "certified" or
+                                not certificate.get("converged")):
+                            raise ValueError("independent best response did not certify")
+                        quality = float((certificate if independent else report)
+                                        ["exploitability_mbb_per_game"])
+                        internal_quality = float(report["exploitability_mbb_per_game"])
+                        if independent and (not math.isfinite(internal_quality) or internal_quality < 0 or
+                                abs(quality - internal_quality) > max(1e-6, abs(quality)*1e-8)):
+                            raise ValueError("frozen-profile BR disagrees with solver measurement")
                         elapsed = float(run["elapsed_seconds"])
                         solve = float(report["solve_seconds"])
-                        br = float(report["best_response_seconds"])
+                        br = float(certificate["seconds"] if independent else
+                                   report["best_response_seconds"])
                         if (report.get("iterations") != iterations or not report.get("complete")
                                 or report.get("exploitability_measurement") != "exact_post_solve_best_response"
                                 or not math.isfinite(quality) or quality < 0
                                 or not math.isfinite(elapsed) or elapsed <= 0
                                 or not math.isfinite(solve) or solve <= 0
-                                or not math.isfinite(br) or br < 0):
+                                or not math.isfinite(br) or br < 0
+                                or solve + br > elapsed + 0.001):
                             raise ValueError("invalid or incomplete checkpoint")
                         board = report.get("board")
                         if not board or (identity is not None and board != identity):
@@ -54,6 +68,7 @@ def campaign(solver, presets, combos, checkpoints, targets, repeats, runner=run_
                             {"iterations": iterations, "solve_seconds": solve,
                              "best_response_seconds": br, "process_seconds": elapsed,
                              "exploitability_mbb_per_game": quality,
+                             "solver_exploitability_mbb_per_game": internal_quality,
                              "peak_rss_bytes": report.get("peak_rss_bytes"),
                              "seed": report.get("seed"), "precision": report.get("precision"),
                              "public_infosets": report.get("public_infosets"),
@@ -81,16 +96,21 @@ def campaign(solver, presets, combos, checkpoints, targets, repeats, runner=run_
                     a, b = (lanes[lane]["timing"][field] for lane in ("exact", "delta"))
                     return a["median"] / b["median"] if a and b and b["median"] > 0 else None
                 results.append({"target_mbb_per_game": target,
-                                "evaluator": "solver_internal_br", "certified": False, **lanes,
+                                "evaluator": ("frozen_profile_plo4_certifier" if independent
+                                              else "solver_internal_br"),
+                                "certified": independent, **lanes,
                                 "median_speedup": ratio("solve_seconds"),
                                 "process_median_speedup": ratio("process_seconds")})
             cases.append({"preset": preset, "combos": count, "board": identity,
                           "samples": samples, "targets": results})
-    return {"schema": "pe-plo4-delta-time-target/v2", "issue": 354,
+    return {"schema": "pe-plo4-delta-time-target/v3" if independent else
+            "pe-plo4-delta-time-target/v2", "issue": 354,
             "environment": {"platform": platform.platform(), "python": platform.python_version()},
             "checkpoints": checkpoints, "repeats": repeats,
             "timing": "solve-only speedup; separate BR and fresh process wall times",
-            "certification": "experimental delta training; no independent game certificate",
+            "certification": ("exact frozen-profile BR for the declared finite river game"
+                              if independent else
+                              "experimental delta training; no independent game certificate"),
             "cases": cases}
 
 
@@ -102,6 +122,8 @@ def main(argv=None):
     parser.add_argument("--checkpoints", default="8,16,32,64,128")
     parser.add_argument("--targets", default="1000,500,250")
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--independent-br", action="store_true",
+                        help="certify each frozen policy with the PLO4 evaluator")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
@@ -110,7 +132,9 @@ def main(argv=None):
         checkpoints = parse_items(args.checkpoints, integer=True)
         targets = [float(t) for t in args.targets.split(",")]
         solver = args.solver.resolve(strict=True)
-        report = campaign(solver, presets, combos, checkpoints, targets, args.repeats)
+        runner = partial(run_one, independent=True) if args.independent_br else run_one
+        report = campaign(solver, presets, combos, checkpoints, targets, args.repeats,
+                          runner, independent=args.independent_br)
         report["solver_sha256"] = hashlib.sha256(solver.read_bytes()).hexdigest()
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x", encoding="utf-8") as output:

@@ -1,0 +1,439 @@
+{
+  "campaign_sha256": "77f5966f268befe253ab6d9a1a34d681eb1e829bb6245320588bf7f5bbc98e19",
+  "groups": [
+    {
+      "methods_vs_cfr": {
+        "cfr+": {
+          "censored": 0,
+          "matched": 3,
+          "pairs": [
+            {
+              "process_plus_oracle_speedup": 8.50327737902275,
+              "process_speedup": 8.671293926161567,
+              "seed": 11
+            },
+            {
+              "process_plus_oracle_speedup": 3.411948806346253,
+              "process_speedup": 3.456481009989226,
+              "seed": 23
+            },
+            {
+              "process_plus_oracle_speedup": 4.1969299641450055,
+              "process_speedup": 4.264559326650977,
+              "seed": 37
+            }
+          ],
+          "process": {
+            "max": 8.671293926161567,
+            "median": 4.264559326650977,
+            "min": 3.456481009989226
+          },
+          "process_plus_oracle": {
+            "max": 8.50327737902275,
+            "median": 4.1969299641450055,
+            "min": 3.411948806346253
+          }
+        },
+        "dcfr": {
+          "censored": 0,
+          "matched": 3,
+          "pairs": [
+            {
+              "process_plus_oracle_speedup": 1.9031230728889215,
+              "process_speedup": 1.907480748103479,
+              "seed": 11
+            },
+            {
+              "process_plus_oracle_speedup": 1.0045317297021545,
+              "process_speedup": 1.0043670615986973,
+              "seed": 23
+            },
+            {
+              "process_plus_oracle_speedup": 0.8855950225034013,
+              "process_speedup": 0.8852218214917877,
+              "seed": 37
+            }
+          ],
+          "process": {
+            "max": 1.907480748103479,
+            "median": 1.0043670615986973,
+            "min": 0.8852218214917877
+          },
+          "process_plus_oracle": {
+            "max": 1.9031230728889215,
+            "median": 1.0045317297021545,
+            "min": 0.8855950225034013
+          }
+        }
+      },
+      "pot_fraction": 0.001,
+      "spot": "k9_certified_turn"
+    },
+    {
+      "methods_vs_cfr": {
+        "cfr+": {
+          "censored": 1,
+          "matched": 2,
+          "pairs": [
+            {
+              "process_plus_oracle_speedup": 1.8930483145876187,
+              "process_speedup": 1.8962169622193428,
+              "seed": 23
+            },
+            {
+              "process_plus_oracle_speedup": 1.904479748825286,
+              "process_speedup": 1.9082406192311807,
+              "seed": 37
+            }
+          ],
+          "process": {
+            "max": 1.9082406192311807,
+            "median": 1.9022287907252617,
+            "min": 1.8962169622193428
+          },
+          "process_plus_oracle": {
+            "max": 1.904479748825286,
+            "median": 1.8987640317064525,
+            "min": 1.8930483145876187
+          }
+        },
+        "dcfr": {
+          "censored": 1,
+          "matched": 2,
+          "pairs": [
+            {
+              "process_plus_oracle_speedup": 1.021817261444231,
+              "process_speedup": 1.02125773132362,
+              "seed": 23
+            },
+            {
+              "process_plus_oracle_speedup": 0.9927528395988068,
+              "process_speedup": 0.9922554374723779,
+              "seed": 37
+            }
+          ],
+          "process": {
+            "max": 1.02125773132362,
+            "median": 1.0067565843979989,
+            "min": 0.9922554374723779
+          },
+          "process_plus_oracle": {
+            "max": 1.021817261444231,
+            "median": 1.007285050521519,
+            "min": 0.9927528395988068
+          }
+        }
+      },
+      "pot_fraction": 0.0005,
+      "spot": "k9_certified_turn"
+    },
+    {
+      "methods_vs_cfr": {
+        "cfr+": {
+          "censored": 3,
+          "matched": 0,
+          "pairs": [],
+          "process": {
+            "max": null,
+            "median": null,
+            "min": null
+          },
+          "process_plus_oracle": {
+            "max": null,
+            "median": null,
+            "min": null
+          }
+        },
+        "dcfr": {
+          "censored": 3,
+          "matched": 0,
+          "pairs": [],
+          "process": {
+            "max": null,
+            "median": null,
+            "min": null
+          },
+          "process_plus_oracle": {
+            "max": null,
+            "median": null,
+            "min": null
+          }
+        }
+      },
+      "pot_fraction": 0.0001,
+      "spot": "k9_certified_turn"
+    },
+    {
+      "methods_vs_cfr": {
+        "cfr+": {
+          "censored": 0,
+          "matched": 3,
+          "pairs": [
+            {
+              "process_plus_oracle_speedup": 1.7694542727420353,
+              "process_speedup": 1.7730277684138198,
+              "seed": 11
+            },
+            {
+              "process_plus_oracle_speedup": 1.876586114434731,
+              "process_speedup": 1.8810762691298506,
+              "seed": 23
+            },
+            {
+              "process_plus_oracle_speedup": 1.8876969338904868,
+              "process_speedup": 1.8913981116697134,
+              "seed": 37
+            }
+          ],
+          "process": {
+            "max": 1.8913981116697134,
+            "median": 1.8810762691298506,
+            "min": 1.7730277684138198
+          },
+          "process_plus_oracle": {
+            "max": 1.8876969338904868,
+            "median": 1.876586114434731,
+            "min": 1.7694542727420353
+          }
+        },
+        "dcfr": {
+          "censored": 0,
+          "matched": 3,
+          "pairs": [
+            {
+              "process_plus_oracle_speedup": 0.9993971276063391,
+              "process_speedup": 0.9993923905834325,
+              "seed": 11
+            },
+            {
+              "process_plus_oracle_speedup": 0.9572972461327005,
+              "process_speedup": 0.9574328791635299,
+              "seed": 23
+            },
+            {
+              "process_plus_oracle_speedup": 0.9909306921347928,
+              "process_speedup": 0.9903629572817249,
+              "seed": 37
+            }
+          ],
+          "process": {
+            "max": 0.9993923905834325,
+            "median": 0.9903629572817249,
+            "min": 0.9574328791635299
+          },
+          "process_plus_oracle": {
+            "max": 0.9993971276063391,
+            "median": 0.9909306921347928,
+            "min": 0.9572972461327005
+          }
+        }
+      },
+      "pot_fraction": 0.001,
+      "spot": "qj_wet_turn"
+    },
+    {
+      "methods_vs_cfr": {
+        "cfr+": {
+          "censored": 3,
+          "matched": 0,
+          "pairs": [],
+          "process": {
+            "max": null,
+            "median": null,
+            "min": null
+          },
+          "process_plus_oracle": {
+            "max": null,
+            "median": null,
+            "min": null
+          }
+        },
+        "dcfr": {
+          "censored": 3,
+          "matched": 0,
+          "pairs": [],
+          "process": {
+            "max": null,
+            "median": null,
+            "min": null
+          },
+          "process_plus_oracle": {
+            "max": null,
+            "median": null,
+            "min": null
+          }
+        }
+      },
+      "pot_fraction": 0.0005,
+      "spot": "qj_wet_turn"
+    },
+    {
+      "methods_vs_cfr": {
+        "cfr+": {
+          "censored": 3,
+          "matched": 0,
+          "pairs": [],
+          "process": {
+            "max": null,
+            "median": null,
+            "min": null
+          },
+          "process_plus_oracle": {
+            "max": null,
+            "median": null,
+            "min": null
+          }
+        },
+        "dcfr": {
+          "censored": 3,
+          "matched": 0,
+          "pairs": [],
+          "process": {
+            "max": null,
+            "median": null,
+            "min": null
+          },
+          "process_plus_oracle": {
+            "max": null,
+            "median": null,
+            "min": null
+          }
+        }
+      },
+      "pot_fraction": 0.0001,
+      "spot": "qj_wet_turn"
+    },
+    {
+      "methods_vs_cfr": {
+        "cfr+": {
+          "censored": 1,
+          "matched": 2,
+          "pairs": [
+            {
+              "process_plus_oracle_speedup": 1.9593849142833308,
+              "process_speedup": 1.9669069671438066,
+              "seed": 11
+            },
+            {
+              "process_plus_oracle_speedup": 1.9643623768641778,
+              "process_speedup": 1.9697438509690317,
+              "seed": 37
+            }
+          ],
+          "process": {
+            "max": 1.9697438509690317,
+            "median": 1.968325409056419,
+            "min": 1.9669069671438066
+          },
+          "process_plus_oracle": {
+            "max": 1.9643623768641778,
+            "median": 1.9618736455737542,
+            "min": 1.9593849142833308
+          }
+        },
+        "dcfr": {
+          "censored": 1,
+          "matched": 2,
+          "pairs": [
+            {
+              "process_plus_oracle_speedup": 0.9152427394091536,
+              "process_speedup": 0.9162977191907898,
+              "seed": 11
+            },
+            {
+              "process_plus_oracle_speedup": 0.997295543911483,
+              "process_speedup": 0.9973183955803857,
+              "seed": 37
+            }
+          ],
+          "process": {
+            "max": 0.9973183955803857,
+            "median": 0.9568080573855877,
+            "min": 0.9162977191907898
+          },
+          "process_plus_oracle": {
+            "max": 0.997295543911483,
+            "median": 0.9562691416603183,
+            "min": 0.9152427394091536
+          }
+        }
+      },
+      "pot_fraction": 0.001,
+      "spot": "77_paired_turn"
+    },
+    {
+      "methods_vs_cfr": {
+        "cfr+": {
+          "censored": 3,
+          "matched": 0,
+          "pairs": [],
+          "process": {
+            "max": null,
+            "median": null,
+            "min": null
+          },
+          "process_plus_oracle": {
+            "max": null,
+            "median": null,
+            "min": null
+          }
+        },
+        "dcfr": {
+          "censored": 3,
+          "matched": 0,
+          "pairs": [],
+          "process": {
+            "max": null,
+            "median": null,
+            "min": null
+          },
+          "process_plus_oracle": {
+            "max": null,
+            "median": null,
+            "min": null
+          }
+        }
+      },
+      "pot_fraction": 0.0005,
+      "spot": "77_paired_turn"
+    },
+    {
+      "methods_vs_cfr": {
+        "cfr+": {
+          "censored": 3,
+          "matched": 0,
+          "pairs": [],
+          "process": {
+            "max": null,
+            "median": null,
+            "min": null
+          },
+          "process_plus_oracle": {
+            "max": null,
+            "median": null,
+            "min": null
+          }
+        },
+        "dcfr": {
+          "censored": 3,
+          "matched": 0,
+          "pairs": [],
+          "process": {
+            "max": null,
+            "median": null,
+            "min": null
+          },
+          "process_plus_oracle": {
+            "max": null,
+            "median": null,
+            "min": null
+          }
+        }
+      },
+      "pot_fraction": 0.0001,
+      "spot": "77_paired_turn"
+    }
+  ],
+  "schema": "pe-plo4-turn-paired-cost-summary/v1",
+  "scope": "First observed target per method and seed. Process includes native work and export. Oracle times are offline and share caches, so process plus oracle is an observed cost, not a cold independent runtime estimate. Ratios above one favor the method."
+}

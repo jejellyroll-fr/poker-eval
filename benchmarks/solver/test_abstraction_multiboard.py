@@ -45,6 +45,19 @@ class MultiboardAbstractionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_board(board["header"], rows)
 
+    def test_memory_limits_require_nonnegative_integer_byte_counts(self):
+        board = json.loads(REPORT.read_text())["boards"][0]
+        for value in (-1, 0.5, True, float("nan")):
+            rows = copy.deepcopy(board["rows"])
+            rows[0]["model_resident_bytes"] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate_board(board["header"], rows)
+        rows = copy.deepcopy(board["rows"])
+        rows[0]["model_resident_bytes"] = -1
+        rows[0]["policy_table_bytes"] = rows[0]["total_abstraction_bytes"] + 1
+        with self.assertRaises(ValueError):
+            validate_board(board["header"], rows)
+
 
 if __name__ == "__main__":
     unittest.main()

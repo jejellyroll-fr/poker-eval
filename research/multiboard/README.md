@@ -59,7 +59,22 @@ python3 -m unittest discover -s research/multiboard -p 'test_board_allocations.p
 ```
 
 The fixed-deal showdown and replay references accept a single `board_weights`
-vector for all pots. Native solver adapters currently retain equal allocation.
+vector for all pots. The native `pe_mb_settle_weighted` API accepts one
+weight vector per settled pot, in ascending contribution-level order after
+merging identical eligibility. Refunds remain unweighted. It uses the same
+largest-remainder rule and supports high/low settlement. The ranked multiway
+constructors `pe_mb_multi_create_ranked_weighted` and
+`pe_mb_multi_create_streets_ranked_weighted_restricted` accept the same rows.
+For complete card inputs, use `pe_mb_multi_create_cards_weighted` or
+`pe_mb_multi_create_street_cards_weighted_restricted`. These validate card
+compatibility and derive ranks before passing the allocation rows to the
+corresponding ranked constructor. Rows are copied into terminal payouts during
+construction and may be released after it returns.
+Each terminal uses the prefix corresponding to its settled pots. Supply enough
+rows for every reachable terminal. Construction fails for invalid rows or an
+insufficient row count. The original constructors and `pe_mb_settle` retain
+equal allocation. The HU port accepts precomputed conditional net chips, so
+callers include the desired allocation when computing those values.
 
 ## High-only showdown and restricted actions
 
@@ -201,6 +216,17 @@ flops and exposed dead cards. Future board cards remain hidden in the
 information sets. The optional derived-deal output is written only on success
 and lets callers map policy type IDs back to their supplied deals. The
 constructor accepts up to 256 deals and 4,096 weighted outcomes.
+
+`pe_mb_multi_create_joint_weighted` combines joint dealing with per-pot board
+allocations. Set `sampled` to zero for bounded enumeration or one for seeded
+sampling. Set `streets` to one for the two-board, three-street game, with
+optional response restrictions. The capacity bounds each optional output
+array and the number of distinct deals. `ordered_count` reports the number of
+ordered outcomes or samples. The flop-only game marginalizes turn/river order
+within each board. Three-street games preserve it. Allocation rows follow the
+same contract as the card constructors above. Failed construction leaves all
+outputs unchanged. Sampling remains empirical and retains the total-weight
+limit.
 
 ## Multiway smoke
 
@@ -402,6 +428,10 @@ folding is forced. Opening checks and legal jams retain their existing rules.
 The original constructors keep ordinary fold/call responses. This restriction
 is a declared game variant and changes the legal tree. The Python reference
 accepts `fold_or_allin=True` in `start_betting` for the same rule.
+
+For flop-only weighted games, use `pe_mb_multi_create_cards_weighted_restricted`
+or `pe_mb_multi_create_ranked_weighted_restricted`. The `restrictions` field of
+`pe_mb_joint_game_options_t` also applies to flop-only joint games.
 
 Run the same sampled CLI with `--streets 3` to allow betting on the flop,
 turn and river of two boards. The default `--streets 1` retains the flop-only

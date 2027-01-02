@@ -30,6 +30,8 @@ int pe_regret_cuda_apply_update_slots(
 int pe_regret_cuda_profile_enable(pe_regret_cuda_context_t *ctx);
 int pe_regret_cuda_profile_read(pe_regret_cuda_context_t *ctx,
                                  pe_cuda_update_profile_t *out);
+int pe_regret_cuda_residency_probe(size_t values, uint32_t iterations,
+                                   pe_cuda_residency_probe_t *out);
 int pe_regret_cuda_sync(pe_regret_cuda_context_t *ctx);
 
 #ifdef __cplusplus

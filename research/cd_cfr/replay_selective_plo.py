@@ -12,7 +12,7 @@ from research.cd_cfr import selective_plo as selective
 from research.cd_cfr.replay_plo_certificates import MAX_REPORT_BYTES, verify_policy
 
 
-def verify_run(game, run, params):
+def verify_run(game, run, params, *, allow_uncertainty=False):
     gap = verify_policy(game, run)
     rounds, iterations = params["rounds"], run["iterations"]
     if (type(rounds) is not int or rounds < 1 or type(iterations) is not int
@@ -29,7 +29,8 @@ def verify_run(game, run, params):
         raise ValueError("invalid visitation counts")
     mode = run["mode"]
     batch = count if mode == "uniform" else params["batch"]
-    if mode not in ("uniform", "selective") or type(batch) is not int or not 1 <= batch <= count:
+    modes = ("uniform", "selective", "uncertainty") if allow_uncertainty else ("uniform", "selective")
+    if mode not in modes or type(batch) is not int or not 1 <= batch <= count:
         raise ValueError("invalid update mode or batch")
     if (sum(visits) != iterations * batch or type(run["updates"]) is not int
             or run["updates"] != sum(visits)):
@@ -37,6 +38,8 @@ def verify_run(game, run, params):
     if mode == "uniform" and any(v != iterations for v in visits):
         raise ValueError("uniform coverage mismatch")
     expected_pairs = (len(game["pairs"]) * iterations if mode == "uniform" else
+                      sum(len(pairs) for pairs in selective.index_pairs(game)) * iterations
+                      if mode == "uncertainty" else
                       sum(v * len(pairs) for v, pairs in zip(visits, selective.index_pairs(game))))
     if type(run["pair_visits"]) is not int or run["pair_visits"] != expected_pairs:
         raise ValueError("pair visit count mismatch")

@@ -1,0 +1,525 @@
+{
+  "best_training_pure_candidates": [
+    "r1"
+  ],
+  "heldout_minus_training_uniform": {
+    "exceedance": "-194899082179445/3110634734298873",
+    "mean": "-857509520460716331874058397691975/1793158839075088163307413280129024",
+    "tail_mean": "-2408356332142247148697148532953863/896579419537544081653706640064512"
+  },
+  "schema": "pe-minimax-joint-risk/v2",
+  "scope": "Independent policy and finite-model draws under declared hypothetical priors. Tail means are computed for each scenario. Mean and exceedance ranges cover all priors on the declared models. No population prior is estimated.",
+  "selection_sha256": "824763d35ae7657a1ba5c9dd940729c63e67a3b642fa1c9cf7cb2702268bf48a",
+  "source_sha256": "1ee359a532ca09a3baf8fa79a44c6b7afc8ded4f2e3acf50522021c11eb40fa2",
+  "splits": {
+    "heldout": {
+      "all_priors_exceedance_range": [
+        "0",
+        "0"
+      ],
+      "all_priors_mean_range": [
+        "110355558198339/4503599627370496",
+        "44933679823379969/288230376151711744"
+      ],
+      "max_point_prior_tail_mean": "44933679823379969/288230376151711744",
+      "pure_baselines": {
+        "r1": {
+          "mixture_minus_pure_uniform": {
+            "exceedance": "0",
+            "mean": "0",
+            "tail_mean": "0"
+          },
+          "scenarios": {
+            "point:certified_transfer": {
+              "between_model_mean_variance": "0",
+              "joint": {
+                "exceedance": "0",
+                "mean": "44933679823379969/288230376151711744",
+                "tail_mean": "44933679823379969/288230376151711744",
+                "variance": "0"
+              },
+              "prior": {
+                "certified_transfer": "1",
+                "target_solver": "0"
+              },
+              "within_model_draw_variance": "0"
+            },
+            "point:target_solver": {
+              "between_model_mean_variance": "0",
+              "joint": {
+                "exceedance": "0",
+                "mean": "110355558198339/4503599627370496",
+                "tail_mean": "110355558198339/4503599627370496",
+                "variance": "0"
+              },
+              "prior": {
+                "certified_transfer": "0",
+                "target_solver": "1"
+              },
+              "within_model_draw_variance": "0"
+            },
+            "uniform": {
+              "between_model_mean_variance": "1434206892088456698991484478630529/332306998946228968225951765070086144",
+              "joint": {
+                "exceedance": "0",
+                "mean": "51996435548073665/576460752303423488",
+                "tail_mean": "44933679823379969/288230376151711744",
+                "variance": "1434206892088456698991484478630529/332306998946228968225951765070086144"
+              },
+              "prior": {
+                "certified_transfer": "1/2",
+                "target_solver": "1/2"
+              },
+              "within_model_draw_variance": "0"
+            }
+          }
+        }
+      },
+      "scenarios": {
+        "point:certified_transfer": {
+          "between_model_mean_variance": "0",
+          "joint": {
+            "exceedance": "0",
+            "mean": "44933679823379969/288230376151711744",
+            "tail_mean": "44933679823379969/288230376151711744",
+            "variance": "0"
+          },
+          "prior": {
+            "certified_transfer": "1",
+            "target_solver": "0"
+          },
+          "within_model_draw_variance": "0"
+        },
+        "point:target_solver": {
+          "between_model_mean_variance": "0",
+          "joint": {
+            "exceedance": "0",
+            "mean": "110355558198339/4503599627370496",
+            "tail_mean": "110355558198339/4503599627370496",
+            "variance": "0"
+          },
+          "prior": {
+            "certified_transfer": "0",
+            "target_solver": "1"
+          },
+          "within_model_draw_variance": "0"
+        },
+        "uniform": {
+          "between_model_mean_variance": "1434206892088456698991484478630529/332306998946228968225951765070086144",
+          "joint": {
+            "exceedance": "0",
+            "mean": "51996435548073665/576460752303423488",
+            "tail_mean": "44933679823379969/288230376151711744",
+            "variance": "1434206892088456698991484478630529/332306998946228968225951765070086144"
+          },
+          "prior": {
+            "certified_transfer": "1/2",
+            "target_solver": "1/2"
+          },
+          "within_model_draw_variance": "0"
+        }
+      },
+      "tail_mean_upper_bound_all_priors": "44933679823379969/288230376151711744",
+      "uniform_exceedance": "0"
+    },
+    "training": {
+      "all_priors_exceedance_range": [
+        "0",
+        "222741808205080/3110634734298873"
+      ],
+      "all_priors_mean_range": [
+        "5366304016495266679469046485/27361432481004152882498371584",
+        "402034057662994319800661917775/437782919696066446119973945344"
+      ],
+      "max_point_prior_tail_mean": "2010170288314971599003309588875/437782919696066446119973945344",
+      "pure_baselines": {
+        "r1": {
+          "mixture_minus_pure_uniform": {
+            "exceedance": "194899082179445/3110634734298873",
+            "mean": "1557682713307898191159630719185/3502263357568531568959791562752",
+            "tail_mean": "7788413566539490955798153595925/3502263357568531568959791562752"
+          },
+          "scenarios": {
+            "point:certified_transfer_seat0": {
+              "between_model_mean_variance": "0",
+              "joint": {
+                "exceedance": "0",
+                "mean": "0",
+                "tail_mean": "0",
+                "variance": "0"
+              },
+              "prior": {
+                "certified_transfer_seat0": "1",
+                "check_call_passive_seat0": "0",
+                "overfold_stress_seat0": "0",
+                "same_aggregate_different_combo_seat0": "0",
+                "target_category_argmax_seat0": "0",
+                "target_mixed_fit_seat0": "0",
+                "target_solver_seat0": "0",
+                "underfold_stress_seat0": "0"
+              },
+              "within_model_draw_variance": "0"
+            },
+            "point:check_call_passive_seat0": {
+              "between_model_mean_variance": "0",
+              "joint": {
+                "exceedance": "0",
+                "mean": "139213630128175/140737488355328",
+                "tail_mean": "139213630128175/140737488355328",
+                "variance": "0"
+              },
+              "prior": {
+                "certified_transfer_seat0": "0",
+                "check_call_passive_seat0": "1",
+                "overfold_stress_seat0": "0",
+                "same_aggregate_different_combo_seat0": "0",
+                "target_category_argmax_seat0": "0",
+                "target_mixed_fit_seat0": "0",
+                "target_solver_seat0": "0",
+                "underfold_stress_seat0": "0"
+              },
+              "within_model_draw_variance": "0"
+            },
+            "point:overfold_stress_seat0": {
+              "between_model_mean_variance": "0",
+              "joint": {
+                "exceedance": "0",
+                "mean": "0",
+                "tail_mean": "0",
+                "variance": "0"
+              },
+              "prior": {
+                "certified_transfer_seat0": "0",
+                "check_call_passive_seat0": "0",
+                "overfold_stress_seat0": "1",
+                "same_aggregate_different_combo_seat0": "0",
+                "target_category_argmax_seat0": "0",
+                "target_mixed_fit_seat0": "0",
+                "target_solver_seat0": "0",
+                "underfold_stress_seat0": "0"
+              },
+              "within_model_draw_variance": "0"
+            },
+            "point:same_aggregate_different_combo_seat0": {
+              "between_model_mean_variance": "0",
+              "joint": {
+                "exceedance": "0",
+                "mean": "0",
+                "tail_mean": "0",
+                "variance": "0"
+              },
+              "prior": {
+                "certified_transfer_seat0": "0",
+                "check_call_passive_seat0": "0",
+                "overfold_stress_seat0": "0",
+                "same_aggregate_different_combo_seat0": "1",
+                "target_category_argmax_seat0": "0",
+                "target_mixed_fit_seat0": "0",
+                "target_solver_seat0": "0",
+                "underfold_stress_seat0": "0"
+              },
+              "within_model_draw_variance": "0"
+            },
+            "point:target_category_argmax_seat0": {
+              "between_model_mean_variance": "0",
+              "joint": {
+                "exceedance": "0",
+                "mean": "0",
+                "tail_mean": "0",
+                "variance": "0"
+              },
+              "prior": {
+                "certified_transfer_seat0": "0",
+                "check_call_passive_seat0": "0",
+                "overfold_stress_seat0": "0",
+                "same_aggregate_different_combo_seat0": "0",
+                "target_category_argmax_seat0": "1",
+                "target_mixed_fit_seat0": "0",
+                "target_solver_seat0": "0",
+                "underfold_stress_seat0": "0"
+              },
+              "within_model_draw_variance": "0"
+            },
+            "point:target_mixed_fit_seat0": {
+              "between_model_mean_variance": "0",
+              "joint": {
+                "exceedance": "0",
+                "mean": "0",
+                "tail_mean": "0",
+                "variance": "0"
+              },
+              "prior": {
+                "certified_transfer_seat0": "0",
+                "check_call_passive_seat0": "0",
+                "overfold_stress_seat0": "0",
+                "same_aggregate_different_combo_seat0": "0",
+                "target_category_argmax_seat0": "0",
+                "target_mixed_fit_seat0": "1",
+                "target_solver_seat0": "0",
+                "underfold_stress_seat0": "0"
+              },
+              "within_model_draw_variance": "0"
+            },
+            "point:target_solver_seat0": {
+              "between_model_mean_variance": "0",
+              "joint": {
+                "exceedance": "0",
+                "mean": "0",
+                "tail_mean": "0",
+                "variance": "0"
+              },
+              "prior": {
+                "certified_transfer_seat0": "0",
+                "check_call_passive_seat0": "0",
+                "overfold_stress_seat0": "0",
+                "same_aggregate_different_combo_seat0": "0",
+                "target_category_argmax_seat0": "0",
+                "target_mixed_fit_seat0": "0",
+                "target_solver_seat0": "1",
+                "underfold_stress_seat0": "0"
+              },
+              "within_model_draw_variance": "0"
+            },
+            "point:underfold_stress_seat0": {
+              "between_model_mean_variance": "0",
+              "joint": {
+                "exceedance": "0",
+                "mean": "0",
+                "tail_mean": "0",
+                "variance": "0"
+              },
+              "prior": {
+                "certified_transfer_seat0": "0",
+                "check_call_passive_seat0": "0",
+                "overfold_stress_seat0": "0",
+                "same_aggregate_different_combo_seat0": "0",
+                "target_category_argmax_seat0": "0",
+                "target_mixed_fit_seat0": "0",
+                "target_solver_seat0": "0",
+                "underfold_stress_seat0": "1"
+              },
+              "within_model_draw_variance": "0"
+            },
+            "uniform": {
+              "between_model_mean_variance": "135663043694250198468501814375/1267650600228229401496703205376",
+              "joint": {
+                "exceedance": "0",
+                "mean": "139213630128175/1125899906842624",
+                "tail_mean": "696068150640875/1125899906842624",
+                "variance": "135663043694250198468501814375/1267650600228229401496703205376"
+              },
+              "prior": {
+                "certified_transfer_seat0": "1/8",
+                "check_call_passive_seat0": "1/8",
+                "overfold_stress_seat0": "1/8",
+                "same_aggregate_different_combo_seat0": "1/8",
+                "target_category_argmax_seat0": "1/8",
+                "target_mixed_fit_seat0": "1/8",
+                "target_solver_seat0": "1/8",
+                "underfold_stress_seat0": "1/8"
+              },
+              "within_model_draw_variance": "0"
+            }
+          }
+        }
+      },
+      "scenarios": {
+        "point:certified_transfer_seat0": {
+          "between_model_mean_variance": "0",
+          "joint": {
+            "exceedance": "222741808205080/3110634734298873",
+            "mean": "402034057662994319800661917775/437782919696066446119973945344",
+            "tail_mean": "2010170288314971599003309588875/437782919696066446119973945344",
+            "variance": "16764670552560303081939635636290252757134595612544675914204875/1533231078220900501481802667259009198262291219275240794226688"
+          },
+          "prior": {
+            "certified_transfer_seat0": "1",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "0"
+          },
+          "within_model_draw_variance": "16764670552560303081939635636290252757134595612544675914204875/1533231078220900501481802667259009198262291219275240794226688"
+        },
+        "point:check_call_passive_seat0": {
+          "between_model_mean_variance": "0",
+          "joint": {
+            "exceedance": "0",
+            "mean": "402034057662994319800661917775/437782919696066446119973945344",
+            "tail_mean": "139213630128175/140737488355328",
+            "variance": "1558318969466042921128681669420381639808073321530130371875/23956735597201570335653166675922018722848300301175637409792"
+          },
+          "prior": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "1",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "0"
+          },
+          "within_model_draw_variance": "1558318969466042921128681669420381639808073321530130371875/23956735597201570335653166675922018722848300301175637409792"
+        },
+        "point:overfold_stress_seat0": {
+          "between_model_mean_variance": "0",
+          "joint": {
+            "exceedance": "222741808205080/3110634734298873",
+            "mean": "206010845642051711047948398425/437782919696066446119973945344",
+            "tail_mean": "1030054228210258555239741992125/437782919696066446119973945344",
+            "variance": "4401994571666134690055151905887586530633239821351920237658875/1533231078220900501481802667259009198262291219275240794226688"
+          },
+          "prior": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "1",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "0"
+          },
+          "within_model_draw_variance": "4401994571666134690055151905887586530633239821351920237658875/1533231078220900501481802667259009198262291219275240794226688"
+        },
+        "point:same_aggregate_different_combo_seat0": {
+          "between_model_mean_variance": "0",
+          "joint": {
+            "exceedance": "222741808205080/3110634734298873",
+            "mean": "14304056420737671578345786695/36481909974672203843331162112",
+            "tail_mean": "71520282103688357891728933475/36481909974672203843331162112",
+            "variance": "21222070941696607740986135586015935359770074082907622971195/10647438043200697926956962967076452765710355689411394404352"
+          },
+          "prior": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "1",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "0"
+          },
+          "within_model_draw_variance": "21222070941696607740986135586015935359770074082907622971195/10647438043200697926956962967076452765710355689411394404352"
+        },
+        "point:target_category_argmax_seat0": {
+          "between_model_mean_variance": "0",
+          "joint": {
+            "exceedance": "222741808205080/3110634734298873",
+            "mean": "402034057662994319800661917775/437782919696066446119973945344",
+            "tail_mean": "2010170288314971599003309588875/437782919696066446119973945344",
+            "variance": "16764670552560303081939635636290252757134595612544675914204875/1533231078220900501481802667259009198262291219275240794226688"
+          },
+          "prior": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "1",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "0"
+          },
+          "within_model_draw_variance": "16764670552560303081939635636290252757134595612544675914204875/1533231078220900501481802667259009198262291219275240794226688"
+        },
+        "point:target_mixed_fit_seat0": {
+          "between_model_mean_variance": "0",
+          "joint": {
+            "exceedance": "222741808205080/3110634734298873",
+            "mean": "75734933462087401494814575965/218891459848033223059986972672",
+            "tail_mean": "378674667310437007474072879825/218891459848033223059986972672",
+            "variance": "594924465926049625902906309505682452882842516028385299653955/383307769555225125370450666814752299565572804818810198556672"
+          },
+          "prior": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "1",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "0"
+          },
+          "within_model_draw_variance": "594924465926049625902906309505682452882842516028385299653955/383307769555225125370450666814752299565572804818810198556672"
+        },
+        "point:target_solver_seat0": {
+          "between_model_mean_variance": "0",
+          "joint": {
+            "exceedance": "222741808205080/3110634734298873",
+            "mean": "14136086650370801184680106515/36481909974672203843331162112",
+            "tail_mean": "70680433251854005923400532575/36481909974672203843331162112",
+            "variance": "20726583971523818397701853104802961573686133883133689189155/10647438043200697926956962967076452765710355689411394404352"
+          },
+          "prior": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "1",
+            "underfold_stress_seat0": "0"
+          },
+          "within_model_draw_variance": "20726583971523818397701853104802961573686133883133689189155/10647438043200697926956962967076452765710355689411394404352"
+        },
+        "point:underfold_stress_seat0": {
+          "between_model_mean_variance": "0",
+          "joint": {
+            "exceedance": "222741808205080/3110634734298873",
+            "mean": "5366304016495266679469046485/27361432481004152882498371584",
+            "tail_mean": "26831520082476333397345232425/27361432481004152882498371584",
+            "variance": "2986894472178167881958270215851020813876298729751920827155/5989183899300392583913291668980504680712075075293909352448"
+          },
+          "prior": {
+            "certified_transfer_seat0": "0",
+            "check_call_passive_seat0": "0",
+            "overfold_stress_seat0": "0",
+            "same_aggregate_different_combo_seat0": "0",
+            "target_category_argmax_seat0": "0",
+            "target_mixed_fit_seat0": "0",
+            "target_solver_seat0": "0",
+            "underfold_stress_seat0": "1"
+          },
+          "within_model_draw_variance": "2986894472178167881958270215851020813876298729751920827155/5989183899300392583913291668980504680712075075293909352448"
+        },
+        "uniform": {
+          "between_model_mean_variance": "7532186171993119483160744221870629673284082920628713348925/95826942388806281342612666703688074891393201204702549639168",
+          "joint": {
+            "exceedance": "194899082179445/3110634734298873",
+            "mean": "248840683334054426683422345745/437782919696066446119973945344",
+            "tail_mean": "1244203416670272133417111728725/437782919696066446119973945344",
+            "variance": "48180137076933237740095246850468949366331906838899657599988925/12265848625767204011854421338072073586098329754201926353813504"
+          },
+          "prior": {
+            "certified_transfer_seat0": "1/8",
+            "check_call_passive_seat0": "1/8",
+            "overfold_stress_seat0": "1/8",
+            "same_aggregate_different_combo_seat0": "1/8",
+            "target_category_argmax_seat0": "1/8",
+            "target_mixed_fit_seat0": "1/8",
+            "target_solver_seat0": "1/8",
+            "underfold_stress_seat0": "1/8"
+          },
+          "within_model_draw_variance": "15738672415639372815416890530023169589383848075019727430442175/4088616208589068003951473779357357862032776584733975451271168"
+        }
+      },
+      "tail_mean_upper_bound_all_priors": "14439464630468965/1125899906842624",
+      "uniform_exceedance": "194899082179445/3110634734298873"
+    }
+  },
+  "tail_mass": "1/5",
+  "threshold_chips": "1",
+  "training_pure_worst_regrets": {
+    "r0": "14439464630468963/1125899906842624",
+    "r1": "139213630128175/140737488355328",
+    "r2": "14439464630468965/1125899906842624",
+    "r3": "14439464630468963/1125899906842624",
+    "r4": "14439464630468963/1125899906842624"
+  },
+  "weights": {
+    "r1": "2887892926093793/3110634734298873",
+    "r2": "222741808205080/3110634734298873"
+  }
+}

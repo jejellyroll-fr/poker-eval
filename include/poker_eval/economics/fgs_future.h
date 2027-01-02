@@ -48,6 +48,8 @@ typedef struct {
 
 /* Supply nonnegative winner weights in absolute seat order. Inactive seats
    must have weight zero and at least one active weight must be positive.
+   Weights are normalized after scaling by the largest weight. A positive
+   weight whose probability underflows to zero is rejected.
    Return zero on success. The callback must be deterministic and depend only
    on the view and immutable user data for reproducible exact and MC runs. */
 typedef int (*pe_future_policy_fn)(const pe_future_policy_view_t *view,
@@ -55,7 +57,8 @@ typedef int (*pe_future_policy_fn)(const pe_future_policy_view_t *view,
 
 /* Terminal value is static ICM plus cash bounties earned within the horizon.
    Remaining bounty balances have no terminal value. max_nodes bounds all
-   visited states in either mode. Exact mode uses samples=0; MC requires >=2.
+   visited evaluation states in either mode. Mystery validation has its own
+   limit of max_nodes. Exact mode uses samples=0; MC requires >=2.
    Returns -1 on invalid input or exhausted budget, leaving result unchanged. */
 int pe_future_evaluate(const pe_future_config_t *config, uint64_t samples,
                        uint64_t seed, uint64_t max_nodes, pe_future_result_t *result);
@@ -73,7 +76,9 @@ uint64_t pe_future_mystery_event(int hand, uint32_t active, int winner, int vict
    config must have bounty_mode=0 and zero bounty balances. Each distribution
    uses the event key above, recipient=winner and eligible_mask=1<<winner.
    Missing or invalid events fail. Rewards are integrated by their means.
-   MC standard errors cover sampled policy paths, excluding reward variance. */
+   MC standard errors cover sampled policy paths, excluding reward variance.
+   Sampling first validates every reachable event, bounded separately by
+   max_nodes. An incomplete table or exhausted validation budget fails. */
 int pe_future_evaluate_mystery(const pe_future_config_t *config,
     const pe_bounty_conditional_distribution_t *distributions, size_t count,
     uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_result_t *result);
@@ -126,6 +131,20 @@ int pe_future_evaluate_joint_mystery_moments(const pe_future_config_t *config,
 int pe_future_evaluate_joint_mystery_moments_policy(const pe_future_config_t *config,
     pe_future_policy_fn policy, void *user,
     const pe_future_joint_mystery_distribution_t *distributions, size_t count,
+    uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_mystery_moments_t *result);
+
+/* A shared finite pool of equally likely cash tickets, sampled without
+   replacement, one ticket per eliminated player. All tickets go to the
+   winner of that hand. Rewards do not affect future policy or stacks.
+   Marginal moments account for depletion and correlations among a seat's
+   draws. Pool size is 1..4096; insufficient reachable draws fail. Cash-only
+   with zero bounty balances. Inputs and failure semantics match the other
+   mystery moment APIs. */
+int pe_future_evaluate_mystery_pool_moments(const pe_future_config_t *config,
+    const double *tickets, size_t count, uint64_t samples, uint64_t seed,
+    uint64_t max_nodes, pe_future_mystery_moments_t *result);
+int pe_future_evaluate_mystery_pool_moments_policy(const pe_future_config_t *config,
+    pe_future_policy_fn policy, void *user, const double *tickets, size_t count,
     uint64_t samples, uint64_t seed, uint64_t max_nodes, pe_future_mystery_moments_t *result);
 
 #ifdef __cplusplus
