@@ -1,0 +1,3393 @@
+{
+  "elapsed_definition": "worker start through checkpoint, including earlier checkpoint evaluations",
+  "groups": [
+    {
+      "baseline": "learned",
+      "censored": 0,
+      "max_elapsed_seconds_reached_only": 0.7014151669573039,
+      "median_elapsed_seconds_reached_only": 0.6140633749892004,
+      "median_solve_seconds_reached_only": 0.6017667910200544,
+      "min_elapsed_seconds_reached_only": 0.5731352499569766,
+      "reached": 3,
+      "target": 0.15,
+      "variant": "discounted"
+    },
+    {
+      "baseline": "learned",
+      "censored": 2,
+      "max_elapsed_seconds_reached_only": 0.7974985410110094,
+      "median_elapsed_seconds_reached_only": 0.7974985410110094,
+      "median_solve_seconds_reached_only": 0.7292567490367219,
+      "min_elapsed_seconds_reached_only": 0.7974985410110094,
+      "reached": 1,
+      "target": 0.1,
+      "variant": "discounted"
+    },
+    {
+      "baseline": "learned",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.05,
+      "variant": "discounted"
+    },
+    {
+      "baseline": "learned",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.001,
+      "variant": "discounted"
+    },
+    {
+      "baseline": "learned",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.0005,
+      "variant": "discounted"
+    },
+    {
+      "baseline": "learned",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.0001,
+      "variant": "discounted"
+    },
+    {
+      "baseline": "zero",
+      "censored": 0,
+      "max_elapsed_seconds_reached_only": 0.817177583987359,
+      "median_elapsed_seconds_reached_only": 0.6712815000209957,
+      "median_solve_seconds_reached_only": 0.6602636250318028,
+      "min_elapsed_seconds_reached_only": 0.5644502080394886,
+      "reached": 3,
+      "target": 0.15,
+      "variant": "discounted"
+    },
+    {
+      "baseline": "zero",
+      "censored": 2,
+      "max_elapsed_seconds_reached_only": 0.7113346250262111,
+      "median_elapsed_seconds_reached_only": 0.7113346250262111,
+      "median_solve_seconds_reached_only": 0.6359413330210373,
+      "min_elapsed_seconds_reached_only": 0.7113346250262111,
+      "reached": 1,
+      "target": 0.1,
+      "variant": "discounted"
+    },
+    {
+      "baseline": "zero",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.05,
+      "variant": "discounted"
+    },
+    {
+      "baseline": "zero",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.001,
+      "variant": "discounted"
+    },
+    {
+      "baseline": "zero",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.0005,
+      "variant": "discounted"
+    },
+    {
+      "baseline": "zero",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.0001,
+      "variant": "discounted"
+    },
+    {
+      "baseline": "learned",
+      "censored": 0,
+      "max_elapsed_seconds_reached_only": 0.8212498339707963,
+      "median_elapsed_seconds_reached_only": 0.6178288749651983,
+      "median_solve_seconds_reached_only": 0.6074314159341156,
+      "min_elapsed_seconds_reached_only": 0.5485082090017386,
+      "reached": 3,
+      "target": 0.15,
+      "variant": "predictive"
+    },
+    {
+      "baseline": "learned",
+      "censored": 2,
+      "max_elapsed_seconds_reached_only": 0.7858458749833517,
+      "median_elapsed_seconds_reached_only": 0.7858458749833517,
+      "median_solve_seconds_reached_only": 0.7203354600351304,
+      "min_elapsed_seconds_reached_only": 0.7858458749833517,
+      "reached": 1,
+      "target": 0.1,
+      "variant": "predictive"
+    },
+    {
+      "baseline": "learned",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.05,
+      "variant": "predictive"
+    },
+    {
+      "baseline": "learned",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.001,
+      "variant": "predictive"
+    },
+    {
+      "baseline": "learned",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.0005,
+      "variant": "predictive"
+    },
+    {
+      "baseline": "learned",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.0001,
+      "variant": "predictive"
+    },
+    {
+      "baseline": "zero",
+      "censored": 0,
+      "max_elapsed_seconds_reached_only": 0.6352619999670424,
+      "median_elapsed_seconds_reached_only": 0.6012102909735404,
+      "median_solve_seconds_reached_only": 0.5782407070510089,
+      "min_elapsed_seconds_reached_only": 0.4960117500158958,
+      "reached": 3,
+      "target": 0.15,
+      "variant": "predictive"
+    },
+    {
+      "baseline": "zero",
+      "censored": 2,
+      "max_elapsed_seconds_reached_only": 0.7350449579535052,
+      "median_elapsed_seconds_reached_only": 0.7350449579535052,
+      "median_solve_seconds_reached_only": 0.6763363751233555,
+      "min_elapsed_seconds_reached_only": 0.7350449579535052,
+      "reached": 1,
+      "target": 0.1,
+      "variant": "predictive"
+    },
+    {
+      "baseline": "zero",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.05,
+      "variant": "predictive"
+    },
+    {
+      "baseline": "zero",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.001,
+      "variant": "predictive"
+    },
+    {
+      "baseline": "zero",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.0005,
+      "variant": "predictive"
+    },
+    {
+      "baseline": "zero",
+      "censored": 3,
+      "max_elapsed_seconds_reached_only": null,
+      "median_elapsed_seconds_reached_only": null,
+      "median_solve_seconds_reached_only": null,
+      "min_elapsed_seconds_reached_only": null,
+      "reached": 0,
+      "target": 0.0001,
+      "variant": "predictive"
+    }
+  ],
+  "runs": [
+    {
+      "baseline": "learned",
+      "bet_units": 1.0,
+      "checkpoints": [
+        {
+          "average_training_seconds": 0.01972987496992573,
+          "certification_seconds": 0.004373750009108335,
+          "elapsed_seconds": 0.6140633749892004,
+          "exploitability": 0.27964971208529066,
+          "game_setup_seconds": 0.547288625035435,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.27964971208529066,
+            "profile_value_player_0": 0.38251786679033134,
+            "sequence_form_exploitability": 0.27964971208529066
+          },
+          "iteration": 1,
+          "policy_export_seconds": 0.0004425829974934459,
+          "policy_forward_seconds": 0.00026912312023341656,
+          "policy_sha256": "8779372880fa7b9fecd20e73d1c08f49f220725b730b211f024af89fd4c03f0a",
+          "pot_normalized_exploitability": 0.13982485604264533,
+          "sampled_terminal_evaluations": 80,
+          "solve_seconds": 0.6017667910200544,
+          "strategy_samples_retained": 87,
+          "strategy_samples_seen": 87,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 6.92852190695703e-05,
+            "sampling_seconds": 0.01528179197339341,
+            "strategy_replay_estimated_bytes": 937456,
+            "value_replay_estimated_bytes": 17256,
+            "value_samples_seen": 175
+          },
+          "training_seconds": 0.03474829101469368
+        },
+        {
+          "average_training_seconds": 0.018604832992423326,
+          "certification_seconds": 0.0036994160036556423,
+          "elapsed_seconds": 0.7974985410110094,
+          "exploitability": 0.17449740583711998,
+          "game_setup_seconds": 0.547288625035435,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.17449740583711998,
+            "profile_value_player_0": 0.36307179769622544,
+            "sequence_form_exploitability": 0.17449740583711998
+          },
+          "iteration": 5,
+          "policy_export_seconds": 0.0004047499969601631,
+          "policy_forward_seconds": 0.00024178990861400962,
+          "policy_sha256": "2ba0e511479e58f73fab784777828c4739b081ad8d9256f549ba7e7d5e13aa33",
+          "pot_normalized_exploitability": 0.08724870291855999,
+          "sampled_terminal_evaluations": 400,
+          "solve_seconds": 0.7292567490367219,
+          "strategy_samples_retained": 407,
+          "strategy_samples_seen": 407,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.00029799254843965173,
+            "sampling_seconds": 0.07061145908664912,
+            "strategy_replay_estimated_bytes": 4388144,
+            "value_replay_estimated_bytes": 77232,
+            "value_samples_seen": 828
+          },
+          "training_seconds": 0.1633632910088636
+        },
+        {
+          "average_training_seconds": 0.019557375053409487,
+          "certification_seconds": 0.003645916993264109,
+          "elapsed_seconds": 1.1067254999652505,
+          "exploitability": 0.17518214894255624,
+          "game_setup_seconds": 0.547288625035435,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.17518214894255624,
+            "profile_value_player_0": 0.36236561044707777,
+            "sequence_form_exploitability": 0.17518214894255624
+          },
+          "iteration": 10,
+          "policy_export_seconds": 0.0004240419948473573,
+          "policy_forward_seconds": 0.0002600398729555309,
+          "policy_sha256": "26e2d7a8f88644c34e6c2781d524654679c60844819d5e47d9277ea153f966a1",
+          "pot_normalized_exploitability": 0.08759107447127812,
+          "sampled_terminal_evaluations": 800,
+          "solve_seconds": 0.9506830411264673,
+          "strategy_samples_retained": 807,
+          "strategy_samples_seen": 807,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0005474680219776928,
+            "sampling_seconds": 0.13413333403877914,
+            "strategy_replay_estimated_bytes": 8701484,
+            "value_replay_estimated_bytes": 151944,
+            "value_samples_seen": 1637
+          },
+          "training_seconds": 0.38383704103762284
+        },
+        {
+          "average_training_seconds": 0.01968454197049141,
+          "certification_seconds": 0.0037952919956296682,
+          "elapsed_seconds": 1.9734598330105655,
+          "exploitability": 0.1809236228583022,
+          "game_setup_seconds": 0.547288625035435,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.1809236228583022,
+            "profile_value_player_0": 0.35893856361227267,
+            "sequence_form_exploitability": 0.1809236228583022
+          },
+          "iteration": 20,
+          "policy_export_seconds": 0.0004456249880604446,
+          "policy_forward_seconds": 0.00026733294362202287,
+          "policy_sha256": "ac0e8119d2cc9a64691050c0688d8dfedee2bf11cf8b38edcba5b6740fa8148c",
+          "pot_normalized_exploitability": 0.0904618114291511,
+          "sampled_terminal_evaluations": 1600,
+          "solve_seconds": 1.6502877490711398,
+          "strategy_samples_retained": 1607,
+          "strategy_samples_seen": 1607,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0010561177041381598,
+            "sampling_seconds": 0.26428299921099097,
+            "strategy_replay_estimated_bytes": 17328884,
+            "value_replay_estimated_bytes": 301200,
+            "value_samples_seen": 3260
+          },
+          "training_seconds": 1.0833145820652135
+        }
+      ],
+      "config": {
+        "alpha": 2.0,
+        "average_steps": 30,
+        "batch_size": 8,
+        "capacity": 10000,
+        "checkpoint_iterations": [
+          1,
+          5,
+          10,
+          20
+        ],
+        "epsilon": 0.2,
+        "gamma": 2.0,
+        "hidden_size": 32,
+        "iterations": 20,
+        "learning_rate": 0.001,
+        "targets": [
+          0.15,
+          0.1,
+          0.05,
+          0.001,
+          0.0005,
+          0.0001
+        ],
+        "train_steps": 3,
+        "traversals": 40,
+        "value_steps": 3
+      },
+      "device": "cpu",
+      "environment": {
+        "machine": "arm64",
+        "numpy": "2.4.6",
+        "precision": "float32",
+        "processor": "arm",
+        "python": "3.11.15",
+        "torch_threads": 1
+      },
+      "fixture_id": "weighted_plo4_showdown_v1",
+      "fixture_setup_seconds": 0.03734037501271814,
+      "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+      "initial_pot_units": 2.0,
+      "peak_rss_native": 440467456,
+      "peak_rss_unit": "bytes",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "process_wall_seconds": 2.9834679170162417,
+      "schema": "neural-plo4-time-to-target/v1",
+      "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+      "seed": 1,
+      "street": "river",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.05": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.1": {
+          "elapsed_seconds": 0.7974985410110094,
+          "first_observed_iteration": 5,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.7292567490367219,
+          "status": "reached"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.6140633749892004,
+          "first_observed_iteration": 1,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.6017667910200544,
+          "status": "reached"
+        }
+      },
+      "torch": "2.16.0",
+      "training": {
+        "advantage_samples_seen": 1653,
+        "checkpoint_seconds": 0.34279504290316254,
+        "history_count": 12,
+        "strategy_samples_retained": 1607,
+        "strategy_samples_seen": 1607,
+        "training_profile": {
+          "model_parameter_bytes": 290160,
+          "replay_write_seconds": 0.0010561177041381598,
+          "sampling_seconds": 0.26428299921099097,
+          "value_samples_seen": 3260
+        },
+        "training_seconds": 1.0833152070990764,
+        "value_samples_retained": 3260
+      },
+      "variant": "discounted"
+    },
+    {
+      "baseline": "learned",
+      "bet_units": 1.0,
+      "checkpoints": [
+        {
+          "average_training_seconds": 0.016682082961779088,
+          "certification_seconds": 0.0038340419996529818,
+          "elapsed_seconds": 0.5116471250075847,
+          "exploitability": 0.3067425539607155,
+          "game_setup_seconds": 0.45336133294040337,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.3067425539607155,
+            "profile_value_player_0": 0.34364895012482777,
+            "sequence_form_exploitability": 0.3067425539607155
+          },
+          "iteration": 1,
+          "policy_export_seconds": 0.00038108398439362645,
+          "policy_forward_seconds": 0.00023070990573614836,
+          "policy_sha256": "dfb9cfe793d3d71f4068b7aa2a307c196e4cc7e5b9a2b46c6f99987f8d053b11",
+          "pot_normalized_exploitability": 0.15337127698035774,
+          "sampled_terminal_evaluations": 80,
+          "solve_seconds": 0.5012607499375008,
+          "strategy_samples_retained": 80,
+          "strategy_samples_seen": 80,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 5.608930950984359e-05,
+            "sampling_seconds": 0.013396583963185549,
+            "strategy_replay_estimated_bytes": 862024,
+            "value_replay_estimated_bytes": 16896,
+            "value_samples_seen": 170
+          },
+          "training_seconds": 0.031217334035318345
+        },
+        {
+          "average_training_seconds": 0.02008695900440216,
+          "certification_seconds": 0.003800541046075523,
+          "elapsed_seconds": 0.7014151669573039,
+          "exploitability": 0.2785508779856146,
+          "game_setup_seconds": 0.45336133294040337,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2785508779856146,
+            "profile_value_player_0": 0.29593349854825085,
+            "sequence_form_exploitability": 0.2785508779856146
+          },
+          "iteration": 5,
+          "policy_export_seconds": 0.00044158397940918803,
+          "policy_forward_seconds": 0.00026791798882186413,
+          "policy_sha256": "c560e5c066ca6f9693a3f8f9031c77d09030594a6518859578ee80c242d19a21",
+          "pot_normalized_exploitability": 0.1392754389928073,
+          "sampled_terminal_evaluations": 400,
+          "solve_seconds": 0.6374830849817954,
+          "strategy_samples_retained": 400,
+          "strategy_samples_seen": 400,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0002985490136779845,
+            "sampling_seconds": 0.07200233393814415,
+            "strategy_replay_estimated_bytes": 4312792,
+            "value_replay_estimated_bytes": 76080,
+            "value_samples_seen": 812
+          },
+          "training_seconds": 0.16403479303698987
+        },
+        {
+          "average_training_seconds": 0.021856124978512526,
+          "certification_seconds": 0.004148459003772587,
+          "elapsed_seconds": 1.0299356670002453,
+          "exploitability": 0.2824724794081406,
+          "game_setup_seconds": 0.45336133294040337,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.28247247940814063,
+            "profile_value_player_0": 0.300888405075976,
+            "sequence_form_exploitability": 0.2824724794081406
+          },
+          "iteration": 10,
+          "policy_export_seconds": 0.0004861669731326401,
+          "policy_forward_seconds": 0.0003086260403506458,
+          "policy_sha256": "b41117570b4f3597c0441cca9486c0d79d1305d13e1430443206f6d4be436c76",
+          "pot_normalized_exploitability": 0.1412362397040703,
+          "sampled_terminal_evaluations": 800,
+          "solve_seconds": 0.872455958975479,
+          "strategy_samples_retained": 800,
+          "strategy_samples_seen": 800,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0005733516300097108,
+            "sampling_seconds": 0.13993816793663427,
+            "strategy_replay_estimated_bytes": 8626388,
+            "value_replay_estimated_bytes": 150480,
+            "value_samples_seen": 1624
+          },
+          "training_seconds": 0.3972385010565631
+        },
+        {
+          "average_training_seconds": 0.020337584021035582,
+          "certification_seconds": 0.0037560839555226266,
+          "elapsed_seconds": 1.9434487919788808,
+          "exploitability": 0.2826121636459539,
+          "game_setup_seconds": 0.45336133294040337,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2826121636459539,
+            "profile_value_player_0": 0.29833487790865065,
+            "sequence_form_exploitability": 0.2826121636459539
+          },
+          "iteration": 20,
+          "policy_export_seconds": 0.00043629197170957923,
+          "policy_forward_seconds": 0.00026504299603402615,
+          "policy_sha256": "07752f035550a0d28203c04ec8fb87d69ae15cd7b0d1a1170832cd8d7064df05",
+          "pot_normalized_exploitability": 0.14130608182297694,
+          "sampled_terminal_evaluations": 1600,
+          "solve_seconds": 1.6116774179972708,
+          "strategy_samples_retained": 1600,
+          "strategy_samples_seen": 1600,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.001128756208345294,
+            "sampling_seconds": 0.27974203904159367,
+            "strategy_replay_estimated_bytes": 17254124,
+            "value_replay_estimated_bytes": 299760,
+            "value_samples_seen": 3240
+          },
+          "training_seconds": 1.1379785010358319
+        }
+      ],
+      "config": {
+        "alpha": 2.0,
+        "average_steps": 30,
+        "batch_size": 8,
+        "capacity": 10000,
+        "checkpoint_iterations": [
+          1,
+          5,
+          10,
+          20
+        ],
+        "epsilon": 0.2,
+        "gamma": 2.0,
+        "hidden_size": 32,
+        "iterations": 20,
+        "learning_rate": 0.001,
+        "targets": [
+          0.15,
+          0.1,
+          0.05,
+          0.001,
+          0.0005,
+          0.0001
+        ],
+        "train_steps": 3,
+        "traversals": 40,
+        "value_steps": 3
+      },
+      "device": "cpu",
+      "environment": {
+        "machine": "arm64",
+        "numpy": "2.4.6",
+        "precision": "float32",
+        "processor": "arm",
+        "python": "3.11.15",
+        "torch_threads": 1
+      },
+      "fixture_id": "weighted_plo4_showdown_v1",
+      "fixture_setup_seconds": 0.032417166978120804,
+      "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+      "initial_pot_units": 2.0,
+      "peak_rss_native": 440369152,
+      "peak_rss_unit": "bytes",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "process_wall_seconds": 2.894315292011015,
+      "schema": "neural-plo4-time-to-target/v1",
+      "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+      "seed": 2,
+      "street": "river",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.05": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.1": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.7014151669573039,
+          "first_observed_iteration": 5,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.6374830849817954,
+          "status": "reached"
+        }
+      },
+      "torch": "2.16.0",
+      "training": {
+        "advantage_samples_seen": 1640,
+        "checkpoint_seconds": 0.3520679160137661,
+        "history_count": 12,
+        "strategy_samples_retained": 1600,
+        "strategy_samples_seen": 1600,
+        "training_profile": {
+          "model_parameter_bytes": 290160,
+          "replay_write_seconds": 0.001128756208345294,
+          "sampling_seconds": 0.27974203904159367,
+          "value_samples_seen": 3240
+        },
+        "training_seconds": 1.137979083985556,
+        "value_samples_retained": 3240
+      },
+      "variant": "discounted"
+    },
+    {
+      "baseline": "learned",
+      "bet_units": 1.0,
+      "checkpoints": [
+        {
+          "average_training_seconds": 0.01921262504765764,
+          "certification_seconds": 0.004385332984384149,
+          "elapsed_seconds": 0.5731352499569766,
+          "exploitability": 0.2746016700644073,
+          "game_setup_seconds": 0.5072563329595141,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2746016700644073,
+            "profile_value_player_0": 0.39125276321120506,
+            "sequence_form_exploitability": 0.2746016700644073
+          },
+          "iteration": 1,
+          "policy_export_seconds": 0.00044595799408853054,
+          "policy_forward_seconds": 0.0002719170297496021,
+          "policy_sha256": "a303d32fd48722c4c459c2ea301c4ab72da80c57b8d92387d2a7fbd306f94ca1",
+          "pot_normalized_exploitability": 0.13730083503220364,
+          "sampled_terminal_evaluations": 80,
+          "solve_seconds": 0.5609957920387387,
+          "strategy_samples_retained": 80,
+          "strategy_samples_seen": 80,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 6.866292096674442e-05,
+            "sampling_seconds": 0.014785751001909375,
+            "strategy_replay_estimated_bytes": 862024,
+            "value_replay_estimated_bytes": 16752,
+            "value_samples_seen": 168
+          },
+          "training_seconds": 0.03452683403156698
+        },
+        {
+          "average_training_seconds": 0.022888957988470793,
+          "certification_seconds": 0.005211749987211078,
+          "elapsed_seconds": 0.7730802919832058,
+          "exploitability": 0.24486791348603223,
+          "game_setup_seconds": 0.5072563329595141,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.24486791348603223,
+            "profile_value_player_0": 0.34294303684515803,
+            "sequence_form_exploitability": 0.24486791348603223
+          },
+          "iteration": 5,
+          "policy_export_seconds": 0.00048616703134030104,
+          "policy_forward_seconds": 0.0003053340478800237,
+          "policy_sha256": "f63816903fb1f2707f2c9d1b5441d9da7d5b8b1fff84ac565142f716cab4160f",
+          "pot_normalized_exploitability": 0.12243395674301612,
+          "sampled_terminal_evaluations": 400,
+          "solve_seconds": 0.6976759170065634,
+          "strategy_samples_retained": 400,
+          "strategy_samples_seen": 400,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.00030308496206998825,
+            "sampling_seconds": 0.07252583606168628,
+            "strategy_replay_estimated_bytes": 4312456,
+            "value_replay_estimated_bytes": 76296,
+            "value_samples_seen": 815
+          },
+          "training_seconds": 0.1675306260585785
+        },
+        {
+          "average_training_seconds": 0.022225416032597423,
+          "certification_seconds": 0.004166333004832268,
+          "elapsed_seconds": 1.1626256669987924,
+          "exploitability": 0.25041487090441417,
+          "game_setup_seconds": 0.5072563329595141,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.25041487090441417,
+            "profile_value_player_0": 0.3366099808334842,
+            "sequence_form_exploitability": 0.25041487090441417
+          },
+          "iteration": 10,
+          "policy_export_seconds": 0.0004729169886559248,
+          "policy_forward_seconds": 0.0002957919496111572,
+          "policy_sha256": "5237f9f13549c083d96df8ebdcc591ab54fbc79b783b8254adcc8dc9af6bd7c7",
+          "pot_normalized_exploitability": 0.12520743545220708,
+          "sampled_terminal_evaluations": 800,
+          "solve_seconds": 0.9819262910168618,
+          "strategy_samples_retained": 800,
+          "strategy_samples_seen": 800,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.000704283535014838,
+            "sampling_seconds": 0.1592642948962748,
+            "strategy_replay_estimated_bytes": 8625956,
+            "value_replay_estimated_bytes": 151728,
+            "value_samples_seen": 1634
+          },
+          "training_seconds": 0.45244454202475026
+        },
+        {
+          "average_training_seconds": 0.01676999998744577,
+          "certification_seconds": 0.0030481659923680127,
+          "elapsed_seconds": 2.008432333008386,
+          "exploitability": 0.24754843788903597,
+          "game_setup_seconds": 0.5072563329595141,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2475484378890359,
+            "profile_value_player_0": 0.3409733812960452,
+            "sequence_form_exploitability": 0.24754843788903597
+          },
+          "iteration": 20,
+          "policy_export_seconds": 0.0003655829932540655,
+          "policy_forward_seconds": 0.00021729309810325503,
+          "policy_sha256": "c3e96cb2066ec9be2f1ffa0f5923da3d220cba2565b2eb8a5c34bff95c022ea2",
+          "pot_normalized_exploitability": 0.12377421894451798,
+          "sampled_terminal_evaluations": 1600,
+          "solve_seconds": 1.6873019169433974,
+          "strategy_samples_retained": 1600,
+          "strategy_samples_seen": 1600,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.001247587671969086,
+            "sampling_seconds": 0.2955885870032944,
+            "strategy_replay_estimated_bytes": 17253356,
+            "value_replay_estimated_bytes": 300912,
+            "value_samples_seen": 3256
+          },
+          "training_seconds": 1.1632755839964375
+        }
+      ],
+      "config": {
+        "alpha": 2.0,
+        "average_steps": 30,
+        "batch_size": 8,
+        "capacity": 10000,
+        "checkpoint_iterations": [
+          1,
+          5,
+          10,
+          20
+        ],
+        "epsilon": 0.2,
+        "gamma": 2.0,
+        "hidden_size": 32,
+        "iterations": 20,
+        "learning_rate": 0.001,
+        "targets": [
+          0.15,
+          0.1,
+          0.05,
+          0.001,
+          0.0005,
+          0.0001
+        ],
+        "train_steps": 3,
+        "traversals": 40,
+        "value_steps": 3
+      },
+      "device": "cpu",
+      "environment": {
+        "machine": "arm64",
+        "numpy": "2.4.6",
+        "precision": "float32",
+        "processor": "arm",
+        "python": "3.11.15",
+        "torch_threads": 1
+      },
+      "fixture_id": "weighted_plo4_showdown_v1",
+      "fixture_setup_seconds": 0.03064095799345523,
+      "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+      "initial_pot_units": 2.0,
+      "peak_rss_native": 440713216,
+      "peak_rss_unit": "bytes",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "process_wall_seconds": 2.950777125020977,
+      "schema": "neural-plo4-time-to-target/v1",
+      "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+      "seed": 3,
+      "street": "river",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.05": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.1": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.5731352499569766,
+          "first_observed_iteration": 1,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.5609957920387387,
+          "status": "reached"
+        }
+      },
+      "torch": "2.16.0",
+      "training": {
+        "advantage_samples_seen": 1656,
+        "checkpoint_seconds": 0.33785720804007724,
+        "history_count": 12,
+        "strategy_samples_retained": 1600,
+        "strategy_samples_seen": 1600,
+        "training_profile": {
+          "model_parameter_bytes": 290160,
+          "replay_write_seconds": 0.001247587671969086,
+          "sampling_seconds": 0.2955885870032944,
+          "value_samples_seen": 3256
+        },
+        "training_seconds": 1.1632760419743136,
+        "value_samples_retained": 3256
+      },
+      "variant": "discounted"
+    },
+    {
+      "baseline": "zero",
+      "bet_units": 1.0,
+      "checkpoints": [
+        {
+          "average_training_seconds": 0.01940041600028053,
+          "certification_seconds": 0.004231749975588173,
+          "elapsed_seconds": 0.5644502080394886,
+          "exploitability": 0.27964971208529066,
+          "game_setup_seconds": 0.5009077500435524,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.27964971208529066,
+            "profile_value_player_0": 0.38251786679033134,
+            "sequence_form_exploitability": 0.27964971208529066
+          },
+          "iteration": 1,
+          "policy_export_seconds": 0.00043479102896526456,
+          "policy_forward_seconds": 0.00026662403251975775,
+          "policy_sha256": "8779372880fa7b9fecd20e73d1c08f49f220725b730b211f024af89fd4c03f0a",
+          "pot_normalized_exploitability": 0.13982485604264533,
+          "sampled_terminal_evaluations": 80,
+          "solve_seconds": 0.5520728740375489,
+          "strategy_samples_retained": 87,
+          "strategy_samples_seen": 87,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 7.399322930723429e-05,
+            "sampling_seconds": 0.015826416958589107,
+            "strategy_replay_estimated_bytes": 937456,
+            "value_replay_estimated_bytes": 17256,
+            "value_samples_seen": 175
+          },
+          "training_seconds": 0.031764707993716
+        },
+        {
+          "average_training_seconds": 0.02854466700227931,
+          "certification_seconds": 0.006552415958140045,
+          "elapsed_seconds": 0.7113346250262111,
+          "exploitability": 0.18002704908764344,
+          "game_setup_seconds": 0.5009077500435524,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.18002704908764344,
+            "profile_value_player_0": 0.3625972011147977,
+            "sequence_form_exploitability": 0.18002704908764344
+          },
+          "iteration": 5,
+          "policy_export_seconds": 0.0009471250232309103,
+          "policy_forward_seconds": 0.0005070840124972165,
+          "policy_sha256": "608d38959a09069cf26cceca383ea5cde9a1eff50b995c153ab8786e3c32f8b8",
+          "pot_normalized_exploitability": 0.09001352454382172,
+          "sampled_terminal_evaluations": 400,
+          "solve_seconds": 0.6359413330210373,
+          "strategy_samples_retained": 409,
+          "strategy_samples_seen": 409,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0003075029235333204,
+            "sampling_seconds": 0.07141137693542987,
+            "strategy_replay_estimated_bytes": 4409648,
+            "value_replay_estimated_bytes": 77232,
+            "value_samples_seen": 828
+          },
+          "training_seconds": 0.1064889159752056
+        },
+        {
+          "average_training_seconds": 0.02202458295505494,
+          "certification_seconds": 0.004238415975123644,
+          "elapsed_seconds": 0.9251480830134824,
+          "exploitability": 0.28229586935791895,
+          "game_setup_seconds": 0.5009077500435524,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.282295869357919,
+            "profile_value_player_0": 0.2722630928793621,
+            "sequence_form_exploitability": 0.28229586935791895
+          },
+          "iteration": 10,
+          "policy_export_seconds": 0.000497375032864511,
+          "policy_forward_seconds": 0.0003064590273424983,
+          "policy_sha256": "628a1b7f29378e700f35c4e0d8251c29eef4d6b1b0e5171a721782aed736e221",
+          "pot_normalized_exploitability": 0.14114793467895947,
+          "sampled_terminal_evaluations": 800,
+          "solve_seconds": 0.7364754569716752,
+          "strategy_samples_retained": 848,
+          "strategy_samples_seen": 848,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0006566858501173556,
+            "sampling_seconds": 0.15276671177707613,
+            "strategy_replay_estimated_bytes": 9143348,
+            "value_replay_estimated_bytes": 155256,
+            "value_samples_seen": 1683
+          },
+          "training_seconds": 0.21354312397306785
+        },
+        {
+          "average_training_seconds": 0.02175162499770522,
+          "certification_seconds": 0.004096500051673502,
+          "elapsed_seconds": 1.3625362919992767,
+          "exploitability": 0.27868197462344035,
+          "game_setup_seconds": 0.5009077500435524,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.27868197462344035,
+            "profile_value_player_0": 0.2652549190835576,
+            "sequence_form_exploitability": 0.27868197462344035
+          },
+          "iteration": 20,
+          "policy_export_seconds": 0.0004943750100210309,
+          "policy_forward_seconds": 0.0003034170367754996,
+          "policy_sha256": "28e9ca42fa8d47b6549f0360b3bd5236a8ac5549876998f575232fec9372442b",
+          "pot_normalized_exploitability": 0.13934098731172018,
+          "sampled_terminal_evaluations": 1600,
+          "solve_seconds": 0.9653227070230059,
+          "strategy_samples_retained": 1830,
+          "strategy_samples_seen": 1830,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0013614475610665977,
+            "sampling_seconds": 0.3274619646836072,
+            "strategy_replay_estimated_bytes": 19734908,
+            "value_replay_estimated_bytes": 328824,
+            "value_samples_seen": 3607
+          },
+          "training_seconds": 0.44266333198174834
+        }
+      ],
+      "config": {
+        "alpha": 2.0,
+        "average_steps": 30,
+        "batch_size": 8,
+        "capacity": 10000,
+        "checkpoint_iterations": [
+          1,
+          5,
+          10,
+          20
+        ],
+        "epsilon": 0.2,
+        "gamma": 2.0,
+        "hidden_size": 32,
+        "iterations": 20,
+        "learning_rate": 0.001,
+        "targets": [
+          0.15,
+          0.1,
+          0.05,
+          0.001,
+          0.0005,
+          0.0001
+        ],
+        "train_steps": 3,
+        "traversals": 40,
+        "value_steps": 3
+      },
+      "device": "cpu",
+      "environment": {
+        "machine": "arm64",
+        "numpy": "2.4.6",
+        "precision": "float32",
+        "processor": "arm",
+        "python": "3.11.15",
+        "torch_threads": 1
+      },
+      "fixture_id": "weighted_plo4_showdown_v1",
+      "fixture_setup_seconds": 0.033605042030103505,
+      "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+      "initial_pot_units": 2.0,
+      "peak_rss_native": 445792256,
+      "peak_rss_unit": "bytes",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "process_wall_seconds": 2.4310196670121513,
+      "schema": "neural-plo4-time-to-target/v1",
+      "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+      "seed": 1,
+      "street": "river",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.05": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.1": {
+          "elapsed_seconds": 0.7113346250262111,
+          "first_observed_iteration": 5,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.6359413330210373,
+          "status": "reached"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.5644502080394886,
+          "first_observed_iteration": 1,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.5520728740375489,
+          "status": "reached"
+        }
+      },
+      "torch": "2.16.0",
+      "training": {
+        "advantage_samples_seen": 1777,
+        "checkpoint_seconds": 0.41892712604021654,
+        "history_count": 12,
+        "strategy_samples_retained": 1830,
+        "strategy_samples_seen": 1830,
+        "training_profile": {
+          "model_parameter_bytes": 290160,
+          "replay_write_seconds": 0.0013614475610665977,
+          "sampling_seconds": 0.3274619646836072,
+          "value_samples_seen": 3607
+        },
+        "training_seconds": 0.44266404095105827,
+        "value_samples_retained": 3607
+      },
+      "variant": "discounted"
+    },
+    {
+      "baseline": "zero",
+      "bet_units": 1.0,
+      "checkpoints": [
+        {
+          "average_training_seconds": 0.026814459008164704,
+          "certification_seconds": 0.006177875038702041,
+          "elapsed_seconds": 0.6402508339961059,
+          "exploitability": 0.3067425539607155,
+          "game_setup_seconds": 0.560266790969763,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.3067425539607155,
+            "profile_value_player_0": 0.34364895012482777,
+            "sequence_form_exploitability": 0.3067425539607155
+          },
+          "iteration": 1,
+          "policy_export_seconds": 0.0006477500428445637,
+          "policy_forward_seconds": 0.00039854191709309816,
+          "policy_sha256": "dfb9cfe793d3d71f4068b7aa2a307c196e4cc7e5b9a2b46c6f99987f8d053b11",
+          "pot_normalized_exploitability": 0.15337127698035774,
+          "sampled_terminal_evaluations": 80,
+          "solve_seconds": 0.6241089999675751,
+          "strategy_samples_retained": 80,
+          "strategy_samples_seen": 80,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 8.45098402351141e-05,
+            "sampling_seconds": 0.01866883400361985,
+            "strategy_replay_estimated_bytes": 862024,
+            "value_replay_estimated_bytes": 16896,
+            "value_samples_seen": 170
+          },
+          "training_seconds": 0.03702774998964742
+        },
+        {
+          "average_training_seconds": 0.028987249999772757,
+          "certification_seconds": 0.0048846250283531845,
+          "elapsed_seconds": 0.817177583987359,
+          "exploitability": 0.2782166907247047,
+          "game_setup_seconds": 0.560266790969763,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.27821669072470473,
+            "profile_value_player_0": 0.3016474302533644,
+            "sequence_form_exploitability": 0.2782166907247047
+          },
+          "iteration": 5,
+          "policy_export_seconds": 0.000597250007558614,
+          "policy_forward_seconds": 0.0003666240372695029,
+          "policy_sha256": "042e33f03f39df904c3617a6848e49bfd300fe7172d39455c497cc5bf3ca87e8",
+          "pot_normalized_exploitability": 0.13910834536235234,
+          "sampled_terminal_evaluations": 400,
+          "solve_seconds": 0.723697415960487,
+          "strategy_samples_retained": 400,
+          "strategy_samples_seen": 400,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0003833441878668964,
+            "sampling_seconds": 0.09166016685776412,
+            "strategy_replay_estimated_bytes": 4312672,
+            "value_replay_estimated_bytes": 76224,
+            "value_samples_seen": 814
+          },
+          "training_seconds": 0.13444337499095127
+        },
+        {
+          "average_training_seconds": 0.022119375003967434,
+          "certification_seconds": 0.0042845000280067325,
+          "elapsed_seconds": 1.049754416977521,
+          "exploitability": 0.2835244080083097,
+          "game_setup_seconds": 0.560266790969763,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2835244080083097,
+            "profile_value_player_0": 0.30391879046636144,
+            "sequence_form_exploitability": 0.2835244080083097
+          },
+          "iteration": 10,
+          "policy_export_seconds": 0.0005202920292504132,
+          "policy_forward_seconds": 0.00031124899396672845,
+          "policy_sha256": "c8d0d87701c81086e130ad8a0ddca4a7655bfe8fa179a18b3f18c3f21c84d55e",
+          "pot_normalized_exploitability": 0.14176220400415485,
+          "sampled_terminal_evaluations": 800,
+          "solve_seconds": 0.8376303740078583,
+          "strategy_samples_retained": 800,
+          "strategy_samples_seen": 800,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0007576341740787029,
+            "sampling_seconds": 0.18148729286622256,
+            "strategy_replay_estimated_bytes": 8626388,
+            "value_replay_estimated_bytes": 150552,
+            "value_samples_seen": 1625
+          },
+          "training_seconds": 0.25524420803412795
+        },
+        {
+          "average_training_seconds": 0.019753500004298985,
+          "certification_seconds": 0.0037583750090561807,
+          "elapsed_seconds": 1.4363456669962034,
+          "exploitability": 0.2814071000817754,
+          "game_setup_seconds": 0.560266790969763,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2814071000817754,
+            "profile_value_player_0": 0.2970182514311297,
+            "sequence_form_exploitability": 0.2814071000817754
+          },
+          "iteration": 20,
+          "policy_export_seconds": 0.0005531670176424086,
+          "policy_forward_seconds": 0.0003695010091178119,
+          "policy_sha256": "30a4d7e693b501fc12313312d05fada269ac9d9385a2b87263f52228195fbaf5",
+          "pot_normalized_exploitability": 0.1407035500408877,
+          "sampled_terminal_evaluations": 1600,
+          "solve_seconds": 1.048167040979024,
+          "strategy_samples_retained": 1600,
+          "strategy_samples_seen": 1600,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0014181367005221546,
+            "sampling_seconds": 0.34047083486802876,
+            "strategy_replay_estimated_bytes": 17253956,
+            "value_replay_estimated_bytes": 300264,
+            "value_samples_seen": 3247
+          },
+          "training_seconds": 0.4681467500049621
+        }
+      ],
+      "config": {
+        "alpha": 2.0,
+        "average_steps": 30,
+        "batch_size": 8,
+        "capacity": 10000,
+        "checkpoint_iterations": [
+          1,
+          5,
+          10,
+          20
+        ],
+        "epsilon": 0.2,
+        "gamma": 2.0,
+        "hidden_size": 32,
+        "iterations": 20,
+        "learning_rate": 0.001,
+        "targets": [
+          0.15,
+          0.1,
+          0.05,
+          0.001,
+          0.0005,
+          0.0001
+        ],
+        "train_steps": 3,
+        "traversals": 40,
+        "value_steps": 3
+      },
+      "device": "cpu",
+      "environment": {
+        "machine": "arm64",
+        "numpy": "2.4.6",
+        "precision": "float32",
+        "processor": "arm",
+        "python": "3.11.15",
+        "torch_threads": 1
+      },
+      "fixture_id": "weighted_plo4_showdown_v1",
+      "fixture_setup_seconds": 0.03363324998645112,
+      "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+      "initial_pot_units": 2.0,
+      "peak_rss_native": 438943744,
+      "peak_rss_unit": "bytes",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "process_wall_seconds": 2.3465804579900578,
+      "schema": "neural-plo4-time-to-target/v1",
+      "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+      "seed": 2,
+      "street": "river",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.05": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.1": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.817177583987359,
+          "first_observed_iteration": 5,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.723697415960487,
+          "status": "reached"
+        }
+      },
+      "torch": "2.16.0",
+      "training": {
+        "advantage_samples_seen": 1647,
+        "checkpoint_seconds": 0.4078646249836311,
+        "history_count": 12,
+        "strategy_samples_retained": 1600,
+        "strategy_samples_seen": 1600,
+        "training_profile": {
+          "model_parameter_bytes": 290160,
+          "replay_write_seconds": 0.0014181367005221546,
+          "sampling_seconds": 0.34047083486802876,
+          "value_samples_seen": 3247
+        },
+        "training_seconds": 0.4681474590324797,
+        "value_samples_retained": 3247
+      },
+      "variant": "discounted"
+    },
+    {
+      "baseline": "zero",
+      "bet_units": 1.0,
+      "checkpoints": [
+        {
+          "average_training_seconds": 0.017754875007085502,
+          "certification_seconds": 0.003942292009014636,
+          "elapsed_seconds": 0.6712815000209957,
+          "exploitability": 0.2746016700644073,
+          "game_setup_seconds": 0.609458375023678,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2746016700644073,
+            "profile_value_player_0": 0.39125276321120506,
+            "sequence_form_exploitability": 0.2746016700644073
+          },
+          "iteration": 1,
+          "policy_export_seconds": 0.00040741596603766084,
+          "policy_forward_seconds": 0.00024762301472947,
+          "policy_sha256": "a303d32fd48722c4c459c2ea301c4ab72da80c57b8d92387d2a7fbd306f94ca1",
+          "pot_normalized_exploitability": 0.13730083503220364,
+          "sampled_terminal_evaluations": 80,
+          "solve_seconds": 0.6602636250318028,
+          "strategy_samples_retained": 80,
+          "strategy_samples_seen": 80,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 5.903665442019701e-05,
+            "sampling_seconds": 0.01354941603494808,
+            "strategy_replay_estimated_bytes": 862024,
+            "value_replay_estimated_bytes": 16752,
+            "value_samples_seen": 168
+          },
+          "training_seconds": 0.033050375001039356
+        },
+        {
+          "average_training_seconds": 0.0221997500048019,
+          "certification_seconds": 0.004123041988350451,
+          "elapsed_seconds": 0.8080770000233315,
+          "exploitability": 0.24529191206933754,
+          "game_setup_seconds": 0.609458375023678,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.24529191206933756,
+            "profile_value_player_0": 0.3392555684753672,
+            "sequence_form_exploitability": 0.24529191206933754
+          },
+          "iteration": 5,
+          "policy_export_seconds": 0.0004664160078391433,
+          "policy_forward_seconds": 0.00029504194390028715,
+          "policy_sha256": "7b9b6b7720ca1ebf763aa72a5f8abf7f88069326c7f182c5b265d4e3f48a2267",
+          "pot_normalized_exploitability": 0.12264595603466877,
+          "sampled_terminal_evaluations": 400,
+          "solve_seconds": 0.7375115830218419,
+          "strategy_samples_retained": 400,
+          "strategy_samples_seen": 400,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0002746289246715605,
+            "sampling_seconds": 0.06774250004673377,
+            "strategy_replay_estimated_bytes": 4312432,
+            "value_replay_estimated_bytes": 76296,
+            "value_samples_seen": 815
+          },
+          "training_seconds": 0.1058534579933621
+        },
+        {
+          "average_training_seconds": 0.01979158300673589,
+          "certification_seconds": 0.004113250004593283,
+          "elapsed_seconds": 1.003307125007268,
+          "exploitability": 0.2501054470663543,
+          "game_setup_seconds": 0.609458375023678,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2501054470663543,
+            "profile_value_player_0": 0.33746839874656365,
+            "sequence_form_exploitability": 0.2501054470663543
+          },
+          "iteration": 10,
+          "policy_export_seconds": 0.0004870420088991523,
+          "policy_forward_seconds": 0.00030270911520347,
+          "policy_sha256": "836c048733c30c84bf92e6cc56eef997adfc3c33a978495dbae76bd8559d3709",
+          "pot_normalized_exploitability": 0.12505272353317715,
+          "sampled_terminal_evaluations": 800,
+          "solve_seconds": 0.8348229569965042,
+          "strategy_samples_retained": 800,
+          "strategy_samples_seen": 800,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0005795324104838073,
+            "sampling_seconds": 0.14228320715483278,
+            "strategy_replay_estimated_bytes": 8625956,
+            "value_replay_estimated_bytes": 150984,
+            "value_samples_seen": 1631
+          },
+          "training_seconds": 0.20557299896609038
+        },
+        {
+          "average_training_seconds": 0.01841733301989734,
+          "certification_seconds": 0.003485749999526888,
+          "elapsed_seconds": 1.3372527500032447,
+          "exploitability": 0.23780936388736346,
+          "game_setup_seconds": 0.609458375023678,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2378093638873635,
+            "profile_value_player_0": 0.3562699606711922,
+            "sequence_form_exploitability": 0.23780936388736346
+          },
+          "iteration": 20,
+          "policy_export_seconds": 0.000541791960131377,
+          "policy_forward_seconds": 0.00036637496668845415,
+          "policy_sha256": "0e343720d35c1166bc61f48b9916784635e099dbf4a2f76c7c5d86e8847ec7c8",
+          "pot_normalized_exploitability": 0.11890468194368173,
+          "sampled_terminal_evaluations": 1600,
+          "solve_seconds": 1.0145092910388485,
+          "strategy_samples_retained": 1605,
+          "strategy_samples_seen": 1605,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.001125472190324217,
+            "sampling_seconds": 0.27816187706775963,
+            "strategy_replay_estimated_bytes": 17306924,
+            "value_replay_estimated_bytes": 301200,
+            "value_samples_seen": 3260
+          },
+          "training_seconds": 0.3866335829952732
+        }
+      ],
+      "config": {
+        "alpha": 2.0,
+        "average_steps": 30,
+        "batch_size": 8,
+        "capacity": 10000,
+        "checkpoint_iterations": [
+          1,
+          5,
+          10,
+          20
+        ],
+        "epsilon": 0.2,
+        "gamma": 2.0,
+        "hidden_size": 32,
+        "iterations": 20,
+        "learning_rate": 0.001,
+        "targets": [
+          0.15,
+          0.1,
+          0.05,
+          0.001,
+          0.0005,
+          0.0001
+        ],
+        "train_steps": 3,
+        "traversals": 40,
+        "value_steps": 3
+      },
+      "device": "cpu",
+      "environment": {
+        "machine": "arm64",
+        "numpy": "2.4.6",
+        "precision": "float32",
+        "processor": "arm",
+        "python": "3.11.15",
+        "torch_threads": 1
+      },
+      "fixture_id": "weighted_plo4_showdown_v1",
+      "fixture_setup_seconds": 0.041932124993763864,
+      "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+      "initial_pot_units": 2.0,
+      "peak_rss_native": 440844288,
+      "peak_rss_unit": "bytes",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "process_wall_seconds": 2.3674315420212224,
+      "schema": "neural-plo4-time-to-target/v1",
+      "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+      "seed": 3,
+      "street": "river",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.05": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.1": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.6712815000209957,
+          "first_observed_iteration": 1,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.6602636250318028,
+          "status": "reached"
+        }
+      },
+      "torch": "2.16.0",
+      "training": {
+        "advantage_samples_seen": 1655,
+        "checkpoint_seconds": 0.3410923749906942,
+        "history_count": 12,
+        "strategy_samples_retained": 1605,
+        "strategy_samples_seen": 1605,
+        "training_profile": {
+          "model_parameter_bytes": 290160,
+          "replay_write_seconds": 0.001125472190324217,
+          "sampling_seconds": 0.27816187706775963,
+          "value_samples_seen": 3260
+        },
+        "training_seconds": 0.38663412496680394,
+        "value_samples_retained": 3260
+      },
+      "variant": "discounted"
+    },
+    {
+      "baseline": "learned",
+      "bet_units": 1.0,
+      "checkpoints": [
+        {
+          "average_training_seconds": 0.01681749999988824,
+          "certification_seconds": 0.0037309579784050584,
+          "elapsed_seconds": 0.5485082090017386,
+          "exploitability": 0.2478929384591109,
+          "game_setup_seconds": 0.47947433398803696,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.24789293845911087,
+            "profile_value_player_0": 0.47214539462733635,
+            "sequence_form_exploitability": 0.2478929384591109
+          },
+          "iteration": 1,
+          "policy_export_seconds": 0.0003584579681046307,
+          "policy_forward_seconds": 0.00021758407820016146,
+          "policy_sha256": "0a3ed7d101c9cb585280351415f9ea515bc3788325716debab3f96b42e80e208",
+          "pot_normalized_exploitability": 0.12394646922955545,
+          "sampled_terminal_evaluations": 80,
+          "solve_seconds": 0.5378568340092897,
+          "strategy_samples_retained": 80,
+          "strategy_samples_seen": 80,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 6.592372665181756e-05,
+            "sampling_seconds": 0.018996833998244256,
+            "strategy_replay_estimated_bytes": 862024,
+            "value_replay_estimated_bytes": 16752,
+            "value_samples_seen": 168
+          },
+          "training_seconds": 0.04156500002136454
+        },
+        {
+          "average_training_seconds": 0.020959042012691498,
+          "certification_seconds": 0.004214707994833589,
+          "elapsed_seconds": 0.7858458749833517,
+          "exploitability": 0.17941690788475168,
+          "game_setup_seconds": 0.47947433398803696,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.17941690788475173,
+            "profile_value_player_0": 0.35821885933566994,
+            "sequence_form_exploitability": 0.17941690788475168
+          },
+          "iteration": 5,
+          "policy_export_seconds": 0.0004905420355498791,
+          "policy_forward_seconds": 0.0003013749956153333,
+          "policy_sha256": "baf5c5933986deeedbe409277175ff9c2ff79af0a1dbd695b27e3a8399023af3",
+          "pot_normalized_exploitability": 0.08970845394237584,
+          "sampled_terminal_evaluations": 400,
+          "solve_seconds": 0.7203354600351304,
+          "strategy_samples_retained": 400,
+          "strategy_samples_seen": 400,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0002823999966494739,
+            "sampling_seconds": 0.0845529999351129,
+            "strategy_replay_estimated_bytes": 4312576,
+            "value_replay_estimated_bytes": 75936,
+            "value_samples_seen": 810
+          },
+          "training_seconds": 0.21990208403440192
+        },
+        {
+          "average_training_seconds": 0.024472916033118963,
+          "certification_seconds": 0.00493433402152732,
+          "elapsed_seconds": 1.344864749989938,
+          "exploitability": 0.18091762291535235,
+          "game_setup_seconds": 0.47947433398803696,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.18091762291535235,
+            "profile_value_player_0": 0.3588284792293356,
+            "sequence_form_exploitability": 0.18091762291535235
+          },
+          "iteration": 10,
+          "policy_export_seconds": 0.0005419999943114817,
+          "policy_forward_seconds": 0.00033587496727705,
+          "policy_sha256": "f1a05f9ee7875a9b1b3e70fedaace64b57d5bf38c557d9f5a0817fdb58f27d08",
+          "pot_normalized_exploitability": 0.09045881145767617,
+          "sampled_terminal_evaluations": 800,
+          "solve_seconds": 1.1684222930343822,
+          "strategy_samples_retained": 800,
+          "strategy_samples_seen": 800,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0006511945393867791,
+            "sampling_seconds": 0.19748200086178258,
+            "strategy_replay_estimated_bytes": 8626220,
+            "value_replay_estimated_bytes": 150192,
+            "value_samples_seen": 1620
+          },
+          "training_seconds": 0.6644750430132262
+        },
+        {
+          "average_training_seconds": 0.030222500034142286,
+          "certification_seconds": 0.0033030830090865493,
+          "elapsed_seconds": 2.555403667036444,
+          "exploitability": 0.18466433883143296,
+          "game_setup_seconds": 0.47947433398803696,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.18466433883143296,
+            "profile_value_player_0": 0.357723134700019,
+            "sequence_form_exploitability": 0.18466433883143296
+          },
+          "iteration": 20,
+          "policy_export_seconds": 0.0005154160317033529,
+          "policy_forward_seconds": 0.00032925198320299387,
+          "policy_sha256": "4323ef6eb7bc3abccad231f800d8ff4ebc29a97dc8e7e29e9a06eb9fd5ba96f1",
+          "pot_normalized_exploitability": 0.09233216941571648,
+          "sampled_terminal_evaluations": 1600,
+          "solve_seconds": 2.2379802940413356,
+          "strategy_samples_retained": 1600,
+          "strategy_samples_seen": 1600,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0011902717524208128,
+            "sampling_seconds": 0.371492663922254,
+            "strategy_replay_estimated_bytes": 17252972,
+            "value_replay_estimated_bytes": 299616,
+            "value_samples_seen": 3238
+          },
+          "training_seconds": 1.7282834600191563
+        }
+      ],
+      "config": {
+        "alpha": 2.0,
+        "average_steps": 30,
+        "batch_size": 8,
+        "capacity": 10000,
+        "checkpoint_iterations": [
+          1,
+          5,
+          10,
+          20
+        ],
+        "epsilon": 0.2,
+        "gamma": 2.0,
+        "hidden_size": 32,
+        "iterations": 20,
+        "learning_rate": 0.001,
+        "targets": [
+          0.15,
+          0.1,
+          0.05,
+          0.001,
+          0.0005,
+          0.0001
+        ],
+        "train_steps": 3,
+        "traversals": 40,
+        "value_steps": 3
+      },
+      "device": "cpu",
+      "environment": {
+        "machine": "arm64",
+        "numpy": "2.4.6",
+        "precision": "float32",
+        "processor": "arm",
+        "python": "3.11.15",
+        "torch_threads": 1
+      },
+      "fixture_id": "weighted_plo4_showdown_v1",
+      "fixture_setup_seconds": 0.0315219170297496,
+      "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+      "initial_pot_units": 2.0,
+      "peak_rss_native": 440713216,
+      "peak_rss_unit": "bytes",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "process_wall_seconds": 3.5968948749941774,
+      "schema": "neural-plo4-time-to-target/v1",
+      "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+      "seed": 1,
+      "street": "river",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.05": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.1": {
+          "elapsed_seconds": 0.7858458749833517,
+          "first_observed_iteration": 5,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.7203354600351304,
+          "status": "reached"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.5485082090017386,
+          "first_observed_iteration": 1,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.5378568340092897,
+          "status": "reached"
+        }
+      },
+      "torch": "2.16.0",
+      "training": {
+        "advantage_samples_seen": 1638,
+        "checkpoint_seconds": 0.3476078730309382,
+        "history_count": 12,
+        "strategy_samples_retained": 1600,
+        "strategy_samples_seen": 1600,
+        "training_profile": {
+          "model_parameter_bytes": 290160,
+          "replay_write_seconds": 0.0011902717524208128,
+          "sampling_seconds": 0.371492663922254,
+          "value_samples_seen": 3238
+        },
+        "training_seconds": 1.728284001990687,
+        "value_samples_retained": 3238
+      },
+      "variant": "predictive"
+    },
+    {
+      "baseline": "learned",
+      "bet_units": 1.0,
+      "checkpoints": [
+        {
+          "average_training_seconds": 0.01612820802256465,
+          "certification_seconds": 0.003693791979458183,
+          "elapsed_seconds": 0.6044636250007898,
+          "exploitability": 0.3061148571200416,
+          "game_setup_seconds": 0.5389991659903899,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.3061148571200416,
+            "profile_value_player_0": 0.3455106838773128,
+            "sequence_form_exploitability": 0.3061148571200416
+          },
+          "iteration": 1,
+          "policy_export_seconds": 0.0003642079536803067,
+          "policy_forward_seconds": 0.00022078905021771789,
+          "policy_sha256": "c03458359fb90a58acf0a91793e67f063a8fc290bf83c925959a13891b445f0f",
+          "pot_normalized_exploitability": 0.1530574285600208,
+          "sampled_terminal_evaluations": 80,
+          "solve_seconds": 0.5942887489800341,
+          "strategy_samples_retained": 80,
+          "strategy_samples_seen": 80,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 5.700258770957589e-05,
+            "sampling_seconds": 0.017628999950829893,
+            "strategy_replay_estimated_bytes": 862024,
+            "value_replay_estimated_bytes": 16896,
+            "value_samples_seen": 170
+          },
+          "training_seconds": 0.03916137496707961
+        },
+        {
+          "average_training_seconds": 0.018071457976475358,
+          "certification_seconds": 0.003523874969687313,
+          "elapsed_seconds": 0.8212498339707963,
+          "exploitability": 0.28150027445973325,
+          "game_setup_seconds": 0.5389991659903899,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2815002744597333,
+            "profile_value_player_0": 0.3048841559113928,
+            "sequence_form_exploitability": 0.28150027445973325
+          },
+          "iteration": 5,
+          "policy_export_seconds": 0.0004144159611314535,
+          "policy_forward_seconds": 0.00024908408522605896,
+          "policy_sha256": "ca48946dea5300ddd4acb7dce9e403d9c8ba751e082f8303f666d3877e86d358",
+          "pot_normalized_exploitability": 0.14075013722986662,
+          "sampled_terminal_evaluations": 400,
+          "solve_seconds": 0.7601902909809723,
+          "strategy_samples_retained": 400,
+          "strategy_samples_seen": 400,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.00025563861709088087,
+            "sampling_seconds": 0.08154399989871308,
+            "strategy_replay_estimated_bytes": 4312504,
+            "value_replay_estimated_bytes": 76656,
+            "value_samples_seen": 820
+          },
+          "training_seconds": 0.2031196670141071
+        },
+        {
+          "average_training_seconds": 0.017275042016990483,
+          "certification_seconds": 0.003423666988965124,
+          "elapsed_seconds": 1.2329306669998914,
+          "exploitability": 0.28462573569501504,
+          "game_setup_seconds": 0.5389991659903899,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.28462573569501504,
+            "profile_value_player_0": 0.3090830706031953,
+            "sequence_form_exploitability": 0.28462573569501504
+          },
+          "iteration": 10,
+          "policy_export_seconds": 0.0003849579952657223,
+          "policy_forward_seconds": 0.00023062503896653652,
+          "policy_sha256": "e2cb721be0c5b7c2781936664262b308a2585a443e7b6265da12779cab0ae8d0",
+          "pot_normalized_exploitability": 0.14231286784750752,
+          "sampled_terminal_evaluations": 800,
+          "solve_seconds": 1.0917697920231149,
+          "strategy_samples_retained": 800,
+          "strategy_samples_seen": 800,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0005087652825750411,
+            "sampling_seconds": 0.16431729088071734,
+            "strategy_replay_estimated_bytes": 8626268,
+            "value_replay_estimated_bytes": 150696,
+            "value_samples_seen": 1627
+          },
+          "training_seconds": 0.5354955840157345
+        },
+        {
+          "average_training_seconds": 0.016095417027827352,
+          "certification_seconds": 0.0032130000181496143,
+          "elapsed_seconds": 2.5235059169935994,
+          "exploitability": 0.2804526135190625,
+          "game_setup_seconds": 0.5389991659903899,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2804526135190625,
+            "profile_value_player_0": 0.3002732448823075,
+            "sequence_form_exploitability": 0.2804526135190625
+          },
+          "iteration": 20,
+          "policy_export_seconds": 0.0003760420368053019,
+          "policy_forward_seconds": 0.00022800092119723558,
+          "policy_sha256": "9f32de79d66187b546a1267a289a5c781385357a990c4a9dacce1916f24dd46a",
+          "pot_normalized_exploitability": 0.14022630675953124,
+          "sampled_terminal_evaluations": 1600,
+          "solve_seconds": 2.2441698330221698,
+          "strategy_samples_retained": 1600,
+          "strategy_samples_seen": 1600,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0010536599438637495,
+            "sampling_seconds": 0.343315954785794,
+            "strategy_replay_estimated_bytes": 17253812,
+            "value_replay_estimated_bytes": 299976,
+            "value_samples_seen": 3243
+          },
+          "training_seconds": 1.6890752500039525
+        }
+      ],
+      "config": {
+        "alpha": 2.0,
+        "average_steps": 30,
+        "batch_size": 8,
+        "capacity": 10000,
+        "checkpoint_iterations": [
+          1,
+          5,
+          10,
+          20
+        ],
+        "epsilon": 0.2,
+        "gamma": 2.0,
+        "hidden_size": 32,
+        "iterations": 20,
+        "learning_rate": 0.001,
+        "targets": [
+          0.15,
+          0.1,
+          0.05,
+          0.001,
+          0.0005,
+          0.0001
+        ],
+        "train_steps": 3,
+        "traversals": 40,
+        "value_steps": 3
+      },
+      "device": "cpu",
+      "environment": {
+        "machine": "arm64",
+        "numpy": "2.4.6",
+        "precision": "float32",
+        "processor": "arm",
+        "python": "3.11.15",
+        "torch_threads": 1
+      },
+      "fixture_id": "weighted_plo4_showdown_v1",
+      "fixture_setup_seconds": 0.04098837496712804,
+      "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+      "initial_pot_units": 2.0,
+      "peak_rss_native": 440909824,
+      "peak_rss_unit": "bytes",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "process_wall_seconds": 3.6173350830213167,
+      "schema": "neural-plo4-time-to-target/v1",
+      "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+      "seed": 2,
+      "street": "river",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.05": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.1": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.8212498339707963,
+          "first_observed_iteration": 5,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.7601902909809723,
+          "status": "reached"
+        }
+      },
+      "torch": "2.16.0",
+      "training": {
+        "advantage_samples_seen": 1643,
+        "checkpoint_seconds": 0.29536795895546675,
+        "history_count": 12,
+        "strategy_samples_retained": 1600,
+        "strategy_samples_seen": 1600,
+        "training_profile": {
+          "model_parameter_bytes": 290160,
+          "replay_write_seconds": 0.0010536599438637495,
+          "sampling_seconds": 0.343315954785794,
+          "value_samples_seen": 3243
+        },
+        "training_seconds": 1.6890758330118842,
+        "value_samples_retained": 3243
+      },
+      "variant": "predictive"
+    },
+    {
+      "baseline": "learned",
+      "bet_units": 1.0,
+      "checkpoints": [
+        {
+          "average_training_seconds": 0.016777832992374897,
+          "certification_seconds": 0.003716957988217473,
+          "elapsed_seconds": 0.6178288749651983,
+          "exploitability": 0.273874054999954,
+          "game_setup_seconds": 0.5513009989517741,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.27387405499995393,
+            "profile_value_player_0": 0.3926369017663999,
+            "sequence_form_exploitability": 0.273874054999954
+          },
+          "iteration": 1,
+          "policy_export_seconds": 0.000389041961170733,
+          "policy_forward_seconds": 0.00023525202414020896,
+          "policy_sha256": "ec0e4d74d9651ff7e07db09a164500f39e7e3272be40980890f7688f843db5b6",
+          "pot_normalized_exploitability": 0.136937027499977,
+          "sampled_terminal_evaluations": 80,
+          "solve_seconds": 0.6074314159341156,
+          "strategy_samples_retained": 80,
+          "strategy_samples_seen": 80,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 5.395401967689395e-05,
+            "sampling_seconds": 0.01786870905198157,
+            "strategy_replay_estimated_bytes": 862024,
+            "value_replay_estimated_bytes": 16752,
+            "value_samples_seen": 168
+          },
+          "training_seconds": 0.03935258398996666
+        },
+        {
+          "average_training_seconds": 0.016721833031624556,
+          "certification_seconds": 0.0029984579887241125,
+          "elapsed_seconds": 0.826024999958463,
+          "exploitability": 0.2449387068531843,
+          "game_setup_seconds": 0.5513009989517741,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2449387068531843,
+            "profile_value_player_0": 0.33993265631154357,
+            "sequence_form_exploitability": 0.2449387068531843
+          },
+          "iteration": 5,
+          "policy_export_seconds": 0.0003505839849822223,
+          "policy_forward_seconds": 0.00021620700135827065,
+          "policy_sha256": "ea161486d52474224c0de30b0730a569451c129a4d97cd39f49902ef2856b337",
+          "pot_normalized_exploitability": 0.12246935342659215,
+          "sampled_terminal_evaluations": 400,
+          "solve_seconds": 0.7683316239854321,
+          "strategy_samples_retained": 400,
+          "strategy_samples_seen": 400,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.00022979750065132976,
+            "sampling_seconds": 0.08205483510391787,
+            "strategy_replay_estimated_bytes": 4312600,
+            "value_replay_estimated_bytes": 76008,
+            "value_samples_seen": 811
+          },
+          "training_seconds": 0.20030879200203344
+        },
+        {
+          "average_training_seconds": 0.0164449589792639,
+          "certification_seconds": 0.003092499973718077,
+          "elapsed_seconds": 1.208761207992211,
+          "exploitability": 0.26245636015252877,
+          "game_setup_seconds": 0.5513009989517741,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.26245636015252877,
+            "profile_value_player_0": 0.3471483934554759,
+            "sequence_form_exploitability": 0.26245636015252877
+          },
+          "iteration": 10,
+          "policy_export_seconds": 0.0003487499780021608,
+          "policy_forward_seconds": 0.00021316605852916837,
+          "policy_sha256": "b23795dbc6fd437d0ec9ca63adbf76d622c1f035a45708f3366bb8417203ed3a",
+          "pot_normalized_exploitability": 0.13122818007626438,
+          "sampled_terminal_evaluations": 800,
+          "solve_seconds": 1.0751192088937387,
+          "strategy_samples_retained": 800,
+          "strategy_samples_seen": 800,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0004492456209845841,
+            "sampling_seconds": 0.1600554621545598,
+            "strategy_replay_estimated_bytes": 8626724,
+            "value_replay_estimated_bytes": 151656,
+            "value_samples_seen": 1633
+          },
+          "training_seconds": 0.5073732509627007
+        },
+        {
+          "average_training_seconds": 0.016535374976228923,
+          "certification_seconds": 0.003017708018887788,
+          "elapsed_seconds": 2.5305221249582246,
+          "exploitability": 0.2603026084517842,
+          "game_setup_seconds": 0.5513009989517741,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2603026084517842,
+            "profile_value_player_0": 0.3458057650929083,
+            "sequence_form_exploitability": 0.2603026084517842
+          },
+          "iteration": 20,
+          "policy_export_seconds": 0.00036141701275482774,
+          "policy_forward_seconds": 0.000215373991522938,
+          "policy_sha256": "0759470ec3e389bca910ff441e552f36535bacdbd5a64a2cb51dc4ab4715f3cb",
+          "pot_normalized_exploitability": 0.1301513042258921,
+          "sampled_terminal_evaluations": 1600,
+          "solve_seconds": 2.2572489168378524,
+          "strategy_samples_retained": 1600,
+          "strategy_samples_seen": 1600,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0009934448753483593,
+            "sampling_seconds": 0.34742108592763543,
+            "strategy_replay_estimated_bytes": 17255228,
+            "value_replay_estimated_bytes": 303000,
+            "value_samples_seen": 3285
+          },
+          "training_seconds": 1.6894125429098494
+        }
+      ],
+      "config": {
+        "alpha": 2.0,
+        "average_steps": 30,
+        "batch_size": 8,
+        "capacity": 10000,
+        "checkpoint_iterations": [
+          1,
+          5,
+          10,
+          20
+        ],
+        "epsilon": 0.2,
+        "gamma": 2.0,
+        "hidden_size": 32,
+        "iterations": 20,
+        "learning_rate": 0.001,
+        "targets": [
+          0.15,
+          0.1,
+          0.05,
+          0.001,
+          0.0005,
+          0.0001
+        ],
+        "train_steps": 3,
+        "traversals": 40,
+        "value_steps": 3
+      },
+      "device": "cpu",
+      "environment": {
+        "machine": "arm64",
+        "numpy": "2.4.6",
+        "precision": "float32",
+        "processor": "arm",
+        "python": "3.11.15",
+        "torch_threads": 1
+      },
+      "fixture_id": "weighted_plo4_showdown_v1",
+      "fixture_setup_seconds": 0.041436290950514376,
+      "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+      "initial_pot_units": 2.0,
+      "peak_rss_native": 441073664,
+      "peak_rss_unit": "bytes",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "process_wall_seconds": 3.488309999986086,
+      "schema": "neural-plo4-time-to-target/v1",
+      "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+      "seed": 3,
+      "street": "river",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.05": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.1": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.6178288749651983,
+          "first_observed_iteration": 1,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.6074314159341156,
+          "status": "reached"
+        }
+      },
+      "torch": "2.16.0",
+      "training": {
+        "advantage_samples_seen": 1685,
+        "checkpoint_seconds": 0.28974129108246416,
+        "history_count": 12,
+        "strategy_samples_retained": 1600,
+        "strategy_samples_seen": 1600,
+        "training_profile": {
+          "model_parameter_bytes": 290160,
+          "replay_write_seconds": 0.0009934448753483593,
+          "sampling_seconds": 0.34742108592763543,
+          "value_samples_seen": 3285
+        },
+        "training_seconds": 1.6894130009459332,
+        "value_samples_retained": 3285
+      },
+      "variant": "predictive"
+    },
+    {
+      "baseline": "zero",
+      "bet_units": 1.0,
+      "checkpoints": [
+        {
+          "average_training_seconds": 0.01647012500325218,
+          "certification_seconds": 0.003657458000816405,
+          "elapsed_seconds": 0.6012102909735404,
+          "exploitability": 0.2478929384591109,
+          "game_setup_seconds": 0.5424578750389628,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.24789293845911087,
+            "profile_value_player_0": 0.47214539462733635,
+            "sequence_form_exploitability": 0.2478929384591109
+          },
+          "iteration": 1,
+          "policy_export_seconds": 0.0003732079640030861,
+          "policy_forward_seconds": 0.0002263330388814211,
+          "policy_sha256": "0a3ed7d101c9cb585280351415f9ea515bc3788325716debab3f96b42e80e208",
+          "pot_normalized_exploitability": 0.12394646922955545,
+          "sampled_terminal_evaluations": 80,
+          "solve_seconds": 0.5910298750386573,
+          "strategy_samples_retained": 80,
+          "strategy_samples_seen": 80,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 5.792069714516401e-05,
+            "sampling_seconds": 0.01722516695735976,
+            "strategy_replay_estimated_bytes": 862024,
+            "value_replay_estimated_bytes": 16752,
+            "value_samples_seen": 168
+          },
+          "training_seconds": 0.03210187499644235
+        },
+        {
+          "average_training_seconds": 0.016814500035252422,
+          "certification_seconds": 0.003286916995421052,
+          "elapsed_seconds": 0.7350449579535052,
+          "exploitability": 0.1814606453066069,
+          "game_setup_seconds": 0.5424578750389628,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.18146064530660688,
+            "profile_value_player_0": 0.36066406086292013,
+            "sequence_form_exploitability": 0.1814606453066069
+          },
+          "iteration": 5,
+          "policy_export_seconds": 0.00038475001929327846,
+          "policy_forward_seconds": 0.00023341609630733728,
+          "policy_sha256": "1706d89c3834b709259fd80ba6c612b8a525c595100a09a58142956eadc22a8b",
+          "pot_normalized_exploitability": 0.09073032265330346,
+          "sampled_terminal_evaluations": 400,
+          "solve_seconds": 0.6763363751233555,
+          "strategy_samples_retained": 400,
+          "strategy_samples_seen": 400,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.00024228537222370505,
+            "sampling_seconds": 0.08054020698182285,
+            "strategy_replay_estimated_bytes": 4312576,
+            "value_replay_estimated_bytes": 76152,
+            "value_samples_seen": 813
+          },
+          "training_seconds": 0.1170640000491403
+        },
+        {
+          "average_training_seconds": 0.0159344999701716,
+          "certification_seconds": 0.0029794579604640603,
+          "elapsed_seconds": 0.915673165989574,
+          "exploitability": 0.18205577591058006,
+          "game_setup_seconds": 0.5424578750389628,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.18205577591058006,
+            "profile_value_player_0": 0.3545959997777975,
+            "sequence_form_exploitability": 0.18205577591058006
+          },
+          "iteration": 10,
+          "policy_export_seconds": 0.0003453330136835575,
+          "policy_forward_seconds": 0.0002095010131597519,
+          "policy_sha256": "b106ef0f3ce2acf370d6724f42f1bd8fe61fe37d897bb2fc9a98f84825311a57",
+          "pot_normalized_exploitability": 0.09102788795529003,
+          "sampled_terminal_evaluations": 800,
+          "solve_seconds": 0.780175666033756,
+          "strategy_samples_retained": 800,
+          "strategy_samples_seen": 800,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0004761413438245654,
+            "sampling_seconds": 0.15877153992187232,
+            "strategy_replay_estimated_bytes": 8626388,
+            "value_replay_estimated_bytes": 150336,
+            "value_samples_seen": 1622
+          },
+          "training_seconds": 0.22178329102462158
+        },
+        {
+          "average_training_seconds": 0.016755874967202544,
+          "certification_seconds": 0.0032297089928761125,
+          "elapsed_seconds": 1.2580873330007307,
+          "exploitability": 0.18207906244838537,
+          "game_setup_seconds": 0.5424578750389628,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.18207906244838534,
+            "profile_value_player_0": 0.3534049227316871,
+            "sequence_form_exploitability": 0.18207906244838537
+          },
+          "iteration": 20,
+          "policy_export_seconds": 0.00037129101110622287,
+          "policy_forward_seconds": 0.00022125098621472716,
+          "policy_sha256": "b404ced7c8ad759072fa69ab5e3dbe6dc33d77ac8535b6b64bb4c63159682c98",
+          "pot_normalized_exploitability": 0.09103953122419269,
+          "sampled_terminal_evaluations": 1600,
+          "solve_seconds": 0.9853012500097975,
+          "strategy_samples_retained": 1600,
+          "strategy_samples_seen": 1600,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0009244425455108285,
+            "sampling_seconds": 0.31127200089395046,
+            "strategy_replay_estimated_bytes": 17253116,
+            "value_replay_estimated_bytes": 299616,
+            "value_samples_seen": 3238
+          },
+          "training_seconds": 0.42608750000363216
+        }
+      ],
+      "config": {
+        "alpha": 2.0,
+        "average_steps": 30,
+        "batch_size": 8,
+        "capacity": 10000,
+        "checkpoint_iterations": [
+          1,
+          5,
+          10,
+          20
+        ],
+        "epsilon": 0.2,
+        "gamma": 2.0,
+        "hidden_size": 32,
+        "iterations": 20,
+        "learning_rate": 0.001,
+        "targets": [
+          0.15,
+          0.1,
+          0.05,
+          0.001,
+          0.0005,
+          0.0001
+        ],
+        "train_steps": 3,
+        "traversals": 40,
+        "value_steps": 3
+      },
+      "device": "cpu",
+      "environment": {
+        "machine": "arm64",
+        "numpy": "2.4.6",
+        "precision": "float32",
+        "processor": "arm",
+        "python": "3.11.15",
+        "torch_threads": 1
+      },
+      "fixture_id": "weighted_plo4_showdown_v1",
+      "fixture_setup_seconds": 0.04164499999023974,
+      "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+      "initial_pot_units": 2.0,
+      "peak_rss_native": 439304192,
+      "peak_rss_unit": "bytes",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "process_wall_seconds": 2.2644480420276523,
+      "schema": "neural-plo4-time-to-target/v1",
+      "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+      "seed": 1,
+      "street": "river",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.05": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.1": {
+          "elapsed_seconds": 0.7350449579535052,
+          "first_observed_iteration": 5,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.6763363751233555,
+          "status": "reached"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.6012102909735404,
+          "first_observed_iteration": 1,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.5910298750386573,
+          "status": "reached"
+        }
+      },
+      "torch": "2.16.0",
+      "training": {
+        "advantage_samples_seen": 1638,
+        "checkpoint_seconds": 0.28948841599049047,
+        "history_count": 12,
+        "strategy_samples_retained": 1600,
+        "strategy_samples_seen": 1600,
+        "training_profile": {
+          "model_parameter_bytes": 290160,
+          "replay_write_seconds": 0.0009244425455108285,
+          "sampling_seconds": 0.31127200089395046,
+          "value_samples_seen": 3238
+        },
+        "training_seconds": 0.4260880840010941,
+        "value_samples_retained": 3238
+      },
+      "variant": "predictive"
+    },
+    {
+      "baseline": "zero",
+      "bet_units": 1.0,
+      "checkpoints": [
+        {
+          "average_training_seconds": 0.016342125018127263,
+          "certification_seconds": 0.0034890000242739916,
+          "elapsed_seconds": 0.5046669580042362,
+          "exploitability": 0.3061148571200416,
+          "game_setup_seconds": 0.44799308298388496,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.3061148571200416,
+            "profile_value_player_0": 0.3455106838773128,
+            "sequence_form_exploitability": 0.3061148571200416
+          },
+          "iteration": 1,
+          "policy_export_seconds": 0.0003517920267768204,
+          "policy_forward_seconds": 0.00021495885448530316,
+          "policy_sha256": "c03458359fb90a58acf0a91793e67f063a8fc290bf83c925959a13891b445f0f",
+          "pot_normalized_exploitability": 0.1530574285600208,
+          "sampled_terminal_evaluations": 80,
+          "solve_seconds": 0.49497379100648686,
+          "strategy_samples_retained": 80,
+          "strategy_samples_seen": 80,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 5.432352190837264e-05,
+            "sampling_seconds": 0.016062957991380244,
+            "strategy_replay_estimated_bytes": 862024,
+            "value_replay_estimated_bytes": 16896,
+            "value_samples_seen": 170
+          },
+          "training_seconds": 0.03063858300447464
+        },
+        {
+          "average_training_seconds": 0.016357458021957427,
+          "certification_seconds": 0.003189916955307126,
+          "elapsed_seconds": 0.6352619999670424,
+          "exploitability": 0.2798822938896539,
+          "game_setup_seconds": 0.44799308298388496,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2798822938896539,
+            "profile_value_player_0": 0.3005362418405524,
+            "sequence_form_exploitability": 0.2798822938896539
+          },
+          "iteration": 5,
+          "policy_export_seconds": 0.00035975000355392694,
+          "policy_forward_seconds": 0.00022121000802144408,
+          "policy_sha256": "dfdf574a72edcaada6b4f84fcc65987683cfdbb4915f30e2451fb300c60a8ffa",
+          "pot_normalized_exploitability": 0.13994114694482696,
+          "sampled_terminal_evaluations": 400,
+          "solve_seconds": 0.5782407070510089,
+          "strategy_samples_retained": 400,
+          "strategy_samples_seen": 400,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.00023956404766067863,
+            "sampling_seconds": 0.07800649903947487,
+            "strategy_replay_estimated_bytes": 4312600,
+            "value_replay_estimated_bytes": 76512,
+            "value_samples_seen": 818
+          },
+          "training_seconds": 0.11389016604516655
+        },
+        {
+          "average_training_seconds": 0.01564554200740531,
+          "certification_seconds": 0.0029836249887011945,
+          "elapsed_seconds": 0.8121883329586126,
+          "exploitability": 0.28146584975048883,
+          "game_setup_seconds": 0.44799308298388496,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.28146584975048883,
+            "profile_value_player_0": 0.300250550378028,
+            "sequence_form_exploitability": 0.28146584975048883
+          },
+          "iteration": 10,
+          "policy_export_seconds": 0.0003485839697532356,
+          "policy_forward_seconds": 0.00021037593251094222,
+          "policy_sha256": "d1b55281fe05f7f0d2a92486c5933a6be864cd19ddf211de2809103175c520d9",
+          "pot_normalized_exploitability": 0.14073292487524441,
+          "sampled_terminal_evaluations": 800,
+          "solve_seconds": 0.6787575409980491,
+          "strategy_samples_retained": 800,
+          "strategy_samples_seen": 800,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0004793609259650111,
+            "sampling_seconds": 0.1536560421809554,
+            "strategy_replay_estimated_bytes": 8626436,
+            "value_replay_estimated_bytes": 150552,
+            "value_samples_seen": 1625
+          },
+          "training_seconds": 0.2151189160067588
+        },
+        {
+          "average_training_seconds": 0.01709137501893565,
+          "certification_seconds": 0.003248666995204985,
+          "elapsed_seconds": 1.1536938750068657,
+          "exploitability": 0.2826347442327328,
+          "game_setup_seconds": 0.44799308298388496,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2826347442327329,
+            "profile_value_player_0": 0.30218398658226425,
+            "sequence_form_exploitability": 0.2826347442327328
+          },
+          "iteration": 20,
+          "policy_export_seconds": 0.00039245799416676164,
+          "policy_forward_seconds": 0.0002252089325338602,
+          "policy_sha256": "144ce0013d0497976e464887956aac49640fb7e55badc79c0f2bee378bea215e",
+          "pot_normalized_exploitability": 0.1413173721163664,
+          "sampled_terminal_evaluations": 1600,
+          "solve_seconds": 0.8825010400032625,
+          "strategy_samples_retained": 1600,
+          "strategy_samples_seen": 1600,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.0009335383656434715,
+            "sampling_seconds": 0.3050199170829728,
+            "strategy_replay_estimated_bytes": 17254076,
+            "value_replay_estimated_bytes": 300336,
+            "value_samples_seen": 3248
+          },
+          "training_seconds": 0.41741658200044185
+        }
+      ],
+      "config": {
+        "alpha": 2.0,
+        "average_steps": 30,
+        "batch_size": 8,
+        "capacity": 10000,
+        "checkpoint_iterations": [
+          1,
+          5,
+          10,
+          20
+        ],
+        "epsilon": 0.2,
+        "gamma": 2.0,
+        "hidden_size": 32,
+        "iterations": 20,
+        "learning_rate": 0.001,
+        "targets": [
+          0.15,
+          0.1,
+          0.05,
+          0.001,
+          0.0005,
+          0.0001
+        ],
+        "train_steps": 3,
+        "traversals": 40,
+        "value_steps": 3
+      },
+      "device": "cpu",
+      "environment": {
+        "machine": "arm64",
+        "numpy": "2.4.6",
+        "precision": "float32",
+        "processor": "arm",
+        "python": "3.11.15",
+        "torch_threads": 1
+      },
+      "fixture_id": "weighted_plo4_showdown_v1",
+      "fixture_setup_seconds": 0.03127695800503716,
+      "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+      "initial_pot_units": 2.0,
+      "peak_rss_native": 438419456,
+      "peak_rss_unit": "bytes",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "process_wall_seconds": 2.1770050420309417,
+      "schema": "neural-plo4-time-to-target/v1",
+      "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+      "seed": 2,
+      "street": "river",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.05": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.1": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.6352619999670424,
+          "first_observed_iteration": 5,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.5782407070510089,
+          "status": "reached"
+        }
+      },
+      "torch": "2.16.0",
+      "training": {
+        "advantage_samples_seen": 1648,
+        "checkpoint_seconds": 0.288229460013099,
+        "history_count": 12,
+        "strategy_samples_retained": 1600,
+        "strategy_samples_seen": 1600,
+        "training_profile": {
+          "model_parameter_bytes": 290160,
+          "replay_write_seconds": 0.0009335383656434715,
+          "sampling_seconds": 0.3050199170829728,
+          "value_samples_seen": 3248
+        },
+        "training_seconds": 0.41741716500837356,
+        "value_samples_retained": 3248
+      },
+      "variant": "predictive"
+    },
+    {
+      "baseline": "zero",
+      "bet_units": 1.0,
+      "checkpoints": [
+        {
+          "average_training_seconds": 0.01639420900028199,
+          "certification_seconds": 0.0036257500178180635,
+          "elapsed_seconds": 0.4960117500158958,
+          "exploitability": 0.273874054999954,
+          "game_setup_seconds": 0.4391702499706298,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.27387405499995393,
+            "profile_value_player_0": 0.3926369017663999,
+            "sequence_form_exploitability": 0.273874054999954
+          },
+          "iteration": 1,
+          "policy_export_seconds": 0.0003762500127777457,
+          "policy_forward_seconds": 0.00022650102619081736,
+          "policy_sha256": "ec0e4d74d9651ff7e07db09a164500f39e7e3272be40980890f7688f843db5b6",
+          "pot_normalized_exploitability": 0.136937027499977,
+          "sampled_terminal_evaluations": 80,
+          "solve_seconds": 0.48615075001725927,
+          "strategy_samples_retained": 80,
+          "strategy_samples_seen": 80,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 5.1830545999109745e-05,
+            "sampling_seconds": 0.016067541961092502,
+            "strategy_replay_estimated_bytes": 862024,
+            "value_replay_estimated_bytes": 16752,
+            "value_samples_seen": 168
+          },
+          "training_seconds": 0.03058629104634747
+        },
+        {
+          "average_training_seconds": 0.016579082992393523,
+          "certification_seconds": 0.003240874968469143,
+          "elapsed_seconds": 0.6272375829867087,
+          "exploitability": 0.24905067918133714,
+          "game_setup_seconds": 0.4391702499706298,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.24905067918133714,
+            "profile_value_player_0": 0.33823505246224567,
+            "sequence_form_exploitability": 0.24905067918133714
+          },
+          "iteration": 5,
+          "policy_export_seconds": 0.0003797499812208116,
+          "policy_forward_seconds": 0.0002299589104950428,
+          "policy_sha256": "a5d1068779b99260872f6af77ddd77a6f70356d102483342e32ad43f459037c3",
+          "pot_normalized_exploitability": 0.12452533959066857,
+          "sampled_terminal_evaluations": 400,
+          "solve_seconds": 0.5694009569706395,
+          "strategy_samples_retained": 400,
+          "strategy_samples_seen": 400,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.00023234623949974775,
+            "sampling_seconds": 0.07794370903866366,
+            "strategy_replay_estimated_bytes": 4312432,
+            "value_replay_estimated_bytes": 76296,
+            "value_samples_seen": 815
+          },
+          "training_seconds": 0.11365162400761619
+        },
+        {
+          "average_training_seconds": 0.01655245799338445,
+          "certification_seconds": 0.003155625017825514,
+          "elapsed_seconds": 0.8062297910219058,
+          "exploitability": 0.25032937352759993,
+          "game_setup_seconds": 0.4391702499706298,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2503293735276,
+            "profile_value_player_0": 0.33719429568002446,
+            "sequence_form_exploitability": 0.25032937352759993
+          },
+          "iteration": 10,
+          "policy_export_seconds": 0.0003677090280689299,
+          "policy_forward_seconds": 0.00022250093752518296,
+          "policy_sha256": "f4cf7aea710ff474967e527f3c3a8a0f9fd1438bdfd61b7d25ad1c4b6d3ca745",
+          "pot_normalized_exploitability": 0.12516468676379996,
+          "sampled_terminal_evaluations": 800,
+          "solve_seconds": 0.6707932909484953,
+          "strategy_samples_retained": 800,
+          "strategy_samples_seen": 800,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.00046022405149415135,
+            "sampling_seconds": 0.15362070902483538,
+            "strategy_replay_estimated_bytes": 8626100,
+            "value_replay_estimated_bytes": 150336,
+            "value_samples_seen": 1622
+          },
+          "training_seconds": 0.215070582984481
+        },
+        {
+          "average_training_seconds": 0.017355958989355713,
+          "certification_seconds": 0.0033747080015018582,
+          "elapsed_seconds": 1.1745376249891706,
+          "exploitability": 0.24962409090533058,
+          "game_setup_seconds": 0.4391702499706298,
+          "independent_check": {
+            "information_states": [
+              4,
+              4
+            ],
+            "lp_agreement_tolerance": 1e-06,
+            "nodes": 28,
+            "openspiel_exploitability": 0.2496240909053306,
+            "profile_value_player_0": 0.3388898141310585,
+            "sequence_form_exploitability": 0.24962409090533058
+          },
+          "iteration": 20,
+          "policy_export_seconds": 0.00038754200795665383,
+          "policy_forward_seconds": 0.0002309170668013394,
+          "policy_sha256": "2b1ee63cddaf4a47f78414888ec27da9edaf3f0e88d33481ae4eb2d9b47c5a12",
+          "pot_normalized_exploitability": 0.12481204545266529,
+          "sampled_terminal_evaluations": 1600,
+          "solve_seconds": 0.8980701249674894,
+          "strategy_samples_retained": 1601,
+          "strategy_samples_seen": 1601,
+          "training_profile": {
+            "model_parameter_bytes": 290160,
+            "replay_write_seconds": 0.000967964471783489,
+            "sampling_seconds": 0.3230148360016756,
+            "strategy_replay_estimated_bytes": 17264372,
+            "value_replay_estimated_bytes": 300048,
+            "value_samples_seen": 3244
+          },
+          "training_seconds": 0.44154391600750387
+        }
+      ],
+      "config": {
+        "alpha": 2.0,
+        "average_steps": 30,
+        "batch_size": 8,
+        "capacity": 10000,
+        "checkpoint_iterations": [
+          1,
+          5,
+          10,
+          20
+        ],
+        "epsilon": 0.2,
+        "gamma": 2.0,
+        "hidden_size": 32,
+        "iterations": 20,
+        "learning_rate": 0.001,
+        "targets": [
+          0.15,
+          0.1,
+          0.05,
+          0.001,
+          0.0005,
+          0.0001
+        ],
+        "train_steps": 3,
+        "traversals": 40,
+        "value_steps": 3
+      },
+      "device": "cpu",
+      "environment": {
+        "machine": "arm64",
+        "numpy": "2.4.6",
+        "precision": "float32",
+        "processor": "arm",
+        "python": "3.11.15",
+        "torch_threads": 1
+      },
+      "fixture_id": "weighted_plo4_showdown_v1",
+      "fixture_setup_seconds": 0.030681332980748266,
+      "fixture_sha256": "6a5a81ab9e5c9106c0aa68b8f6e229adb53b0f77bf9bdb83c03a35a5892fef8b",
+      "initial_pot_units": 2.0,
+      "peak_rss_native": 438534144,
+      "peak_rss_unit": "bytes",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "process_wall_seconds": 2.0591095000272617,
+      "schema": "neural-plo4-time-to-target/v1",
+      "scope": "bounded synthetic one-street PLO4; not the native #284 spot corpus",
+      "seed": 3,
+      "street": "river",
+      "targets": {
+        "0.0001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.0005": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.001": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.05": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.1": {
+          "elapsed_seconds": null,
+          "first_observed_iteration": null,
+          "last_observed_iteration": 20,
+          "solve_seconds": null,
+          "status": "censored"
+        },
+        "0.15": {
+          "elapsed_seconds": 0.4960117500158958,
+          "first_observed_iteration": 1,
+          "last_observed_iteration": 20,
+          "solve_seconds": 0.48615075001725927,
+          "status": "reached"
+        }
+      },
+      "torch": "2.16.0",
+      "training": {
+        "advantage_samples_seen": 1643,
+        "checkpoint_seconds": 0.2937640000018291,
+        "history_count": 12,
+        "strategy_samples_retained": 1601,
+        "strategy_samples_seen": 1601,
+        "training_profile": {
+          "model_parameter_bytes": 290160,
+          "replay_write_seconds": 0.000967964471783489,
+          "sampling_seconds": 0.3230148360016756,
+          "value_samples_seen": 3244
+        },
+        "training_seconds": 0.44154462503502145,
+        "value_samples_retained": 3244
+      },
+      "variant": "predictive"
+    }
+  ],
+  "schema": "neural-plo4-time-to-target-campaign/v1",
+  "target_definition": "first observed exact exploitability / initial pot <= target"
+}
