@@ -1,0 +1,232 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "pypoker_eval-1.3.8-cp313-cp313-macosx_27_0_arm64.whl artifact SBOM",
+  "documentNamespace": "https://github.com/jejellyroll-fr/poker-eval/spdx/artifacts/e39d4c8e70fddef9a04289a22971a165b0e62db501a5980d5fa09a66caba990a",
+  "creationInfo": {
+    "creators": [
+      "Tool: ci/artifact_sbom.py"
+    ],
+    "created": "2027-01-02T10:58:48Z",
+    "comment": "Archive-content inventory. NOASSERTION means file license and copyright review is unresolved. Wheel RECORD verified for 7 files."
+  },
+  "packages": [
+    {
+      "name": "pypoker_eval-1.3.8-cp313-cp313-macosx_27_0_arm64.whl",
+      "SPDXID": "SPDXRef-Package",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": true,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e39d4c8e70fddef9a04289a22971a165b0e62db501a5980d5fa09a66caba990a"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    }
+  ],
+  "files": [
+    {
+      "fileName": "./pokereval.py",
+      "SPDXID": "SPDXRef-File-0",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "184c2eda20cd49987af46b3423532478a6f8605a"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6a93a4a71112d73d6bf5c31ecc83d1d58bf5e69f289ae31e3b8bb5a9b47c48ad"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "fileName": "./pypoker_eval-1.3.8.dist-info/METADATA",
+      "SPDXID": "SPDXRef-File-1",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "b18d0232d27f1ce7316d1e806cc21a656e432891"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9ce9e09e503952caaa24df2d3617ddeeee553de1772e38fb97c5fbb0b0b7a5cd"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "fileName": "./pypoker_eval-1.3.8.dist-info/RECORD",
+      "SPDXID": "SPDXRef-File-2",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "f6826131a5f32891a753c414f8ac27bcca17fd14"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8a1987e60805b60cb8391ebdecf664d3af4d0fdafc0afad2411a5969595e4d4a"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "fileName": "./pypoker_eval-1.3.8.dist-info/WHEEL",
+      "SPDXID": "SPDXRef-File-3",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "ecac47bf13a34e3e9085603d4f7fc7b0c6e20e61"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7e6fc0e4c3e948891df231434a241112ea9e27d38d6b9e42fb619edbf4873b44"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "fileName": "./pypoker_eval-1.3.8.dist-info/licenses/LICENCE",
+      "SPDXID": "SPDXRef-File-4",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "6171f9713ed42d188fead78a338c41eda9555de0"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ec53f86b4bd15b0694f1e5fdb982bf58bdb03028e784864f2fd8fb985132ed58"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "fileName": "./pypoker_eval-1.3.8.dist-info/licenses/LICENSE",
+      "SPDXID": "SPDXRef-File-5",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "12818538b48af150db694dada49a0a414166a118"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "626075631f14a80012c4b76b266be75579753a45147554a3fe5ffc393b772da9"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "fileName": "./pypoker_eval-1.3.8.dist-info/licenses/THIRD_PARTY_NOTICES.md",
+      "SPDXID": "SPDXRef-File-6",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "5f1298cf34b41140f789cb5ec95fe9c0bc147c09"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "efe145f61c7a228f03ce4501a715302ef1c41691dcbd79dbcf51dd64a534b0ca"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "fileName": "./pypokereval.so",
+      "SPDXID": "SPDXRef-File-7",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "b2aa3765eee76bb803e72ebfeb2ba155c4182491"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e1481f5b13806a663ac88d10ec5a756d3936b499f7a4c5208195b81b28b40be6"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseInfoInFiles": [
+        "NOASSERTION"
+      ],
+      "copyrightText": "NOASSERTION"
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-0"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-1"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-2"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-3"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-4"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-5"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-6"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-File-7"
+    }
+  ]
+}

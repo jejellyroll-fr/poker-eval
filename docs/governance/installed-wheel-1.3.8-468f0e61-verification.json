@@ -1,0 +1,10 @@
+{
+  "installed_modules_verified": true,
+  "license_rights_reviewed": false,
+  "notices_verified": true,
+  "schema": "pe-candidate-sbom-verification/v1",
+  "source_revision": "468f0e61cbc799c3dcd3804d10432962f026a30b",
+  "spdx_files": 8,
+  "wheel_record_verified": true,
+  "wheel_sha256": "e39d4c8e70fddef9a04289a22971a165b0e62db501a5980d5fa09a66caba990a"
+}

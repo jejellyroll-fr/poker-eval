@@ -214,3 +214,30 @@ macOS ARM64. CUDA was unavailable, so this checks the CPU fallback only.
 The pinned 6fab91d7 evidence does not cover this change. The two PLO4 sanitizer
 timeouts and the hosted gates still require verification on an integrated
 candidate before any release decision.
+
+## Installed wheel for integrated revision 468f0e61
+
+The [collected evidence](release-candidate-1.3.8-468f0e61.json) pins
+`468f0e61cbc799c3dcd3804d10432962f026a30b`. A locally built wheel was
+installed in a fresh environment outside the checkout on macOS ARM64,
+CPython 3.13.13 (`cpython-313-darwin`). The wheel SHA-256 is
+`e39d4c8e70fddef9a04289a22971a165b0e62db501a5980d5fa09a66caba990a`.
+The loaded extension SHA-256 is
+`e1481f5b13806a663ac88d10ec5a756d3936b499f7a4c5208195b81b28b40be6`.
+
+The seven installed modules ran 55 cases and 1,716 subtests with no failures
+or errors and one optional external-oracle skip. The independent probe and
+isolated FPDB equity trial passed on the same wheel. The trial used the pinned
+FPDB revision in the report and a logging shim. The
+[SPDX inventory](governance/installed-wheel-1.3.8-468f0e61.spdx.json) and
+[verification](governance/installed-wheel-1.3.8-468f0e61-verification.json)
+confirm wheel RECORD and project notices. License rights remain unreviewed.
+
+Build the wheel from the pinned revision with `uv build --wheel --python
+python3.13`, install it into a fresh environment, and run
+`ci/run_installed_candidate_tests.py`, `ci/stabilization_candidate_probe.py`
+and `ci/fpdb_candidate_trial.py` against that installation. The collected
+report records the loaded paths and artifact hashes for this local run.
+The [hosted CI run](https://github.com/jejellyroll-fr/poker-eval/actions/runs/53287209236)
+was cancelled. The installed-wheel evidence does not establish hosted gate
+success, a native archive for this revision, or authorization to publish.
