@@ -189,24 +189,30 @@ int main(int argc, char **argv)
         }
     }
     else if (pe_river_preflight(&cfg, &plan, &report)) return 1;
+    int counts_complete = report.decisions > 0 &&
+        report.seat_decisions[0] + report.seat_decisions[1] == report.decisions;
     printf("{\"scope\":\"synthetic river\",\"allocation_model\":\"%s\",\"model\":\"%s\",\"street\":\"river\","
            "\"verdict\":\"%s\",\"reason\":\"%s\",\"tree_hash\":\"%s\","
            "\"estimate_hash\":\"%s\","
            "\"precision\":\"%s\",\"traversal\":\"%s\",\"update_device\":\"%s\","
            "\"combos\":[%u,%u],\"unified\":%d,\"shared_bytes\":%llu,\"budgeted_host_bytes\":%llu,"
-           "\"nodes\":%zu,\"decisions\":%zu,\"terminals\":%zu,\"actions\":%llu,\"slots\":%llu,"
-           "\"bytes_per_slot\":%u,\"value_arrays\":%u,\"tree_bytes\":%llu,\"storage_bytes\":%llu,"
-           "\"scratch_bytes\":%llu,\"thread_bytes\":%llu,\"locked_bytes\":%llu,"
-           "\"terminal_bytes\":%llu,\"host_bytes\":%llu,\"device_bytes\":%llu,"
-           "\"checkpoint_bytes\":%llu,\"checkpoint_budget_bytes\":%llu",
+           "\"nodes\":%zu,\"decisions\":%zu,\"terminals\":%zu",
            lane_a ? "plo4-lane-a" : "rectangular",
            cfg.model == PE_RIVER_NLHE ? "nlhe" : "plo4",
            report.verdict == PE_PREFLIGHT_FITS ? "fits" : report.verdict == PE_PREFLIGHT_EXCEEDS ? "exceeds" : "indeterminate",
            report.reason, report.tree_hash, report.estimate_hash, precision_name, traversal_name, device_name,
            cfg.combos[0], cfg.combos[1], cfg.unified_memory,
            (unsigned long long)report.shared_bytes, (unsigned long long)report.budgeted_host_bytes,
-           report.nodes, report.decisions, report.terminals,
-           (unsigned long long)report.actions, (unsigned long long)report.slots,
+           report.nodes, report.decisions, report.terminals);
+    if (counts_complete)
+        printf(",\"actions\":%llu,\"slots\":%llu",
+               (unsigned long long)report.actions, (unsigned long long)report.slots);
+    else
+        printf(",\"actions\":null,\"slots\":null");
+    printf(",\"bytes_per_slot\":%u,\"value_arrays\":%u,\"tree_bytes\":%llu,\"storage_bytes\":%llu,"
+           "\"scratch_bytes\":%llu,\"thread_bytes\":%llu,\"locked_bytes\":%llu,"
+           "\"terminal_bytes\":%llu,\"host_bytes\":%llu,\"device_bytes\":%llu,"
+           "\"checkpoint_bytes\":%llu,\"checkpoint_budget_bytes\":%llu",
            report.plan.bytes_per_slot, report.plan.value_arrays,
            (unsigned long long)report.nodes * sizeof(pe_plo4_river_tree_node_t),
            (unsigned long long)report.plan.storage_bytes, (unsigned long long)report.plan.scratch_bytes,
@@ -221,10 +227,13 @@ int main(int argc, char **argv)
         if (report.plan.host_bytes >= report.plan.storage_bytes &&
             report.plan.host_bytes - report.plan.storage_bytes >= report.plan.scratch_bytes)
             span_peak = report.plan.host_bytes - report.plan.storage_bytes - report.plan.scratch_bytes;
-        printf(",\"seat_decisions\":[%llu,%llu],\"seat_infosets\":[%llu,%llu],\"seat_slots\":[%llu,%llu]",
+        if (counts_complete)
+            printf(",\"seat_decisions\":[%llu,%llu],\"seat_infosets\":[%llu,%llu],\"seat_slots\":[%llu,%llu]",
                (unsigned long long)report.seat_decisions[0], (unsigned long long)report.seat_decisions[1],
                (unsigned long long)report.seat_infosets[0], (unsigned long long)report.seat_infosets[1],
-               (unsigned long long)report.seat_slots[0], (unsigned long long)report.seat_slots[1]);
+                   (unsigned long long)report.seat_slots[0], (unsigned long long)report.seat_slots[1]);
+        else
+            printf(",\"seat_decisions\":null,\"seat_infosets\":null,\"seat_slots\":null");
         printf(",\"span_peak_bytes\":%llu,\"span_retained_bytes\":%llu,"
                "\"rectangular_slots\":%llu,\"host_budget_bytes\":%llu,\"device_budget_bytes\":%llu,"
                "\"max_nodes\":%zu,\"raise_cap\":%u,\"bet_fractions\":[",
@@ -242,9 +251,29 @@ int main(int argc, char **argv)
         printf("],\"units\":\"bytes\",\"counts\":\"%s\","
                "\"allocation_basis\":\"%s\","
                "\"excluded\":[\"process RSS\",\"undeclared external allocations\","
-               "\"device driver overhead\",\"filesystem overhead\"]}\n",
+               "\"device driver overhead\",\"filesystem overhead\"],"
+               "\"supported_streets\":[\"river\"],"
+               "\"count_basis\":{\"public_tree\":\"%s\","
+               "\"infosets_and_slots\":\"%s\","
+               "\"blocker_reachability\":\"not enumerated\"},"
+               "\"estimate_kind\":\"%s\",\"device_availability_source\":\"caller declaration\","
+               "\"estimated_memory_bytes\":",
+               counts_complete ? "exact bounded tree" : "unavailable",
+               report.estimate_hash[0] ? "rectangular estimate plus declared allocations" : "incomplete",
                report.nodes ? "exact bounded tree" : "unavailable",
-               report.estimate_hash[0] ? "rectangular estimate plus declared allocations" : "incomplete");
+               counts_complete ? "upper bounds from declared range widths" : "unavailable",
+               report.estimate_hash[0] ? "allocation estimate; not an RSS bound" : "unknown");
+        if (report.estimate_hash[0])
+            printf("{\"host\":%llu,\"device\":%llu,\"budgeted_host\":%llu}",
+                   (unsigned long long)report.host_peak_bytes,
+                   (unsigned long long)report.device_peak_bytes,
+                   (unsigned long long)report.budgeted_host_bytes);
+        else
+            printf("null");
+        printf(",\"checkpoint_disk_bytes\":");
+        if (cfg.checkpoint_bytes == UINT64_MAX) printf("null");
+        else printf("%llu", (unsigned long long)cfg.checkpoint_bytes);
+        printf("}\n");
     }
     return report.verdict == PE_PREFLIGHT_FITS ? 0 : report.verdict == PE_PREFLIGHT_EXCEEDS ? 2 : 3;
 }
