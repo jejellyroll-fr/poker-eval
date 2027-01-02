@@ -1,11 +1,69 @@
 """Independent rational enumeration of the bounded matched-blind policy."""
 
 from fractions import Fraction as F
+from itertools import combinations
 import json
 import math
 import subprocess
 import sys
 import unittest
+
+
+def fold_reference(stacks, prizes, heads, smalls, bigs, antes, button, weights, folds, cash):
+    """Enumerate independent fold decisions, showdown and ICM using rational arithmetic."""
+    n = len(stacks)
+    prize_ev, bounty_ev = [F(0)] * n, [F(0)] * n
+
+    def icm(s, seats, rank, mass):
+        if not seats or rank >= len(prizes):
+            return
+        total = sum(s[p] for p in seats)
+        for p in seats:
+            branch = mass * s[p] / total
+            prize_ev[p] += branch * prizes[rank]
+            icm(s, [q for q in seats if q != p], rank + 1, branch)
+
+    def visit(s, bounty, btn, hand, mass):
+        active = sorted((p for p in range(n) if s[p] > 0), key=lambda p: (p-btn) % n)
+        if hand == len(bigs) or len(active) == 1:
+            icm(s, active, 0, mass)
+            return
+        small = active[0] if len(active) == 2 else active[1]
+        big = active[1] if len(active) == 2 else active[2]
+        stake = min(bigs[hand] + antes[hand], *(s[p] for p in active))
+        forced = {p: min(stake, antes[hand] + (smalls[hand] if p == small else
+                                              bigs[hand] if p == big else 0)) for p in active}
+        fold = {p: F(0) if forced[p] >= s[p] else folds[p] for p in active}
+        outcomes = []
+        for size in range(1, len(active)+1):
+            for subset in combinations(active, size):
+                prob = math.prod((1-fold[p] if p in subset else fold[p]) for p in active)
+                if prob:
+                    outcomes.append((subset, prob))
+        norm = sum(prob for _, prob in outcomes)
+        relative = dict(zip(active, weights))
+        for subset, prob in outcomes:
+            for winner in subset:
+                branch = mass * prob / norm * relative[winner] / sum(relative[p] for p in subset)
+                paid = {p: stake if p in subset else forced[p] for p in active}
+                new = s.copy()
+                for p in active:
+                    new[p] -= paid[p]
+                new[winner] += sum(paid.values())
+                out = [p for p in active if not new[p]]
+                next_heads = bounty.copy()
+                if out:
+                    award = sum(prizes[len(active)-len(out):len(active)]) / F(len(out))
+                    for p in out:
+                        prize_ev[p] += branch * award
+                        bounty_ev[winner] += branch * bounty[p] * cash
+                        next_heads[winner] += bounty[p] * (1-cash)
+                        next_heads[p] = 0
+                next_btn = min((p for p in range(n) if new[p] > 0), key=lambda p: (p-btn-1) % n)
+                visit(new, next_heads, next_btn, hand+1, branch)
+
+    visit(list(map(F, stacks)), list(map(F, heads)), button, 0, F(1))
+    return prize_ev, bounty_ev
 
 
 def reference(stacks, prizes, bounties, blinds, antes, button, mode, cash, weights=None, stop_players=1):
@@ -57,6 +115,50 @@ def reference(stacks, prizes, bounties, blinds, antes, button, mode, cash, weigh
 
 class FutureOracleTests(unittest.TestCase):
     binary = None
+
+    def test_fold_decisions_against_rational_enumeration(self):
+        cases = [
+            ([10, 10], [100], [5], [10], [0], 0, [3, 1], [F(1, 4), F(0)]),
+            ([12, 20, 35], [60, 30, 10], [3, 5], [6, 10], [1, 2], 1,
+             [3, 2, 1], [F(1, 4), F(1, 2), F(1, 3)]),
+        ]
+        csv = lambda values: ','.join(str(float(v)) for v in values)
+        for stacks, prizes, smalls, bigs, antes, button, weights, folds in cases:
+            with self.subTest(stacks=stacks):
+                heads = [20] * len(stacks)
+                expected_prize, expected_bounty = fold_reference(
+                    stacks, prizes, heads, smalls, bigs, antes, button, weights, folds, F(1, 2))
+                args = [self.binary, '--policy', 'fold', '--stacks', csv(stacks),
+                        '--payouts', csv(prizes), '--weights', csv(weights),
+                        '--fold-probabilities', csv(folds), '--hands', str(len(bigs)),
+                        '--small-blinds', csv(smalls), '--big-blinds', csv(bigs),
+                        '--antes', csv(antes), '--button', str(button),
+                        '--mode', 'progressive', '--cash-fraction', '0.5', '--bounties', csv(heads)]
+                report = json.loads(subprocess.check_output(args, text=True))
+                self.assertEqual(report['policy'], 'fold-or-match/relative-winner-weight')
+                for p, row in enumerate(report['players']):
+                    self.assertAlmostEqual(row['prize_ev'], float(expected_prize[p]), places=9)
+                    self.assertAlmostEqual(row['bounty_ev'], float(expected_bounty[p]), places=9)
+                sampled = json.loads(subprocess.check_output(
+                    args + ['--samples', '30000', '--seed', '42'], text=True))
+                for p, row in enumerate(sampled['players']):
+                    self.assertLessEqual(abs(row['total_ev'] - report['players'][p]['total_ev']),
+                                         5 * row['standard_error'] + 1e-8)
+        for extra in (['--fold-probabilities', '1.1,0'], ['--fold-probabilities', '0'],
+                      ['--fold-probabilities', '0,0', '--qualification-seats', '1']):
+            result = subprocess.run([self.binary, '--policy', 'fold', *extra], capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(result.stdout)
+
+    def test_no_folds_matches_existing_policy(self):
+        args = [self.binary, '--stacks', '12,20,35', '--payouts', '60,30,10',
+                '--weights', '3,2,1', '--hands', '2', '--small-blinds', '3,5',
+                '--big-blinds', '6,10', '--antes', '1,2', '--button', '1']
+        matched = json.loads(subprocess.check_output(args, text=True))
+        folded = json.loads(subprocess.check_output(
+            args + ['--policy', 'fold', '--fold-probabilities', '0,0,0'], text=True))
+        for a, b in zip(matched['players'], folded['players']):
+            self.assertAlmostEqual(a['total_ev'], b['total_ev'], places=9)
 
     def test_satellite_qualification(self):
         cases = (([10, 20, 30], 2, [10, 20]), ([10, 10, 10], 2, [10, 10]),

@@ -69,6 +69,24 @@ int pe_future_evaluate_policy(const pe_future_config_t *config,
     pe_future_policy_fn policy, void *user, uint64_t samples, uint64_t seed,
     uint64_t max_nodes, pe_future_result_t *result);
 
+/* Joint weights for participation masks and winners in absolute seat order.
+   weights[mask][winner] is relative mass for that outcome. Only nonempty
+   subsets of active_mask and winners in the subset may have positive mass.
+   Folded players pay their ante and positional blind. Participants match
+   big blind plus ante, capped at the smallest active stack. A player forced
+   all-in cannot fold. The callback must be deterministic and initialize
+   only the entries it uses, as the table is zeroed before each call. */
+typedef int (*pe_future_decision_fn)(const pe_future_policy_view_t *view,
+    double weights[1u << PE_FUTURE_MAX_PLAYERS][PE_FUTURE_MAX_PLAYERS], void *user);
+
+/* Explicit fold/participate model for prize and fixed/progressive bounty EV.
+   The config's winner_weight is ignored. No raises, ties or side pots are
+   modeled. Exact and sampled modes share the same settlement and limits as
+   pe_future_evaluate. Failure leaves result unchanged. */
+int pe_future_evaluate_decisions(const pe_future_config_t *config,
+    pe_future_decision_fn policy, void *user, uint64_t samples, uint64_t seed,
+    uint64_t max_nodes, pe_future_result_t *result);
+
 /* Probability of earning one of qualification_seats identical satellite seats.
    Prize fields in config are ignored. Bounties must be disabled and balances
    zero. Stop when at most that many players remain; simultaneous eliminations

@@ -40,6 +40,55 @@ static int stack_policy(const pe_future_policy_view_t *view,double *weights,void
     return 0;
 }
 
+typedef struct {
+    const pe_future_config_t *config;
+    double fold[PE_FUTURE_MAX_PLAYERS];
+} fold_policy_data;
+
+/* Independent seat decisions, conditioned on at least one participant.
+   Winner weights are relative to the button, as in the matched policy. */
+static int fold_policy(const pe_future_policy_view_t *v,
+    double weights[1u << PE_FUTURE_MAX_PLAYERS][PE_FUTURE_MAX_PLAYERS],void *user)
+{
+    const fold_policy_data *data=(const fold_policy_data *)user;
+    int count=0,small,big,p;
+    double stake=v->big_blind+v->ante, fold[PE_FUTURE_MAX_PLAYERS]={0};
+    for (p=0;p<v->players;++p) if (v->active_mask & (1u<<p)) {
+        ++count;
+        if (v->stacks[p]<stake) stake=v->stacks[p];
+    }
+    if (count<2) return -1;
+    small=v->button;
+    if (count>2) do { small=(small+1)%v->players; } while (!(v->active_mask & (1u<<small)));
+    big=small;
+    do { big=(big+1)%v->players; } while (!(v->active_mask & (1u<<big)));
+    for (p=0;p<v->players;++p) if (v->active_mask & (1u<<p)) {
+        double forced=v->ante+(p==small ? v->small_blind : p==big ? v->big_blind : 0.);
+        if (forced>stake) forced=stake;
+        fold[p]=forced>=v->stacks[p] ? 0. : data->fold[p];
+    }
+    for (uint32_t mask=1;mask<(1u<<v->players);++mask) {
+        double mass=1., winner_total=0., winner[PE_FUTURE_MAX_PLAYERS]={0};
+        if (mask & ~v->active_mask) continue;
+        for (p=0;p<v->players;++p) if (v->active_mask & (1u<<p)) {
+            double factor=(mask & (1u<<p)) ? 1.-fold[p] : fold[p];
+            if (factor>0. && mass>0. && mass*factor==0.) return -1;
+            mass*=factor;
+        }
+        if (mass<=0.) continue;
+        p=v->button;
+        for (int k=0;k<count;++k) {
+            winner[p]=data->config->winner_weight[k];
+            if (mask & (1u<<p)) winner_total+=winner[p];
+            do { p=(p+1)%v->players; } while (!(v->active_mask & (1u<<p)));
+        }
+        if (!(winner_total>0.)) return -1;
+        for (p=0;p<v->players;++p) if (mask & (1u<<p))
+            weights[mask][p]=mass*(winner[p]/winner_total);
+    }
+    return 0;
+}
+
 int main(int argc,char **argv)
 {
     pe_future_config_t c={0};
@@ -51,7 +100,8 @@ int main(int argc,char **argv)
     double joint_rewards[64], joint_probabilities[64];
     uint64_t samples=0,seed=1,limit=1000000,value;
     int stacks=2,weights=2,bounties=0,small=-1,big=-1,antes=-1;
-    int use_stack_policy=0,weights_given=0,qualification_seats=0,payouts_given=0;
+    int use_stack_policy=0,use_fold_policy=0,fold_count=0,weights_given=0,qualification_seats=0,payouts_given=0;
+    fold_policy_data fold_data={.config=&c};
     int joint_rewards_count=0,joint_probabilities_count=0,pool_count=0;
     c.players=2; c.payouts=2; c.hands=2; c.button=0;
     c.stacks[0]=c.stacks[1]=100; c.prize[0]=100;
@@ -67,9 +117,14 @@ int main(int argc,char **argv)
         else if (!strcmp(key,"--payouts")) { c.payouts=numbers(arg,c.prize,PE_FUTURE_MAX_PLAYERS); payouts_given=1; }
         else if (!strcmp(key,"--weights")) { weights=numbers(arg,c.winner_weight,PE_FUTURE_MAX_PLAYERS); weights_given=1; }
         else if (!strcmp(key,"--policy")) {
-            if (!strcmp(arg,"relative")) use_stack_policy=0;
-            else if (!strcmp(arg,"stack")) use_stack_policy=1;
+            if (!strcmp(arg,"relative")) { use_stack_policy=0; use_fold_policy=0; }
+            else if (!strcmp(arg,"stack")) { use_stack_policy=1; use_fold_policy=0; }
+            else if (!strcmp(arg,"fold")) { use_stack_policy=0; use_fold_policy=1; }
             else goto usage;
+        }
+        else if (!strcmp(key,"--fold-probabilities")) {
+            fold_count=numbers(arg,fold_data.fold,PE_FUTURE_MAX_PLAYERS);
+            if (fold_count<1) goto usage;
         }
         else if (!strcmp(key,"--bounties")) bounties=numbers(arg,c.bounty,PE_FUTURE_MAX_PLAYERS);
         else if (!strcmp(key,"--pool-tickets")) {
@@ -110,9 +165,15 @@ int main(int argc,char **argv)
     }
     c.players=stacks;
     if ((use_stack_policy && weights_given) || (!use_stack_policy && weights!=stacks) ||
+        (use_fold_policy && (use_stack_policy || fold_count!=stacks || qualification_seats ||
+                             pool_count || joint_rewards_count)) ||
+        (!use_fold_policy && fold_count) ||
         (bounties && bounties!=stacks) ||
         (small!=-1 && small!=c.hands) || (big!=-1 && big!=c.hands) ||
         (antes!=-1 && antes!=c.hands)) goto usage;
+    if (use_fold_policy) for (int p=0;p<stacks;++p)
+        if (!(fold_data.fold[p]>=0. && fold_data.fold[p]<=1.) ||
+            !(c.winner_weight[p]>0. && c.winner_weight[p]<=1e100)) goto usage;
     if (joint_rewards_count != joint_probabilities_count || (pool_count && joint_rewards_count)) goto usage;
     if (qualification_seats && (payouts_given || bounties || c.bounty_mode ||
                                 !(c.cash_fraction >= 0. && c.cash_fraction <= 0.) ||
@@ -153,7 +214,8 @@ int main(int argc,char **argv)
         free(rows);
         if (status) { fprintf(stderr,"Invalid configuration or node budget exhausted.\n"); return 2; }
         r=moments.result;
-    } else if (qualification_seats ? (use_stack_policy ?
+    } else if (use_fold_policy ? pe_future_evaluate_decisions(&c,fold_policy,&fold_data,samples,seed,limit,&r) :
+               qualification_seats ? (use_stack_policy ?
                    pe_future_evaluate_qualification_policy(&c,qualification_seats,stack_policy,NULL,samples,seed,limit,&r) :
                    pe_future_evaluate_qualification(&c,qualification_seats,samples,seed,limit,&r)) :
                use_stack_policy ? pe_future_evaluate_policy(&c,stack_policy,NULL,samples,seed,limit,&r) :
@@ -161,9 +223,10 @@ int main(int argc,char **argv)
         fprintf(stderr,"Invalid configuration or node budget exhausted.\n");
         return 2;
     }
-    printf("{\"schema\":\"pe-future-game/v1\",\"policy\":\"matched-big-blind/%s\","
+    printf("{\"schema\":\"pe-future-game/v1\",\"policy\":\"%s\","
            "\"hands\":%d,\"samples\":%llu,\"seed\":%llu,\"nodes\":%llu,",
-           use_stack_policy?"stack-weight":"relative-winner-weight", c.hands,(unsigned long long)r.samples,(unsigned long long)r.seed,
+           use_fold_policy?"fold-or-match/relative-winner-weight":
+           use_stack_policy?"matched-big-blind/stack-weight":"matched-big-blind/relative-winner-weight", c.hands,(unsigned long long)r.samples,(unsigned long long)r.seed,
            (unsigned long long)r.nodes);
     if (joint_rewards_count) printf("\"reward_model\":\"joint-event-total\",");
     if (pool_count) printf("\"reward_model\":\"finite-pool\",");
@@ -198,8 +261,9 @@ int main(int argc,char **argv)
     puts("}");
     return 0;
 usage:
-    fprintf(stderr,"pe-fgs-future [--stacks CSV] [--payouts CSV] [--policy relative|stack] [--weights CSV] "
+    fprintf(stderr,"pe-fgs-future [--stacks CSV] [--payouts CSV] [--policy relative|stack|fold] [--weights CSV] "
             "[--hands N] [--button N] [--qualification-seats N]\n"
+            "  [--fold-probabilities CSV (absolute seats, fold policy only)]\n"
             "  [--small-blinds CSV] [--big-blinds CSV] [--antes CSV]\n"
             "  [--mode none|fixed|progressive] [--bounties CSV] [--cash-fraction F]\n"
             "  [--joint-rewards CSV --joint-probabilities CSV]\n"
