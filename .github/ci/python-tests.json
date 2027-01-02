@@ -1,6 +1,7 @@
 {
   "comment": "Exceptions only. A Python test file that is not listed here runs by itself (scripts/ci/python_tests.py), or through CTest when add_test() gives it built artefacts.",
   "entries": [
+    {"path": "bindings/cython/fpdb3/test_fpdb3_cython.py", "owner": "ctest", "configuration_dependent": true, "reason": "CTest registers this adapter test only when BUILD_FPDB_CYTHON is enabled."},
     {"path": "tests/range_distribution_oracle.py", "owner": "excluded", "reason": "Reference oracle imported by test_range_distribution_oracle.py; it has no standalone test cases."},
     {"path": "research/discounted_deep_cfr/test_native_plo4_comparison.py", "owner": "standalone", "allow_skips": 1, "skip_match": ["native executable not supplied"], "reason": "The native integration case runs when PE_PLO4_LOCK_SOLVE is supplied; remaining cases run without a built solver."},
     {"path": "tests/plo4_weighted_full_compare.py", "owner": "excluded", "reason": "Report comparison CLI imported by test_plo4_weighted_full_compare.py."},
