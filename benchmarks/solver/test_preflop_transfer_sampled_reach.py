@@ -80,7 +80,8 @@ class SampledReachTests(unittest.TestCase):
         row = dict(variant="holdem", case_id="one", stack_bb=20, hand="8c9c",
                    source_tree_sha256="a", target_tree_sha256="b", source_action_ev_sha256="c",
                    target_action_ev_sha256="d", mapping_hash="e", range_profile_provenance=[])
-        summary = dict(variant="holdem", case_id="one", stack_bb=20, decision_row_coverage={},
+        summary = dict(variant="holdem", case_id="one", stack_bb=20, decision_row_coverage={
+                           "expected_combo_count": 1, "comparable_rows": 1, "assessment_error_count": 0},
                        frozen_inputs={"tree": "a"},
                        sampled_reach_estimate={"history_reach_interval": [0.1, 0.3]})
         sampled = dict(schema="v2", solver={}, results=[row], range_weighted_summaries=[summary])

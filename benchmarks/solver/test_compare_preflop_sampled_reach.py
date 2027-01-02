@@ -11,7 +11,8 @@ def campaigns():
                   source_action_ev_sha256="source-ev", target_action_ev_sha256="target-ev",
                   mapping_hash="map", range_profile_provenance=[])
     summary = dict(variant="holdem", case_id="case", stack_bb=20,
-                   frozen_inputs={"tree": "frozen"}, decision_row_coverage={"complete": True},
+                   frozen_inputs={"tree": "frozen"}, decision_row_coverage={
+                       "expected_combo_count": 1, "comparable_rows": 1, "assessment_error_count": 0},
                    sampled_reach_estimate={"history_reach_interval": [0.2, 0.4],
                      "combo_reaches": [{"hand": "AsKd", "history_conditioned_interval": [.4, .6]}],
                      "local_metrics": {"metrics": {name: {"interval": [-1, 1]} for name in METRIC_NAMES}}},
@@ -50,6 +51,32 @@ class ComparisonCoverageTests(unittest.TestCase):
             report["results"] = []
             report["range_weighted_summaries"] = []
         self.assertEqual(compare(sampled, exact)["status"], "inconclusive")
+
+    def test_missing_decisions_cannot_pass_as_complete(self):
+        sampled, exact = campaigns()
+        for report in (sampled, exact):
+            report["results"] = []
+        with self.assertRaisesRegex(ValueError, "decision row counts"):
+            compare(sampled, exact)
+        for report in (sampled, exact):
+            report["range_weighted_summaries"][0]["decision_row_coverage"]["assessment_error_count"] = 1
+        self.assertEqual(compare(sampled, exact)["status"], "inconclusive")
+
+    def test_zero_interval_does_not_cover_rare_positive_mass(self):
+        sampled, exact = campaigns()
+        sampled["range_weighted_summaries"][0]["sampled_reach_estimate"]["history_reach_interval"] = [0., 0.]
+        exact["range_weighted_summaries"][0]["history_reach_probability"] = 1e-100
+        self.assertEqual(compare(sampled, exact)["status"], "violations")
+        sampled["range_weighted_summaries"][0]["sampled_reach_estimate"]["history_reach_interval"] = [1e-100, 2e-100]
+        exact["range_weighted_summaries"][0]["history_reach_probability"] = 0.
+        self.assertEqual(compare(sampled, exact)["status"], "violations")
+
+    def test_equivalent_hand_spellings_are_duplicate_decisions(self):
+        sampled, exact = campaigns()
+        for report in (sampled, exact):
+            report["results"].append(dict(report["results"][0], hand="KdAs"))
+        with self.assertRaisesRegex(ValueError, "duplicate decision hand"):
+            compare(sampled, exact)
 
     def test_combo_reach_coverage_and_duplicates(self):
         sampled, exact = campaigns()

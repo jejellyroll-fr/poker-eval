@@ -40,6 +40,17 @@ def compare(sampled, exact):
                   combos_compared=0, combos_covered=0)
     violations, unavailable = [], []
 
+    result_counts, result_hands = {}, set()
+    for result_key in index(sampled["results"], (*keys, "hand")):
+        case = result_key[:-1]
+        if case not in left:
+            raise ValueError(f"decision row has no case summary: {case}")
+        hand_key = (*case, hand_card_mask(result_key[-1]))
+        if hand_key in result_hands:
+            raise ValueError(f"duplicate decision hand: {case}")
+        result_hands.add(hand_key)
+        result_counts[case] = result_counts.get(case, 0) + 1
+
     def check(key, name, interval, value, count_prefix):
         if interval is None or value is None:
             unavailable.append({"case": key, "metric": name, "reason": "missing_evidence"})
@@ -50,7 +61,8 @@ def compare(sampled, exact):
             raise ValueError(f"invalid interval or reference: {key} {name}")
         lo, hi = interval
         counts[count_prefix + "_compared"] += 1
-        covered = lo - 1e-12 <= value <= hi + 1e-12
+        covered = (lo <= value <= hi or math.isclose(value, lo, rel_tol=1e-12, abs_tol=0.)
+                   or math.isclose(value, hi, rel_tol=1e-12, abs_tol=0.))
         counts[count_prefix + "_covered"] += covered
         if not covered:
             violations.append({"case": key, "metric": name, "value": value})
@@ -61,6 +73,15 @@ def compare(sampled, exact):
             raise ValueError(f"frozen case inputs differ: {key}")
         if row["decision_row_coverage"] != reference["decision_row_coverage"]:
             raise ValueError("decision coverage differs")
+        coverage = row["decision_row_coverage"]
+        expected, comparable, errors = (coverage[field] for field in
+            ("expected_combo_count", "comparable_rows", "assessment_error_count"))
+        if (any(type(n) is not int for n in (expected, comparable, errors)) or
+                not 0 <= errors <= comparable <= expected or
+                result_counts.get(key, 0) + errors != comparable):
+            raise ValueError(f"inconsistent decision row counts: {key}")
+        if not expected or result_counts.get(key, 0) != expected:
+            unavailable.append({"case": key, "metric": "decision_rows", "reason": "incomplete_decision_coverage"})
         estimate = row.get("sampled_reach_estimate", {})
         value = reference.get("history_reach_probability")
         check(key, "history_reach_probability", estimate.get("history_reach_interval"), value, "reach")
