@@ -191,6 +191,10 @@ start after tree construction. Allocator overhead, retained pages and process
 RSS are excluded. The bounded dry run itself still constructs the public tree
 before it can report a verdict, so `--max-nodes` limits that work.
 
+Shared bytes cannot include the host-allocated public tree. A declaration
+larger than the remaining host payload or the device payload yields an
+indeterminate verdict.
+
 ## Isolated storage accounting probe
 
 Build `test_river_preflight`, then run the probe against its executable.

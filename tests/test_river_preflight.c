@@ -278,6 +278,23 @@ int main(int argc, char **argv)
         const unsigned players[] = {0, 1, 0, 1};
         CHECK(compare_storage(&report, actions, players) == 0);
     }
+    {
+        /* The host tree cannot be counted as a shared device allocation. */
+        uint64_t host_payload = report.plan.host_bytes;
+        CHECK(report.plan.device_bytes == 0);
+        cfg.unified_memory = 1;
+        cfg.device_available = 1;
+        cfg.device_extra_bytes = host_payload + 1u;
+        cfg.shared_bytes = host_payload;
+        CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+              report.verdict == PE_PREFLIGHT_FITS);
+        cfg.shared_bytes = host_payload + 1u;
+        CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 &&
+              report.verdict == PE_PREFLIGHT_INDETERMINATE && !report.estimate_hash[0]);
+        cfg.unified_memory = cfg.device_available = 0;
+        cfg.device_extra_bytes = cfg.shared_bytes = 0;
+        CHECK(pe_river_preflight(&cfg, &plan, &report) == 0 && report.verdict == PE_PREFLIGHT_FITS);
+    }
     memcpy(plo_hash, report.tree_hash, sizeof(plo_hash));
     memcpy(estimate_hash, report.estimate_hash, sizeof(estimate_hash));
     CHECK(estimate_hash[0] != 0);
