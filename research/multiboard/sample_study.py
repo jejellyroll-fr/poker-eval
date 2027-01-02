@@ -26,7 +26,7 @@ def study(binary, samples, seeds, *, streets=1, capacity=256, max_br_nodes=10000
         runs = []
         for seed in seeds:
             # nosemgrep
-            result = subprocess.run(  # nosec B603: explicit argument list
+            result = subprocess.run(  # nosemgrep # nosec B603
                 [str(binary), "--fixture", str(fixture), "--samples", str(samples), "--seed", str(seed),
                  "--streets", str(streets), "--capacity", str(capacity),
                  "--max-br-nodes", str(max_br_nodes)],  # nosemgrep

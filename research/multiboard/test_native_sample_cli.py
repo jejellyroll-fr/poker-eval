@@ -131,7 +131,7 @@ class NativeSampleCliTests(unittest.TestCase):
         command = [sys.executable, str(HERE / "sample_study.py"), "--binary", BIN,
                    "--streets", "3", "--samples", "2", "--seeds", "123", "456",
                    "--capacity", "2", "--max-br-nodes", "10000000"]
-        run = subprocess.run(command, text=True, capture_output=True, check=True, timeout=60)  # nosec B603
+        run = subprocess.run(command, text=True, capture_output=True, check=True, timeout=60)  # nosemgrep # nosec B603
         report = json.loads(run.stdout)
         self.assertEqual(report["schema"], "pe-multiboard-sampled-study/v2")
         self.assertEqual(report["streets"], 3)
@@ -141,7 +141,7 @@ class NativeSampleCliTests(unittest.TestCase):
             for row in fixture["runs"]:
                 self.assertEqual(sum(d["weight"] for d in row["deals"]), 2)
                 self.assertEqual(len(row["private"]), len(row["players"]))
-        refused = subprocess.run([*command, "--max-br-nodes", "1"], text=True,  # nosec B603
+        refused = subprocess.run([*command, "--max-br-nodes", "1"], text=True,  # nosemgrep # nosec B603
                                  capture_output=True, timeout=60)
         self.assertNotEqual(refused.returncode, 0)
         self.assertEqual(refused.stdout, "")
