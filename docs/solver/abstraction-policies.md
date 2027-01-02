@@ -131,3 +131,15 @@ legacy file without provenance leaves the output NULL. The existing port's
 `pe_abstraction_model_matches` performs the same compatibility check on an
 already loaded model. These checks cover model identity. The caller must
 separately validate the game tree, payoffs and strategy checkpoint identity.
+
+## Checking strength options when loading
+
+`pe_abstraction_load_options_checked` checks the same board, context, plan and
+optional fingerprint as `pe_abstraction_load_checked`, and also checks the
+effective strength options. A null options pointer or zero fields select the
+training defaults. The default hole-card count is two, so pass four explicitly
+for PLO. The requested bucket count is capped by the engine limit and the
+number of training hands. Seed, sample limits and iteration count must match.
+For identity and suit policies, pass a null options pointer. A failed check
+leaves the output model unchanged. `pe_abstraction_model_matches_options`
+performs the same check on an existing model.

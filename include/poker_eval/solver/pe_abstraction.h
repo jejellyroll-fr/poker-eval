@@ -197,6 +197,20 @@ int pe_abstraction_load_checked(pe_abstraction_model_t **out, const char *path,
     const EvalContext *ctx, mask_t board, uint32_t hole_cards,
     const pe_abstraction_policy_plan_t *plan, const uint64_t *fingerprint);
 
+/* Also check the effective strength training options. Zero fields select the
+   training defaults. Bucket count is capped by the number of training hands.
+   For identity and suit policies, strength must be NULL. */
+int pe_abstraction_model_matches_options(const pe_abstraction_model_t *model,
+    const EvalContext *ctx, mask_t board, uint32_t hole_cards,
+    const pe_abstraction_policy_plan_t *plan,
+    const pe_strength_cluster_opts_t *strength, const uint64_t *fingerprint);
+
+/* Publish a loaded model only if its policy and effective options match. */
+int pe_abstraction_load_options_checked(pe_abstraction_model_t **out, const char *path,
+    const EvalContext *ctx, mask_t board, uint32_t hole_cards,
+    const pe_abstraction_policy_plan_t *plan,
+    const pe_strength_cluster_opts_t *strength, const uint64_t *fingerprint);
+
 /** Copy the per-bucket training distribution; pass NULL/0 to query its size. */
 int pe_abstraction_bucket_distribution(const pe_abstraction_model_t *model,
                                        uint32_t *counts,

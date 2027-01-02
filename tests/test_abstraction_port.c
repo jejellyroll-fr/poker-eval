@@ -85,6 +85,49 @@ done:
     return status;
 }
 
+static int test_checked_strength_options(void)
+{
+    const pe_abstraction_ops_t *ops = pe_abstraction_ops();
+    EvalConfig cfg = eval_config_holdem();
+    EvalContext *ctx = eval_context_create(&cfg);
+    pe_abstraction_model_t *model = NULL, *loaded = NULL;
+    pe_abstraction_policy_plan_t plan = {PE_ABSTRACTION_PLAN_VERSION,
+        PE_ABSTRACTION_CARDS_EHS_EHS2, PE_ABSTRACTION_BOARD_EXACT,
+        PE_ABSTRACTION_ACTION_EXACT, PE_TEXTURE_FILTER_NONE};
+    pe_strength_cluster_opts_t options = {0}, wrong;
+    mask_t board = card(8, 0) | card(9, 1) | card(10, 2) | card(11, 3) | card(12, 0);
+    mask_t hands[] = {hand(0, 0, 1, 1), hand(2, 0, 3, 1)};
+    char path[512] = {0};
+    int status = 1;
+    options.n_buckets = 5; /* The effective count is capped at two hands. */
+    options.hole_cards = 2;
+    options.seed = 123;
+    options.max_iterations = 3;
+    if (!ops || !ctx || test_tmp_path(path, sizeof(path), "poker_strength_options.pe_abs")) goto done;
+    if (pe_abstraction_train_plan(&model, ctx, board, hands, 2, &options, &plan) ||
+        pe_abstraction_model_matches_options(model, ctx, board, 2, &plan, &options, NULL) ||
+        ops->save(model, path)) goto done;
+    wrong = options;
+    wrong.seed++;
+    if (!pe_abstraction_model_matches_options(model, ctx, board, 2, &plan, &wrong, NULL) ||
+        !pe_abstraction_load_options_checked(&loaded, path, ctx, board, 2, &plan, &wrong, NULL) || loaded)
+        goto done;
+    wrong = options; wrong.opp_samples = 17;
+    if (!pe_abstraction_model_matches_options(model, ctx, board, 2, &plan, &wrong, NULL)) goto done;
+    wrong = options; wrong.n_buckets = 1;
+    if (!pe_abstraction_model_matches_options(model, ctx, board, 2, &plan, &wrong, NULL)) goto done;
+    wrong = options; wrong.max_iterations = -1;
+    if (!pe_abstraction_model_matches_options(model, ctx, board, 2, &plan, &wrong, NULL) ||
+        pe_abstraction_load_options_checked(&loaded, path, ctx, board, 2, &plan, &options, NULL) ||
+        pe_abstraction_model_matches_options(loaded, ctx, board, 2, &plan, &options, NULL)) goto done;
+    status = 0;
+done:
+    if (ops) { ops->destroy(loaded); ops->destroy(model); }
+    eval_context_destroy(ctx);
+    if (*path) remove(path);
+    return status;
+}
+
 static int test_street_plans(void)
 {
     const pe_abstraction_ops_t *ops = pe_abstraction_ops();
@@ -821,6 +864,10 @@ int main(void)
         test_tmp_path(path_buffer, sizeof(path_buffer),
                       "poker_eval_abs01.pe_sbk") != 0)
         return 1;
+    if (test_checked_strength_options() != 0) {
+        fprintf(stderr, "checked strength options failed\n");
+        return 1;
+    }
     if (test_checked_model_load() != 0) {
         fprintf(stderr, "checked abstraction model load failed\n");
         eval_context_destroy(ctx);
