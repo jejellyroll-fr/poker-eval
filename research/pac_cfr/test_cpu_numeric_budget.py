@@ -114,7 +114,8 @@ int main(int argc, char **argv) {
             source = Path(temp) / "rounding.c"
             binary = Path(temp) / "rounding"
             source.write_text(wrapper)
-            subprocess.run(["cc", "-std=c11", "-O2", "-ffp-contract=off", "-fno-fast-math",
+            compiler = str(Path(shutil.which("cc")).resolve())
+            subprocess.run([compiler, "-std=c11", "-O2", "-ffp-contract=off", "-fno-fast-math",
                             "-I", str(ROOT / "include"), "-I", str(SOURCE.parent), str(source),
                             str(KERNEL), "-lm", "-o", str(binary)], check=True)  # nosec B603
             for mode in ("up", "down"):
