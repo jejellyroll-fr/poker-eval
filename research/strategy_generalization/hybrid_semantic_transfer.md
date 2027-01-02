@@ -32,8 +32,9 @@ retrospective and has no production status.
 
 The 56 native certificates cover the baseline and six single-rule policies
 against all eight training opponents. Combined subsets use the two Python
-traversals. Those traversals share the hand evaluator, so their agreement alone
-cannot detect an evaluator defect. The held-out coverage table separates
+traversals. The second traversal uses an independent five-card ranker and
+enumerates exactly two private and three board cards. The range parser and
+tree manifest remain shared. The held-out coverage table separates
 category eligibility, action signatures and transitions. A board with fewer
 than three cards of a suit cannot make a flush in Omaha.
 
