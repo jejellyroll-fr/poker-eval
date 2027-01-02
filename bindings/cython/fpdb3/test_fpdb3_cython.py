@@ -1,4 +1,11 @@
+import os
 import unittest
+
+# Keep directory handles alive while the extension is loaded.
+_dll_directories = []
+if os.name == "nt":
+    for directory in filter(None, os.environ.get("PE_FPDB_DLL_DIRS", "").split("|")):
+        _dll_directories.append(os.add_dll_directory(directory))
 
 from fpdb3_cython import exact_equity
 

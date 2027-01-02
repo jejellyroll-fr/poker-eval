@@ -55,6 +55,13 @@ install(TARGETS fpdb3_cython
 if(BUILD_TESTS)
     add_test(NAME test_fpdb3_cython COMMAND ${Python3_EXECUTABLE}
         "${CMAKE_CURRENT_SOURCE_DIR}/test_fpdb3_cython.py")
+    set(_fpdb_test_dll_dirs "")
+    if(WIN32 AND BUILD_SHARED_LIBS)
+        foreach(_module IN LISTS _fpdb_modules)
+            list(APPEND _fpdb_test_dll_dirs "$<TARGET_FILE_DIR:${_module}>")
+        endforeach()
+    endif()
+    list(JOIN _fpdb_test_dll_dirs "|" _fpdb_test_dll_path)
     set_tests_properties(test_fpdb3_cython PROPERTIES
-        ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:fpdb3_cython>")
+        ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:fpdb3_cython>;PE_FPDB_DLL_DIRS=${_fpdb_test_dll_path}")
 endif()
