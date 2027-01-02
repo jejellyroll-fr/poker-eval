@@ -134,3 +134,16 @@ separately. A missing runout has unknown mass, so the conditional fraction is
 unavailable until every requested runout has supplied compatible rows and
 the observed mass is positive. Even then the fraction describes the supplied
 projection only and does not establish full tree coverage.
+
+## Replay a pinned transaction
+
+Pass the saved receipt as `expected_receipt` to `NativeLockStore.apply` or
+`apply_batch`. The store resolves and compiles again, then compares the
+request, resolved rows, projection weights and explicit policy identities before
+publishing any native storage. Batch order may change. The same receipt can be
+replayed idempotently. Revision and applied counts are excluded from identity
+checks because they depend on the destination store's existing locks.
+
+Receipts made before the projection-weight digest was added cannot be replayed
+with this check. Pin the receipt through a trusted channel if authenticity is
+required. The digest checks consistency and does not authenticate its author.

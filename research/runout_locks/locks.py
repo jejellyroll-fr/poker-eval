@@ -274,8 +274,19 @@ class NativeLockStore:
                     for name, (_, actions, combos) in self._layout.items()
                     if self._storage.read(name, len(actions) * len(combos)) is not None}
 
+    @staticmethod
+    def _check_receipt(expected, actual, fields):
+        """Check immutable replay identity before staging any native writes.
+
+        Revision and applied counts describe the original store, so they are
+        deliberately excluded from replay identity.
+        """
+        if expected is not None and (not isinstance(expected, dict) or
+                any(field not in expected or expected[field] != actual[field] for field in fields)):
+            raise StaleStore("lock replay receipt does not match the resolved request")
+
     def apply(self, selection: Selection, policy, *, texture_id=None,
-              cancel: Callable[[], bool] | None = None, target="detached"):
+              cancel: Callable[[], bool] | None = None, target="detached", expected_receipt=None):
         """Resolve again, validate all writes, stage, then atomically publish."""
         if target != "detached":
             raise UnsupportedPolicy("live CFR attachment and propagation are unavailable")
@@ -289,18 +300,20 @@ class NativeLockStore:
         if resolution["abstention_reasons"]:
             raise UnsupportedPolicy(", ".join(resolution["abstention_reasons"]))
         compiled, policy_digest = self._compile(resolution, policy)
+        identity = {"schema": "pe-runout-lock-transaction/v1", "backend": self.capabilities["backend"],
+                    "request_digest": resolution["request_digest"],
+                    "resolved_digest": resolution["resolved_digest"],
+                    "projection_weights_digest": resolution["projection_weights_digest"], "policy_digest": policy_digest,
+                    "policy_identity": policy.identity}
+        self._check_receipt(expected_receipt, identity, tuple(identity))
         revision, changed = self._publish(compiled, cancel)
-        return {
-            "schema": "pe-runout-lock-transaction/v1", "backend": self.capabilities["backend"],
-            "request_digest": resolution["request_digest"],
-            "resolved_digest": resolution["resolved_digest"], "policy_digest": policy_digest,
-            "policy_identity": policy.identity, "revision": revision,
+        return {**identity, "revision": revision,
             "applied_infosets": len(changed),
             "applied_combos": sum(changed.values()),
             "live_cfr": False,
         }
 
-    def apply_batch(self, requests, *, texture_id=None, cancel=None, target="detached"):
+    def apply_batch(self, requests, *, texture_id=None, cancel=None, target="detached", expected_receipt=None):
         """Publish explicit (selection, policy) requests as one detached transaction.
 
         Every selection resolves against the complete snapshot. Conflicts or
@@ -327,13 +340,16 @@ class NativeLockStore:
                 compiled[name] = _merge_locks(name, compiled.get(name), values, len(actions), len(combos))
             entries.append({"request_digest": resolution["request_digest"],
                             "resolved_digest": resolution["resolved_digest"],
+                            "projection_weights_digest": resolution["projection_weights_digest"],
                             "policy_identity": policy.identity, "policy_digest": digest})
         if not entries:
             raise ValueError("empty lock batch")
-        revision, changed = self._publish(compiled, cancel)
         entries = sorted(entries, key=canonical_digest)
-        return {"schema": "pe-runout-lock-batch/v1", "backend": self.capabilities["backend"],
-                "entries": entries, "batch_digest": canonical_digest(entries), "revision": revision,
+        identity = {"schema": "pe-runout-lock-batch/v1", "backend": self.capabilities["backend"],
+                    "entries": entries, "batch_digest": canonical_digest(entries)}
+        self._check_receipt(expected_receipt, identity, tuple(identity))
+        revision, changed = self._publish(compiled, cancel)
+        return {**identity, "revision": revision,
                 "applied_infosets": len(changed),
                 "applied_combos": sum(changed.values()), "live_cfr": False}
 

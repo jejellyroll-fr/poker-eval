@@ -45,6 +45,9 @@ def audit_manifest(resolution: dict, receipt: dict | None = None, *, policy_dige
         for field in ("request_digest", "resolved_digest"):
             if receipt.get(field) != resolution[field]:
                 raise ValueError(f"transaction {field} does not match resolution")
+        if ("projection_weights_digest" in receipt and
+                receipt["projection_weights_digest"] != resolution["projection_weights_digest"]):
+            raise ValueError("transaction projection_weights_digest does not match resolution")
         n = receipt.get("applied_combos")
         infosets = receipt.get("applied_infosets")
         if type(n) is not int or not 0 <= n <= counts["proposed_locks"]:
