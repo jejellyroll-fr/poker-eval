@@ -10,10 +10,12 @@
 #include <poker_eval/core/time_compat.h>
 #include <poker_eval/engine/solvers/cfr/abstraction_plo4_cert_adapter.h>
 #include <poker_eval/engine/solvers/cfr/cfr_core.h>
+#include <poker_eval/engine/solvers/cfr/board_texture.h>
 #include <poker_eval/solver/pe_abstraction.h>
 #include <poker_eval/solver/pe_best_response.h>
 #include <poker_eval/solver/pe_plo4_certification.h>
 #include <poker_eval/solver/pe_omaha_deals.h>
+#include <poker_eval/solver/pe_vector.h>
 
 #include <stdint.h>
 #include <math.h>
@@ -185,6 +187,123 @@ static double reference_action_probability(mask_t hand, size_t infoset)
     value *= 0x94d049bb133111ebULL;
     value ^= value >> 31;
     return (value & 1u) == 0u ? 0.15 : 0.85;
+}
+
+/* A board-only projection with exact private-card identities. The native
+ * texture ID is shared across boards; per-board trained bucket numbers are
+ * deliberately never treated as comparable. Boards have equal prior mass. */
+#define TEXTURE_BOARDS 4u
+typedef struct
+{
+    double probability[PE_PLO4_CERT_INFOSET_COUNT][RANGE_COMBOS];
+} texture_policy_t;
+
+static int texture_strategy(void *user, uint16_t infoset, uint16_t action,
+                            pe_value_vec_t *out)
+{
+    const texture_policy_t *policy = (const texture_policy_t *)user;
+    if (!policy || !out || !out->v || out->n != RANGE_COMBOS ||
+        infoset >= PE_PLO4_CERT_INFOSET_COUNT || action >= STRATEGY_ACTIONS)
+        return -1;
+    for (size_t i = 0; i < out->n; ++i)
+    {
+        double p = policy->probability[infoset][i];
+        out->v[i] = action ? p : 1.0 - p;
+    }
+    return 0;
+}
+
+static int cross_board_texture(void)
+{
+    const mask_t c7 = card(MODERN_RANK_7, MODERN_SUIT_CLUBS);
+    const mask_t ct = card(MODERN_RANK_T, MODERN_SUIT_CLUBS);
+    const mask_t cj = card(MODERN_RANK_J, MODERN_SUIT_CLUBS);
+    const mask_t cq = card(MODERN_RANK_Q, MODERN_SUIT_CLUBS);
+    const mask_t boards[TEXTURE_BOARDS] = {
+        card(MODERN_RANK_2, MODERN_SUIT_CLUBS) | c7 | ct | cj | cq,
+        card(MODERN_RANK_3, MODERN_SUIT_CLUBS) | c7 | ct | cj | cq,
+        card(MODERN_RANK_2, MODERN_SUIT_CLUBS) | card(MODERN_RANK_5, MODERN_SUIT_SPADES) |
+            card(MODERN_RANK_8, MODERN_SUIT_CLUBS) | card(MODERN_RANK_K, MODERN_SUIT_SPADES) |
+            card(MODERN_RANK_A, MODERN_SUIT_CLUBS),
+        c7 | card(MODERN_RANK_7, MODERN_SUIT_SPADES) | card(MODERN_RANK_8, MODERN_SUIT_CLUBS) |
+            card(MODERN_RANK_J, MODERN_SUIT_SPADES) | card(MODERN_RANK_A, MODERN_SUIT_CLUBS)
+    };
+    pe_omaha_combo_t combos[2][RANGE_COMBOS];
+    pe_omaha_range_t ranges[2];
+    texture_policy_t reference[TEXTURE_BOARDS], projected[TEXTURE_BOARDS];
+    uint64_t ids[TEXTURE_BOARDS];
+    mask_t excluded = multiboard_excluded() | card(MODERN_RANK_3, MODERN_SUIT_CLUBS);
+    size_t groups = 0u;
+    for (size_t b = 0; b < TEXTURE_BOARDS; ++b)
+    {
+        ids[b] = pe_board_texture_id(boards[b], PE_TEXTURE_FILTER_MEDIUM);
+        if ((boards[b] & ~excluded) != 0u) return 1;
+        size_t prior = 0u;
+        while (prior < b && ids[prior] != ids[b]) ++prior;
+        if (prior == b) ++groups;
+    }
+    if (groups == TEXTURE_BOARDS || groups < 2u) return 1;
+    fill_range(combos[0], 0x349a2026u, 4u, excluded, 1);
+    fill_range(combos[1], 0x349b2026u, 4u, excluded, 1);
+    for (size_t p = 0; p < 2u; ++p)
+    {
+        ranges[p].combos = combos[p];
+        ranges[p].count = RANGE_COMBOS;
+    }
+    for (size_t b = 0; b < TEXTURE_BOARDS; ++b)
+        for (size_t n = 0; n < PE_PLO4_CERT_INFOSET_COUNT; ++n)
+            for (size_t i = 0; i < RANGE_COMBOS; ++i)
+                reference[b].probability[n][i] = reference_action_probability(
+                    combos[n / 2u][i].cards, n + b);
+    for (size_t b = 0; b < TEXTURE_BOARDS; ++b)
+        for (size_t n = 0; n < PE_PLO4_CERT_INFOSET_COUNT; ++n)
+            for (size_t i = 0; i < RANGE_COMBOS; ++i)
+            {
+                double sum = 0.;
+                size_t count = 0u;
+                for (size_t other = 0; other < TEXTURE_BOARDS; ++other)
+                    if (ids[other] == ids[b])
+                    {
+                        sum += reference[other].probability[n][i];
+                        ++count;
+                    }
+                projected[b].probability[n][i] = sum / (double)count;
+            }
+    printf("{\"schema\":\"pe-cross-board-texture/v1\",\"texture_groups\":%zu,"
+           "\"exact_board_groups\":%u,\"combos_per_seat\":%u,"
+           "\"exact_probability_rows\":%zu,\"texture_probability_rows\":%zu,\"boards\":[", groups,
+           TEXTURE_BOARDS, RANGE_COMBOS,
+           (size_t)TEXTURE_BOARDS * PE_PLO4_CERT_INFOSET_COUNT * RANGE_COMBOS,
+           groups * PE_PLO4_CERT_INFOSET_COUNT * RANGE_COMBOS);
+    for (size_t b = 0; b < TEXTURE_BOARDS; ++b)
+    {
+        pe_plo4_cert_spec_t spec = {0};
+        pe_plo4_cert_result_t exact, merged;
+        double max_error = 0.;
+        spec.board = boards[b]; spec.ranges = ranges; spec.pot = 100.;
+        spec.invested[0] = spec.invested[1] = 50.;
+        spec.stacks[0] = spec.stacks[1] = 100.;
+        spec.bet_size = 50.; spec.big_blind = 2.; spec.strategy = texture_strategy;
+        spec.strategy_user = &reference[b];
+        if (pe_plo4_cert_evaluate(&spec, NULL, &exact) != PE_SOLVER_OK ||
+            exact.verdict != PE_PLO4_CERT_VERDICT_CERTIFIED) return 1;
+        spec.strategy_user = &projected[b];
+        if (pe_plo4_cert_evaluate(&spec, NULL, &merged) != PE_SOLVER_OK ||
+            merged.verdict != PE_PLO4_CERT_VERDICT_CERTIFIED) return 1;
+        for (size_t n = 0; n < PE_PLO4_CERT_INFOSET_COUNT; ++n)
+            for (size_t i = 0; i < RANGE_COMBOS; ++i)
+            {
+                double error = fabs(reference[b].probability[n][i] - projected[b].probability[n][i]);
+                if (error > max_error) max_error = error;
+            }
+        printf("%s{\"board_mask\":\"%016llx\",\"texture_id\":%llu,"
+               "\"projection_max_error\":%.17g,\"reference_exploitability\":%.17g,"
+               "\"projected_exploitability\":%.17g,\"joint_mass\":%.17g}",
+               b ? "," : "", (unsigned long long)boards[b], (unsigned long long)ids[b],
+               max_error, exact.exploitability, merged.exploitability, exact.joint_mass);
+    }
+    puts("]}");
+    return 0;
 }
 
 static int evaluate_policy(const EvalContext *ctx,
@@ -560,6 +679,11 @@ int main(int argc, char **argv)
 
     if (ops == NULL || ctx == NULL)
         goto cleanup;
+    if (argc == 2 && strcmp(argv[1], "--cross-board-texture") == 0)
+    {
+        result = cross_board_texture();
+        goto cleanup;
+    }
     board = card(MODERN_RANK_2, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_7, MODERN_SUIT_CLUBS) |
             card(MODERN_RANK_T, MODERN_SUIT_CLUBS) |
