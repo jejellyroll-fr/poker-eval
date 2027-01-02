@@ -662,6 +662,7 @@ static int is_concrete_omaha4_range(const char *range_str, size_t range_length)
             token, ',', (size_t)(range_end - token));
         const char *end = separator ? separator : range_end;
         const char *p = token;
+        char cards_text[8];
         size_t cards_text_length = 0u;
 
         while (p < end && isspace((unsigned char)*p))
@@ -672,11 +673,15 @@ static int is_concrete_omaha4_range(const char *range_str, size_t range_length)
             return 0;
 
         for (; p < end && *p != ':' && *p != '@'; ++p) {
-            if (!isspace((unsigned char)*p))
-                ++cards_text_length;
+            if (!isspace((unsigned char)*p)) {
+                if (cards_text_length == sizeof(cards_text)) return 0;
+                cards_text[cards_text_length++] = *p;
+            }
         }
-        if (cards_text_length != 8u)
-            return 0;
+        if (cards_text_length != sizeof(cards_text)) return 0;
+        for (size_t i = 0; i < sizeof(cards_text); i += 2u)
+            if (char_to_rank(cards_text[i]) < 0 || char_to_suit(cards_text[i + 1u]) < 0)
+                return 0;
         if (p < end) {
             char *weight_end = NULL;
             const char *weight = ++p;

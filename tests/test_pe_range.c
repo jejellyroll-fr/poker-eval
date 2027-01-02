@@ -417,7 +417,7 @@ static void test_omaha_private_width(void)
               == PE_STATUS_OK && pe && pe->count == 1, "blocked concrete");
         pe_range_free(pe);
         const char *expressions[] = {"AsKsQhJc@50 + AcKcQdJh@50",
-                                     "AsKsQhJc@50 - AcKcQdJh@50"};
+                                     "AsKsQhJc@50 - AcKcQdJh@50", "AAxx + 10%"};
         for (size_t i = 0; i < sizeof(expressions)/sizeof(expressions[0]); ++i) {
             pe = NULL;
             arp_range_t reference = {0};
