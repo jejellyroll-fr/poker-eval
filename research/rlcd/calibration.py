@@ -299,6 +299,8 @@ def predict(directory, features):
         return {"applicable": False, "reason": "outside_training_bounds"}
     import lightgbm as lgb
     p = float(lgb.Booster(model_file=str(directory / "lightgbm.txt")).predict([x], num_threads=1)[0])
+    if not math.isfinite(p) or not 0 <= p <= 1:
+        return {"applicable": False, "reason": "invalid_model_probability"}
     p = min(1-1e-8, max(1e-8, p))
     c = meta["calibration"]
     z = c["coefficient"] * math.log(p/(1-p)) + c["intercept"]

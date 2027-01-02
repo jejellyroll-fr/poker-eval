@@ -38,6 +38,7 @@ typedef struct {
     int num_players;
     StdDeck_CardMask board;
     StdDeck_CardMask dead_cards_initial;
+    StdDeck_CardMask flop;
     int nboard_cards_to_deal;
     enum_game_t game;
     bool has_high;
@@ -307,6 +308,16 @@ static void evaluate_multiway_matchup(
     if (agg->game == game_sdholdem || agg->game == game_sdholdem_straight_first)
         effective_dead = agg->dead_cards_initial;
 
+    StdDeck_CardMask committed[ENUM_MAXPLAYERS];
+    StdDeck_CardMask *hands = current_selection;
+    enum_game_t eval_game = agg->game;
+    if (eval_game == game_pineapple_crazy) {
+        if (pe_crazy_pineapple_commit(current_selection, agg->num_players, agg->flop,
+                                      agg->dead_cards_initial, committed))
+            return;
+        hands = committed;
+        eval_game = game_holdem;
+    }
     int ret_eval;
     int orderflag = agg->options->orderflag ? agg->options->orderflag : 1;
     /* Pass the current board count instead of cards to deal, because enumExhaustive expects nboard_existing */
@@ -315,8 +326,8 @@ static void evaluate_multiway_matchup(
     if (agg->options->use_montecarlo)
     {
         ret_eval = enumSampleBatched(
-            agg->game,
-            current_selection,
+            eval_game,
+            hands,
             agg->board,
             effective_dead,
             agg->num_players,
@@ -328,8 +339,8 @@ static void evaluate_multiway_matchup(
     else
     {
         ret_eval = enumExhaustive_dispatch(
-            agg->game,
-            current_selection,
+            eval_game,
+            hands,
             agg->board,
             effective_dead,
             agg->num_players,
@@ -426,17 +437,26 @@ static void iterate_multiway_recursive_prefiltered(
     }
 }
 
-int CalculateMultiwayEquity(
+int CalculateMultiwayEquityWithFlop(
     enum_game_t game,
     const MultiwayPotState* state,
     StdDeck_CardMask board,
     StdDeck_CardMask dead_cards_initial,
+    StdDeck_CardMask flop,
     int nboard_cards_to_deal,
     const MultiwayEquityOptions* options,
     MultiwayEquityResult* result
 ) {
+    if (game == game_pineapple_crazy && !pe_crazy_pineapple_flop_valid(board, flop)) return -1;
     if (!state || !state->ranges || state->num_players <= 0 || state->num_players > ENUM_MAXPLAYERS || !result) {
         return -1;
+    }
+    if (game == game_pineapple_crazy) {
+        for (int p = 0; p < state->num_players; ++p) {
+            if (state->ranges[p].count < 0 || !state->ranges[p].hand_masks) return -1;
+            for (int i = 0; i < state->ranges[p].count; ++i)
+                if (StdDeck_numCards(state->ranges[p].hand_masks[i]) != 3) return -1;
+        }
     }
     if (range_combo_validate_shortdeck(game, state->ranges, state->num_players) != 0) return -1;
     MULTIWAY_DEBUG("Multiway: CalculateMultiwayEquity(game=%d, players=%d)\n", game, state->num_players);
@@ -516,6 +536,7 @@ int CalculateMultiwayEquity(
     aggregator.num_players = state->num_players;
     aggregator.board = board;
     aggregator.dead_cards_initial = dead_cards_initial;
+    aggregator.flop = flop;
     aggregator.nboard_cards_to_deal = nboard_cards_to_deal;
     aggregator.game = game;
     determine_game_characteristics(&aggregator);
@@ -562,4 +583,13 @@ int CalculateMultiwayEquity(
     }
 
     return total_valid_hands;
+}
+
+int CalculateMultiwayEquity(
+    enum_game_t game, const MultiwayPotState *state, StdDeck_CardMask board,
+    StdDeck_CardMask dead_cards_initial, int nboard_cards_to_deal,
+    const MultiwayEquityOptions *options, MultiwayEquityResult *result)
+{
+    return CalculateMultiwayEquityWithFlop(game, state, board, dead_cards_initial, board,
+                                           nboard_cards_to_deal, options, result);
 }

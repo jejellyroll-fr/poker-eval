@@ -51,9 +51,10 @@ class MasterFailureReportTests(unittest.TestCase):
         body = calls[0][1]['body']
         self.assertIn('Linux', body)
         self.assertNotIn('Unassigned', body)
-        issue = dict(number=7, body='<!-- master-workflow-failure-report -->')
+        issue = dict(number=7, user=dict(login='github-actions[bot]'),
+                     body='<!-- master-workflow-failure-report -->')
         self.assertEqual(self.report(jobs, [issue])[0][0], 'comment')
-        self.assertEqual(self.report(jobs, [issue], [dict(body=body)]), [])
+        self.assertEqual(self.report(jobs, [issue], [dict(user=issue['user'], body=body)]), [])
         self.assertEqual(self.report(jobs, [dict(issue, body=body)]), [])
 
     def test_no_executed_failure_does_not_create_issue(self):

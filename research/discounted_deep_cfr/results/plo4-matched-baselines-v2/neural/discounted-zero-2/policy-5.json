@@ -1,0 +1,114 @@
+[
+  {
+    "actions": [
+      {
+        "action": 0,
+        "probability": 0.38969886302948
+      },
+      {
+        "action": 1,
+        "probability": 0.61030113697052
+      }
+    ],
+    "information_state": "P0|hand:5s6d7hTc|board:2c3d4h8s9c|actions:",
+    "player": 0
+  },
+  {
+    "actions": [
+      {
+        "action": 2,
+        "probability": 0.5267223119735718
+      },
+      {
+        "action": 3,
+        "probability": 0.47327765822410583
+      }
+    ],
+    "information_state": "P0|hand:5s6d7hTc|board:2c3d4h8s9c|actions:0,1",
+    "player": 0
+  },
+  {
+    "actions": [
+      {
+        "action": 0,
+        "probability": 0.38640856742858887
+      },
+      {
+        "action": 1,
+        "probability": 0.6135914325714111
+      }
+    ],
+    "information_state": "P0|hand:AsJhKdQc|board:2c3d4h8s9c|actions:",
+    "player": 0
+  },
+  {
+    "actions": [
+      {
+        "action": 2,
+        "probability": 0.5272634029388428
+      },
+      {
+        "action": 3,
+        "probability": 0.47273653745651245
+      }
+    ],
+    "information_state": "P0|hand:AsJhKdQc|board:2c3d4h8s9c|actions:0,1",
+    "player": 0
+  },
+  {
+    "actions": [
+      {
+        "action": 0,
+        "probability": 0.48556575179100037
+      },
+      {
+        "action": 1,
+        "probability": 0.5144342184066772
+      }
+    ],
+    "information_state": "P1|hand:5d6h7sAs|board:2c3d4h8s9c|actions:0",
+    "player": 1
+  },
+  {
+    "actions": [
+      {
+        "action": 2,
+        "probability": 0.41432103514671326
+      },
+      {
+        "action": 3,
+        "probability": 0.5856789946556091
+      }
+    ],
+    "information_state": "P1|hand:5d6h7sAs|board:2c3d4h8s9c|actions:1",
+    "player": 1
+  },
+  {
+    "actions": [
+      {
+        "action": 0,
+        "probability": 0.4751742482185364
+      },
+      {
+        "action": 1,
+        "probability": 0.5248258113861084
+      }
+    ],
+    "information_state": "P1|hand:AdJcKsQd|board:2c3d4h8s9c|actions:0",
+    "player": 1
+  },
+  {
+    "actions": [
+      {
+        "action": 2,
+        "probability": 0.4083732068538666
+      },
+      {
+        "action": 3,
+        "probability": 0.5916267037391663
+      }
+    ],
+    "information_state": "P1|hand:AdJcKsQd|board:2c3d4h8s9c|actions:1",
+    "player": 1
+  }
+]

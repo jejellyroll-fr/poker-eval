@@ -192,7 +192,7 @@ def enumerate_weighted_plo_showdowns(board_cards, weighted_ranges):
     }
 
 
-def load_weighted_plo_fixture(fixture_path):
+def load_weighted_plo_fixture(fixture_path, max_hand_pairs=None):
     """Load a versioned PLO manifest and evaluate its turn/river scenarios."""
     path = Path(fixture_path)
     raw = path.read_bytes()
@@ -222,6 +222,16 @@ def load_weighted_plo_fixture(fixture_path):
         raise ValueError("PLO fixture deck must be standard_52_card")
     if not isinstance(scenarios, list) or not scenarios:
         raise ValueError("PLO fixture must define at least one scenario")
+    if max_hand_pairs is not None:
+        # Bound showdown enumeration before expanding any scenario.
+        pairs = 0
+        for scenario in scenarios:
+            ranges = scenario.get("weighted_ranges") if isinstance(scenario, dict) else None
+            if not isinstance(ranges, list) or len(ranges) != 2 or not all(isinstance(r, list) for r in ranges):
+                raise ValueError("fixture requires two weighted ranges")
+            pairs += len(ranges[0]) * len(ranges[1])
+        if max_hand_pairs < 1 or pairs > max_hand_pairs:
+            raise ValueError("fixture exceeds hand-pair expansion budget")
 
     reports = []
     seen_streets = set()

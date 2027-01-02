@@ -22,6 +22,16 @@
  * - Categories: `AAxx`, `AKds` (double-suited)
  * - PLO categories: `AADS`, `BROADWAYDS`, `RUNDOWN`
  *
+ * Pineapple range notation (three private cards):
+ * - Specific hands: `AsKhQd`
+ * - Rank patterns: `AKQ`, `AAx`, `xxx` (all three-card hands)
+ * - Suit shape: `AKQ[suits=2-1]`, `AAx[suits=1-1-1]`
+ * - Rank patterns match at least the named ranks. Percentage rankings are
+ *   not supported for these patterns.
+ * - Blocked terms contribute no hands. A Pineapple range is limited to
+ *   500,000 expanded entries before deduplication. Exceeding the limit is
+ *   a parse error. Allocation failures return PE_STATUS_OUT_OF_MEMORY.
+ *
  * PLO5/PLO6 range notation (unambiguous suit structure):
  * - Rank patterns: `AAxxx`, `AKQxx`, `AAKKxx`
  * - Suit shape: `AAxxx[suits=2-2-1]`, `AAKKxx[suits=2-2-2]`

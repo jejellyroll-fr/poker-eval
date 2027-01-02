@@ -21,6 +21,7 @@ from research.strategic_constraints.analysis_contract import (
 from .selector import Selection, Snapshot, load_native_library, resolve
 
 PE_INFOSET_LOCKED = 1
+PE_INFOSET_PARTIAL_LOCKED = 8
 PE_VALUES_LOCKED = 3
 INVALID_ID = 0xFFFFFFFF
 TOLERANCE = 1e-9
@@ -116,6 +117,33 @@ def _distribution(values, actions: int, combos: int) -> tuple[float, ...]:
     return values
 
 
+def _lock_distribution(values, actions, combos):
+    values = tuple(values)
+    if len(values) != actions * combos:
+        raise ValueError("wrong lock array shape")
+    for c in range(combos):
+        column = tuple(values[a * combos + c] for a in range(actions))
+        if all(type(p) in (int, float) and p == -1 for p in column):
+            continue
+        _distribution(column, actions, 1)
+    return values
+
+
+def _merge_locks(name, left, right, actions, combos):
+    if left is None:
+        return right
+    result = list(left)
+    for c in range(combos):
+        old, new = left[c], right[c]
+        if new < 0:
+            continue
+        if old >= 0 and any(left[a * combos + c] != right[a * combos + c] for a in range(actions)):
+            raise LockConflict(f"conflicting lock for {name}, combo slot {c}")
+        for a in range(actions):
+            result[a * combos + c] = right[a * combos + c]
+    return tuple(result)
+
+
 def _layout(snapshot: Snapshot):
     layouts = {}
     key_names = {}
@@ -165,7 +193,9 @@ class _Storage:
                     raise MemoryError("native locked span allocation failed")
                 for i, value in enumerate(values):
                     span[i] = value
-                if library.lib.pe_storage_set_flags(self.pointer, ident, PE_INFOSET_LOCKED, 0):
+                _, actions, combos = layout[name]
+                flag = PE_INFOSET_PARTIAL_LOCKED if any(v < 0 for v in values) else PE_INFOSET_LOCKED
+                if library.lib.pe_storage_set_flags(self.pointer, ident, flag, 0):
                     raise RuntimeError("native lock flag write failed")
                 if self.read(name, len(values)) != values:
                     raise RuntimeError("native locked span verification failed")
@@ -176,7 +206,7 @@ class _Storage:
     def read(self, name, size):
         ident = self.ids[name]
         meta = self.library.lib.pe_storage_meta(self.pointer, ident)
-        if not meta or not (meta.contents.flags & PE_INFOSET_LOCKED):
+        if not meta or not (meta.contents.flags & (PE_INFOSET_LOCKED | PE_INFOSET_PARTIAL_LOCKED)):
             return None
         span = self.library.lib.pe_storage_values_const(self.pointer, ident, PE_VALUES_LOCKED)
         if not span:
@@ -199,6 +229,7 @@ class NativeLockStore:
     capabilities: ClassVar[dict] = {
         "backend": "pe-storage-f64-detached/v1",
         "explicit_combo": True, "partial_node_uniform_residual": True,
+        "partial_combos": True,
         "aggregate": False, "observed_frequency": False,
         "live_cfr": False, "atomic_publication": True,
     }
@@ -217,7 +248,9 @@ class NativeLockStore:
             if name not in self._layout:
                 raise ValueError("unknown existing infoset")
             _, actions, combos = self._layout[name]
-            self._locks[name] = _distribution(values, len(actions), len(combos))
+            self._locks[name] = _lock_distribution(values, len(actions), len(combos))
+            if all(v < 0 for v in self._locks[name]):
+                raise ValueError("empty existing lock")
         self._storage = _Storage(self._library, self._layout, self._locks)
 
     def close(self):
@@ -263,7 +296,7 @@ class NativeLockStore:
             "resolved_digest": resolution["resolved_digest"], "policy_digest": policy_digest,
             "policy_identity": policy.identity, "revision": revision,
             "applied_infosets": len(changed),
-            "applied_combos": sum(len(self._layout[name][2]) for name in changed),
+            "applied_combos": sum(changed.values()),
             "live_cfr": False,
         }
 
@@ -290,9 +323,8 @@ class NativeLockStore:
                 raise UnsupportedPolicy(", ".join(resolution["abstention_reasons"]))
             writes, digest = self._compile(resolution, policy)
             for name, values in writes.items():
-                if name in compiled and compiled[name] != values:
-                    raise LockConflict(f"conflicting batch lock for {name}")
-                compiled[name] = values
+                _, actions, combos = self._layout[name]
+                compiled[name] = _merge_locks(name, compiled.get(name), values, len(actions), len(combos))
             entries.append({"request_digest": resolution["request_digest"],
                             "resolved_digest": resolution["resolved_digest"],
                             "policy_identity": policy.identity, "policy_digest": digest})
@@ -303,7 +335,7 @@ class NativeLockStore:
         return {"schema": "pe-runout-lock-batch/v1", "backend": self.capabilities["backend"],
                 "entries": entries, "batch_digest": canonical_digest(entries), "revision": revision,
                 "applied_infosets": len(changed),
-                "applied_combos": sum(len(self._layout[name][2]) for name in changed), "live_cfr": False}
+                "applied_combos": sum(changed.values()), "live_cfr": False}
 
     def _publish(self, compiled, cancel):
         """Stage and publish a validated set of infoset writes once."""
@@ -317,17 +349,20 @@ class NativeLockStore:
             if self._storage is None:
                 raise RuntimeError("store is closed")
             revision, prior = self._revision, self._locks.copy()
-        changed = {}
+        changed, merged = {}, prior.copy()
         for name, values in sorted(compiled.items()):
             check_cancel()
-            if name in prior and prior[name] != values:
-                raise LockConflict(f"conflicting lock for {name}")
-            if name not in prior:
-                changed[name] = values
+            _, actions, combos = self._layout[name]
+            combined = _merge_locks(name, prior.get(name), values, len(actions), len(combos))
+            old = prior.get(name)
+            count = sum(combined[c] >= 0 and (old is None or old[c] < 0) for c in range(len(combos)))
+            if count:
+                changed[name] = count
+                merged[name] = combined
         staged = None
         try:
             if changed:
-                staged = _Storage(self._library, self._layout, {**prior, **changed})
+                staged = _Storage(self._library, self._layout, merged)
             check_cancel()
             with self._mutex:
                 if self._storage is None or revision != self._revision:
@@ -337,7 +372,7 @@ class NativeLockStore:
                 if staged is not None:
                     old = self._storage
                     self._storage, staged = staged, None
-                    self._locks = {**prior, **changed}
+                    self._locks = merged
                     self._revision += 1
                     old.close()
                 revision = self._revision
@@ -352,10 +387,6 @@ class NativeLockStore:
             raise ValueError("resolution digest mismatch")
         pairs = {(r["infoset"], r["combo"]) for r in rows}
         names = {name for name, _ in pairs}
-        for name in names:
-            _, _, combos = self._layout[name]
-            if {(name, combo) for combo in combos} - pairs:
-                raise UnsupportedPolicy("partial infoset: native lock flag freezes all combos")
         # A shared infoset/combination can occur at multiple ordered decisions.
         # Every occurrence must be selected before writing the shared slot.
         def occurrence(turn, river, actor, history, name, combo):
@@ -391,15 +422,17 @@ class NativeLockStore:
                     raise ValueError("fixed action probabilities exceed one")
                 rest = residual / (len(actions) - len(fixed))
                 for combo in combos:
-                    distributions[name, combo] = {a: fixed.get(a, rest) for a in actions}
+                    if (name, combo) in pairs:
+                        distributions[name, combo] = {a: fixed.get(a, rest) for a in actions}
         compiled = {}
         for name in sorted(names):
             _, actions, combos = self._layout[name]
             for combo in combos:
-                if set(distributions[name, combo]) != set(actions):
+                if (name, combo) in pairs and set(distributions[name, combo]) != set(actions):
                     raise ValueError("policy action IDs do not match legal actions")
-            values = [distributions[name, combo][action] for action in actions for combo in combos]
-            compiled[name] = _distribution(values, len(actions), len(combos))
+            values = [distributions[name, combo][action] if (name, combo) in pairs else -1.
+                      for action in actions for combo in combos]
+            compiled[name] = _lock_distribution(values, len(actions), len(combos))
         digest = canonical_digest({"schema": "pe-explicit-lock-policy/v1",
                                    "kind": type(policy).__name__, "identity": policy.identity,
                                    "arrays": compiled})

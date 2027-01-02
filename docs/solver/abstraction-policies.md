@@ -68,6 +68,27 @@ best response. Use original-game quality and coverage when comparing
 policies, and use the independent lifting experiment in
 `research/abstraction_eval` for broader game comparisons.
 
+## Select from measured policies
+
+The multi-board report can be filtered with an explicit maximum increase in
+original-game exploitability, expressed in percentage points of the pot.
+An optional byte limit applies to the largest combined model and policy table
+over all measured boards and seeds.
+
+```sh
+python3 -m benchmarks.solver.abstraction_policy_selection \
+  benchmarks/baseline/pe_abstraction_multiboard_macos_arm64.json \
+  --max-loss-pp 0.5 --max-bytes 5000
+```
+
+Each observation is compared with the identity projection on the same board.
+Any board or seed exceeding the quality limit excludes the configuration.
+Eligible configurations are ordered by peak bytes, then worst quality loss.
+The output includes individual observations and rejection reasons. No policy
+is selected if none meets the limits. The example limits are illustrative.
+These fixed synthetic projections do not measure trained solver quality or
+cross-board texture merging. Validate those separately before deployment.
+
 ## Checked model loading
 
 Use `pe_abstraction_load_checked` when restoring a model for a known game.

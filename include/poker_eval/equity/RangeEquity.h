@@ -56,6 +56,21 @@ int CalculateMultiwayEquity(
     MultiwayEquityResult* result
 );
 
+/* Use an explicit three-card flop for Crazy Pineapple when board has later streets. */
+int CalculateMultiwayEquityWithFlop(
+    enum_game_t game, const MultiwayPotState *state, StdDeck_CardMask board,
+    StdDeck_CardMask dead_cards_initial, StdDeck_CardMask flop,
+    int nboard_cards_to_deal, const MultiwayEquityOptions *options,
+    MultiwayEquityResult *result);
+
+/* A board mask does not encode street order. For Crazy Pineapple, use the
+ * explicit-flop entry points when the board includes a turn or river. */
+int CalculateEquityForRangesWithFlop(
+    enum_game_t game, const PlayerRange player_ranges[], int num_players,
+    StdDeck_CardMask board, StdDeck_CardMask dead_cards_initial, StdDeck_CardMask flop,
+    int nboard_cards_to_deal, bool use_montecarlo, int iterations_if_montecarlo,
+    int orderflag, enum_result_t *aggregated_results);
+
 /*
 Calculates equity for player ranges against each other.
 Parameters:

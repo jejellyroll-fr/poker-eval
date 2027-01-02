@@ -1,11 +1,14 @@
 """Gate CPU timing results on the numerical probe for the same case and kernel.
 
-This consumes probe evidence, not arbitrary solver quality certificates. Callers
-must run the probe with the same build and arithmetic settings as the timing.
+This consumes probe evidence, not arbitrary solver quality certificates. Timings
+must be emitted by the same native probe invocation as the numerical evidence.
 """
+import argparse
+import json
 import math
+from pathlib import Path
 
-from .cpu_numeric_budget import CASES
+from .cpu_numeric_budget import CASES, TIMING_WORKLOAD, input_digest
 
 
 def _finite_tree(value):
@@ -67,12 +70,25 @@ def assess(report, case, kernel):
     return reasons
 
 
+def measurements_from_report(report):
+    """Extract native timings without inventing evidence for historical reports."""
+    rows = []
+    for case, evidence in report.get("cases", {}).items():
+        for kernel in evidence.get("kernels", []):
+            if "timing" in kernel:
+                rows.append({"case": case, "kernel": kernel["kernel"],
+                             "precision_path": report["precision_path"],
+                             "binary_sha256": report["binary_sha256"],
+                             "input_sha256": evidence["input_sha256"],
+                             "workload": report["timing_workload"], **kernel["timing"]})
+    return rows
+
+
 def rank(reports, measurements):
     """Rank only eligible timings within each case; retain precision paths and failures.
 
-    Each measurement declares case, kernel, precision_path, binary_sha256 and
-    elapsed_ns. Reports are keyed by precision path and must identify the same
-    binary. Escalations therefore need their own evidence (e.g. f32->f64).
+    Measurements must match the input, workload and timing in the native report.
+    Reports are keyed by precision path. Escalations need their own evidence.
     """
     accepted, rejected = {}, []
     for measurement in measurements:
@@ -88,14 +104,48 @@ def rank(reports, measurements):
             elif (not reports[path].get("binary_sha256") or
                   measurement["binary_sha256"] != reports[path]["binary_sha256"]):
                 reasons = ["binary_mismatch"]
+            elif case not in CASES:
+                reasons = ["unknown_case"]
             else:
-                reasons = assess(reports[path], case, kernel)
-        except (KeyError, TypeError):
+                report = reports[path]
+                evidence = report["cases"][case]
+                matches = [row for row in evidence["kernels"] if row["kernel"] == kernel]
+                if (measurement.get("input_sha256") != input_digest(*CASES[case]) or
+                        evidence.get("input_sha256") != measurement.get("input_sha256")):
+                    reasons = ["input_mismatch"]
+                elif (report.get("timing_workload") != TIMING_WORKLOAD or
+                      measurement.get("workload") != TIMING_WORKLOAD):
+                    reasons = ["workload_mismatch"]
+                elif (len(matches) != 1 or type(measurement.get("iterations")) is not int or
+                      not 1 <= measurement["iterations"] <= 10000000 or
+                      matches[0].get("timing") != {"iterations": measurement["iterations"],
+                                                   "elapsed_ns": elapsed}):
+                    reasons = ["timing_mismatch"]
+                else:
+                    reasons = assess(report, case, kernel)
+        except (KeyError, TypeError, AttributeError):
             reasons = ["invalid_measurement"]
         if reasons:
             rejected.append({"measurement": measurement, "reasons": reasons})
         else:
             accepted.setdefault(case, []).append(measurement)
-    for rows in accepted.values():
+    for case, rows in list(accepted.items()):
+        if len({row["iterations"] for row in rows}) != 1:
+            rejected.extend({"measurement": row, "reasons": ["iteration_count_mismatch"]} for row in rows)
+            del accepted[case]
+            continue
         rows.sort(key=lambda row: row["elapsed_ns"])
     return {"rankings": accepted, "rejected": rejected}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("report", type=Path, help="native probe report with timings")
+    args = parser.parse_args()
+    report = json.loads(args.report.read_text())
+    result = rank({report["precision_path"]: report}, measurements_from_report(report))
+    print(json.dumps(result, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()

@@ -2,10 +2,28 @@ from fractions import Fraction as F
 import unittest
 from unittest.mock import patch
 
-from research.conditional_fold_plo4.reach import evaluate_tree, report, solve
+from research.conditional_fold_plo4.reach import build, evaluate_tree, report, solve
+from research.conditional_fold_plo4.oracle import BOARDS
 
 
 class ConditionalReachTests(unittest.TestCase):
+    def test_joint_board_prior_in_flow_and_forward(self):
+        keys, _, _, numerator, denominator = build()
+        for board, expected in zip(BOARDS, (F(3, 20), F(1, 5))):
+            mass = sum(denominator[k] for k in keys
+                       if k[0] == "facing" and k[1] == board and k[3] == "fold")
+            self.assertEqual(mass, expected)
+        policy = {("root", hand): (F(1), F(0)) for hand in range(2)}
+        for board in BOARDS:
+            for hand in range(2):
+                policy["river", board, hand] = (F(0), F(1))
+                policy["facing", board, hand] = ((F(1), F(0), F(0)) if board == BOARDS[0]
+                                                else (F(0), F(1), F(0)))
+        _, mass, rate = evaluate_tree(policy)
+        self.assertEqual(mass, F(7, 20))
+        self.assertEqual(rate, F(3, 7))
+        self.assertEqual(sum(numerator[k] for k in keys if k[0] == "facing" and k[1] == BOARDS[0]), F(3, 20))
+
     def test_exact_on_path_witnesses(self):
         high = solve(minimum_mass=F(1, 20))
         low = solve(maximize=False, minimum_mass=F(1, 20))

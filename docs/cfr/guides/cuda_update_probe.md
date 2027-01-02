@@ -15,8 +15,8 @@ build/tools/pe-cuda-cfr-bench --require-cuda > cuda-update-probe.json
 The quick mode uses two sizes and three iterations. The full mode uses three
 sizes and 20 iterations. Update time is the sum of all calls, including the
 first call. Strategy time is one call after the updates. Without a CUDA
-context, CUDA timings and parity are null. `--require-cuda` fails if CUDA
-cannot be exercised. The CPU reference still runs on a CPU-only build.
+context, CUDA timings and parity are null. `--require-cuda` fails unless CUDA
+parity is exercised for every requested batch size and regret mode. The CPU reference still runs on a CPU-only build.
 
 With a CUDA context, the update probe now records CUDA stream events for
 host-to-device copies, the update kernel and device-to-host copies. The

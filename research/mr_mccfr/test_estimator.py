@@ -84,5 +84,18 @@ class EstimatorTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             regret([1, 2], [0.2, 0.2])
 
+    def test_invalid_sample_values_and_draws(self):
+        for values, draw, message in (
+            (((float("nan"),), (1,), (2,)), .9, "base"),
+            (((1,), (float("inf"),), (2,)), .5, "correction"),
+            (((1,), (2,), (float("nan"),)), .5, "correction"),
+            (((1,), (2, 3), (4,)), .5, "shape"),
+            (((1,), (2,), (3,)), 1., "draw"),
+            (((1,), (2,), (3,)), float("nan"), "draw"),
+            (((1e308,), (-1e308,), (1e308,)), .5, "estimate"),
+        ):
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                estimate(lambda i, l: values[l], 0, P, Draw(draw))
+
 if __name__ == "__main__":
     unittest.main()

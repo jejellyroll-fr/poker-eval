@@ -2255,6 +2255,47 @@ static int reject_locked_export(const pe_plo4_cert_average_strategy_row_t *row,
     return -1;
 }
 
+static void test_timed_frozen_export(void)
+{
+    fixture_t fixture;
+    pe_plo4_cert_spec_t spec;
+    pe_omaha_range_t ranges[2];
+    pe_solver_config_t config = pe_solver_config_default();
+    pe_plo4_cert_delta_solve_result_t solved;
+    pe_plo4_cert_solve_timing_t timing;
+    pe_plo4_cert_result_t measured;
+
+    if (setup_fixture(&fixture, 1)) { CHECK(0, "timed fixture"); return; }
+    build_spec(&fixture, &spec, ranges, fixture_strategy);
+    config.execution.precision = PE_PREC_F64;
+    config.max_iterations = 12u;
+    config.exploitability_interval = 12u;
+    for (int delta = 0; delta <= 1; ++delta)
+    {
+        lock_export_t exported = {0};
+        spec.strategy = fixture_strategy;
+        spec.strategy_user = NULL;
+        CHECK(pe_plo4_cert_solve_timed_export(&spec, &config, delta,
+              capture_locked_policy, &exported, &solved, &timing) == PE_SOLVER_OK,
+              "timed solve exports policy");
+        CHECK(exported.seen == 15u && solved.delta_sweep_used == delta,
+              "all rows exported from requested terminal path");
+        spec.strategy = exported_locked_strategy;
+        spec.strategy_user = &exported;
+        CHECK(pe_plo4_cert_evaluate(&spec, NULL, &measured) == PE_SOLVER_OK &&
+              measured.converged && fabs(solved.solve.nash_conv - measured.nashconv) < 1e-7,
+              "frozen policy independently reproduces unrestricted BR");
+    }
+    spec.strategy = fixture_strategy;
+    spec.strategy_user = NULL;
+    CHECK(pe_plo4_cert_solve_timed_export(&spec, &config, 2, capture_locked_policy,
+          NULL, &solved, &timing) == PE_SOLVER_ERR_INVALID_CONFIG,
+          "invalid terminal path rejected");
+    CHECK(pe_plo4_cert_solve_timed_export(&spec, &config, 0, reject_locked_export,
+          NULL, &solved, &timing) == PE_SOLVER_ERR_EXECUTION,
+          "timed export callback failure propagates");
+}
+
 static void test_native_range_lock(void)
 {
     fixture_t fixture;
@@ -2370,6 +2411,7 @@ static void test_native_partial_combo_lock(void)
 
 int main(void)
 {
+    test_timed_frozen_export();
     test_native_range_lock();
     test_native_partial_combo_lock();
     test_weighted_fixture();

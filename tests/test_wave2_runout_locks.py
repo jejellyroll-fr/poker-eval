@@ -144,6 +144,20 @@ def test_partial_node_requires_explicit_residual(store):
         store.apply(one, NodePolicy("node/v2", {"first": replace(node, residual="unknown")}))
 
 
+def test_partial_node_keeps_other_combos_free(store):
+    snapshot, selection = example()
+    one = replace(selection, mode="single", runouts=(("As", "Kh"),), combo_ids=("a",))
+    from research.runout_locks.selector import resolve
+    preview = resolve(snapshot, one)["detached_native_preview"]
+    assert preview["eligible"] and preview["free_combos"] == {"first": ["b"]}
+    node = NodePolicy("node/v1", {"first": PartialNode({"fold": .8}, "uniform_unfixed")})
+    assert store.apply(one, node)["applied_combos"] == 1
+    assert store.native_locks()["first"] == pytest.approx((.8, -1., .1, -1., .1, -1.))
+    storage = store._storage
+    meta = storage.library.lib.pe_storage_meta(storage.pointer, storage.ids["first"]).contents
+    assert meta.flags & 8 and not meta.flags & 1
+
+
 @pytest.mark.parametrize("unsupported", [AggregateConstraint("aggregate"), ObservedFrequency("observed")])
 def test_statistics_are_not_policies(store, unsupported):
     _, selection = example()
@@ -184,15 +198,28 @@ def test_atomic_cancel_and_invalid_policy(store):
     assert store.native_locks() == {}
 
 
-def test_subset_and_shared_infoset_refused(tmp_path):
+def test_subset_locks_merge_and_shared_occurrences_are_refused():
     path = os.environ.get("POKER_EVAL_SOLVER_LIBRARY")
     if not path:
         pytest.skip("native library required")
     snapshot, selection = example()
     with NativeLockStore(path, snapshot, allow_synthetic=True) as store:
-        subset = replace(selection, combo_ids=("a",))
-        with pytest.raises(UnsupportedPolicy, match="partial infoset"):
-            store.apply(subset, policy())
+        one = replace(selection, mode="single", runouts=(("As", "Kh"),))
+        subset = replace(one, combo_ids=("a",))
+        def combo_policy(combo):
+            return ComboPolicy("subset", {("first", combo): {"fold": .2, "call": .7, "raise": .1}})
+        result = store.apply(subset, combo_policy("a"))
+        assert result["applied_combos"] == 1
+        assert store.native_locks()["first"] == (.2, -1., .7, -1., .1, -1.)
+        assert store.apply(subset, combo_policy("a"))["applied_combos"] == 0
+        other = replace(one, combo_ids=("b",))
+        assert store.apply(other, combo_policy("b"))["applied_combos"] == 1
+        assert store.native_locks()["first"] == (.2, .2, .7, .7, .1, .1)
+        with pytest.raises(LockConflict):
+            store.apply(subset, ComboPolicy("conflict", {("first", "a"): {"fold": 1., "call": 0., "raise": 0.}}))
+    with NativeLockStore(path, snapshot, allow_synthetic=True) as batch:
+        batch.apply_batch([(replace(one, combo_ids=(c,)), combo_policy(c)) for c in ("a", "b")])
+        assert batch.native_locks()["first"] == (.2, .2, .7, .7, .1, .1)
     shared = replace(snapshot.decisions[1], infoset="first")
     snapshot = replace(snapshot, decisions=(snapshot.decisions[0], shared))
     one = replace(selection, mode="single", runouts=(("As", "Kh"),))

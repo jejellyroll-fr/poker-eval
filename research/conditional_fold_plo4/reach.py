@@ -19,6 +19,9 @@ BET = (F(3, 4), F(1, 4))
 
 def build():
     rows = fixture()
+    prior_mass = sum((row.weight for row in rows), F(0))
+    if prior_mass <= 0:
+        raise ValueError("positive joint prior required")
     keys, parent, objective, numerator, denominator = [], {}, {}, {}, {}
     def variable(key):
         keys.append(key)
@@ -30,11 +33,10 @@ def build():
         leave = variable(("flop", hand, "bet"))
         parent[("root", hand)] = (None, (go, leave))
         hand_rows = [r for r in rows if r.key[1] == hand]
-        total = sum(r.weight for r in hand_rows)
         for row in hand_rows:
             board = row.key[0]
             b = BOARDS.index(board)
-            chance = row.weight / total / 2
+            chance = row.weight / prior_mass
             equity = (row.values[1] + 15) / 30
             showdown = 10 * equity - 5
             called = 30 * equity - 15
@@ -106,14 +108,16 @@ def solve(lower=F(4, 5), upper=None, maximize=True, minimum_mass=F(0)):
 def evaluate_tree(policy):
     """Independent forward evaluation of behavioral probabilities."""
     rows = fixture()
+    prior_mass = sum((row.weight for row in rows), F(0))
+    if prior_mass <= 0:
+        raise ValueError("positive joint prior required")
     value = mass = folds = F(0)
     for hand in range(2):
         go, leave = policy["root", hand]
         group = [r for r in rows if r.key[1] == hand]
-        total = sum(r.weight for r in group)
         for row in group:
             board = row.key[0]
-            chance = row.weight / total / 2
+            chance = row.weight / prior_mass
             bet = BET[BOARDS.index(board)]
             equity = (row.values[1] + 15) / 30
             called = 30 * equity - 15
@@ -140,12 +144,13 @@ def report():
     _, shifted_rate = evaluate(shifted, reference["policy"])
     spec = {"flop": FLOP, "hands": HANDS, "boards": BOARDS,
             "board_weights": [1, 4], "opponent_bet": list(map(str, BET)),
+            "prior": "normalized joint board and private-hand row weights",
             "constraint": "on-path fold mass / facing mass", "opponent": "fixed",
             "flop_exit": "pot bet, half folds, otherwise showdown",
             "river_lead": "always called", "pot_bb": 10, "sunk_bb": 5,
             "stacks_behind_bb": [100, 100], "rake": 0}
     digest = hashlib.sha256(json.dumps(spec, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    return {"schema": "conditional-fold-plo4-reach/v1", "fixture_sha256": digest,
+    return {"schema": "conditional-fold-plo4-reach/v2", "fixture_sha256": digest,
             "specification": spec, "reference_fold_rate": reference_rate,
             "shifted_reference_fold_rate": shifted_rate,
             "on_path_max": solve(), "on_path_min": solve(maximize=False),

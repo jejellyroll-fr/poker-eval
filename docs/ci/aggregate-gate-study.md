@@ -13,3 +13,11 @@ The `workflow_run` event runs code from the default branch with read-only permis
 ## Validation and rollout
 
 Run `node --test scripts/ci/tests/aggregate_required_gate.test.cjs` for success, failure, cancellation, skip, missing and duplicate jobs, and PR/attempt isolation. After deployment, compare summaries against the actual required checks for ordinary, stacked, fork and rerun PRs. Record missing associations, pending results, API failures and mismatches. Do not infer success from a missing result. Review observed coverage and false negatives before proposing a consolidated workflow. Only the owner can approve a later branch-protection change.
+
+Each required workflow completion can start a shadow evaluation. Evaluations
+for the same event, pull request and commit supersede one another. Events
+without an associated pull request retain their individual run IDs.
+The newest evaluation reads the current required runs through the API. This
+concurrency applies only to the read-only shadow workflow. Required jobs and
+branch protection are unchanged. Measure runner use after deployment before
+claiming a saving.
