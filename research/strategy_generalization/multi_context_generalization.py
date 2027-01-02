@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,12 @@ SCHEMA = "pe-plo4-multi-context-transfer/v1"
 
 class MultiContextError(ValueError):
     pass
+
+
+def _digest(value: Any, label: str) -> str:
+    if not isinstance(value, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", value):
+        raise MultiContextError(f"{label} must be a SHA-256 identity")
+    return value
 
 
 def _finite(value: Any, label: str) -> float:
@@ -44,9 +51,7 @@ def _range_hashes(profile: dict[str, Any], label: str) -> list[str]:
     if not isinstance(ranges, list) or len(ranges) != 2:
         raise MultiContextError(f"{label} must declare two ordered ranges")
     hashes = [entry.get("hash") if isinstance(entry, dict) else None for entry in ranges]
-    if not all(isinstance(value, str) and value for value in hashes):
-        raise MultiContextError(f"{label} has invalid range hashes")
-    return hashes
+    return [_digest(value, f"{label} range hash") for value in hashes]
 
 
 def _validate_certificate(
@@ -57,9 +62,11 @@ def _validate_certificate(
 ) -> dict[str, Any]:
     if not isinstance(certificate, dict) or certificate.get("verdict") != "certified":
         raise MultiContextError(f"{label} is not certified")
-    if certificate.get("tree_hash") != profile.get("tree_hash"):
+    tree_hash = _digest(profile.get("tree_hash"), f"{label} tree hash")
+    strategy_hash = _digest(profile.get("strategy_hash"), f"{label} strategy hash")
+    if certificate.get("tree_hash") != tree_hash:
         raise MultiContextError(f"{label} tree provenance differs")
-    if certificate.get("strategy_hash") != profile.get("strategy_hash"):
+    if certificate.get("strategy_hash") != strategy_hash:
         raise MultiContextError(f"{label} policy provenance differs")
     if certificate.get("range_hashes") != _range_hashes(profile, f"{label} profile"):
         raise MultiContextError(f"{label} ordered range provenance differs")
@@ -126,6 +133,8 @@ def summarize_transfer_report(report: dict[str, Any], source_sha256: str) -> dic
             raise MultiContextError("uncovered categories must be nonnegative integers")
         source_ranges = _range_hashes(source, "source profile")
         target_ranges = _range_hashes(target, "target profile")
+        _digest(source.get("tree_hash"), "source tree hash")
+        _digest(source.get("strategy_hash"), "source strategy hash")
         target_certificate = _validate_certificate(
             target.get("certificate"), profile=target, label="target certificate"
         )
